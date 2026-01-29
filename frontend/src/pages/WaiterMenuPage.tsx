@@ -7,7 +7,7 @@ const WaiterMenuPage = () => {
         <div className="waiter-menu-page">
             <SideNav />
             <main className="menu-main-content">
-                <h1>Menu Management</h1>
+                <Header title={"Menu Management"} subtitle={"Manage menu"}/>
                 <MenuList />
             </main>
         </div>
