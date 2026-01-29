@@ -26,7 +26,10 @@
     border-radius: 4px;
 }
 
-.side-nav li.active,
+.side-nav li.active{
+    background-color: #1a46cb;
+}
+
 .side-nav li:hover {
     background-color: #495057;
 }
