@@ -1,5 +1,7 @@
 import SideNav from "../components/layout/SideNav";
 import MenuList from "../components/menu/MenuList";
+import Header from "../components/layout/Header";
+
 import "./WaiterMenuPage.css";
 
 const WaiterMenuPage = () => {

@@ -1,0 +1,15 @@
+.page-header {
+    background-color: transparent;
+    border: none;
+    padding-bottom: 24px;
+    margin-bottom: 32px;
+}
+.page-header h1{
+    color: blue;
+    font-weight: 700;
+}
+
+.page-header p{
+    color: darkturquoise;
+    font-size: 14px;
+}
