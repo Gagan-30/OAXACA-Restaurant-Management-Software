@@ -1,0 +1,32 @@
+/* Create sidebar background */
+.side-nav {
+    width: 220px;
+    background-color: #343a40;
+    color: white;
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+}
+
+.side-nav h2 {
+    margin-bottom: 1.5rem;
+    font-size: 1.2rem;
+}
+
+/* Hide bullet points */
+.side-nav ul {
+    list-style: none;
+    padding: 0;
+}
+
+/* Add spacing gap between each item */
+.side-nav li {
+    padding: 0.8rem 0;
+    cursor: pointer;
+    border-radius: 4px;
+}
+
+.side-nav li.active,
+.side-nav li:hover {
+    background-color: #495057;
+}
