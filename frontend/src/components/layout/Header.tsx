@@ -7,7 +7,7 @@ interface HeaderProps{
 
 const Header = ({title, subtitle}: HeaderProps)=> {
     return(
-        <div className="page-header">
+        <div  className="page-header">
             <h1>{title}</h1>
             {subtitle && <p>{subtitle}</p>}
         </div>
