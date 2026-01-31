@@ -8,9 +8,9 @@ import type {MenuItem} from '../types/MenuItem';
 import './WaiterMenuPage.css';
 
 const initialMenuItems: MenuItem[] = [
-    {id: '1', name: 'Food 1', price: 8.50, available: true},
-    {id: '2', name: 'Food 2', price: 9.00, available: true},
-    {id: '3', name: 'Food 3', price: 4.50, available: false},];
+    {id: '1', name: 'Food 1', price: 8.50, available: true, description: "Food Description 1"},
+    {id: '2', name: 'Food 2', price: 9.00, available: true, description: "Food Description 2"},
+    {id: '3', name: 'Food 3', price: 4.50, available: false, description: "Food Description 3"},];
 
 const WaiterMenuPage = () => {
 

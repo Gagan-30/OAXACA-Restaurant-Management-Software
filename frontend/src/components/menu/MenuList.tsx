@@ -67,6 +67,12 @@ const MenuList: React.FC<MenuListProps> = ({ items, setItems }) => {
                                 </Badge>
                             </div>
 
+                            {/* Description row */}
+                            <div className="mb-2 fw-bold">
+                                <InlineEdit value={item.description || ''} onSave={(v => editItem(item.id, { description: v }))}
+                                            />
+                            </div>
+
                             {/* Price row */}
                             <div className="mb-2">
                                 £{' '}

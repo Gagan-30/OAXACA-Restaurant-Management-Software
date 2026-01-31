@@ -11,16 +11,18 @@ const AddItem: React.FC<Props> = ({onAdd}) => {
     const [show, setShow] = useState(false);
     const [name, setName] = useState('');
     const [price, setPrice] = useState('');
+    const [description, setDescription] = useState('');
 
     const handleClose = () => {
         setName('');
         setPrice('');
+        setDescription('');
         setShow(false);
     };
 
     const handleSave = () => {
         if (!name.trim() || !price) return;
-        onAdd({name: name.trim(), price: Number(price), available: true});
+        onAdd({name: name.trim(), price: Number(price),description: description.trim(), available: true});
         handleClose();
     };
 
@@ -43,6 +45,17 @@ const AddItem: React.FC<Props> = ({onAdd}) => {
                                 value={name}
                                 onChange={(e) => setName(e.target.value)}
                                 placeholder="e.g. Food Name"
+                            />
+                        </Form.Group>
+                        {/* Description input */}
+                        <Form.Group className="mb-3">
+                            <Form.Label>Description</Form.Label>
+                            <Form.Control
+                                as="textarea"
+                                rows={3}
+                                value={description}
+                                onChange={(e) => setDescription(e.target.value)}
+                                placeholder="e.g. Description of ingredients"
                             />
                         </Form.Group>
                         {/* Price input */}
