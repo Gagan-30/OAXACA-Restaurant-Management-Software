@@ -36,6 +36,18 @@ const MenuList: React.FC<Props> = ({items, setItems}) => {
                                 <h5>{item.name}</h5>
                                 <p className="text-muted">{item.description}</p>
                                 <Badge bg="info">{item.category}</Badge> {/* Shows the selected category */}
+
+                                {/* Shows the Allergens */}
+                                {item.allergens && item.allergens.length > 0 && (
+                                    <div className="mt-2 d-flex flex-wrap gap-1">
+                                        {item.allergens.map((a) => (
+                                            <Badge key={a} bg="danger" className="fw-normal">
+                                                {a}
+                                            </Badge>
+                                        ))}
+                                    </div>
+                                )}
+
                             </div>
                             <div className="text-end">
                                 <h5>£{item.price.toFixed(2)}</h5>

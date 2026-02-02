@@ -5,4 +5,5 @@ export interface MenuItem {
     available: boolean;
     description: string;
     category: 'Appetizers' | 'Main Course' | 'Side' | 'Beverage' | 'Dessert';
+    allergens: string[];
 }
