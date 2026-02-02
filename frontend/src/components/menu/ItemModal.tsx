@@ -5,46 +5,57 @@ import type {MenuItem} from '../../types/MenuItem';
 interface Props {
     show: boolean;
     onHide: () => void;
-    item: MenuItem;
-    onSave: (item: MenuItem) => void;
+    onSave: (item: Omit<MenuItem, 'id'>) => void; // always return without ID
+    item?: MenuItem; // if present, edit mode
 }
 
-const EditItemModal: React.FC<Props> = ({show, onHide, item, onSave}) => {
-    // Local state for editable fields
-    const [name, setName] = useState(item.name);
-    const [description, setDescription] = useState(item.description);
-    const [price, setPrice] = useState(item.price);
+const ItemModal: React.FC<Props> = ({show, onHide, onSave, item}) => {
+    const [name, setName] = useState('');
+    const [description, setDescription] = useState('');
+    const [price, setPrice] = useState<number>(0);
 
-    // Update local state when a different item is passed
+    // Prefill fields if editing
     useEffect(() => {
-        setName(item.name);
-        setDescription(item.description);
-        setPrice(item.price);
-    }, [item]);
+        if (item) {
+            // eslint-disable-next-line react-hooks/set-state-in-effect
+            setName(item.name);
+            setDescription(item.description);
+            setPrice(item.price);
+        } else {
+            setName('');
+            setDescription('');
+            setPrice(0);
+        }
+    }, [item, show]);
 
-    // Handle Save Button Click
     const handleSave = () => {
-        if (!name.trim() || price <= 0) return; // simple validation
-        onSave({...item, name: name.trim(), description: description.trim(), price});
+        if (!name.trim() || price <= 0) return;
+
+        onSave({
+            name: name.trim(), description: description.trim(), price, available: item?.available ?? true,
+        });
+
+        onHide();
     };
 
     return (<Modal show={show} onHide={onHide} centered>
             <Modal.Header closeButton>
-                {/* Modal Title */}
-                <Modal.Title>Edit Menu Item</Modal.Title>
+                <Modal.Title>{item ? 'Edit Menu Item' : 'Add Menu Item'}</Modal.Title>
             </Modal.Header>
+
             <Modal.Body>
                 <Form>
-                    {/* Name Input */}
+                    {/* Name */}
                     <Form.Group className="mb-3">
                         <Form.Label>Name</Form.Label>
                         <Form.Control
                             value={name}
                             onChange={(e) => setName(e.target.value)}
+                            placeholder="Food name"
                         />
                     </Form.Group>
 
-                    {/* Description Input */}
+                    {/* Description */}
                     <Form.Group className="mb-3">
                         <Form.Label>Description</Form.Label>
                         <Form.Control
@@ -55,7 +66,7 @@ const EditItemModal: React.FC<Props> = ({show, onHide, item, onSave}) => {
                         />
                     </Form.Group>
 
-                    {/* Price Input */}
+                    {/* Price */}
                     <Form.Group className="mb-3">
                         <Form.Label>Price (£)</Form.Label>
                         <Form.Control
@@ -67,18 +78,16 @@ const EditItemModal: React.FC<Props> = ({show, onHide, item, onSave}) => {
                     </Form.Group>
                 </Form>
             </Modal.Body>
+
             <Modal.Footer>
-                {/* Cancel Button */}
                 <Button variant="secondary" onClick={onHide}>
                     Cancel
                 </Button>
-
-                {/* Save Button */}
                 <Button variant="primary" onClick={handleSave}>
-                    Save
+                    {item ? 'Save Changes' : 'Add Item'}
                 </Button>
             </Modal.Footer>
         </Modal>);
 };
 
-export default EditItemModal;
+export default ItemModal;
