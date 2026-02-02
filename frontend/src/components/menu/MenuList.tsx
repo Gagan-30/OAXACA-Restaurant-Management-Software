@@ -1,6 +1,7 @@
 import React, {useState} from 'react';
-import {Card, Badge, Form, Button} from 'react-bootstrap';
+import {Card, Badge, Button, Form} from 'react-bootstrap';
 import type {MenuItem} from '../../types/MenuItem';
+import EditItemModal from './EditItemModal';
 import './MenuList.css';
 
 type MenuListProps = {
@@ -8,95 +9,90 @@ type MenuListProps = {
 };
 
 const MenuList: React.FC<MenuListProps> = ({items, setItems}) => {
+    // State for currently editing item
+    const [editingItem, setEditingItem] = useState<MenuItem | null>(null);
 
-    // Toggle item availability
+    // Toggle availability of an item
     const toggleAvailability = (id: string) => {
-        setItems((prev) => prev.map((i) => i.id === id ? {...i, available: !i.available} : i));
+        setItems((prev) => prev.map((i) => (i.id === id ? {...i, available: !i.available} : i)));
     };
 
-    // Delete item
+    // Delete an item from the list
     const deleteItem = (id: string) => {
         setItems((prev) => prev.filter((i) => i.id !== id));
     };
 
-    // Edit item properties (name, price)
-    const editItem = (id: string, patch: Partial<MenuItem>) => {
-        setItems((prev) => prev.map((i) => (i.id === id ? {...i, ...patch} : i)));
+    // Save edits made to an item
+    const saveEdit = (updated: MenuItem) => {
+        setItems((prev) => prev.map((i) => (i.id === updated.id ? updated : i)));
+        setEditingItem(null);
     };
 
-    // Inline editable input for name/price
-    const InlineEdit = ({
-                            value, onSave, type = 'text',
-                        }: {
-        value: string | number; onSave: (v: string) => void; type?: 'text' | 'number';
-    }) => {
-        const [temp, setTemp] = useState(value);
+    return (<>
+            <div className="menu-list">
+                {items.map((item) => (<div key={item.id} className="menu-item-card">
+                        <Card>
+                            <Card.Body>
+                                {/* Item Name and Description */}
+                                <div className="d-flex justify-content-between mb-2">
+                                    <div>
+                                        <h5>{item.name}</h5>
+                                        <p className="text-muted">{item.description}</p>
+                                    </div>
 
-        return (<Form.Control
-            size="sm"
-            type={type}
-            value={temp}
-            onChange={(e) => setTemp(e.target.value)}
-            onBlur={() => onSave(String(temp))}
-            onKeyDown={(e) => e.key === 'Enter' && onSave(String(temp))}
-        />);
-    };
+                                    {/* Price and Availability Badge */}
+                                    <div className="text-end">
+                                        <h5>£{item.price.toFixed(2)}</h5>
+                                        <Badge bg={item.available ? 'success' : 'secondary'}>
+                                            {item.available ? 'Available' : 'Unavailable'}
+                                        </Badge>
+                                    </div>
+                                </div>
 
-    return (<div className="menu-list">
-        {items.map((item) => (<div key={item.id} className="menu-item-card">
-            <Card>
-                <Card.Body>
-                    {/* Top row: name + availability badge */}
-                    <div className="d-flex justify-content-between mb-2">
-                        <InlineEdit
-                            value={item.name}
-                            onSave={(v) => editItem(item.id, {name: v})}
-                        />
-                        <Badge bg={item.available ? 'success' : 'secondary'}>
-                            {item.available ? 'Available' : 'Unavailable'}
-                        </Badge>
-                    </div>
+                                {/* Availability Switch and Action Buttons */}
+                                <div className="d-flex justify-content-between mt-3">
+                                    {/* Toggle Availability Switch */}
+                                    <Form.Check
+                                        type="switch"
+                                        label="Available"
+                                        checked={item.available}
+                                        onChange={() => toggleAvailability(item.id)}
+                                    />
 
-                    {/* Description row */}
-                    <div className="mb-2 fw-bold">
-                        <InlineEdit value={item.description || ''}
-                                    onSave={(v => editItem(item.id, {description: v}))}
-                        />
-                    </div>
+                                    {/* Edit & Delete Buttons */}
+                                    <div className="d-flex gap-2">
+                                        {/* Edit Item Button */}
+                                        <Button
+                                            size="sm"
+                                            variant="primary"
+                                            onClick={() => setEditingItem(item)}
+                                        >
+                                            Edit
+                                        </Button>
 
-                    {/* Price row */}
-                    <div className="mb-2">
-                        £{' '}
-                        <InlineEdit
-                            type="number"
-                            value={item.price}
-                            onSave={(v) => editItem(item.id, {price: Number(v)})}
-                        />
-                    </div>
+                                        {/* Delete Item Button */}
+                                        <Button
+                                            size="sm"
+                                            variant="danger"
+                                            onClick={() => deleteItem(item.id)}
+                                        >
+                                            Delete
+                                        </Button>
+                                    </div>
+                                </div>
+                            </Card.Body>
+                        </Card>
+                    </div>))}
+            </div>
 
-                    {/* Toggle availability switch */}
-                    <div className="d-flex align-items-center justify-content-between">
-                        <Form.Check
-                            type="switch"
-                            label="Available"
-                            checked={item.available}
-                            onChange={() => toggleAvailability(item.id)}
-                        />
-
-                        {/* Delete Item Button */}
-                        <Button variant="danger"
-                                size="sm"
-                                onClick={() => {
-                                    if (window.confirm(`Delete "${item.name}"? This cannot be undone.`)) {
-                                        deleteItem(item.id);
-                                    }
-                                }}
-                                aria-label={'Delete ${item.name}'}> Delete </Button>
-                    </div>
-                </Card.Body>
-            </Card>
-        </div>))}
-    </div>);
+            {/* Edit Item Modal */}
+            {editingItem && (<EditItemModal
+                    show={!!editingItem}
+                    onHide={() => setEditingItem(null)}
+                    item={editingItem}
+                    onSave={saveEdit}
+                />)}
+        </>);
 };
 
 export default MenuList;
