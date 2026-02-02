@@ -9,6 +9,8 @@ public class MenuItem {
   private String category; // Starter,main or dessert
   private Integer displayOrder;
 
+  private Integer quantity;
+
   public MenuItem() {
 
   }
@@ -36,7 +38,7 @@ public class MenuItem {
     this.name = name;
   }
 
-  public String getdescription() {
+  public String getDescription() {
     return description;
   }
 
@@ -74,5 +76,26 @@ public class MenuItem {
 
   public void setDisplayOrder(Integer displayOrder) {
     this.displayOrder = displayOrder;
+  }
+
+  public Integer getQuantity() {
+    return quantity;
+  }
+
+  public void setQuantity(Integer quantity) {
+    this.quantity = quantity;
+  }
+
+  public boolean isInStock() {
+    if (!available) {
+      return false;
+    }
+
+    if (quantity != null) {
+      return quantity > 0;
+    }
+
+    return true;
+
   }
 }
