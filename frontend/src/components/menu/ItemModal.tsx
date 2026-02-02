@@ -13,6 +13,7 @@ const ItemModal: React.FC<Props> = ({show, onHide, onSave, item}) => {
     const [name, setName] = useState('');
     const [description, setDescription] = useState('');
     const [price, setPrice] = useState<number>(0);
+    const [category, setCategory] = useState<MenuItem['category']>('Appetizers');
 
     // Prefill fields if editing
     useEffect(() => {
@@ -21,10 +22,12 @@ const ItemModal: React.FC<Props> = ({show, onHide, onSave, item}) => {
             setName(item.name);
             setDescription(item.description);
             setPrice(item.price);
+            setCategory(item.category);
         } else {
             setName('');
             setDescription('');
             setPrice(0);
+            setCategory('Appetizers');
         }
     }, [item, show]);
 
@@ -32,7 +35,7 @@ const ItemModal: React.FC<Props> = ({show, onHide, onSave, item}) => {
         if (!name.trim() || price <= 0) return;
 
         onSave({
-            name: name.trim(), description: description.trim(), price, available: item?.available ?? true,
+            name: name.trim(), description: description.trim(), price, category, available: item?.available ?? true,
         });
 
         onHide();
@@ -53,6 +56,21 @@ const ItemModal: React.FC<Props> = ({show, onHide, onSave, item}) => {
                             onChange={(e) => setName(e.target.value)}
                             placeholder="Food name"
                         />
+                    </Form.Group>
+
+                    {/* Category */}
+                    <Form.Group className="mb-3">
+                        <Form.Label>Category</Form.Label>
+                        <Form.Select
+                            value={category}
+                            onChange={(e) => setCategory(e.target.value as MenuItem['category'])}
+                        >
+                            <option value="Appetizers">Appetizers</option>
+                            <option value="Main Course">Main Course</option>
+                            <option value="Side">Side</option>
+                            <option value="Dessert">Dessert</option>
+                            <option value="Beverage">Beverage</option>
+                        </Form.Select>
                     </Form.Group>
 
                     {/* Description */}

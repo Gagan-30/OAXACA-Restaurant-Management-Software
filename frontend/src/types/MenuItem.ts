@@ -4,4 +4,5 @@ export interface MenuItem {
     price: number;
     available: boolean;
     description: string;
+    category: 'Appetizers' | 'Main Course' | 'Side' | 'Beverage' | 'Dessert';
 }

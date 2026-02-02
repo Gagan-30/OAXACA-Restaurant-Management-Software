@@ -33,11 +33,10 @@ const MenuList: React.FC<Props> = ({items, setItems}) => {
                     <Card.Body>
                         <div className="d-flex justify-content-between mb-2">
                             <div>
-                                {/* Item Name and Description */}
                                 <h5>{item.name}</h5>
                                 <p className="text-muted">{item.description}</p>
+                                <Badge bg="info">{item.category}</Badge> {/* Shows the selected category */}
                             </div>
-                            {/* Price and Availability Badge */}
                             <div className="text-end">
                                 <h5>£{item.price.toFixed(2)}</h5>
                                 <Badge bg={item.available ? 'success' : 'secondary'}>
