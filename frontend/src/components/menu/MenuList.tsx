@@ -5,96 +5,101 @@ import ItemModal from './ItemModal';
 import './MenuList.css';
 
 type Props = {
-    items: MenuItem[]; setItems: React.Dispatch<React.SetStateAction<MenuItem[]>>; readonly?: boolean;
+    items: MenuItem[]; setItems: React.Dispatch<React.SetStateAction<MenuItem[]>>; readonly?: boolean; // optional prop to disable editing
 };
 
 const MenuList: React.FC<Props> = ({items, setItems, readonly = false}) => {
     const [editingItem, setEditingItem] = useState<MenuItem | null>(null);
 
     const toggleAvailability = (id: string) => {
-        setItems((prev) => prev.map((i) => (i.id === id ? {...i, available: !i.available} : i)));
+        setItems(prev => prev.map(i => (i.id === id ? {...i, available: !i.available} : i)));
     };
 
     const deleteItem = (id: string) => {
-        setItems((prev) => prev.filter((i) => i.id !== id));
+        setItems(prev => prev.filter(i => i.id !== id));
     };
 
-    // Edit: merge ID with updated data
     const saveEdit = (data: Omit<MenuItem, 'id'>) => {
         if (!editingItem) return;
-        setItems((prev) => prev.map((i) => i.id === editingItem.id ? {...i, ...data} : i));
+        setItems(prev => prev.map(i => (i.id === editingItem.id ? {...i, ...data} : i)));
         setEditingItem(null);
     };
 
     return (<>
-        <div className="menu-list">
-            {items.map((item) => (<div key={item.id} className="menu-item-card">
-                <Card>
-                    <Card.Body>
-                        <div className="d-flex justify-content-between mb-2">
-                            <div>
-                                <h5>{item.name}</h5>
-                                <p className="text-muted">{item.description}</p>
-                                <Badge bg="info">{item.category}</Badge> {/* Shows the selected category */}
+            <div className="menu-list">
+                {items.map(item => (<Card
+                        key={item.id}
+                        className={`menu-item-card ${item.available ? 'available' : 'unavailable'}`}
+                    >
+                        <Card.Body className="menu-card-body">
+                            {/* Top row: Name + Available badge, Price */}
+                            <div className="d-flex justify-content-between align-items-center mb-2">
+                                <div className="d-flex align-items-center gap-3">
+                                    <h5 className="mb-0">{item.name}</h5>
+                                    <Badge
+                                        bg={item.available ? 'success' : 'danger'}
+                                        className="status-label"
+                                    >
+                                        {item.available ? 'Available' : 'Unavailable'}
+                                    </Badge>
+                                </div>
+                                <h5 className="mb-0">£{item.price.toFixed(2)}</h5>
+                            </div>
 
-                                {/* Shows the Allergens */}
-                                {item.allergens && item.allergens.length > 0 && (
-                                    <div className="mt-2 d-flex flex-wrap gap-1">
-                                        {item.allergens.map((a) => (<Badge
-                                            key={a}
-                                            bg="danger"
-                                            className="fw-normal">
+                            {/* Category */}
+                            <Badge bg="info">{item.category}</Badge>
+
+                            {/* Description */}
+                            <p className="mt-2 text-muted">{item.description}</p>
+
+                            {/* Allergens */}
+                            {item.allergens && item.allergens.length > 0 && (
+                                <div className="mt-2 d-flex flex-wrap gap-1">
+                                    {item.allergens.map(a => (<Badge key={a} bg="danger" className="fw-normal">
                                             {a}
                                         </Badge>))}
-                                    </div>)}
+                                </div>)}
 
-                            </div>
-                            <div className="text-end">
-                                <h5>£{item.price.toFixed(2)}</h5>
-                                <Badge bg={item.available ? 'success' : 'secondary'}>
-                                    {item.available ? 'Available' : 'Unavailable'}
-                                </Badge>
-                            </div>
-                        </div>
+                            {/* Divider */}
+                            {!readonly && <hr className="menu-card-divider"/>}
 
-                        {!readonly && (<div className="d-flex justify-content-between mt-3">
-                                <Form.Check
-                                    type="switch"
-                                    label="Available"
-                                    checked={item.available}
-                                    onChange={() => toggleAvailability(item.id)}
-                                />
+                            {/* Actions */}
+                            {!readonly && (<div className="d-flex justify-content-between align-items-center mt-2">
+                                    <Form.Check
+                                        type="switch"
+                                        label="Available"
+                                        checked={item.available}
+                                        onChange={() => toggleAvailability(item.id)}
+                                    />
+                                    <div className="d-flex gap-2">
+                                        <Button
+                                            size="sm"
+                                            variant="primary"
+                                            onClick={() => setEditingItem(item)}
+                                        >
+                                            Edit
+                                        </Button>
+                                        <Button
+                                            size="sm"
+                                            variant="danger"
+                                            onClick={() => deleteItem(item.id)}
+                                        >
+                                            Delete
+                                        </Button>
+                                    </div>
+                                </div>)}
+                        </Card.Body>
+                    </Card>))}
+            </div>
 
-                                <div className="d-flex gap-2">
-                                    <Button
-                                        size="sm"
-                                        variant="primary"
-                                        onClick={() => setEditingItem(item)}
-                                    >
-                                        Edit
-                                    </Button>
-                                    <Button
-                                        size="sm"
-                                        variant="danger"
-                                        onClick={() => deleteItem(item.id)}
-                                    >
-                                        Delete
-                                    </Button>
-                                </div>
-                            </div>)}
-                    </Card.Body>
-                </Card>
-            </div>))}
-        </div>
-
-        {/* Edit Item Modal */}
-        {!readonly && editingItem && (<ItemModal
-            show={true}
-            onHide={() => setEditingItem(null)}
-            item={editingItem}
-            onSave={saveEdit}
-        />)}
-    </>);
+            {/* Edit Item Modal */}
+            {editingItem && (<ItemModal
+                    show={true}
+                    onHide={() => setEditingItem(null)}
+                    item={editingItem}
+                    onSave={saveEdit}
+                />)}
+        </>);
 };
 
 export default MenuList;
