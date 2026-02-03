@@ -11,6 +11,28 @@
     box-shadow: 0 0 6px rgba(0,0,0,0.1);
     display: flex;
     flex-direction: column;
+    position: relative; /* needed for pseudo-element */
+    overflow: hidden;   /* keep the pseudo-element inside rounded corners */
+}
+
+/* Status bar */
+.menu-item-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 6px;
+    height: 100%;
+}
+
+/* Available items */
+.menu-item-card.available::before {
+    background-color: green;
+}
+
+/* Unavailable items */
+.menu-item-card.unavailable::before {
+    background-color: red;
 }
 
 /* Limit to 3 cards per row */

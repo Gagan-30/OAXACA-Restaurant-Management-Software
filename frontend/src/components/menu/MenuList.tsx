@@ -29,7 +29,7 @@ const MenuList: React.FC<Props> = ({items, setItems}) => {
     return (<>
         <div className="menu-list">
             {items.map((item) => (<div key={item.id} className="menu-item-card">
-                <Card>
+                <Card className={`menu-item-card ${item.available ? 'available' : 'unavailable'}`}>
                     <Card.Body>
                         <div className="d-flex justify-content-between mb-2">
                             <div>
