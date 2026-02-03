@@ -1,35 +1,85 @@
-/* Create sidebar background */
+/* Sidebar container */
 .side-nav {
     width: 220px;
     background-color: #343a40;
     color: white;
-    padding: 1rem;
     display: flex;
     flex-direction: column;
+    padding: 1rem;
+    min-height: 100vh;
 }
 
-.side-nav h2 {
-    margin-bottom: 1.5rem;
+/* Header */
+.side-nav-header h2 {
+    margin: 0 0 0.5rem 0;
     font-size: 1.2rem;
 }
 
-/* Hide bullet points */
-.side-nav ul {
+.side-nav-header hr {
+    border: 0;
+    height: 2px;
+    background-color: #6c757d;
+    margin: 0.5rem 0 1rem 0;
+}
+
+/* Main menu */
+.side-nav-menu {
     list-style: none;
     padding: 0;
+    margin: 0;
+    flex-grow: 1; /* pushes footer to bottom */
 }
 
-/* Add spacing gap between each item */
-.side-nav li {
-    padding: 0.8rem 0;
+.side-nav-menu li {
+    padding: 0.8rem 0 0.8rem 1rem;
     cursor: pointer;
     border-radius: 4px;
+    position: relative; /* applies white line to each item */
+    transition: background-color 0.2s ease;
 }
 
-.side-nav li.active{
-    background-color: #1a46cb;
+.side-nav-menu li.active {
+    background-color: #1a46cb; /* subtle background for active item */
 }
 
-.side-nav li:hover {
+/* White line on the left of active item */
+.side-nav-menu li.active::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 4px; /* thickness of the line */
+    background-color: #ffffff; /* white line */
+    border-radius: 2px 0 0 2px;
+}
+
+.side-nav-menu li:hover {
+    background-color: #495057;
+}
+
+/* Divider above footer */
+.side-nav-footer-divider {
+    border: 0;
+    height: 2px;
+    background-color: #6c757d;
+    margin: 1rem 0 0 0;
+}
+
+/* Footer menu */
+.side-nav-footer {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.side-nav-footer li {
+    padding: 0.8rem 0 0.8rem 1rem; /* align with main menu */
+    cursor: pointer;
+    border-radius: 4px;
+    transition: background-color 0.2s ease;
+}
+
+.side-nav-footer li:hover {
     background-color: #495057;
 }
