@@ -2,11 +2,19 @@ package uk.ac.rhul.cs2810.team28;
 
 import java.util.ArrayList;
 import java.util.List;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
 
 /**
  * A menu Item that represents items that can be ordered from the menu.
  */
+@Entity
 public class MenuItem {
+
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
   private Long id;
   private String name;
   private String description;
@@ -16,6 +24,7 @@ public class MenuItem {
   private Integer displayOrder;
 
   private Integer quantity;
+
 
   private String ingredients;
   private String allergies;
