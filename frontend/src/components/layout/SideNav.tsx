@@ -1,38 +1,35 @@
-import {Link} from "react-router-dom";
-import "./SideNav.css";
+import {useNavigate} from 'react-router-dom';
+import './SideNav.css';
 
 const SideNav = () => {
+    const nav = useNavigate();
+
+    const items = [
+        {label: 'Menu Management', path: '/'},
+        {label: 'Orders', path: '/orders'},
+        {label: 'Tables',path: '/tables'},
+        {label: 'Customers', path: '/customer'},];
+
     return (<nav className="side-nav">
-        {/* Heading */}
         <div className="side-nav-header">
             <h2>Waiter Panel</h2>
             <hr/>
         </div>
 
-        {/* Page list */}
         <ul className="side-nav-menu">
-            <li className="active">
-                <Link to={"/"}>Menu Management</Link>
-            </li>
-            <li>
-                <Link to={"/orders"}>Orders</Link>
-            </li>
-            <li>
-                <Link to={"/tables"}>Tables</Link>
-            </li>
-            <li>
-                <Link to={"/customer"}>Customers</Link>
-            </li>
+            {items.map((it) => (<li
+                key={it.path}
+                className={location.pathname === it.path ? 'active' : ''}
+                onClick={() => nav(it.path)}
+            >
+                {it.label}
+            </li>))}
         </ul>
 
-        {/* Divider above footer */}
         <hr className="side-nav-footer-divider"/>
 
-        {/* Footer */}
         <div className="side-nav-footer">
-            <li>
-                <Link to={"/profile"}>Profile</Link>
-            </li>
+            <li onClick={() => nav('/profile')}>Profile</li>
         </div>
     </nav>);
 };
