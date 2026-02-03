@@ -1,7 +1,7 @@
-import WaiterMenuPage from './pages/WaiterMenuPage'
+import CustomerMenuPage from "./pages/CustomerMenuPage.tsx";
 
 function App() {
-    return <WaiterMenuPage />
+    return <CustomerMenuPage />
 }
 
 export default App

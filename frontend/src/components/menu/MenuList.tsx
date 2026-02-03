@@ -5,10 +5,10 @@ import ItemModal from './ItemModal';
 import './MenuList.css';
 
 type Props = {
-    items: MenuItem[]; setItems: React.Dispatch<React.SetStateAction<MenuItem[]>>;
+    items: MenuItem[]; setItems: React.Dispatch<React.SetStateAction<MenuItem[]>>; readonly?: boolean;
 };
 
-const MenuList: React.FC<Props> = ({items, setItems}) => {
+const MenuList: React.FC<Props> = ({items, setItems, readonly = false}) => {
     const [editingItem, setEditingItem] = useState<MenuItem | null>(null);
 
     const toggleAvailability = (id: string) => {
@@ -40,13 +40,13 @@ const MenuList: React.FC<Props> = ({items, setItems}) => {
                                 {/* Shows the Allergens */}
                                 {item.allergens && item.allergens.length > 0 && (
                                     <div className="mt-2 d-flex flex-wrap gap-1">
-                                        {item.allergens.map((a) => (
-                                            <Badge key={a} bg="danger" className="fw-normal">
-                                                {a}
-                                            </Badge>
-                                        ))}
-                                    </div>
-                                )}
+                                        {item.allergens.map((a) => (<Badge
+                                            key={a}
+                                            bg="danger"
+                                            className="fw-normal">
+                                            {a}
+                                        </Badge>))}
+                                    </div>)}
 
                             </div>
                             <div className="text-end">
@@ -57,38 +57,38 @@ const MenuList: React.FC<Props> = ({items, setItems}) => {
                             </div>
                         </div>
 
-                        <div className="d-flex justify-content-between mt-3">
-                            <Form.Check
-                                type="switch"
-                                label="Available"
-                                checked={item.available}
-                                onChange={() => toggleAvailability(item.id)}
-                            />
+                        {!readonly && (<div className="d-flex justify-content-between mt-3">
+                                <Form.Check
+                                    type="switch"
+                                    label="Available"
+                                    checked={item.available}
+                                    onChange={() => toggleAvailability(item.id)}
+                                />
 
-                            <div className="d-flex gap-2">
-                                <Button
-                                    size="sm"
-                                    variant="primary"
-                                    onClick={() => setEditingItem(item)}
-                                >
-                                    Edit
-                                </Button>
-                                <Button
-                                    size="sm"
-                                    variant="danger"
-                                    onClick={() => deleteItem(item.id)}
-                                >
-                                    Delete
-                                </Button>
-                            </div>
-                        </div>
+                                <div className="d-flex gap-2">
+                                    <Button
+                                        size="sm"
+                                        variant="primary"
+                                        onClick={() => setEditingItem(item)}
+                                    >
+                                        Edit
+                                    </Button>
+                                    <Button
+                                        size="sm"
+                                        variant="danger"
+                                        onClick={() => deleteItem(item.id)}
+                                    >
+                                        Delete
+                                    </Button>
+                                </div>
+                            </div>)}
                     </Card.Body>
                 </Card>
             </div>))}
         </div>
 
         {/* Edit Item Modal */}
-        {editingItem && (<ItemModal
+        {!readonly && editingItem && (<ItemModal
             show={true}
             onHide={() => setEditingItem(null)}
             item={editingItem}
