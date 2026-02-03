@@ -3,6 +3,9 @@ package uk.ac.rhul.cs2810.team28;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * A menu Item that represents items that can be ordered from the menu.
+ */
 public class MenuItem {
   private Long id;
   private String name;
@@ -17,9 +20,21 @@ public class MenuItem {
   private String ingredients;
   private String allergies;
 
+  /**
+   * Default constuctor, creates an empty object.
+   */
   public MenuItem() {
 
   }
+
+  /**
+   * Menu item constructor.
+   *
+   * @param name the name of the item
+   * @param description a description of the item
+   * @param price the price of an item
+   * @param category the type (starter,main or dessert)
+   */
 
   public MenuItem(String name, String description, double price, String category) {
     this.name = name;
@@ -28,6 +43,7 @@ public class MenuItem {
     this.category = category;
   }
 
+  // getters and setters for the fields
   public Long getId() {
     return id;
   }
@@ -108,6 +124,11 @@ public class MenuItem {
     this.allergies = allergies;
   }
 
+  /**
+   * Checks if the item is in stock.
+   *
+   * @return true if item is available (quantity>0)
+   */
   public boolean isInStock() {
     if (!available) {
       return false;
@@ -120,6 +141,12 @@ public class MenuItem {
     return true;
   }
 
+  /**
+   * Ingredients separated by commas are added onto a list.
+   *
+   * @return the list of ingredients, empty if no ingredients
+   * 
+   */
   public List<String> getIngredientsList() {
     List<String> list = new ArrayList<>();
     if (ingredients != null && !ingredients.isEmpty()) {
@@ -131,6 +158,11 @@ public class MenuItem {
     return list;
   }
 
+  /**
+   * Allergies separated by commas are added onto a list.
+   *
+   * @return the list of allergies, empty if no allergies
+   */
   public List<String> getAllergiesList() {
     List<String> list = new ArrayList<>();
     if (allergies != null && !allergies.isEmpty()) {
@@ -142,6 +174,11 @@ public class MenuItem {
     return list;
   }
 
+  /**
+   * Sets ingredients from a list into comma separated.
+   *
+   * @param ingredientsList the list of ingredients to set
+   */
   public void setIngredientsFromList(List<String> ingredientsList) {
     if (ingredientsList == null || ingredientsList.isEmpty()) {
       this.ingredients = "";
@@ -150,7 +187,12 @@ public class MenuItem {
     }
   }
 
-  public void setAllergyFromList(List<String> allergiesList) {
+  /**
+   * Sets allergies from a list into comma separated.
+   *
+   * @param allergiesList the list of allergies to set
+   */
+  public void setAllergiesFromList(List<String> allergiesList) {
     if (allergiesList == null || allergiesList.isEmpty()) {
       this.allergies = "";
     } else {
