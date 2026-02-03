@@ -1,5 +1,8 @@
 package uk.ac.rhul.cs2810.team28;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class MenuItem {
   private Long id;
   private String name;
@@ -10,6 +13,9 @@ public class MenuItem {
   private Integer displayOrder;
 
   private Integer quantity;
+
+  private String ingredients;
+  private String allergies;
 
   public MenuItem() {
 
@@ -86,6 +92,22 @@ public class MenuItem {
     this.quantity = quantity;
   }
 
+  public String getIngredients() {
+    return ingredients;
+  }
+
+  public void setIngredients(String ingredients) {
+    this.ingredients = ingredients;
+  }
+
+  public String getAllergies() {
+    return allergies;
+  }
+
+  public void setAllergies(String allergies) {
+    this.allergies = allergies;
+  }
+
   public boolean isInStock() {
     if (!available) {
       return false;
@@ -96,6 +118,44 @@ public class MenuItem {
     }
 
     return true;
+  }
+
+  public List<String> getIngredientsList() {
+    List<String> list = new ArrayList<>();
+    if (ingredients != null && !ingredients.isEmpty()) {
+      String[] items = ingredients.split(",");
+      for (String item : items) {
+        list.add(item.trim());
+      }
+    }
+    return list;
+  }
+
+  public List<String> getAllergiesList() {
+    List<String> list = new ArrayList<>();
+    if (allergies != null && !allergies.isEmpty()) {
+      String[] items = allergies.split(",");
+      for (String item : items) {
+        list.add(item.trim());
+      }
+    }
+    return list;
+  }
+
+  public void setIngredientsFromList(List<String> ingredientsList) {
+    if (ingredientsList == null || ingredientsList.isEmpty()) {
+      this.ingredients = "";
+    } else {
+      this.ingredients = String.join(", ", ingredientsList);
+    }
+  }
+
+  public void setAllergyFromList(List<String> allergiesList) {
+    if (allergiesList == null || allergiesList.isEmpty()) {
+      this.allergies = "";
+    } else {
+      this.allergies = String.join(", ", allergiesList);
+    }
 
   }
 }
