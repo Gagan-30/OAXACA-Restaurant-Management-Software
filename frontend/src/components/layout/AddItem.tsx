@@ -1,6 +1,7 @@
 import React, {useState} from 'react';
 import ItemModal from '../menu/ItemModal';
 import type {MenuItem} from '../../types/MenuItem';
+import './AddItem.css';
 
 interface Props {
     onAdd: (item: Omit<MenuItem, 'id'>) => void;

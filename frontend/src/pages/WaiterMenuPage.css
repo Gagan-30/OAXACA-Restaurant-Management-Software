@@ -8,6 +8,7 @@
 
 /* Create border for main page */
 .menu-main-content {
+    position: relative;
     flex: 1;
     padding: 2rem;
     background-color: #fff; /* white panel for menu content */
