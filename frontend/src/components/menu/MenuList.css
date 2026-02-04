@@ -1,0 +1,122 @@
+/* Grid container */
+.menu-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1rem;
+    max-width: 100%;
+}
+
+/* Card container */
+.menu-item-card {
+    background-color: #fff;
+    border-radius: 8px;
+    box-shadow: 0 0 6px rgba(0, 0, 0, 0.1);
+    display: flex;
+    flex-direction: column;
+    position: relative; /* needed for pseudo-element */
+    overflow: hidden; /* keep the pseudo-element inside rounded corners */
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.menu-item-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+/* Left status bar */
+.menu-item-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 6px;
+    height: 100%;
+}
+
+.menu-item-card.available::before {
+    background-color: #28a745; /* green */
+}
+
+.menu-item-card.unavailable::before {
+    background-color: #dc3545; /* red */
+}
+
+/* Card body padding */
+.menu-card-body {
+    padding: 1rem;
+}
+
+/* Top row: Name + badge and price */
+.menu-card-body .d-flex.align-items-center.gap-3 h5 {
+    font-size: 1.1rem;
+    margin: 0;
+}
+
+.status-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.25em 0.5em;
+    text-transform: uppercase;
+}
+
+/* Category badge */
+.menu-card-body > .badge.bg-info {
+    margin-top: 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+/* Description text */
+.menu-card-body p {
+    margin-top: 0.5rem;
+    font-size: 0.9rem;
+    color: #6c757d;
+}
+
+/* Allergens */
+.menu-card-body > div.mt-2.d-flex.flex-wrap.gap-1 {
+    margin-top: 0.5rem;
+}
+
+.menu-card-body > div.mt-2.d-flex.flex-wrap.gap-1 .badge {
+    font-size: 0.7rem;
+    padding: 0.25em 0.4em;
+}
+
+/* Divider between description/allergens and actions */
+.menu-card-divider {
+    margin: 0.8rem 0;
+    border: 0;
+    border-top: 1px solid;
+}
+
+/* Actions row */
+.menu-card-body .d-flex.justify-content-between.align-items-center.mt-2 {
+    margin-top: 0.5rem;
+}
+
+/* Adjust switch label font */
+.menu-card-body .form-check-label {
+    font-size: 0.85rem;
+}
+
+/* Limit to 3 cards per row */
+@media (min-width: 768px) {
+    .menu-list {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+/* 2 cards per row for tablets */
+@media (max-width: 767px) {
+    .menu-list {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+/* 1 card per row for mobile */
+@media (max-width: 480px) {
+    .menu-list {
+        grid-template-columns: 1fr;
+    }
+}

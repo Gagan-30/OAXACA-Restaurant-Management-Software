@@ -1,0 +1,12 @@
+.customer-menu-page {
+    min-height: 100vh;
+    background-color: #f8f9fa;
+    display: flex;
+    justify-content: center;
+}
+
+.customer-menu-content {
+    width: 100%;
+    max-width: 1200px;
+    padding: 2rem;
+}

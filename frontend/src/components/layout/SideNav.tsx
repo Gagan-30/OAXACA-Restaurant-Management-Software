@@ -1,0 +1,37 @@
+import {useNavigate} from 'react-router-dom';
+import './SideNav.css';
+
+const SideNav = () => {
+    const nav = useNavigate();
+
+    const items = [
+        {label: 'Menu Management', path: '/'},
+        {label: 'Orders', path: '/orders'},
+        {label: 'Tables',path: '/tables'},
+        {label: 'Customers', path: '/customer'},];
+
+    return (<nav className="side-nav">
+        <div className="side-nav-header">
+            <h2>Waiter Panel</h2>
+            <hr/>
+        </div>
+
+        <ul className="side-nav-menu">
+            {items.map((it) => (<li
+                key={it.path}
+                className={location.pathname === it.path ? 'active' : ''}
+                onClick={() => nav(it.path)}
+            >
+                {it.label}
+            </li>))}
+        </ul>
+
+        <hr className="side-nav-footer-divider"/>
+
+        <div className="side-nav-footer">
+            <li onClick={() => nav('/profile')}>Profile</li>
+        </div>
+    </nav>);
+};
+
+export default SideNav;
