@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 import uk.ac.rhul.cs2810.team28.MenuItem;
+import uk.ac.rhul.cs2810.team28.repository.MenuItemRepository;
 import uk.ac.rhul.cs2810.team28.service.MenuList;
 
 /**
@@ -22,6 +23,7 @@ import uk.ac.rhul.cs2810.team28.service.MenuList;
  */
 
 public class MenuItemController {
+  private MenuItemRepository menuItemRepository;
   private MenuList menuList;
   private List<MenuItem> menuItems;
 
@@ -29,8 +31,10 @@ public class MenuItemController {
      * Constructor for class that controls the creation of grades.
      *
      * @param menuItemRepository A MenuItem object to have operations undergone on.
+     * @param menuList a menu containing menu items.
      */
-    public MenuItemController(MenuList menuList) {
+    public MenuItemController(MenuItemRepository menuItemRepository, MenuList menuList) {
+      this.menuItemRepository = menuItemRepository;
     this.menuList = menuList;
     this.menuItems = this.menuList.getMenuItems();
     }
