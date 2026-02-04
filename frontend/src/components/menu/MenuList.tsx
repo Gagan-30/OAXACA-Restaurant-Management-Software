@@ -3,6 +3,7 @@ import {Card, Badge, Button, Form} from 'react-bootstrap';
 import type {MenuItem} from '../../types/MenuItem';
 import ItemModal from './ItemModal';
 import './MenuList.css';
+import {deleteMenuItem} from "../../services/menuService.ts";
 
 type Props = {
     items: MenuItem[]; setItems: React.Dispatch<React.SetStateAction<MenuItem[]>>; readonly?: boolean; // optional prop to disable editing
@@ -15,8 +16,13 @@ const MenuList: React.FC<Props> = ({items, setItems, readonly = false}) => {
         setItems(prev => prev.map(i => (i.id === id ? {...i, available: !i.available} : i)));
     };
 
-    const deleteItem = (id: string) => {
-        setItems(prev => prev.filter(i => i.id !== id));
+    const deleteItem = async (id: string) => {
+        try {
+            await deleteMenuItem(id);
+            setItems(prev => prev.filter(i => i.id !== id));
+        } catch (error) {
+            console.error('Failed to delete menu item:', error);
+        }
     };
 
     const saveEdit = (data: Omit<MenuItem, 'id'>) => {
