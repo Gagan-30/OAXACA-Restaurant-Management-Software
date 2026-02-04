@@ -16,4 +16,6 @@ CREATE TABLE menu_item (
   quantity INT,                    
   category VARCHAR(20) NOT NULL,    
   display_order INT,
+  ingredients TEXT,
+  allergies TEXT
  );
