@@ -5,6 +5,9 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 
+/**
+ * Represents a waiter working in the  system. 
+ */
 @Entity
 public class Waiter {
 	
@@ -15,9 +18,16 @@ public class Waiter {
 	private String name;
 	private String role;
 	
+	// Default constructor required by JPA
 	public Waiter() {
 	}
 	
+	/**
+	 * Creates a waiter with name and role.
+	 *
+	 * @param name the waiter's name
+	 * @param role the waiter's role
+	 */
 	public Waiter(String name, String role) {
 		this.setName(name);
 		this.setRole(role);
@@ -42,5 +52,4 @@ public class Waiter {
 	public Long getId() {
 		return id;
 	}
-
 }
