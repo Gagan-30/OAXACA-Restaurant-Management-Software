@@ -35,6 +35,31 @@ public class MenuItemController {
     this.menuItems = this.menuList.getMenuItems();
     }
 
+    @PostMapping("/menu-items")
+    public ResponseEntity<MenuItem> addMenuItem(@RequestBody MenuItem menuItem) {
+      MenuItem savedItem = menuItemRepository.save(menuItem);
+      return ResponseEntity.ok(savedItem);
+    }
+
+    @PutMapping("/menu-items/{id}")
+    public ResponseEntity<MenuItem> updateMenuItem(
+            @PathVariable Long id,
+            @RequestBody MenuItem updatedItem) {
+
+        return menuItemRepository.findById(id)
+            .map(existingItem -> {
+                existingItem.setName(updatedItem.getName());
+                existingItem.setPrice(updatedItem.getPrice());
+                existingItem.setAvailable(updatedItem.isAvailable());
+                existingItem.setDescription(updatedItem.getDescription());
+
+                MenuItem savedItem = menuItemRepository.save(existingItem);
+                return ResponseEntity.ok(savedItem);
+            })
+            .orElse(ResponseEntity.notFound().build());
+    }
+
+
     @DeleteMapping("/menuitems/{id}")
     public String removeItem(@PathVariable int id) {
       menuItems.removeIf(menuItem -> menuItem.getId() == id);
