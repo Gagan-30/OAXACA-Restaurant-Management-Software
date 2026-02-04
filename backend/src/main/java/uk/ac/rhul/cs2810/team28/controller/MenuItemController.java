@@ -1,0 +1,43 @@
+package uk.ac.rhul.cs2810.team28.controller;
+
+import java.util.List;
+import java.util.Map;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RestController;
+import uk.ac.rhul.cs2810.team28.MenuItem;
+import uk.ac.rhul.cs2810.team28.service.MenuList;
+
+/**
+ * Rest controller for a Menu Item.
+ */
+@RestController
+/*
+ * Class for controlling Menu Items on database. Contains methods to add items to the menu, remove
+ * items, update items and reorder menu list.
+ */
+
+public class MenuItemController {
+  private MenuList menuList;
+  private List<MenuItem> menuItems;
+
+    /**
+     * Constructor for class that controls the creation of grades.
+     *
+     * @param menuItemRepository A MenuItem object to have operations undergone on.
+     */
+    public MenuItemController(MenuList menuList) {
+    this.menuList = menuList;
+    this.menuItems = this.menuList.getMenuItems();
+    }
+
+    @DeleteMapping("/menuitems/{id}")
+    public String removeItem(@PathVariable int id) {
+      menuItems.removeIf(menuItem -> menuItem.getId() == id);
+      return "Menu Item removed from Menu";
+    }
+}
