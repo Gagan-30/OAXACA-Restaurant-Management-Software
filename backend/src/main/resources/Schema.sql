@@ -13,4 +13,7 @@ CREATE TABLE menu_item (
   description VARCHAR(500),
   price DOUBLE PRECISION NOT NULL,
   available BOOLEAN NOT NULL DEFAULT TRUE,
+  quantity INT,                    
+  category VARCHAR(20) NOT NULL,    
+  display_order INT,
  );
