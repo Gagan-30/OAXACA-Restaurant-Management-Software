@@ -36,7 +36,7 @@ public class MenuItemController {
     }
 
     @DeleteMapping("/menuitems/{id}")
-    public String removeItem(@PathVariable int id) {
+    public String removeItem(@PathVariable long id) {
       menuItems.removeIf(menuItem -> menuItem.getId() == id);
       return "Menu Item removed from Menu";
     }
