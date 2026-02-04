@@ -12,7 +12,7 @@ const SideNav = () => {
 
     return (<nav className="side-nav">
         <div className="side-nav-header">
-            <h2>Waiter Panel</h2>
+            <h2>Management Menu</h2>
             <hr/>
         </div>
 
