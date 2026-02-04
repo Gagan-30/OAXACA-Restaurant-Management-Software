@@ -32,12 +32,12 @@ public class MenuItemController {
      */
     public MenuItemController(MenuList menuList) {
     this.menuList = menuList;
-    this.menuItems = menuList.getMenuItems();
+    this.menuItems = this.menuList.getMenuItems();
     }
 
     @DeleteMapping("/menuitems/{id}")
     public String removeItem(@PathVariable int id) {
       menuItems.removeIf(menuItem -> menuItem.getId() == id);
-      return "Data Deleted Successfully";
+      return "Menu Item removed from Menu";
     }
 }
