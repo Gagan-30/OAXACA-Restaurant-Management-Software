@@ -1,5 +1,6 @@
 package uk.ac.rhul.cs2810.team28.controller;
 
+import java.util.List;
 import java.util.Map;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -8,8 +9,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
-import uk.ac.rhul.cs2810.team28.model.MenuItem;
-import uk.ac.rhul.cs2810.team28.repository.MenuItemRepository;
+import uk.ac.rhul.cs2810.team28.MenuItem;
+import uk.ac.rhul.cs2810.team28.service.MenuList;
 
 /**
  * Rest controller for a Menu Item.
@@ -21,21 +22,22 @@ import uk.ac.rhul.cs2810.team28.repository.MenuItemRepository;
  */
 
 public class MenuItemController {
-
-    private MenuItemRepository menuItemRepository;
+  private MenuList menuList;
+  private List<MenuItem> menuItems;
 
     /**
      * Constructor for class that controls the creation of grades.
      *
      * @param menuItemRepository A MenuItem object to have operations undergone on.
      */
-    public MenuItemController(MenuItemRepository menuItemRepository) {
-      this.menuItemRepository = menuItemRepository;
+  public MenuItemController(MenuList MenuList) {
+    this.menuList = menuList;
+    this.menuItems = menuList.getMenuItems();
     }
 
     @DeleteMapping("/menuitems/{id}")
     public String removeItem(@PathVariable int id) {
-      menuList.removeIf(details -> details.getId() == id);
+      menuItems.removeIf(menuItem -> menuItem.getId() == id);
       return "Data Deleted Successfully";
     }
 }
