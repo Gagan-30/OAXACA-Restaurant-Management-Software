@@ -30,7 +30,7 @@ public class MenuItemController {
      *
      * @param menuItemRepository A MenuItem object to have operations undergone on.
      */
-  public MenuItemController(MenuList MenuList) {
+    public MenuItemController(MenuList menuList) {
     this.menuList = menuList;
     this.menuItems = menuList.getMenuItems();
     }
