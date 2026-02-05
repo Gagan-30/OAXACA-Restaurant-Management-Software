@@ -2,6 +2,7 @@ package uk.ac.rhul.cs2810.team28.controller;
 
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -47,8 +48,7 @@ public class MenuItemController {
 
     @PutMapping("/menu-items/{id}")
     public ResponseEntity<MenuItem> updateMenuItem(
-            @PathVariable Long id,
-            @RequestBody MenuItem updatedItem) {
+        @PathVariable Long id, @RequestBody MenuItem updatedItem) {
 
         return menuItemRepository.findById(id)
             .map(existingItem -> {
@@ -61,6 +61,22 @@ public class MenuItemController {
                 return ResponseEntity.ok(savedItem);
             })
             .orElse(ResponseEntity.notFound().build());
+    }
+
+    @PutMapping("/menu-items/reorder")
+    public ResponseEntity<List<MenuItem>> reorderMenuItems(@RequestBody List<Long> orderedIds) {
+      if (orderedIds.isEmpty()) {
+        return ResponseEntity.badRequest().build();
+      }
+      var itemById = menuItems.stream().collect(Collectors.toMap(MenuItem::getId, item -> item));
+
+      List<MenuItem> reordered = orderedIds.stream().map(id -> itemById.get(id))
+          .filter(item -> item != null).collect(Collectors.toList());
+
+      menuItems.clear();
+      menuItems.addAll(reordered);
+
+      return ResponseEntity.ok(menuItems);
     }
 
 
