@@ -49,7 +49,18 @@ export async function addMenuItem(item: Omit<MenuItem, 'id'>): Promise<MenuItem>
 
     return savedItem;
 }
-
+export const updateMenuItem = async (id: string, item: MenuItem): Promise<MenuItem> => {
+    const response = await fetch(`${BASE_URL}/${id}`, {
+        method: 'PUT', headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(item)
+    });
+    if (!response.ok) {
+        throw new Error('[ERROR][UPDATE] Failed to update menu item');
+    }
+    return response.json();
+};
 export async function getMenuItems(): Promise<MenuItem[]> {
     const url = 'http://localhost:2800/menuItems';
     const response = await fetch(url);
