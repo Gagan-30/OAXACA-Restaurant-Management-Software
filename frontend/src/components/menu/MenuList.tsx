@@ -3,7 +3,7 @@ import {Card, Badge, Button, Form} from 'react-bootstrap';
 import type {MenuItem} from '../../types/MenuItem';
 import ItemModal from './ItemModal';
 import './MenuList.css';
-import {deleteMenuItem} from "../../services/menuService.ts";
+import {deleteMenuItem, updateMenuItem} from "../../services/menuService.ts";
 
 type Props = {
     items: MenuItem[]; setItems: React.Dispatch<React.SetStateAction<MenuItem[]>>; readonly?: boolean; // optional prop to disable editing
@@ -12,8 +12,21 @@ type Props = {
 const MenuList: React.FC<Props> = ({items, setItems, readonly = false}) => {
     const [editingItem, setEditingItem] = useState<MenuItem | null>(null);
 
-    const toggleAvailability = (id: string) => {
-        setItems(prev => prev.map(i => (i.id === id ? {...i, available: !i.available} : i)));
+    const toggleAvailability = async (id: string) => {
+        const itemToUpdate = items.find(i => i.id === id);
+        if (!itemToUpdate) return;
+
+        // Create the updated object
+        const updatedItem = { ...itemToUpdate, available: !itemToUpdate.available };
+
+        try {
+            // Sync with backend
+            await updateMenuItem(id, updatedItem);
+            // If successful, update local state
+            setItems(prev => prev.map(i => (i.id === id ? updatedItem : i)));
+        } catch (error) {
+            console.error('Failed to toggle availability:', error);
+        }
     };
 
     const deleteItem = async (id: string) => {
@@ -25,10 +38,21 @@ const MenuList: React.FC<Props> = ({items, setItems, readonly = false}) => {
         }
     };
 
-    const saveEdit = (data: Omit<MenuItem, 'id'>) => {
+    const saveEdit = async (data: Omit<MenuItem, 'id'>) => {
         if (!editingItem) return;
-        setItems(prev => prev.map(i => (i.id === editingItem.id ? {...i, ...data} : i)));
-        setEditingItem(null);
+
+        // Merge the ID back in for the backend request
+        const updatedItem: MenuItem = { ...data, id: editingItem.id };
+
+        try {
+            // Sync with backend
+            await updateMenuItem(editingItem.id, updatedItem);
+            // Update local state
+            setItems(prev => prev.map(i => (i.id === editingItem.id ? updatedItem : i)));
+            setEditingItem(null);
+        } catch (error) {
+            console.error('Failed to save edits:', error);
+        }
     };
 
     return (<>
