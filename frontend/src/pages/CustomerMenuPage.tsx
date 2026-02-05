@@ -1,21 +1,22 @@
-import {useState} from 'react';
+import {useEffect, useState} from 'react';
 import Header from '../components/layout/Header';
 import MenuList from '../components/menu/MenuList';
+import {getMenuItems} from '../services/menuService.ts';
 import type {MenuItem} from '../types/MenuItem';
 import './CustomerMenuPage.css';
 import SideNav from "../components/layout/SideNav.tsx";
 
-const initialMenuItems: MenuItem[] = [
-    {id: '1', name: 'Food 1', price: 8.5, available: true, description: 'Food Description 1', category: 'Appetizers', allergens: ['Gluten']},
-    {id: '2', name: 'Food 2', price: 9, available: true, description: 'Food Description 2', category: 'Appetizers', allergens: []},
-    {id: '3', name: 'Food 3', price: 4.5, available: false, description: 'Food Description 3', category: 'Appetizers', allergens: []},
-];
-
 const CustomerMenuPage = () => {
-    const [items] = useState<MenuItem[]>(initialMenuItems);
+    const [items, setItems] = useState<MenuItem[]>([]);
+
+    useEffect(() => {
+        getMenuItems()
+            .then(data => setItems(data.filter(i => i.available)))
+            .catch(console.error);
+    }, []);
 
     return (<div className="customer-menu-page">
-        <SideNav />
+        <SideNav/>
 
         <main className="customer-menu-content">
             <Header

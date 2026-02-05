@@ -1,25 +1,34 @@
-import {useState} from 'react';
+import {useEffect, useState} from 'react';
 import SideNav from '../components/layout/SideNav';
 import Header from '../components/layout/Header';
 import AddItem from '../components/layout/AddItem';
 import MenuList from '../components/menu/MenuList';
+import {addMenuItem, getMenuItems} from '../services/menuService.ts';
 import type {MenuItem} from '../types/MenuItem';
 import './WaiterMenuPage.css';
 
-const initialMenuItems: MenuItem[] = [
-    {id: '1', name: 'Food 1', price: 8.5, available: true, description: 'Food Description 1', category: 'Appetizers', allergens: ['Gluten']},
-    {id: '2', name: 'Food 2', price: 9, available: true, description: 'Food Description 2', category: 'Appetizers', allergens: []},
-    {id: '3', name: 'Food 3', price: 4.5, available: false, description: 'Food Description 3', category: 'Appetizers', allergens: []},
-];
 
 const WaiterMenuPage = () => {
-    const [items, setItems] = useState<MenuItem[]>(initialMenuItems);
+    const [items, setItems] = useState<MenuItem[]>([]);
 
-    // Add new item: generate ID here
-    const addItemHandler = (data: Omit<MenuItem, 'id'>) => {
-        const id = Date.now().toString();
-        setItems((prev) => [...prev, {...data, id}]);
+    useEffect(() => {
+        getMenuItems()
+            .then(setItems)
+            .catch(console.error);
+    }, []);
+
+    const addItemHandler = async (data: Omit<MenuItem, 'id'>) => {
+        try {
+            // Call backend to save item
+            const savedItem = await addMenuItem(data);
+
+            // Update local state with saved item (which now has an ID from the backend)
+            setItems(prev => [...prev, savedItem]);
+        } catch (error) {
+            console.error('Failed to add menu item:', error);
+        }
     };
+
 
     return (<div className="waiter-menu-page">
         <SideNav/>
