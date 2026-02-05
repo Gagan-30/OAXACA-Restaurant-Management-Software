@@ -62,6 +62,8 @@ public class MenuItemController {
             existingItem.setPrice(updatedItem.getPrice());
             existingItem.setAvailable(updatedItem.isAvailable());
             existingItem.setDescription(updatedItem.getDescription());
+            existingItem.setAllergies(updatedItem.getAllergies());
+            existingItem.setAllergens(updatedItem.getAllergiesList());
 
             MenuItem savedItem = menuItemRepository.save(existingItem);
             return ResponseEntity.ok(savedItem);

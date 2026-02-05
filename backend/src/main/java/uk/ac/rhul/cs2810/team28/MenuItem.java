@@ -2,6 +2,7 @@ package uk.ac.rhul.cs2810.team28;
 
 import java.util.ArrayList;
 import java.util.List;
+
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -13,200 +14,204 @@ import jakarta.persistence.Id;
 @Entity
 public class MenuItem {
 
-  @Id
-  @GeneratedValue(strategy = GenerationType.IDENTITY)
-  private Long id;
-  private String name;
-  private String description;
-  private double price;
-  private boolean available = true;
-  private String category; // Starter,main or dessert
-  private Integer displayOrder;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+    private String name;
+    private String description;
+    private double price;
+    private boolean available = true;
+    private String category; // Starter,main or dessert
+    private Integer displayOrder;
 
-  private Integer quantity;
+    private Integer quantity;
 
 
-  private String ingredients;
-  private String allergies;
+    private String ingredients;
+    private String allergies;
 
-  /**
-   * Default constuctor, creates an empty object.
-   */
-  public MenuItem() {
+    /**
+     * Default constuctor, creates an empty object.
+     */
+    public MenuItem() {
 
-  }
-
-  /**
-   * Menu item constructor.
-   *
-   * @param name the name of the item
-   * @param description a description of the item
-   * @param price the price of an item
-   * @param category the type (starter,main or dessert)
-   */
-
-  public MenuItem(String name, String description, double price, String category) {
-    this.name = name;
-    this.description = description;
-    this.price = price;
-    this.category = category;
-  }
-
-  // getters and setters for the fields
-  public Long getId() {
-    return id;
-  }
-
-  public void setId(Long id) {
-    this.id = id;
-  }
-
-  public String getName() {
-    return name;
-  }
-
-  public void setName(String name) {
-    this.name = name;
-  }
-
-  public String getDescription() {
-    return description;
-  }
-
-  public void setDescription(String description) {
-    this.description = description;
-  }
-
-  public double getPrice() {
-    return price;
-  }
-
-  public void setPrice(double price) {
-    this.price = price;
-  }
-
-  public boolean isAvailable() {
-    return available;
-  }
-
-  public void setAvailable(boolean available) {
-    this.available = available;
-  }
-
-  public String getCategory() {
-    return category;
-  }
-
-  public void setCategory(String category) {
-    this.category = category;
-  }
-
-  public Integer getDisplayOrder() {
-    return displayOrder;
-  }
-
-  public void setDisplayOrder(Integer displayOrder) {
-    this.displayOrder = displayOrder;
-  }
-
-  public Integer getQuantity() {
-    return quantity;
-  }
-
-  public void setQuantity(Integer quantity) {
-    this.quantity = quantity;
-  }
-
-  public String getIngredients() {
-    return ingredients;
-  }
-
-  public void setIngredients(String ingredients) {
-    this.ingredients = ingredients;
-  }
-
-  public String getAllergies() {
-    return allergies;
-  }
-
-  public void setAllergies(String allergies) {
-    this.allergies = allergies;
-  }
-
-  /**
-   * Checks if the item is in stock.
-   *
-   * @return true if item is available (quantity>0)
-   */
-  public boolean isInStock() {
-    if (!available) {
-      return false;
     }
 
-    if (quantity != null) {
-      return quantity > 0;
+    /**
+     * Menu item constructor.
+     *
+     * @param name        the name of the item
+     * @param description a description of the item
+     * @param price       the price of an item
+     * @param category    the type (starter,main or dessert)
+     */
+
+    public MenuItem(String name, String description, double price, String category) {
+        this.name = name;
+        this.description = description;
+        this.price = price;
+        this.category = category;
     }
 
-    return true;
-  }
-
-  /**
-   * Ingredients separated by commas are added onto a list.
-   *
-   * @return the list of ingredients, empty if no ingredients
-   * 
-   */
-  public List<String> getIngredientsList() {
-    List<String> list = new ArrayList<>();
-    if (ingredients != null && !ingredients.isEmpty()) {
-      String[] items = ingredients.split(",");
-      for (String item : items) {
-        list.add(item.trim());
-      }
-    }
-    return list;
-  }
-
-  /**
-   * Allergies separated by commas are added onto a list.
-   *
-   * @return the list of allergies, empty if no allergies
-   */
-  public List<String> getAllergiesList() {
-    List<String> list = new ArrayList<>();
-    if (allergies != null && !allergies.isEmpty()) {
-      String[] items = allergies.split(",");
-      for (String item : items) {
-        list.add(item.trim());
-      }
-    }
-    return list;
-  }
-
-  /**
-   * Sets ingredients from a list into comma separated.
-   *
-   * @param ingredientsList the list of ingredients to set
-   */
-  public void setIngredientsFromList(List<String> ingredientsList) {
-    if (ingredientsList == null || ingredientsList.isEmpty()) {
-      this.ingredients = "";
-    } else {
-      this.ingredients = String.join(", ", ingredientsList);
-    }
-  }
-
-  /**
-   * Sets allergies from a list into comma separated.
-   *
-   * @param allergiesList the list of allergies to set
-   */
-  public void setAllergiesFromList(List<String> allergiesList) {
-    if (allergiesList == null || allergiesList.isEmpty()) {
-      this.allergies = "";
-    } else {
-      this.allergies = String.join(", ", allergiesList);
+    // getters and setters for the fields
+    public Long getId() {
+        return id;
     }
 
-  }
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public double getPrice() {
+        return price;
+    }
+
+    public void setPrice(double price) {
+        this.price = price;
+    }
+
+    public boolean isAvailable() {
+        return available;
+    }
+
+    public void setAvailable(boolean available) {
+        this.available = available;
+    }
+
+    public String getCategory() {
+        return category;
+    }
+
+    public void setCategory(String category) {
+        this.category = category;
+    }
+
+    public Integer getDisplayOrder() {
+        return displayOrder;
+    }
+
+    public void setDisplayOrder(Integer displayOrder) {
+        this.displayOrder = displayOrder;
+    }
+
+    public Integer getQuantity() {
+        return quantity;
+    }
+
+    public void setQuantity(Integer quantity) {
+        this.quantity = quantity;
+    }
+
+    public String getIngredients() {
+        return ingredients;
+    }
+
+    public void setIngredients(String ingredients) {
+        this.ingredients = ingredients;
+    }
+
+    public String getAllergies() {
+        return allergies;
+    }
+
+    public void setAllergies(String allergies) {
+        this.allergies = allergies;
+    }
+
+    public void setAllergens(List<String> allergens) {
+        setAllergiesFromList(allergens);
+    }
+
+    /**
+     * Checks if the item is in stock.
+     *
+     * @return true if item is available (quantity>0)
+     */
+    public boolean isInStock() {
+        if (!available) {
+            return false;
+        }
+
+        if (quantity != null) {
+            return quantity > 0;
+        }
+
+        return true;
+    }
+
+    /**
+     * Ingredients separated by commas are added onto a list.
+     *
+     * @return the list of ingredients, empty if no ingredients
+     *
+     */
+    public List<String> getIngredientsList() {
+        List<String> list = new ArrayList<>();
+        if (ingredients != null && !ingredients.isEmpty()) {
+            String[] items = ingredients.split(",");
+            for (String item : items) {
+                list.add(item.trim());
+            }
+        }
+        return list;
+    }
+
+    /**
+     * Allergies separated by commas are added onto a list.
+     *
+     * @return the list of allergies, empty if no allergies
+     */
+    public List<String> getAllergiesList() {
+        List<String> list = new ArrayList<>();
+        if (allergies != null && !allergies.isEmpty()) {
+            String[] items = allergies.split(",");
+            for (String item : items) {
+                list.add(item.trim());
+            }
+        }
+        return list;
+    }
+
+    /**
+     * Sets ingredients from a list into comma separated.
+     *
+     * @param ingredientsList the list of ingredients to set
+     */
+    public void setIngredientsFromList(List<String> ingredientsList) {
+        if (ingredientsList == null || ingredientsList.isEmpty()) {
+            this.ingredients = "";
+        } else {
+            this.ingredients = String.join(", ", ingredientsList);
+        }
+    }
+
+    /**
+     * Sets allergies from a list into comma separated.
+     *
+     * @param allergiesList the list of allergies to set
+     */
+    public void setAllergiesFromList(List<String> allergiesList) {
+        if (allergiesList == null || allergiesList.isEmpty()) {
+            this.allergies = "";
+        } else {
+            this.allergies = String.join(", ", allergiesList);
+        }
+
+    }
 }
