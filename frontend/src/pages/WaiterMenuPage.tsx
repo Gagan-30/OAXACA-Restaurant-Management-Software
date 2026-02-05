@@ -3,6 +3,7 @@ import SideNav from '../components/layout/SideNav';
 import Header from '../components/layout/Header';
 import AddItem from '../components/layout/AddItem';
 import MenuList from '../components/menu/MenuList';
+import { addMenuItem } from '../services/menuService.ts';
 import type {MenuItem} from '../types/MenuItem';
 import './WaiterMenuPage.css';
 
@@ -15,11 +16,18 @@ const initialMenuItems: MenuItem[] = [
 const WaiterMenuPage = () => {
     const [items, setItems] = useState<MenuItem[]>(initialMenuItems);
 
-    // Add new item: generate ID here
-    const addItemHandler = (data: Omit<MenuItem, 'id'>) => {
-        const id = Date.now().toString();
-        setItems((prev) => [...prev, {...data, id}]);
+    const addItemHandler = async (data: Omit<MenuItem, 'id'>) => {
+        try {
+            // Call backend to save item
+            const savedItem = await addMenuItem(data);
+
+            // Update local state with saved item (which now has an ID from the backend)
+            setItems(prev => [...prev, savedItem]);
+        } catch (error) {
+            console.error('Failed to add menu item:', error);
+        }
     };
+
 
     return (<div className="waiter-menu-page">
         <SideNav/>
