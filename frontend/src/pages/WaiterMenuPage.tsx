@@ -1,15 +1,21 @@
-import {useState} from 'react';
+import {useEffect, useState} from 'react';
 import SideNav from '../components/layout/SideNav';
 import Header from '../components/layout/Header';
 import AddItem from '../components/layout/AddItem';
 import MenuList from '../components/menu/MenuList';
-import { addMenuItem } from '../services/menuService.ts';
+import {addMenuItem, getMenuItems} from '../services/menuService.ts';
 import type {MenuItem} from '../types/MenuItem';
 import './WaiterMenuPage.css';
 
 
 const WaiterMenuPage = () => {
     const [items, setItems] = useState<MenuItem[]>([]);
+
+    useEffect(() => {
+        getMenuItems()
+            .then(setItems)
+            .catch(console.error);
+    }, []);
 
     const addItemHandler = async (data: Omit<MenuItem, 'id'>) => {
         try {
