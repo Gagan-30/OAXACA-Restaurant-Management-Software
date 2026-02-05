@@ -52,30 +52,26 @@ export async function addMenuItem(item: Omit<MenuItem, 'id'>): Promise<MenuItem>
 
 export async function getMenuItems(): Promise<MenuItem[]> {
     const url = 'http://localhost:2800/menuItems';
-
-    console.log('[DEBUG][GET] Fetching menu items');
-    console.log('[DEBUG][GET] URL:', url);
-
     const response = await fetch(url);
-
-    console.log('[DEBUG][GET] Response status:', response.status);
 
     if (!response.ok) {
         const errorText = await response.text();
-        console.error('[ERROR][GET] Failed to fetch menu items');
-        console.error('[ERROR][GET] Response body:', errorText);
+        console.error('[ERROR][GET] Failed to fetch menu items', errorText);
         throw new Error('Failed to fetch menu items');
     }
 
     const data = await response.json();
-    // Extract the actual array from the HAL format
-    const menuItems: MenuItem[] = data._embedded?.menuItems || [];
+    const rawItems = data._embedded?.menuItems || [];
+
+    // Map items and extract the ID from the self link
+    const menuItems: MenuItem[] = rawItems.map((item: any) => {
+        const href = item._links?.self?.href;
+        const id = href ? href.split('/').pop()! : '';
+        return { ...item, id };
+    });
 
     console.log('[DEBUG][GET] Menu items received:', menuItems);
-    console.log(
-        '[DEBUG][GET] Menu item IDs:',
-        menuItems.map(item => item.id)
-    );
+    console.log('[DEBUG][GET] Menu item IDs:', menuItems.map(item => item.id));
 
     return menuItems;
 }

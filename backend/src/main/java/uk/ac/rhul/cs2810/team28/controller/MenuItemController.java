@@ -68,6 +68,7 @@ public class MenuItemController {
         }).orElse(ResponseEntity.notFound().build());
     }
 
+    // To Add Later, Reorder will be done next sprint as not needed yet.
     @PutMapping("/menuitems/reorder")
     public ResponseEntity<List<MenuItem>> reorderMenuItems(@RequestBody List<Long> orderedIds) {
         if (orderedIds.isEmpty()) {
