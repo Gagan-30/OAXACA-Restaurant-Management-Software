@@ -3,26 +3,49 @@ import type {MenuItem} from "../types/MenuItem.ts";
 const BASE_URL = 'http://localhost:2800/menuitems';
 
 export async function deleteMenuItem(id: string): Promise<void> {
+    console.log('[DEBUG][DELETE] Attempting to delete menu item');
+    console.log('[DEBUG][DELETE] ID:', id);
+    console.log('[DEBUG][DELETE] URL:', `${BASE_URL}/${id}`);
+
     const response = await fetch(`${BASE_URL}/${id}`, {
         method: 'DELETE',
     });
 
+    console.log('[DEBUG][DELETE] Response status:', response.status);
+
     if (!response.ok) {
+        const errorText = await response.text();
+        console.error('[ERROR][DELETE] Failed to delete menu item');
+        console.error('[ERROR][DELETE] Response body:', errorText);
         throw new Error('Failed to delete menu item');
     }
+
+    console.log('[DEBUG][DELETE] Menu item deleted successfully');
 }
 
 export async function addMenuItem(item: Omit<MenuItem, 'id'>): Promise<MenuItem> {
+
+    console.log('[DEBUG][POST] Adding new menu item');
+    console.log('[DEBUG][POST] Payload:', item);
+    console.log('[DEBUG][POST] URL:', BASE_URL);
+
     const response = await fetch(BASE_URL, {
         method: 'POST', headers: {
             'Content-Type': 'application/json'
         }, body: JSON.stringify(item)
     });
 
+    console.log('[DEBUG][POST] Response status:', response.status);
+
     if (!response.ok) {
+        const errorText = await response.text();
+        console.error('[ERROR][POST] Failed to add menu item');
+        console.error('[ERROR][POST] Response body:', errorText);
         throw new Error(`Failed to add menu item: ${response.status}`);
     }
 
     const savedItem: MenuItem = await response.json();
+    console.log('[DEBUG][POST] Successfully added menu item:', savedItem);
+
     return savedItem;
 }
