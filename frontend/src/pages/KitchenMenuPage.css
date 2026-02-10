@@ -1,0 +1,18 @@
+/*  Create side panel separation and drop to page height*/
+.kitchen-menu-page {
+    display: flex;
+    min-height: 100vh;
+    font-family: Arial, sans-serif;
+    background-color: #f8f9fa;
+}
+
+/* Create border for main page */
+.kitchen-menu-content {
+    position: relative;
+    flex: 1;
+    padding: 2rem;
+    background-color: #fff; /* white panel for menu content */
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.05);
+    border-radius: 8px;
+    margin: 1rem;
+}
