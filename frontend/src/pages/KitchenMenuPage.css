@@ -16,3 +16,40 @@
     border-radius: 8px;
     margin: 1rem;
 }
+
+.order-card {
+    margin-bottom: 1rem;
+    cursor: pointer;
+}
+
+.order-card-header {
+    background-color: #f8f9fa;
+}
+
+.order-header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.order-id {
+    font-size: 0.85rem;
+    color: #6c757d;
+}
+
+.order-status {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.order-time {
+    font-size: 0.8rem;
+    color: #6c757d;
+}
+
+.order-header-meta {
+    font-size: 0.85rem;
+    color: #6c757d;
+    margin-top: 0.25rem;
+}
