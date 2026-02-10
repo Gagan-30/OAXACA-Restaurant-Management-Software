@@ -7,9 +7,10 @@ import {deleteMenuItem, updateMenuItem} from "../../services/menuService.ts";
 
 type Props = {
     items: MenuItem[]; setItems: React.Dispatch<React.SetStateAction<MenuItem[]>>; readonly?: boolean; // optional prop to disable editing
+    onAddToBasket: (item: MenuItem) => void;
 };
 
-const MenuList: React.FC<Props> = ({items, setItems, readonly = false}) => {
+const MenuList: React.FC<Props> = ({items, setItems, readonly = false, onAddToBasket}) => {
     const [editingItem, setEditingItem] = useState<MenuItem | null>(null);
 
     const toggleAvailability = async (id: string) => {
@@ -117,6 +118,11 @@ const MenuList: React.FC<Props> = ({items, setItems, readonly = false}) => {
                             </Button>
                         </div>
                     </div>)}
+                    {readonly && <div className="d-flex justify-content-end mt-2">
+                        <Button variant="success"  onClick={() => onAddToBasket(item)}>
+                            Add To Basket
+                        </Button>
+                    </div>}
                 </Card.Body>
             </Card>))}
         </div>

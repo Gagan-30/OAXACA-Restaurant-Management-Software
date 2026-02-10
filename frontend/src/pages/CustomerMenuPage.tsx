@@ -30,6 +30,7 @@ const CustomerMenuPage = () => {
                 setItems={() => {
                 }}
                 readonly
+                onAddToBasket={() => {}}
             />
         </main>
     </div>);
