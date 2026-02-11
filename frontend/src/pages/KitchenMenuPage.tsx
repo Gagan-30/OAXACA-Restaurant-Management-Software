@@ -3,11 +3,12 @@ import {Card, Badge, Collapse, Button} from "react-bootstrap";
 import Header from '../components/layout/Header';
 import './KitchenMenuPage.css';
 import SideNav from "../components/layout/SideNav.tsx";
-import type {Order} from "../types/Order.ts";
+import type {Order, OrderItem} from "../types/Order.ts";
 
 
 const KitchenMenuPage = () => {
     const [openOrderId, setOpenOrderId] = useState<string | null>(null);
+    const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
 
     const [orders, setOrders] = useState<Order[]>([{
         id: 'ORD-002',
@@ -15,22 +16,48 @@ const KitchenMenuPage = () => {
         waiter: 'John',
         orderedMinutesAgo: 71,
         status: 'Pending',
-        items: [{name: 'Food 1', quantity: 1, price: 18.99}, {
-            name: 'Food 2', quantity: 2, price: 5.99
-        }, {name: 'Food 3', quantity: 2, price: 4.50}]
+        items: [
+            {id: '1', name: 'Food 1', quantity: 1, status: 'Pending'},
+            {id: '2', name: 'Food 2', quantity: 1, status: 'Pending'},
+            {id: '3', name: 'Food 3', quantity: 2, status: 'Pending'}]
     }]);
 
     const toggleOrder = (id: string) => {
         setOpenOrderId(prev => (prev === id ? null : id));
+        setSelectedItemId(null);
     };
 
     const confirmOrder = (id: string) => {
-        setOrders(prev => prev.map(order => order.id === id ? {...order, status: 'In Progress'} : order));
+        setOrders(prev => prev.map(order => order.id === id ? {...order, status: 'In Progress', items: order.items.map(item => ({...item, status:'In Progress'}))} : order));
     }
 
     const cancelOrder = (id: string) => {
-        setOrders(prev => prev.map(order => order.id === id ? {...order, status: 'Cancelled'} : order));
+        setOrders(prev => prev.map(order => order.id === id ? {...order, status: 'Cancelled', items: order.items.map(item => ({...item, status: 'Cancelled'}))} : order));
     }
+
+    const getNextItemStatus = (status: OrderItem['status']): OrderItem['status'] => {
+        switch (status) {
+            case 'Pending':
+                return 'In Progress';
+            case 'In Progress':
+                return 'Ready';
+            default:
+                return status;
+        }
+    };
+
+    const advanceItemStatus = (orderId: string, itemId: string) => {
+        setOrders(prev => prev.map(order => {
+            if (order.id !== orderId) return order;
+
+            const updatedItems = order.items.map(
+                item => item.id === itemId ? {...item, status: getNextItemStatus(item.status)} : item);
+
+            const allSameStatus = updatedItems.every(item => item.status === updatedItems[0].status);
+
+            return{...order, items: updatedItems, status: allSameStatus ? updatedItems[0].status : order.status};
+        }));
+    };
 
     return (<div className="kitchen-menu-page">
         <SideNav/>
@@ -38,17 +65,14 @@ const KitchenMenuPage = () => {
         <main className="kitchen-menu-content">
             <Header
                 title="Kitchen Dashboard"
-                subtitle="Incoming orders awaiting confirmation"
+                subtitle="Track individual item statuses and manage orders efficiently"
             />
 
             {orders.map(order => {
                 const totalItems = order.items.reduce((sum, item) => sum + item.quantity, 0);
-                const totalPrice = order.items.reduce((sum, item) => sum + item.quantity * item.price, 0);
 
-                return (<Card
-                    key={order.id}
-                    className={`order-card status-${order.status.replace(' ', '-').toLowerCase()}`}
-                >
+                return (<Card key={order.id}
+                    className={`order-card status-${order.status.replace(' ', '-').toLowerCase()}`}>
 
                 <Card.Header
                         className="order-card-header"
@@ -59,25 +83,16 @@ const KitchenMenuPage = () => {
                                 <div className="order-id">{order.id}</div>
                             </div>
 
-                            <div className="order-status">
-                                <Badge
-                                    bg={order.status === 'Pending' ? 'warning' : order.status === 'In Progress' ? 'info' :
-                                        order.status === 'Ready' ? 'primary' : order.status === 'Served' ? 'success' : 'danger'}
-                                >
-                                    {order.status}
-                                </Badge>
-
-                                <span className="order-time">
-                                    {order.orderedMinutesAgo} mins ago
-                                </span>
-
-                            </div>
+                            <Badge bg={order.status === 'Pending' ? 'warning' : order.status === 'In Progress' ? 'info' :
+                                order.status === 'Ready' ? 'primary' : order.status === 'Served' ? 'success' : 'danger'}>
+                                {order.status}
+                            </Badge>
                         </div>
 
                         <div className="order-header-meta">
                             Waiter: {order.waiter} • Ordered{' '}
-                            {order.orderedMinutesAgo} min ago •{' '}
-                            {totalItems} items
+                            {order.orderedMinutesAgo} min ago
+                            •{' '}{totalItems} items
                         </div>
                     </Card.Header>
 
@@ -85,33 +100,33 @@ const KitchenMenuPage = () => {
                         <div>
                             <Card.Body>
                                 <div className="order-items">
-                                    {order.items.map((item, idx) => (
-                                    <div key={idx} className="order-item-row">
+                                    {order.items.map((item) => (
+                                    <div key={item.id} className={`order-item-row ${selectedItemId === item.id ? 'selected' : ''}`}
+                                         onClick={() => setSelectedItemId(item.id)}>
                                         <span> x{item.quantity}{' '}{item.name}</span>
-                                        <span>£{(item.quantity * item.price).toFixed(2)}</span>
+
+                                        <Badge bg={item.status === 'Pending' ? 'warning' : item.status === 'In Progress' ? 'info' :
+                                            item.status === 'Ready' ? 'primary' : item.status === 'Served' ? 'success' : 'danger'}>
+                                            {item.status}
+                                        </Badge>
                                     </div>))}
                                 </div>
 
                                 <hr/>
 
-                                <div className="order-total">
-                                    <strong>Total Items: {totalItems}</strong>
-                                    <strong>£{totalPrice.toFixed(2)}</strong>
-                                </div>
+                                <strong>Total Items: {totalItems}</strong>
                             </Card.Body>
 
                             <Card.Footer className="order-footer">
-                                {order.status === 'Pending' && (
-                                    <Button variant="success" disabled={order.status !== 'Pending'}
-                                        onClick={() => confirmOrder(order.id)}> Confirm Order</Button>)}
+                                {order.status === 'Pending' && (<>
+                                    <Button variant="success" onClick={() => confirmOrder(order.id)}> Confirm Order</Button>
+                                    <Button variant="danger" onClick={() => cancelOrder(order.id)}> Cancel Order</Button>
+                                </>)}
 
-                                {order.status === 'Pending' && (
-                                <Button variant="danger" onClick={() => cancelOrder(order.id)}> Cancel Order</Button>)}
-
-                                {order.status === 'In Progress' && (
+                                {order.status !== 'Cancelled' && selectedItemId && (
                                     <Button variant="primary" onClick={() =>
-                                        setOrders(prev => prev.map(o => o.id === order.id ? {...o, status: 'Ready'} : o))}
-                                    >Mark Ready</Button>)}
+                                        advanceItemStatus(order.id, selectedItemId)
+                                }>Advance Item Status</Button>)}
                             </Card.Footer>
                         </div>
                     </Collapse>

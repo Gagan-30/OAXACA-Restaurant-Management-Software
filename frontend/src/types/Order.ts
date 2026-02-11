@@ -8,7 +8,8 @@ export interface Order {
 }
 
 export interface OrderItem {
+    id : string;
     name: string;
     quantity: number;
-    price: number;
+    status: 'Pending' | 'In Progress' | 'Ready' | 'Served' | 'Cancelled';
 }
