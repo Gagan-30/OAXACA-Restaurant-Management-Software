@@ -1,5 +1,6 @@
 DROP TABLE IF EXISTS menu_item CASCADE;
 DROP TABLE IF EXISTS waiter CASCADE;
+DROP TABLE IF EXISTS orders CASCADE;
 
 CREATE TABLE waiter (
   id SERIAL PRIMARY KEY,
@@ -19,3 +20,15 @@ CREATE TABLE menu_item (
   ingredients TEXT,
   allergies TEXT
  );
+ 
+CREATE TABLE orders (
+  id SERIAL PRIMARY KEY,
+  table_number INT NOT NULL,
+  order_status VARCHAR(50) NOT NULL,
+  waiter_id INT NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  
+  FOREIGN KEY (waiter_id) REFERENCES waiter (id)
+  );
+  
