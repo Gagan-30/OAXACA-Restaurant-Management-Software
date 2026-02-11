@@ -45,8 +45,12 @@ const KitchenMenuPage = () => {
                 const totalItems = order.items.reduce((sum, item) => sum + item.quantity, 0);
                 const totalPrice = order.items.reduce((sum, item) => sum + item.quantity * item.price, 0);
 
-                return (<Card key={order.id} className="order-card">
-                    <Card.Header
+                return (<Card
+                    key={order.id}
+                    className={`order-card status-${order.status.replace(' ', '-').toLowerCase()}`}
+                >
+
+                <Card.Header
                         className="order-card-header"
                         onClick={() => toggleOrder(order.id)}>
                         <div className="order-header-top">
@@ -57,7 +61,9 @@ const KitchenMenuPage = () => {
 
                             <div className="order-status">
                                 <Badge
-                                    bg={order.status === 'Pending' ? 'warning' : order.status === 'Served' ? 'success' : 'danger'}>
+                                    bg={order.status === 'Pending' ? 'warning' : order.status === 'In Progress' ? 'info' :
+                                        order.status === 'Ready' ? 'primary' : order.status === 'Served' ? 'success' : 'danger'}
+                                >
                                     {order.status}
                                 </Badge>
 
@@ -95,10 +101,17 @@ const KitchenMenuPage = () => {
                             </Card.Body>
 
                             <Card.Footer className="order-footer">
-                                <Button variant="success" disabled={order.status !== 'Pending'}
-                                        onClick={() => confirmOrder(order.id)}> Confirm Order</Button>
-                                <Button variant="outline-danger" disabled={order.status !== 'Pending'}
-                                        onClick={() => cancelOrder(order.id)}> Cancel Order</Button>
+                                {order.status === 'Pending' && (
+                                    <Button variant="success" disabled={order.status !== 'Pending'}
+                                        onClick={() => confirmOrder(order.id)}> Confirm Order</Button>)}
+
+                                {order.status === 'Pending' && (
+                                <Button variant="danger" onClick={() => cancelOrder(order.id)}> Cancel Order</Button>)}
+
+                                {order.status === 'In Progress' && (
+                                    <Button variant="primary" onClick={() =>
+                                        setOrders(prev => prev.map(o => o.id === order.id ? {...o, status: 'Ready'} : o))}
+                                    >Mark Ready</Button>)}
                             </Card.Footer>
                         </div>
                     </Collapse>

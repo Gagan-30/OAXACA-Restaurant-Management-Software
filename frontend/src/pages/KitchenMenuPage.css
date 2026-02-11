@@ -1,4 +1,3 @@
-/*  Create side panel separation and drop to page height*/
 .kitchen-menu-page {
     display: flex;
     min-height: 100vh;
@@ -6,7 +5,6 @@
     background-color: #f8f9fa;
 }
 
-/* Create border for main page */
 .kitchen-menu-content {
     position: relative;
     flex: 1;
@@ -17,9 +15,50 @@
     margin: 1rem;
 }
 
+/* Order card */
 .order-card {
+    position: relative;
     margin-bottom: 1rem;
     cursor: pointer;
+    border-radius: 6px;
+    padding-left: 0.5rem; /* spacing from stripe */
+}
+
+.order-card:hover {
+    background-color: #f8f9fa;
+}
+
+/* Left status stripe */
+.order-card::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 8px;
+    height: 100%;
+    border-radius: 6px 0 0 6px;
+    background-color: transparent;
+}
+
+/* Status colours */
+.order-card.status-pending::before {
+    background-color: #ffc107;
+}
+
+.order-card.status-in-progress::before {
+    background-color: #0dcaf0;
+}
+
+.order-card.status-ready::before {
+    background-color: #0d6efd;
+}
+
+.order-card.status-served::before {
+    background-color: #198754;
+}
+
+.order-card.status-cancelled::before {
+    background-color: #dc3545;
 }
 
 .order-card-header {
@@ -43,15 +82,10 @@
     gap: 0.5rem;
 }
 
-.order-time {
-    font-size: 0.8rem;
-    color: #6c757d;
-}
-
+.order-time,
 .order-header-meta {
     font-size: 0.85rem;
     color: #6c757d;
-    margin-top: 0.25rem;
 }
 
 .order-items {
@@ -60,11 +94,7 @@
     gap: 1rem;
 }
 
-.order-item-row {
-    display: flex;
-    justify-content: space-between;
-}
-
+.order-item-row,
 .order-total {
     display: flex;
     justify-content: space-between;
