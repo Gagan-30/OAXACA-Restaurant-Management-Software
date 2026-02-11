@@ -13,8 +13,14 @@ public class OrderValidationService {
         this.menuItemRepository = menuItemRepository;
     }
     
-
-    // Bullet point 5: validate existence and availability
+    // Bullet point 6: validate quantity
+    public void validateQuantity(int quantity) {
+        if (quantity <= 0) {
+            throw new IllegalArgumentException("Quantity must be greater than 0");
+        }
+    }
+    
+    // Bullet point 5: validate existence and asvailability
     public MenuItem validateMenuItem(Long menuItemId) {
 
         if (menuItemId == null) {
@@ -34,5 +40,10 @@ public class OrderValidationService {
 
         return item;
     }
-
+    
+    // Optional helper method for POST endpoint
+    public MenuItem validateOrderItem(Long menuItemId, int quantity) {
+        validateQuantity(quantity);
+        return validateMenuItem(menuItemId);
+    }
 }
