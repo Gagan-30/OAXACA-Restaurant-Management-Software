@@ -19,3 +19,12 @@ CREATE TABLE menu_item (
   ingredients TEXT,
   allergies TEXT
  );
+ 
+CREATE TABLE orders (
+  id SERIAL PRIMARY KEY,
+  table_number INT,
+  order_status VARCHAR(50) NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+  );
+  
