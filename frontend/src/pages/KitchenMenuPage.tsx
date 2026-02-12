@@ -27,13 +27,17 @@ const KitchenMenuPage = () => {
         setSelectedItemId(null);
     };
 
-    const confirmOrder = (id: string) => {
-        setOrders(prev => prev.map(order => order.id === id ? {...order, status: 'In Progress', items: order.items.map(item => ({...item, status:'In Progress'}))} : order));
-    }
+    const updateItemStatus = (orderId: string, itemId: string, newStatus: OrderItem['status']) => {
+        setOrders(prev => prev.map(order => {
+            if (order.id !== orderId) return order;
 
-    const cancelOrder = (id: string) => {
-        setOrders(prev => prev.map(order => order.id === id ? {...order, status: 'Cancelled', items: order.items.map(item => ({...item, status: 'Cancelled'}))} : order));
-    }
+            const updatedItems = order.items.map(item => item.id === itemId ? {...item, status: newStatus} : item);
+
+            const allSameStatus = updatedItems.every(item => item.status === updatedItems[0].status);
+
+            return {...order, items: updatedItems, status: allSameStatus ? updatedItems[0].status : order.status};
+        }));
+    };
 
     const getNextItemStatus = (status: OrderItem['status']): OrderItem['status'] => {
         switch (status) {
@@ -44,19 +48,6 @@ const KitchenMenuPage = () => {
             default:
                 return status;
         }
-    };
-
-    const advanceItemStatus = (orderId: string, itemId: string) => {
-        setOrders(prev => prev.map(order => {
-            if (order.id !== orderId) return order;
-
-            const updatedItems = order.items.map(
-                item => item.id === itemId ? {...item, status: getNextItemStatus(item.status)} : item);
-
-            const allSameStatus = updatedItems.every(item => item.status === updatedItems[0].status);
-
-            return{...order, items: updatedItems, status: allSameStatus ? updatedItems[0].status : order.status};
-        }));
     };
 
     return (<div className="kitchen-menu-page">
@@ -72,9 +63,9 @@ const KitchenMenuPage = () => {
                 const totalItems = order.items.reduce((sum, item) => sum + item.quantity, 0);
 
                 return (<Card key={order.id}
-                    className={`order-card status-${order.status.replace(' ', '-').toLowerCase()}`}>
+                              className={`order-card status-${order.status.replace(' ', '-').toLowerCase()}`}>
 
-                <Card.Header
+                    <Card.Header
                         className="order-card-header"
                         onClick={() => toggleOrder(order.id)}>
                         <div className="order-header-top">
@@ -101,15 +92,15 @@ const KitchenMenuPage = () => {
                             <Card.Body>
                                 <div className="order-items">
                                     {order.items.map((item) => (
-                                    <div key={item.id} className={`order-item-row ${selectedItemId === item.id ? 'selected' : ''}`}
-                                         onClick={() => setSelectedItemId(item.id)}>
-                                        <span> x{item.quantity}{' '}{item.name}</span>
+                                        <div key={item.id} className={`order-item-row ${selectedItemId === item.id ? 'selected' : ''}`}
+                                             onClick={() => setSelectedItemId(item.id)}>
+                                            <span> x{item.quantity}{' '}{item.name}</span>
 
-                                        <Badge bg={item.status === 'Pending' ? 'warning' : item.status === 'In Progress' ? 'info' :
-                                            item.status === 'Ready' ? 'primary' : item.status === 'Served' ? 'success' : 'danger'}>
-                                            {item.status}
-                                        </Badge>
-                                    </div>))}
+                                            <Badge bg={item.status === 'Pending' ? 'warning' : item.status === 'In Progress' ? 'info' :
+                                                item.status === 'Ready' ? 'primary' : item.status === 'Served' ? 'success' : 'danger'}>
+                                                {item.status}
+                                            </Badge>
+                                        </div>))}
                                 </div>
 
                                 <hr/>
@@ -118,15 +109,27 @@ const KitchenMenuPage = () => {
                             </Card.Body>
 
                             <Card.Footer className="order-footer">
-                                {order.status === 'Pending' && (<>
-                                    <Button variant="success" onClick={() => confirmOrder(order.id)}> Confirm Order</Button>
-                                    <Button variant="danger" onClick={() => cancelOrder(order.id)}> Cancel Order</Button>
-                                </>)}
+                                {selectedItemId && order.status !== 'Cancelled' && (<>
+                                        <Button
+                                            variant="success"
+                                            onClick={() => updateItemStatus(order.id, selectedItemId, 'In Progress')}>
+                                            Confirm Item
+                                        </Button>
 
-                                {order.status !== 'Cancelled' && selectedItemId && (
-                                    <Button variant="primary" onClick={() =>
-                                        advanceItemStatus(order.id, selectedItemId)
-                                }>Advance Item Status</Button>)}
+                                        <Button
+                                            variant="primary" onClick={() => updateItemStatus(order.id, selectedItemId,
+                                            getNextItemStatus(order.items.find(i => i.id === selectedItemId)!.status))}>
+                                            Advance Item Status
+                                        </Button>
+
+                                        <Button
+                                            variant="danger" onClick={() => {
+                                                if (window.confirm("Are you sure you want to cancel this item?")) {
+                                                    updateItemStatus(order.id, selectedItemId, 'Cancelled');
+                                                }}}>
+                                            Cancel Item
+                                        </Button>
+                                    </>)}
                             </Card.Footer>
                         </div>
                     </Collapse>
