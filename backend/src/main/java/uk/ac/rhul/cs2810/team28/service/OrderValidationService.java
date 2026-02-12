@@ -4,23 +4,32 @@ import org.springframework.stereotype.Service;
 import uk.ac.rhul.cs2810.team28.MenuItem;
 import uk.ac.rhul.cs2810.team28.repository.MenuItemRepository;
 
+/**
+ * Service class responsible for validating order input before an order is created. 
+ */
 @Service
 public class OrderValidationService {
 
     private final MenuItemRepository menuItemRepository;
 
+    // Constructor used to inject MenuItemRepositoy.
     public OrderValidationService(MenuItemRepository menuItemRepository) {
         this.menuItemRepository = menuItemRepository;
     }
     
-    // Bullet point 6: validate quantity
+    // Checks that quantity provided is valid and is greater than zero.  
     public void validateQuantity(int quantity) {
         if (quantity <= 0) {
             throw new IllegalArgumentException("Quantity must be greater than 0");
         }
     }
     
-    // Bullet point 5: validate existence and asvailability
+    /** 
+     * Checks that the menu items exists and available to order.
+     *
+     * @param menuItemId the id of menu item being oredered
+     * @return the valid MenuItem object if all checks pass
+     */
     public MenuItem validateMenuItem(Long menuItemId) {
 
         if (menuItemId == null) {
@@ -33,7 +42,7 @@ public class OrderValidationService {
             throw new IllegalArgumentException("Menu item not found: " + menuItemId);
         }
 
-        // Uses your isInStock() method (best choice)
+        // Using inInStock method from MenuItem.
         if (!item.isInStock()) {
             throw new IllegalArgumentException("Menu item is out of stock or unavailable: " + menuItemId);
         }
@@ -41,7 +50,7 @@ public class OrderValidationService {
         return item;
     }
     
-    // Optional helper method for POST endpoint
+    // Method that validates both quantity and menu item.
     public MenuItem validateOrderItem(Long menuItemId, int quantity) {
         validateQuantity(quantity);
         return validateMenuItem(menuItemId);
