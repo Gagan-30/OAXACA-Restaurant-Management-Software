@@ -5,7 +5,7 @@ import {getMenuItems} from '../services/menuService.ts';
 import type {MenuItem} from '../types/MenuItem';
 import './CustomerMenuPage.css';
 import SideNav from "../components/layout/SideNav.tsx";
-import { Button, Badge, Offcanvas, ListGroup } from 'react-bootstrap';
+import { Button, Badge, Offcanvas, ListGroup, ButtonGroup} from 'react-bootstrap';
 
 const CustomerMenuPage = () => {
     const [items, setItems] = useState<MenuItem[]>([]);
@@ -27,7 +27,20 @@ const CustomerMenuPage = () => {
     const handleAddToBasket = (item: MenuItem, quantity: number) => {
         // We still keep the basket array for future use, but add the quantity logic
         setBasket(prev => [...prev, ...Array(quantity).fill(item)]);
+    };
 
+    const handleRemoveOne = (itemId: string) => {
+        const index = basket.findIndex(i => i.id === itemId);
+        if (index !== -1) {
+            const newBasket = [...basket];
+            newBasket.splice(index, 1);
+            setBasket(newBasket);
+        }
+    };
+
+    // Remove all instances of an item (Logic: Filter out everything with that ID)
+    const handleRemoveLine = (itemId: string) => {
+        setBasket(prev => prev.filter(i => i.id !== itemId));
     };
 
     useEffect(() => {
@@ -86,16 +99,46 @@ const CustomerMenuPage = () => {
                     <>
                         <ListGroup variant="flush" className="flex-grow-1 overflow-auto">
                             {getGroupedItems().map(item => (
-                                <ListGroup.Item key={item.id} className="d-flex justify-content-between align-items-start px-0">
-                                    <div className="ms-2 me-auto">
+                                <ListGroup.Item key={item.id} className="d-flex flex-column gap-2 px-0 py-3">
+                                    <div className="d-flex justify-content-between align-items-start w-100">
                                         <div className="fw-bold">{item.name}</div>
-                                        <small className="text-muted">
-                                            {item.count} x £{item.price.toFixed(2)}
-                                        </small>
+                                        <div className="fw-bold">£{(item.count * item.price).toFixed(2)}</div>
                                     </div>
-                                    <span className="fw-bold">
-                                        £{(item.count * item.price).toFixed(2)}
-                                    </span>
+
+                                    <div className="d-flex justify-content-between align-items-center w-100">
+                                        <small className="text-muted">£{item.price.toFixed(2)} each</small>
+
+                                        <div className="d-flex align-items-center gap-2">
+                                            {/* Quantity Controls */}
+                                            <ButtonGroup size="sm">
+                                                <Button
+                                                    variant="outline-secondary"
+                                                    onClick={() => handleRemoveOne(item.id)}
+                                                >
+                                                    -
+                                                </Button>
+                                                <Button variant="outline-secondary" disabled style={{width: '40px', color: 'black', borderColor: '#6c757d'}}>
+                                                    {item.count}
+                                                </Button>
+                                                <Button
+                                                    variant="outline-secondary"
+                                                    onClick={() => handleAddToBasket(item, 1)}
+                                                >
+                                                    +
+                                                </Button>
+                                            </ButtonGroup>
+
+                                            {/* Delete Line Button */}
+                                            <Button
+                                                variant="outline-danger"
+                                                size="sm"
+                                                onClick={() => handleRemoveLine(item.id)}
+                                                title="Remove all"
+                                            >
+                                                ✕
+                                            </Button>
+                                        </div>
+                                    </div>
                                 </ListGroup.Item>
                             ))}
                         </ListGroup>
