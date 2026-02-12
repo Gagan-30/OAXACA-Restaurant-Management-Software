@@ -4,31 +4,26 @@ import './KitchenMenuPage.css';
 import SideNav from "../components/layout/SideNav.tsx";
 import type {KitchenOrder, KitchenOrderItem} from "../types/Order.ts";
 import OrderCard from "../components/menu/OrderCard.tsx";
+import OrderDetails from "../components/menu/OrderDetails.tsx";
 
 
 const KitchenMenuPage = () => {
-    const [openOrderId, setOpenOrderId] = useState<string | null>(null);
-    const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
+    const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
     const [filter, setFilter] = useState<'all' | 'urgent' | 'in-progress' >('all');
 
     const [orders, setOrders] = useState<KitchenOrder[]>([
         { id: 'ORD-104', table: 'T-12', waiter: 'Sarah', orderedMinutesAgo: 45, status: 'In Progress', priority: 85, customerCount: 4, items: [
-            { id: '1', name: 'Guacamole & Chips', quantity: 1, status: 'Ready', course: 'Appetizers', estimatedCookTime: 5 },
-            { id: '2', name: 'Tacos Al Pastor', quantity: 2, status: 'In Progress', course: 'Main Course', allergens: ['Gluten'], notes: 'Extra pineapple', estimatedCookTime: 12 },
-            { id: '3', name: 'Enchiladas Verdes', quantity: 1, status: 'Pending', course: 'Main Course', allergens: ['Dairy', 'Gluten'], estimatedCookTime: 15 }]},
+            { id: '1', name: 'Guacamole & Chips', quantity: 1, status: 'Ready', category: 'Appetizers', estimatedCookTime: 5 },
+            { id: '2', name: 'Tacos Al Pastor', quantity: 2, status: 'In Progress', category: 'Main Course', allergens: ['Gluten'], notes: 'Extra pineapple', estimatedCookTime: 12 },
+            { id: '3', name: 'Enchiladas Verdes', quantity: 1, status: 'Pending', category: 'Main Course', allergens: ['Dairy', 'Gluten'], estimatedCookTime: 15 }]},
         { id: 'ORD-105', table: 'T-08', waiter: 'Mike', orderedMinutesAgo: 8, status: 'Pending', priority: 95, customerCount: 2, items: [
-            { id: '4', name: 'Queso Fundido', quantity: 1, status: 'Pending', course: 'Appetizers', allergens: ['Dairy'], estimatedCookTime: 8 },
-            { id: '5', name: 'Carne Asada', quantity: 2, status: 'Pending', course: 'Side', notes: 'Medium rare', estimatedCookTime: 18 }]},
+            { id: '4', name: 'Queso Fundido', quantity: 1, status: 'Pending', category: 'Appetizers', allergens: ['Dairy'], estimatedCookTime: 8 },
+            { id: '5', name: 'Carne Asada', quantity: 2, status: 'Pending', category: 'Side', notes: 'Medium rare', estimatedCookTime: 18 }]},
         { id: 'ORD-103', table: 'T-15', waiter: 'Sarah', orderedMinutesAgo: 62, status: 'In Progress', priority: 100, customerCount: 6, items: [
-            { id: '6', name: 'Elote', quantity: 3, status: 'Ready', course: 'Dessert', allergens: ['Dairy'], estimatedCookTime: 6 },
-            { id: '7', name: 'Mole Poblano', quantity: 2, status: 'In Progress', course: 'Beverage', allergens: ['Nuts'], notes: 'No sesame', estimatedCookTime: 20 },
-            { id: '8', name: 'Churros', quantity: 3, status: 'Pending', course: 'Dessert', allergens: ['Gluten'], estimatedCookTime: 10 }]}
+            { id: '6', name: 'Elote', quantity: 3, status: 'Ready', category: 'Dessert', allergens: ['Dairy'], estimatedCookTime: 6 },
+            { id: '7', name: 'Mole Poblano', quantity: 2, status: 'In Progress', category: 'Beverage', allergens: ['Nuts'], notes: 'No sesame', estimatedCookTime: 20 },
+            { id: '8', name: 'Churros', quantity: 3, status: 'Pending', category: 'Dessert', allergens: ['Gluten'], estimatedCookTime: 10 }]}
     ]);
-
-    const toggleOrder = (id: string) => {
-        setOpenOrderId(prev => (prev === id ? null : id));
-        setSelectedItemId(null);
-    };
 
     const updateItemStatus = (orderId: string, itemId: string, newStatus: KitchenOrderItem['status']) => {
         setOrders(prev => prev.map(order => {
@@ -55,7 +50,7 @@ const KitchenMenuPage = () => {
         return filtered.sort((a, b) => b.priority - a.priority);
     }, [orders, filter]);
 
-    const selectedOrder = orders.find(o => o.id === selectedItemId);
+    const selectedOrder = orders.find(o => o.id === selectedOrderId);
 
     return (<div className="kitchen-menu-page">
         <SideNav/>
@@ -63,15 +58,28 @@ const KitchenMenuPage = () => {
         <main className="kitchen-menu-content">
             <Header title="Kitchen Display System" subtitle="Real-time order management • Touch items to update status" />
 
+            <div className="kitchen-filters">
+                {(['all', 'urgent', 'in-progress'] as const).map(f => (
+                    <button key={f} className={`filter-btn ${filter === f ? 'active' : ''}`} onClick={() => setFilter(f)}>
+                        {f === 'all' ? 'All Orders' : f === 'urgent' ? '⚠️ Urgent' : '🔥 In Progress'}
+                    </button>))}
+            </div>
+
+
             <div className = "kitchen-layout">
                 <div className="order-column">
                     <h5>Active Orders ({sortedOrders.length})</h5>
                     {sortedOrders.map(order => (
-                        <OrderCard key={order.id} order={order} selected={openOrderId === order.id} onSelect={setSelectedItemId} />
-                        ))}
+                        <OrderCard key={order.id} order={order} selected={selectedOrderId === order.id} onSelect={setSelectedOrderId} />))}
+                </div>
+
+                <div className="detail-column">
+                    {selectedOrder ? (<OrderDetails order={selectedOrder} updateItemStatus={updateItemStatus}/>) : (
+                        <div className="no-selection">
+                            <h4>Select an order to view details</h4>
+                        </div>)}
                 </div>
             </div>
-
         </main>
     </div>);
 };

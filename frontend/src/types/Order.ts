@@ -17,7 +17,7 @@ export interface OrderItem {
 }
 
 export interface KitchenOrderItem extends OrderItem {
-    course: MenuItem['category'];
+    category: MenuItem['category'];
     allergens?: string[];
     notes?: string;
     estimatedCookTime: number;
