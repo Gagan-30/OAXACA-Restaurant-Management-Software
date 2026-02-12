@@ -5,13 +5,13 @@ import {getMenuItems} from '../services/menuService.ts';
 import type {MenuItem} from '../types/MenuItem';
 import './CustomerMenuPage.css';
 import SideNav from "../components/layout/SideNav.tsx";
-import { Button, Badge, Offcanvas, ListGroup, ButtonGroup} from 'react-bootstrap';
+import { Button, Badge, Offcanvas, ListGroup, ButtonGroup, Toast, ToastContainer} from 'react-bootstrap';
 
 const CustomerMenuPage = () => {
     const [items, setItems] = useState<MenuItem[]>([]);
     const [basket, setBasket] = useState<MenuItem[]>([]);
     const [showBasket, setShowBasket] = useState(false);
-
+    const [showError, setShowError] = useState(false);
     const grandTotal = basket.reduce((total, item) => total + item.price, 0);
 
     const getGroupedItems = () => {
@@ -25,8 +25,28 @@ const CustomerMenuPage = () => {
         return Object.values(grouped);
     };
     const handleAddToBasket = (item: MenuItem, quantity: number) => {
-        // We still keep the basket array for future use, but add the quantity logic
-        setBasket(prev => [...prev, ...Array(quantity).fill(item)]);
+        // 1. Calculate how many of this specific item are ALREADY in the basket
+        const currentQty = basket.filter(i => i.id === item.id).length;
+
+        // 2. Calculate how much space is left for this item (Max 100)
+        const spaceRemaining = 100 - currentQty;
+
+        // 3. If there is no space left at all, show error and exit
+        if (spaceRemaining <= 0) {
+            setShowError(true);
+            return;
+        }
+
+        // 4. Determine how many we can ACTUALLY add
+        const amountToAdd = Math.min(quantity, spaceRemaining);
+
+        // 5. Add that calculated amount to the basket
+        setBasket(prev => [...prev, ...Array(amountToAdd).fill(item)]);
+
+        // 6. If  we hit the cap, show the error
+        if (amountToAdd < quantity) {
+            setShowError(true);
+        }
     };
 
     const handleRemoveOne = (itemId: string) => {
@@ -157,6 +177,23 @@ const CustomerMenuPage = () => {
                 )}
             </Offcanvas.Body>
         </Offcanvas>
+        {/* Error Popup Notification */}
+        <ToastContainer position="top-center" className="p-3" style={{ zIndex: 1060 }}>
+            <Toast
+                onClose={() => setShowError(false)}
+                show={showError}
+                delay={5000}
+                autohide
+                bg="danger"
+            >
+                <Toast.Header>
+                    <strong className="me-auto text-danger">Error</strong>
+                </Toast.Header>
+                <Toast.Body className="text-white">
+                    Maximum capacity of item added
+                </Toast.Body>
+            </Toast>
+        </ToastContainer>
     </div>);
 };
 
