@@ -1,3 +1,4 @@
+DROP TABLE IF EXISTS order_item CASCADE;
 DROP TABLE IF EXISTS menu_item CASCADE;
 DROP TABLE IF EXISTS waiter CASCADE;
 DROP TABLE IF EXISTS orders CASCADE;
@@ -30,5 +31,18 @@ CREATE TABLE orders (
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   
   FOREIGN KEY (waiter_id) REFERENCES waiter (id)
+  );
+  
+CREATE TABLE order_item(
+  id SERIAL PRIMARY KEY,
+  order_id INT NOT NULL,
+  menu_item_id INT NOT NULL,
+  quantity INT NOT NULL CHECK (quantity>0),
+  price_at_order_time DOUBLE PRECISION NOT NULL,
+  special_instructions VARCHAR(300), 
+  
+  FOREIGN KEY (order_id) REFERENCES orders (id) ON DELETE CASCADE,
+  FOREIGN KEY (menu_item_id) REFERENCES menu_item(id)
+  
   );
   
