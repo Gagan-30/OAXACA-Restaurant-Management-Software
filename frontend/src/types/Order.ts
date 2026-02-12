@@ -1,3 +1,5 @@
+import type {MenuItem} from "./MenuItem.ts";
+
 export interface Order {
     id: string;
     table: string;
@@ -12,4 +14,17 @@ export interface OrderItem {
     name: string;
     quantity: number;
     status: 'Pending' | 'In Progress' | 'Ready' | 'Served' | 'Cancelled';
+}
+
+export interface KitchenOrderItem extends OrderItem {
+    course: MenuItem['category'];
+    allergens?: string[];
+    notes?: string;
+    estimatedCookTime: number;
+}
+
+export interface KitchenOrder extends Order {
+    items: KitchenOrderItem[];
+    priority: number;
+    customerCount: number;
 }
