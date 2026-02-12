@@ -118,8 +118,9 @@ const MenuList: React.FC<Props> = ({items, setItems, readonly = false, onAddToBa
                             </Button>
                         </div>
                     </div>)}
-                    {readonly && <div className="d-flex justify-content-end mt-2">
-                        <Button variant="success"  onClick={() => onAddToBasket(item)}>
+                    {readonly && <div className="mt-auto d-flex justify-content-end mt-2">
+                        <Button variant="success"  onClick={() => onAddToBasket(item)}
+                        >
                             Add To Basket
                         </Button>
                     </div>}

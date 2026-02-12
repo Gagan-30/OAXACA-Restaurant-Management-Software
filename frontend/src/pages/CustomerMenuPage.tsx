@@ -5,9 +5,14 @@ import {getMenuItems} from '../services/menuService.ts';
 import type {MenuItem} from '../types/MenuItem';
 import './CustomerMenuPage.css';
 import SideNav from "../components/layout/SideNav.tsx";
+import { Button, Badge } from 'react-bootstrap';
 
 const CustomerMenuPage = () => {
     const [items, setItems] = useState<MenuItem[]>([]);
+    const [basket, setBasket] = useState<MenuItem[]>([]);
+    const handleAddToBasket = (item: MenuItem) => {
+        setBasket(prev => [...prev, item]);
+    };
 
     useEffect(() => {
         getMenuItems()
@@ -19,10 +24,24 @@ const CustomerMenuPage = () => {
         <SideNav/>
 
         <main className="customer-menu-content">
-            <Header
-                title="Menu"
-                subtitle="Please inform staff of any allergies"
-            />
+            <div className="d-flex justify-content-between align-items-start mb-4">
+                <Header
+                    title="Menu"
+                    subtitle="Please inform staff of any allergies"
+                />
+
+                <Button
+                    variant="primary"
+                    className="d-flex align-items-center gap-2 px-4 py-2 shadow-sm"
+                    style={{ cursor: 'default' }} // Makes it look non-clickable since there's no logic
+                >
+                    <span>🛒</span>
+                    Order Summary
+                    <Badge bg="light" text="dark" pill>
+                        {basket.length}
+                    </Badge>
+                </Button>
+            </div>
 
             {/* Only show available items */}
             <MenuList
@@ -30,7 +49,7 @@ const CustomerMenuPage = () => {
                 setItems={() => {
                 }}
                 readonly
-                onAddToBasket={() => {}}
+                onAddToBasket={handleAddToBasket}
             />
         </main>
     </div>);
