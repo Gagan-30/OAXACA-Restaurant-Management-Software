@@ -1,5 +1,5 @@
 import React, {useState} from 'react';
-import {Card, Badge, Button, Form} from 'react-bootstrap';
+import {Card, Badge, Button, Form, InputGroup} from 'react-bootstrap';
 import type {MenuItem} from '../../types/MenuItem';
 import ItemModal from './ItemModal';
 import './MenuList.css';
@@ -7,11 +7,19 @@ import {deleteMenuItem, updateMenuItem} from "../../services/menuService.ts";
 
 type Props = {
     items: MenuItem[]; setItems: React.Dispatch<React.SetStateAction<MenuItem[]>>; readonly?: boolean; // optional prop to disable editing
-    onAddToBasket: (item: MenuItem) => void;
+    onAddToBasket: (item: MenuItem, quantity: number) => void;
 };
 
 const MenuList: React.FC<Props> = ({items, setItems, readonly = false, onAddToBasket}) => {
     const [editingItem, setEditingItem] = useState<MenuItem | null>(null);
+
+    // Individual quantities for each Item
+    const [quantity, setQuantity] = useState<Record<string, number>>({});
+    const getQty = (id: string) => quantity[id] || 1;
+    const updateQty = (id: string, val: number) => {
+        const newQty = Math.max(1, Math.min(100, val));
+        setQuantity(prev => ({ ...prev, [id]: newQty }));
+    }
 
     const toggleAvailability = async (id: string) => {
         const itemToUpdate = items.find(i => i.id === id);
@@ -118,12 +126,41 @@ const MenuList: React.FC<Props> = ({items, setItems, readonly = false, onAddToBa
                             </Button>
                         </div>
                     </div>)}
-                    {readonly && <div className="mt-auto d-flex justify-content-end mt-2">
-                        <Button variant="success"  onClick={() => onAddToBasket(item)}
-                        >
-                            Add To Basket
-                        </Button>
-                    </div>}
+                    {readonly && (
+                        <div className="mt-auto d-flex justify-content-end align-items-center gap-2 mt-3">
+                            {/* Quantity Selector Group */}
+                            <InputGroup style={{ width: '130px' }} size="sm">
+                                <Button
+                                    variant="outline-secondary"
+                                    onClick={() => updateQty(item.id, getQty(item.id) - 1)}
+                                >
+                                    -
+                                </Button>
+                                <Form.Control
+                                    className="text-center"
+                                    value={getQty(item.id)}
+                                    onChange={(e) => updateQty(item.id, parseInt(e.target.value) || 1)}
+                                />
+                                <Button
+                                    variant="outline-secondary"
+                                    onClick={() => updateQty(item.id, getQty(item.id) + 1)}
+                                >
+                                    +
+                                </Button>
+                            </InputGroup>
+
+                            <Button
+                                variant="success"
+                                onClick={() => {
+                                    onAddToBasket(item, getQty(item.id));
+                                    // Optional: reset qty to 1 after adding
+                                    updateQty(item.id, 1);
+                                }}
+                            >
+                                Add To Basket
+                            </Button>
+                        </div>
+                    )}
                 </Card.Body>
             </Card>))}
         </div>

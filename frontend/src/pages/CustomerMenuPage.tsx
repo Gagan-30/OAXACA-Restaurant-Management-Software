@@ -10,8 +10,10 @@ import { Button, Badge } from 'react-bootstrap';
 const CustomerMenuPage = () => {
     const [items, setItems] = useState<MenuItem[]>([]);
     const [basket, setBasket] = useState<MenuItem[]>([]);
-    const handleAddToBasket = (item: MenuItem) => {
-        setBasket(prev => [...prev, item]);
+    const handleAddToBasket = (item: MenuItem, quantity: number) => {
+        // We still keep the basket array for future use, but add the quantity logic
+        setBasket(prev => [...prev, ...Array(quantity).fill(item)]);
+
     };
 
     useEffect(() => {
