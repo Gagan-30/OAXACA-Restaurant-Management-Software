@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RestController;
 import jakarta.transaction.Transactional;
-import uk.ac.rhul.cs2810.team28.MenuItem;
+import uk.ac.rhul.cs2810.team28.model.MenuItem;
 import uk.ac.rhul.cs2810.team28.model.*;
 import uk.ac.rhul.cs2810.team28.repository.MenuItemRepository;
 import uk.ac.rhul.cs2810.team28.repository.OrderRepository;

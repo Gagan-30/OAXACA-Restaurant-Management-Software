@@ -25,7 +25,12 @@ public class SecurityConfiguration {
    */
   @Bean
   public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-    http.csrf((csrf) -> csrf.disable()).cors(withDefaults());
+    http.csrf(csrf -> csrf.disable()) .cors(withDefaults())
+            .authorizeHttpRequests(auth -> auth
+                    .requestMatchers("/h2-console/**").permitAll()  // allow H2 console
+                    .anyRequest().authenticated()
+            )
+            .headers(headers -> headers.frameOptions(frame -> frame.sameOrigin())); // allow H2 frames
 
     return http.build();
   }

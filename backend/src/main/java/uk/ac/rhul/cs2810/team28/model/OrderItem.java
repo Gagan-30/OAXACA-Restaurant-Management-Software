@@ -1,7 +1,6 @@
 package uk.ac.rhul.cs2810.team28.model;
 
 import jakarta.persistence.*;
-import uk.ac.rhul.cs2810.team28.MenuItem;
 
 /**
  * Entity Representing the menu item table.
