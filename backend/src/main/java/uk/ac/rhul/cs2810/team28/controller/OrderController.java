@@ -5,6 +5,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
+import java.util.stream.StreamSupport;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -86,9 +88,11 @@ public class OrderController {
     Order savedOrder = orderRepository.save(order);
     return ResponseEntity.status(HttpStatus.CREATED).body(savedOrder);
   }
+  
   /**
    * GET /orders/{id}
-   * Fetches an order by taking ID parameter
+   * 
+   * Returns a specific order by taking ID parameter
    */
   @GetMapping("/{id}")
   public ResponseEntity<Order> getOrder(@PathVariable Long id) {
@@ -101,11 +105,21 @@ public class OrderController {
   }
 
   /**
+   * GET /orders
+   * 
+   * Returns all orders at once
+   */
+  @GetMapping
+  public List<Order> getAllOrders() {
+    return StreamSupport.stream(orderRepository.findAll().spliterator(), false)
+        .collect(Collectors.toList());
+  }
+
+  /**
    * PUT /orders/{id}/status Updates order status
    * 
    * @param id : Long id of the order being updated
    * @param status : string to update the status to
-   * @return
    */
   @PutMapping("/{id}/status")
   public ResponseEntity<Void> updateOrderStatus(@PathVariable Long id,
