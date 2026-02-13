@@ -32,7 +32,7 @@ public class OrderItem {
   private String special_instructions;
 
 
-  protected OrderItem() {}
+  public OrderItem() {}
 
   public Long getId() {
     return id;
