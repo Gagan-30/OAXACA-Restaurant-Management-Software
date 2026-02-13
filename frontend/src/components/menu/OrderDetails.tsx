@@ -1,0 +1,92 @@
+import { Card, Badge, Button } from "react-bootstrap";
+import type { KitchenOrder, KitchenOrderItem } from "../../types/Order";
+
+interface Props {
+    order: KitchenOrder;
+    updateItemStatus: (orderId: string, itemId: string, newStatus: KitchenOrderItem['status']) => void;
+}
+
+const OrderDetails = ({ order, updateItemStatus }: Props) => {
+    const getCategoryColor = (category: string) =>
+        ({'Appetizers': '#ffc107', 'Main Course': '#0d6efd', 'Side': '#6c757d', 'Beverage': '#0dcaf0', 'Dessert': '#6f42c1'})[category];
+
+    return (
+        <Card className="detail-card">
+            <Card.Header className="detail-header">
+                <div className="detail-title">
+                    <h4>{order.table}</h4>
+                    <Badge bg="secondary">{order.orderedMinutesAgo} min</Badge>
+                </div>
+                <div className="detail-subtitle"> {order.id} • {order.customerCount} guests • {order.waiter}</div>
+            </Card.Header>
+
+            <Card.Body className="p-0">
+                {['Appetizers', 'Main Course', 'Side', 'Beverage', 'Dessert'].map(category => {
+                    const categoryItems = order.items.filter(i => i.category === category);
+                    if (!categoryItems.length) return null;
+
+                    return (
+                        <div key={category} className="course-section">
+                            <div className="course-header" style={{ borderLeftColor: getCategoryColor(category) }}>
+                                <span className="course-name">{category}</span>
+                                <Badge bg="light" text="dark">{categoryItems.length}</Badge>
+                            </div>
+
+                            <div className="course-items">
+                                {categoryItems.map(item => (
+                                    <div key={item.id} className={`kitchen-item ${item.status.toLowerCase().replace(' ', '-')}`}>
+                                        <div className="item-main">
+                                            <div className="item-quantity">×{item.quantity}</div>
+                                            <div className="item-details">
+                                                <div className="item-name">{item.name}</div>
+                                                {item.notes && <div className="item-notes">📝 {item.notes}</div>}
+                                                {item.allergens?.length ? (
+                                                    <div className="item-allergens">
+                                                        {item.allergens.map(a => (
+                                                            <Badge bg="danger" key={a} className="allergen-badge">⚠️ {a}</Badge>
+                                                        ))}
+                                                    </div>
+                                                ) : null}
+                                            </div>
+                                        </div>
+
+                                        <div className="item-actions">
+                                            <Badge className={`status-badge ${item.status.toLowerCase().replace(' ', '-')}`}>{item.status}</Badge>
+                                            <div className="action-buttons">
+                                                {item.status === 'Pending' && (
+                                                    <Button size="sm" variant="primary" onClick={() => updateItemStatus(order.id, item.id, 'In Progress')}>
+                                                        Start Cooking
+                                                    </Button>)}
+                                                {item.status === 'In Progress' && (
+                                                    <Button size="sm" variant="success" onClick={() => updateItemStatus(order.id, item.id, 'Ready')}>
+                                                        Mark Ready
+                                                    </Button>)}
+                                                {item.status !== 'Cancelled' && (
+                                                    <Button size="sm" variant="danger" onClick={() => {
+                                                        if (confirm('Are you sure you want to cancel this item?')) {
+                                                            updateItemStatus(order.id, item.id, 'Cancelled');}}}>
+                                                        Cancel
+                                                    </Button>)}
+                                            </div>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    );
+                })}
+            </Card.Body>
+
+            <Card.Footer className="detail-footer">
+                <Button variant="outline-success" size="lg" className="w-100"
+                    disabled={!order.items.every(i => i.status === 'Ready')}>
+                    {order.items.every(i => i.status === 'Ready')
+                        ? '✓ All Items Ready - Notify Waiter'
+                        : `${order.items.filter(i => i.status !== 'Ready').length} items remaining`}
+                </Button>
+            </Card.Footer>
+        </Card>
+    );
+};
+
+export default OrderDetails;
