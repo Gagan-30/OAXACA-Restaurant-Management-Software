@@ -1,0 +1,388 @@
+.kitchen-menu-page {
+    display: flex;
+    min-height: 100vh;
+    font-family: Arial, sans-serif;
+    background-color: #f8f9fa;
+}
+
+.kitchen-menu-content {
+    flex: 1;
+    padding: 2rem;
+    margin: 1rem;
+    background-color: #fff;
+    border-radius: 8px;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+}
+
+/* Filters */
+.kitchen-filters {
+    display: flex;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.filter-btn {
+    padding: 0.5rem 1rem;
+    border: 2px solid #dee2e6;
+    background: white;
+    border-radius: 8px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.filter-btn:hover {
+    border-color: #0d6efd;
+    color: #0d6efd;
+}
+
+.filter-btn.active {
+    background: #0d6efd;
+    border-color: #0d6efd;
+    color: white;
+}
+
+/* Alert */
+.kitchen-alert {
+    margin-bottom: 1rem;
+    padding: 0.75rem 1rem;
+    font-weight: 500;
+}
+
+/* Layout */
+.kitchen-layout {
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    gap: 1.5rem;
+    height: calc(100vh - 200px);
+}
+
+.column-header {
+    color: #495057;
+    font-weight: 600;
+    margin-bottom: 0.75rem;
+    text-transform: uppercase;
+    font-size: 0.85rem;
+    letter-spacing: 0.5px;
+}
+
+/* Orders Column */
+.orders-column {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.orders-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 3rem;
+    overflow-y: auto;
+    padding-right: 0.5rem;
+}
+
+/* Order Cards */
+.kitchen-order-card {
+    position: relative;
+    border: none;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    cursor: pointer;
+    transition: all 0.2s;
+    overflow: hidden;
+    margin-bottom: 0.75rem;
+}
+
+.kitchen-order-card:hover {
+    transform: translateX(4px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.kitchen-order-card.selected {
+    box-shadow: 0 0 0 3px #0d6efd, 0 4px 12px rgba(0,0,0,0.15);
+    animation: none;
+}
+
+.kitchen-order-card.urgent {
+    animation: pulse 2s infinite;
+}
+
+.kitchen-order-card.urgent.selected {
+    box-shadow: 0 0 0 3px #0d6efd, 0 4px 12px rgba(0,0,0,0.15);
+    animation: none;
+}
+
+@keyframes pulse {
+    0%, 100% { box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+    50% { box-shadow: 0 4px 12px rgba(220, 53, 69, 0.8); }
+}
+
+.order-stripe {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 6px;
+}
+
+.order-main-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+}
+
+.order-info {
+    flex: 1;
+}
+
+.order-table-time {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.25rem;
+}
+
+.table-name {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #212529;
+}
+
+.time-badge {
+    font-size: 0.875rem;
+    padding: 0.5em 0.75em;
+}
+
+.order-meta {
+    font-size: 0.875rem;
+    color: #6c757d;
+}
+
+.order-progress {
+    width: 100px;
+}
+
+.progress-stats {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.75rem;
+    margin-bottom: 0.25rem;
+    font-weight: 600;
+}
+
+.stat.pending { color: #ffc107; }
+.stat.in-progress { color: #0dcaf0; }
+.stat.ready { color: #198754; }
+
+.order-progress-bar {
+    height: 6px;
+    border-radius: 3px;
+}
+
+/* Detail Column */
+.detail-column {
+    overflow: hidden;
+}
+
+.detail-card {
+    height: 100%;
+    border: none;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    display: flex;
+    flex-direction: column;
+}
+
+.detail-header {
+    background: #212529;
+    color: white;
+    border: none;
+}
+
+.detail-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.25rem;
+}
+
+.detail-title h4 {
+    margin: 0;
+    font-size: 1.5rem;
+}
+
+.detail-subtitle {
+    color: #adb5bd;
+    font-size: 0.875rem;
+}
+
+/* Course Sections */
+.items-by-course {
+    overflow-y: auto;
+    max-height: calc(100vh - 350px);
+}
+
+.course-section {
+    border-bottom: 1px solid #dee2e6;
+}
+
+.course-section:last-child {
+    border-bottom: none;
+}
+
+.course-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.75rem 1rem;
+    background: #f8f9fa;
+    border-left: 4px solid;
+    text-transform: capitalize;
+    font-weight: 600;
+    color: #495057;
+}
+
+.course-items {
+    padding: 0.5rem;
+}
+
+/* Kitchen Items */
+.kitchen-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 1rem;
+    margin-bottom: 0.5rem;
+    background: white;
+    border-radius: 8px;
+    border: 2px solid #e9ecef;
+    transition: all 0.2s;
+}
+
+.kitchen-item:hover {
+    border-color: #dee2e6;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+
+.kitchen-item.in-progress {
+    border-left: 4px solid #0dcaf0;
+    background: #f0f9ff;
+}
+
+.kitchen-item.ready {
+    border-left: 4px solid #198754;
+    background: #f0fff4;
+    opacity: 0.8;
+}
+
+.item-main {
+    display: flex;
+    gap: 1rem;
+    flex: 1;
+}
+
+.item-quantity {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #0d6efd;
+    min-width: 2.5rem;
+}
+
+.item-details {
+    flex: 1;
+}
+
+.item-name {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #212529;
+    margin-bottom: 0.25rem;
+}
+
+.item-notes {
+    font-size: 0.875rem;
+    color: #0d6efd;
+    font-style: italic;
+    margin-bottom: 0.25rem;
+}
+
+.item-allergens {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.allergen-badge {
+    font-size: 0.75rem;
+    padding: 0.4em 0.6em;
+}
+
+.item-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.5rem;
+    min-width: 120px;
+}
+
+.status-badge {
+    font-size: 0.75rem;
+    padding: 0.5em 0.75em;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.status-badge.pending { background: #ffc107; color: #000; }
+.status-badge.in-progress { background: #0dcaf0; color: #000; }
+.status-badge.ready { background: #198754; color: #fff; }
+
+.action-buttons button {
+    width: 120px;
+    font-weight: 600;
+    margin-left: 0.5rem;
+}
+
+/* Detail Footer */
+.detail-footer {
+    background: #f8f9fa;
+    border-top: 1px solid #dee2e6;
+    padding: 1rem;
+}
+
+/* No Selection */
+.no-selection {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.no-selection-content {
+    text-align: center;
+    color: #6c757d;
+}
+
+.no-selection-content h4 {
+    color: #495057;
+    margin-bottom: 0.5rem;
+}
+
+/* Scrollbars */
+.orders-stack::-webkit-scrollbar,
+.items-by-course::-webkit-scrollbar {
+    width: 6px;
+}
+
+.orders-stack::-webkit-scrollbar-track,
+.items-by-course::-webkit-scrollbar-track {
+    background: #f1f3f5;
+}
+
+.orders-stack::-webkit-scrollbar-thumb,
+.items-by-course::-webkit-scrollbar-thumb {
+    background: #adb5bd;
+    border-radius: 3px;
+}
