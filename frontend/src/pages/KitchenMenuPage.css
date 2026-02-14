@@ -1,6 +1,6 @@
 .kitchen-menu-page {
     display: flex;
-    min-height: 100vh;
+    height: 100vh;
     font-family: Arial, sans-serif;
     background-color: #f8f9fa;
 }

@@ -62,7 +62,7 @@ public class OrderController {
     
     Order order = new Order();
     order.setTableNumber(tableNumber);
-    order.setOrderStatus("ACCEPT PENDING");
+    order.setOrderStatus(OrderStatus.PENDING);
     order.setCreatedAt(LocalDateTime.now());
     order.setUpdatedAt(LocalDateTime.now());
 
@@ -81,6 +81,7 @@ public class OrderController {
       orderItem.setQuantity(quantity);
       orderItem.setPriceAtOrderTime(menuItem.getPrice());
       orderItem.setSpecialInstructions((String) item.getOrDefault("specialInstructions", null));
+      orderItem.setItemStatus(OrderItemStatus.PENDING);
 
       order.addOrderItem(orderItem);
     }
@@ -91,7 +92,7 @@ public class OrderController {
   
   /**
    * GET /orders/{id}
-   * 
+   * <p>
    * Returns a specific order by taking ID parameter
    */
   @GetMapping("/{id}")
@@ -106,7 +107,7 @@ public class OrderController {
 
   /**
    * GET /orders
-   * 
+   * <p>
    * Returns all orders at once
    */
   @GetMapping
@@ -117,19 +118,18 @@ public class OrderController {
 
   /**
    * PUT /orders/{id}/status Updates order status
-   * 
+   *
    * @param id : Long id of the order being updated
    * @param status : string to update the status to
    */
   @PutMapping("/{id}/status")
   public ResponseEntity<Void> updateOrderStatus(@PathVariable Long id,
-      @RequestParam String status) {
+                                                @RequestParam OrderStatus status) {
     Order order = orderRepository.findById(id).orElse(null);
-    if (order == null) {
-      return ResponseEntity.notFound().build();
-    }
-    
-    order.setOrderStatus(status.toUpperCase());
+    if (order == null)  return ResponseEntity.notFound().build();
+
+
+    order.setOrderStatus(status);
     order.setUpdatedAt(LocalDateTime.now());
     orderRepository.save(order);
 

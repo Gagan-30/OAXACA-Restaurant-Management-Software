@@ -21,7 +21,8 @@ public class Order {
   private Integer tableNumber;
 
   @Column(name = "order_status")
-  private String orderStatus;
+  @Enumerated(EnumType.STRING)
+  private OrderStatus orderStatus;
 
   @Column(name = "created_at")
   private LocalDateTime createdAt;
@@ -55,11 +56,11 @@ public class Order {
     this.tableNumber = tableNumber;
   }
 
-  public String getOrderStatus() {
+  public OrderStatus getOrderStatus() {
     return orderStatus;
   }
 
-  public void setOrderStatus(String orderStatus) {
+  public void setOrderStatus(OrderStatus orderStatus) {
     this.orderStatus = orderStatus;
   }
 
