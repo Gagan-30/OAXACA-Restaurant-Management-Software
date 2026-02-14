@@ -25,3 +25,9 @@ Access Database using website link:
 http://localhost:2800/h2-console
 
 Note: (Intellij database viewer works but not simultaneously run with backend)
+
+---
+
+Access Swagger UI for Endpoint checking (run backend first)
+
+http://localhost:2800/swagger-ui/index.html#/

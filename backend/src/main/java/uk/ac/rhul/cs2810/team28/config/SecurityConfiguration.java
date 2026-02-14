@@ -25,12 +25,21 @@ public class SecurityConfiguration {
    */
   @Bean
   public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-    http.csrf(csrf -> csrf.disable()) .cors(withDefaults())
+    http.csrf(csrf -> csrf.disable()).cors(withDefaults())
             .authorizeHttpRequests(auth -> auth
-                    .requestMatchers("/h2-console/**").permitAll()  // allow H2 console
+                    // H2 console
+                    .requestMatchers("/h2-console/**").permitAll()
+                    // Swagger UI and OpenAPI JSON
+                    .requestMatchers(
+                            "/swagger-ui/**",
+                            "/v3/api-docs/**",
+                            "/v3/api-docs.yaml",
+                            "/swagger-ui.html"
+                    ).permitAll()
+                    // Everything else needs authentication
                     .anyRequest().authenticated()
             )
-            .headers(headers -> headers.frameOptions(frame -> frame.sameOrigin())); // allow H2 frames
+            .headers(headers -> headers.frameOptions(frame -> frame.sameOrigin())); // for H2 console frames
 
     return http.build();
   }
