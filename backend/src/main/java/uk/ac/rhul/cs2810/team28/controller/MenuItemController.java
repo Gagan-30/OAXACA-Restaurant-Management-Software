@@ -70,20 +70,26 @@ public class MenuItemController {
      * @param updatedItem : the item to replace the existing item.
      * @return saves item to the database.
      */
-    @PutMapping("/menuitems/{id}")
+    @PutMapping("/{id}")
     public ResponseEntity<MenuItem> updateMenuItem(@PathVariable Long id, @RequestBody MenuItem updatedItem) {
 
-        return menuItemRepository.findById(id).map(existingItem -> {
-            existingItem.setName(updatedItem.getName());
-            existingItem.setPrice(updatedItem.getPrice());
-            existingItem.setAvailable(updatedItem.isAvailable());
-            existingItem.setDescription(updatedItem.getDescription());
-            existingItem.setAllergies(updatedItem.getAllergies());
-            existingItem.setAllergens(updatedItem.getAllergiesList());
+        return menuItemRepository.findById(id)
+                .map(existing -> {
 
-            MenuItem savedItem = menuItemRepository.save(existingItem);
-            return ResponseEntity.ok(savedItem);
-        }).orElse(ResponseEntity.notFound().build());
+                    existing.setName(updatedItem.getName());
+                    existing.setDescription(updatedItem.getDescription());
+                    existing.setPrice(updatedItem.getPrice());
+                    existing.setAvailable(updatedItem.isAvailable());
+                    existing.setCategory(updatedItem.getCategory());
+                    existing.setDisplayOrder(updatedItem.getDisplayOrder());
+                    existing.setQuantity(updatedItem.getQuantity());
+                    existing.setIngredients(updatedItem.getIngredients());
+                    existing.setAllergies(updatedItem.getAllergies());
+
+                    MenuItem saved = menuItemRepository.save(existing);
+                    return ResponseEntity.ok(saved);
+
+                }).orElse(ResponseEntity.notFound().build());
     }
 
     /**
@@ -114,9 +120,13 @@ public class MenuItemController {
      * @param id the id of the menu item to be deleted from the repository.
      * @return a message to show the succesful deletion.
      */
-    @DeleteMapping("/menuitems/{id}")
-    public String removeItem(@PathVariable long id) {
-        menuItems.removeIf(menuItem -> menuItem.getId() == id);
-        return "Menu Item removed from Menu";
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteMenuItem(@PathVariable Long id) {
+        if (!menuItemRepository.existsById(id)) {
+            return ResponseEntity.notFound().build();
+        }
+
+        menuItemRepository.deleteById(id);
+        return ResponseEntity.noContent().build();
     }
 }

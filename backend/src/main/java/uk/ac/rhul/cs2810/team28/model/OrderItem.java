@@ -1,5 +1,6 @@
 package uk.ac.rhul.cs2810.team28.model;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.*;
 
 /**
@@ -15,6 +16,7 @@ public class OrderItem {
 
   @ManyToOne // Many order items can related to a single order.
   @JoinColumn(name = "order_id")
+  @JsonBackReference
   private Order order;
 
   @ManyToOne // many order item refers to the same menu item

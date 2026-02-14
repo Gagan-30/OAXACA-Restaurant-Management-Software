@@ -3,6 +3,7 @@ package uk.ac.rhul.cs2810.team28.model;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 
 import jakarta.persistence.*;
 
@@ -37,6 +38,7 @@ public class Order {
   // one order has many order items , saving the orders means it will save the order items and
   // removing the item will remove it from database
   @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
+  @JsonManagedReference
   private List<OrderItem> orderItems = new ArrayList<>();
 
 

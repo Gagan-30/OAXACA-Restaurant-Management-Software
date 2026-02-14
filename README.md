@@ -31,3 +31,24 @@ Note: (Intellij database viewer works but not simultaneously run with backend)
 Access Swagger UI for Endpoint checking (run backend first)
 
 http://localhost:2800/swagger-ui/index.html#/
+
+---
+
+SQL commands for clearing table 
+
+```
+-- Delete all order items first (child table)
+DELETE FROM ORDER_ITEM;
+
+-- Delete all orders
+DELETE FROM ORDERS;
+
+-- Delete all menu items
+DELETE FROM MENU_ITEM;
+
+-- Reset sequences if using auto-generated IDs
+ALTER TABLE MENU_ITEM ALTER COLUMN ID RESTART WITH 1;
+ALTER TABLE ORDERS ALTER COLUMN ID RESTART WITH 1;
+ALTER TABLE ORDER_ITEM ALTER COLUMN ID RESTART WITH 1;
+ALTER TABLE WAITER ALTER COLUMN ID RESTART WITH 1;
+```

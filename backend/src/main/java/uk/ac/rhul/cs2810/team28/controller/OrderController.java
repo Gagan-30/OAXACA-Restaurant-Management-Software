@@ -17,7 +17,7 @@ import uk.ac.rhul.cs2810.team28.repository.OrderRepository;
  * Rest controller for an Order and OrderItems.
  */
 @RestController
-@RequestMapping("/orders")
+@RequestMapping("/api/orders")
 public class OrderController {
 
   private OrderRepository orderRepository;
