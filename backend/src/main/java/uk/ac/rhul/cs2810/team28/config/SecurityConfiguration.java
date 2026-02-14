@@ -36,8 +36,8 @@ public class SecurityConfiguration {
                             "/v3/api-docs.yaml",
                             "/swagger-ui.html"
                     ).permitAll()
-                    // Everything else needs authentication
-                    .anyRequest().authenticated()
+                    // Allow all API endpoints for dev/testing
+                    .requestMatchers("/**").permitAll()
             )
             .headers(headers -> headers.frameOptions(frame -> frame.sameOrigin())); // for H2 console frames
 
