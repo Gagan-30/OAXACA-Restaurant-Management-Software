@@ -17,19 +17,19 @@ public class OrderItem {
   @JoinColumn(name = "order_id")
   private Order order;
 
-
   @ManyToOne // many order item refers to the same menu item
   @JoinColumn(name = "menu_item_id")
   private MenuItem menuItem;
 
-
   private Integer quantity;
   private Double price_at_order_time;
-
 
   @Column(name = "special_instructions", length = 300)
   private String special_instructions;
 
+  @Enumerated(EnumType.STRING)
+  @Column(name = "item_status")
+  private OrderItemStatus itemStatus = OrderItemStatus.PENDING;
 
   public OrderItem() {}
 
@@ -75,5 +75,13 @@ public class OrderItem {
 
   public void setSpecialInstructions(String specialInstructions) {
     this.special_instructions = specialInstructions;
+  }
+
+  public OrderItemStatus getItemStatus() {
+    return itemStatus;
+  }
+
+  public void setItemStatus(OrderItemStatus itemStatus) {
+    this.itemStatus = itemStatus;
   }
 }
