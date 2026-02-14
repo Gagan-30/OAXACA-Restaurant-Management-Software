@@ -68,7 +68,7 @@ public class OrderController {
 
     for (Map<String, Object> item : menuItems) {
       Long menuItemId = Long.valueOf(item.get("menuItemId").toString());
-      Integer quantity = Integer.valueOf(item.get("quantity").toString());
+      int quantity = Integer.parseInt(item.get("quantity").toString());
 
       MenuItem menuItem = menuItemRepository.findById(menuItemId).orElse(null);
       if (menuItem == null || quantity <= 0) {
@@ -117,22 +117,42 @@ public class OrderController {
   }
 
   /**
+   * GET /orders/items
+   * <p>
+   * Returns all orders of a specific status at once
+   *
+   * @param status: string Enum of the status to get
+   */
+  @GetMapping("/items")
+  public List<OrderItem> getAllOrderItemsByStatus(@RequestParam OrderItemStatus status) {
+    return StreamSupport.stream(orderRepository.findAll().spliterator(), false)
+            .flatMap(order -> order.getOrderItems().stream())
+            .filter(item -> item.getItemStatus() == status)
+            .collect(Collectors.toList());
+  }
+
+  /**
    * PUT /orders/{id}/status Updates order status
    *
-   * @param id : Long id of the order being updated
-   * @param status : string to update the status to
+   * @param orderId : Long id of the order status being updated
+   * @param itemId: Long id of the item status being updated
+   * @param status : string Enum of the status to update to
    */
-  @PutMapping("/{id}/status")
-  public ResponseEntity<Void> updateOrderStatus(@PathVariable Long id,
-                                                @RequestParam OrderStatus status) {
-    Order order = orderRepository.findById(id).orElse(null);
+  @PutMapping("/{orderId}/items/{itemId}/status")
+  public ResponseEntity<Void> updateOrderStatus(@PathVariable Long orderId, @PathVariable Long itemId, @RequestParam OrderItemStatus status) {
+    Order order = orderRepository.findById(orderId).orElse(null);
     if (order == null)  return ResponseEntity.notFound().build();
 
+    OrderItem orderItem = order.getOrderItems().stream()
+                    .filter(item -> item.getId().equals(itemId))
+                    .findFirst().orElse(null);
 
-    order.setOrderStatus(status);
+    if (orderItem == null) return ResponseEntity.notFound().build();
+
+    orderItem.setItemStatus(status);
     order.setUpdatedAt(LocalDateTime.now());
-    orderRepository.save(order);
 
+    orderRepository.save(order); // Saves both order and items
     return ResponseEntity.ok().build();
   }
 }
