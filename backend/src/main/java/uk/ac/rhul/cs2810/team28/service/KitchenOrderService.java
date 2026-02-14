@@ -1,9 +1,14 @@
 package uk.ac.rhul.cs2810.team28.service;
 
+import java.time.LocalDateTime;
+
 import org.springframework.stereotype.Service;
 import uk.ac.rhul.cs2810.team28.model.Order;
 import uk.ac.rhul.cs2810.team28.repository.OrderRepository;
 
+/**
+ * Service class handles kitchen actions such as confirming and rejecting orders.
+ */
 @Service
 public class KitchenOrderService {
 
@@ -13,7 +18,12 @@ public class KitchenOrderService {
     this.orderRepository = orderRepository;
   }
 
-  // Bullet point 4: Validate order is in PLACED state
+  /**
+   * Checks that the order exists and is currently in PLACED state.
+   *
+   * @param orderId is the id of the order being checked
+   * @return the Order if it exists and is in PLACED state
+   */
   public Order validateOrderIsPlaced(Long orderId) {
 
     if (orderId == null) {
@@ -30,4 +40,37 @@ public class KitchenOrderService {
 
     return order;
   }
+  
+  /**
+   * Confirms the order by updating its status and updated_at timestamp.
+   *
+   * @param orderId the id of the order to confirm
+   * @return the updated Order after saving
+   */
+  public Order confirmOrder(Long orderId) {
+	  
+	Order order = validateOrderIsPlaced(orderId);
+
+    order.setOrderStatus("CONFIRMED_BY_KITCHEN");
+	order.setUpdatedAt(LocalDateTime.now());
+
+	return orderRepository.save(order);
+  }
+
+	/**
+	 * Rejects the order by updating its status and updated_at timestamp.
+	 *
+	 * @param orderId the id of the order to reject
+	 * @return the updated Order after saving
+	 */
+  public Order rejectOrder(Long orderId) {
+	  
+	  Order order = validateOrderIsPlaced(orderId); 
+	  
+	  order.setOrderStatus("REJECTED_BY_KITCHEN");
+	  order.setUpdatedAt(LocalDateTime.now());
+
+	  return orderRepository.save(order);
+  }
+  
 }
