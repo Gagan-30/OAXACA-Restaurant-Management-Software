@@ -45,7 +45,7 @@ export const getKitchenOrders = async (): Promise<KitchenOrder[]> => {
             name: item.menuItem.name,
             quantity: item.quantity,
             status: mapBackendStatusToFrontend(item.itemStatus),
-            category: item.menuItem.category,
+            category: mapBackendCategoryToFrontend(item.menuItem.category),
             allergens: item.menuItem.allergiesList || [],
             notes: item.specialInstructions,
             estimatedCookTime: 10 // Placeholder
@@ -64,11 +64,26 @@ export const updateItemStatusInBackend = async (orderId: string, itemId: string,
 };
 
 // --- HELPERS ---
-function mapBackendStatusToFrontend(status: string) {
-    if (status === 'PENDING') return 'Pending';
-    if (status === 'IN_PROGRESS') return 'In Progress';
-    if (status === 'READY') return 'Ready';
-    return 'Pending';
+function mapBackendCategoryToFrontend(category: string): MenuItem['category'] {
+    switch(category) {
+        case 'STARTER': return 'Appetizers';
+        case 'MAIN_COURSE': return 'Main Course';
+        case 'SIDE': return 'Side';
+        case 'BEVERAGE': return 'Beverage';
+        case 'DESSERT': return 'Dessert';
+        default: return category as MenuItem['category'];
+    }
+}
+
+function mapBackendStatusToFrontend(status: string): KitchenOrderItem['status'] {
+    switch(status) {
+        case 'PENDING': return 'Pending';
+        case 'IN_PROGRESS': return 'In Progress';
+        case 'READY': return 'Ready';
+        case 'SERVED': return 'Served';
+        case 'CANCELLED': return 'Cancelled';
+        default: return 'Pending';
+    }
 }
 
 function calculateMinutesAgo(dateString: string) {
