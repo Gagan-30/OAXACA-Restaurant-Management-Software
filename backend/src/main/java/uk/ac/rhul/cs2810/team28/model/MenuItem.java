@@ -3,6 +3,7 @@ package uk.ac.rhul.cs2810.team28.model;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 
 /**
@@ -204,6 +205,7 @@ public class MenuItem {
      *
      * @param allergiesList the list of allergies to set
      */
+    @JsonProperty("allergiesList")
     public void setAllergiesFromList(List<String> allergiesList) {
         if (allergiesList == null || allergiesList.isEmpty()) {
             this.allergies = "";

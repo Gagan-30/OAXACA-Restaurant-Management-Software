@@ -2,16 +2,19 @@ import type {MenuItem} from "../types/MenuItem.ts";
 
 const BASE_URL = 'http://localhost:2800/menuitems';
 
-// Internal interface to match exactly what the Java Backend sends
-interface BackendMenuItem {
-    id: number;           // Backend sends Long (number)
+interface BackendMenuItemCreate {
     name: string;
     price: number;
     description: string;
     available: boolean;
     category: string;
-    allergiesList?: string[]; // Backend field name
+    allergiesList?: string[];
 }
+// For PUT requests, we need to include the ID as well
+interface BackendMenuItemUpdate extends BackendMenuItemCreate {
+    id: number;
+}
+
 
 // Helper to convert Backend Data -> Frontend Data
 const mapToFrontend = (backendItem: BackendMenuItem): MenuItem => {
@@ -49,14 +52,18 @@ const mapBackendToFrontend = (category: string): MenuItem['category'] => {
 };
 
 // Convert frontend -> backend
-const mapToBackend = (item: Omit<MenuItem, 'id'> | MenuItem): BackendMenuItem => ({
-    id: 'id' in item ? Number(item.id) : 0, // backend needs numeric id, default 0 for new items
+const mapCreateToBackend = (item: Omit<MenuItem, 'id'>): BackendMenuItemCreate => ({
     name: item.name,
     price: item.price,
     description: item.description,
     available: item.available,
     category: mapCategoryToBackend(item.category),
     allergiesList: item.allergens ?? [],
+});
+
+const mapUpdateToBackend = (item: MenuItem): BackendMenuItemUpdate => ({
+    id: Number(item.id),
+    ...mapCreateToBackend(item),
 });
 
 export async function getMenuItems(): Promise<MenuItem[]> {
@@ -69,7 +76,7 @@ export async function getMenuItems(): Promise<MenuItem[]> {
 }
 
 export async function addMenuItem(item: Omit<MenuItem, 'id'>): Promise<MenuItem> {
-    const payload = mapToBackend(item);
+    const payload = mapCreateToBackend(item);
 
     const response = await fetch(BASE_URL, {
         method: 'POST',
@@ -84,8 +91,7 @@ export async function addMenuItem(item: Omit<MenuItem, 'id'>): Promise<MenuItem>
 }
 
 export const updateMenuItem = async (id: string, item: MenuItem): Promise<MenuItem> => {
-    // Map Frontend -> Backend structure
-    const payload = mapToBackend(item);
+    const payload = mapUpdateToBackend(item);
 
     const response = await fetch(`${BASE_URL}/${id}`, {
         method: 'PUT',
