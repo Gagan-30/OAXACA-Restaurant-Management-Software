@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import org.springframework.stereotype.Service;
 import jakarta.annotation.PostConstruct;
-import uk.ac.rhul.cs2810.team28.MenuItem;
+import uk.ac.rhul.cs2810.team28.model.MenuItem;
 import uk.ac.rhul.cs2810.team28.repository.MenuItemRepository;
 
 /**

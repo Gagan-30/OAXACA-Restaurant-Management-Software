@@ -16,7 +16,7 @@ CREATE TABLE menu_item (
   price DOUBLE PRECISION NOT NULL,
   available BOOLEAN NOT NULL DEFAULT TRUE,
   quantity INT,                    
-  category VARCHAR(20) NOT NULL,    
+  category VARCHAR(50) NOT NULL,
   display_order INT,
   ingredients TEXT,
   allergies TEXT
@@ -39,8 +39,9 @@ CREATE TABLE order_item(
   menu_item_id INT NOT NULL,
   quantity INT NOT NULL CHECK (quantity>0),
   price_at_order_time DOUBLE PRECISION NOT NULL,
-  special_instructions VARCHAR(300), 
-  
+  special_instructions VARCHAR(300),
+  item_status VARCHAR(30) NOT NULL DEFAULT 'PENDING',
+
   FOREIGN KEY (order_id) REFERENCES orders (id) ON DELETE CASCADE,
   FOREIGN KEY (menu_item_id) REFERENCES menu_item(id)
   

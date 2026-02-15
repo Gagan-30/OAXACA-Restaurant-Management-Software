@@ -30,7 +30,7 @@ const KitchenMenuPage = () => {
             if (order.id !== orderId) return order;
 
             const updatedItems = order.items.map(item => item.id === itemId ? {...item, status: newStatus} : item);
-            const allReady = updatedItems.every(item => item.status === 'Ready');
+            const allReady = updatedItems.every(item => item.status === 'Ready' || item.status === 'Cancelled');
             const anyInProgress = updatedItems.some(item => item.status === 'In Progress');
             const anyPending = updatedItems.some(item => item.status === 'Pending');
 
