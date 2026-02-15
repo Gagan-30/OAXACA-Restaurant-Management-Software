@@ -7,6 +7,7 @@ import com.fasterxml.jackson.annotation.JsonManagedReference;
 
 import jakarta.persistence.*;
 
+
 /**
  * ENTITY REPRESENTING THE 'ORDER_ITEMS' TABLE
  */
@@ -34,6 +35,10 @@ public class Order {
   @ManyToOne // Many orders can be handled by waiter
   @JoinColumn(name = "waiter_id")
   private Waiter waiter;
+
+  @Column(name = "total_price")
+  private double totalPrice;
+
 
   // one order has many order items , saving the orders means it will save the order items and
   // removing the item will remove it from database
@@ -92,6 +97,14 @@ public class Order {
 
   public List<OrderItem> getOrderItems() {
     return orderItems;
+  }
+
+  public double getTotalPrice() {
+    return totalPrice;
+  }
+
+  public void setTotalPrice(double totalPrice) {
+    this.totalPrice = totalPrice;
   }
 
   /**
