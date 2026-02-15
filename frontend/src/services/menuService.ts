@@ -15,18 +15,15 @@ export async function deleteMenuItem(id: string): Promise<void> {
     console.log('Menu item deleted successfully');
 }
 
-export async function addMenuItem(item: Omit<MenuItem, 'id'>): Promise<MenuItem> {
+export async function addMenuItem(item: any): Promise<MenuItem> {
     const response = await fetch(BASE_URL, {
-        method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(item),
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(item),
     });
 
     if (!response.ok) throw new Error(`Failed to add menu item: ${response.status}`);
-
-    const saved = await response.json();
-
-    return {
-        ...saved, allergens: saved.allergiesList ?? [],
-    };
+    return response.json();
 }
 
 export const updateMenuItem = async (id: string, item: MenuItem): Promise<MenuItem> => {
