@@ -36,7 +36,7 @@ const WaiterMenuPage = () => {
         <main className="menu-main-content">
             <Header title="Menu Management" subtitle="Manage menu"/>
             <AddItem onAdd={addItemHandler}/>
-            <MenuList items={items} setItems={setItems} />
+            <MenuList items={items} setItems={setItems} onAddToBasket={() => {}}/>
         </main>
     </div>);
 };

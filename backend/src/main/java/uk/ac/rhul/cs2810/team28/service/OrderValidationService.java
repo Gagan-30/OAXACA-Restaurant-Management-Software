@@ -1,7 +1,7 @@
 package uk.ac.rhul.cs2810.team28.service;
 
 import org.springframework.stereotype.Service;
-import uk.ac.rhul.cs2810.team28.MenuItem;
+import uk.ac.rhul.cs2810.team28.model.MenuItem;
 import uk.ac.rhul.cs2810.team28.repository.MenuItemRepository;
 
 /**

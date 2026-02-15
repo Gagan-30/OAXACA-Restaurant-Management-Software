@@ -1,7 +1,7 @@
 package uk.ac.rhul.cs2810.team28.repository;
 
 import org.springframework.data.repository.CrudRepository;
-import uk.ac.rhul.cs2810.team28.MenuItem;
+import uk.ac.rhul.cs2810.team28.model.MenuItem;
 
 /**
  * A repository extending CrudRepository that maps MenuItem objects.

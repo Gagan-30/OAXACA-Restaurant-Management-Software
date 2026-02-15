@@ -8,7 +8,7 @@ interface Props {
 
 const OrderDetails = ({ order, updateItemStatus }: Props) => {
     const getCategoryColor = (category: string) =>
-        ({'Appetizers': '#ffc107', 'Main Course': '#0d6efd', 'Side': '#6c757d', 'Beverage': '#0dcaf0', 'Dessert': '#6f42c1'})[category];
+        ({'Appetizers': '#ffc107', 'Main Course': '#0d6efd', 'Side': '#6c757d', 'Beverage': '#0dcaf0', 'Dessert': '#6f42c1'})[category] || '#6c757d';
 
     return (
         <Card className="detail-card">
@@ -63,7 +63,7 @@ const OrderDetails = ({ order, updateItemStatus }: Props) => {
                                                     </Button>)}
                                                 {item.status !== 'Cancelled' && (
                                                     <Button size="sm" variant="danger" onClick={() => {
-                                                        if (confirm('Are you sure you want to cancel this item?')) {
+                                                        if (window.confirm('Are you sure you want to cancel this item?')) {
                                                             updateItemStatus(order.id, item.id, 'Cancelled');}}}>
                                                         Cancel
                                                     </Button>)}
