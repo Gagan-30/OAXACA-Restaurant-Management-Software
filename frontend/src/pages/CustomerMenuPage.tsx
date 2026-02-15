@@ -2,6 +2,7 @@ import {useEffect, useState} from 'react';
 import Header from '../components/layout/Header';
 import MenuList from '../components/menu/MenuList';
 import {getMenuItems} from '../services/menuService.ts';
+import { createOrder } from '../services/orderService';
 import type {MenuItem} from '../types/MenuItem';
 import './CustomerMenuPage.css';
 import SideNav from "../components/layout/SideNav.tsx";
@@ -26,6 +27,46 @@ const CustomerMenuPage = () => {
     const grandTotal = basket.reduce((total, item) => total + item.price, 0);
     const [showCheckout, setShowCheckout] = useState(false);
     const [tableNumber, setTableNumber] = useState('');
+    const [isPlacingOrder, setIsPlacingOrder] = useState(false);
+    const [showSuccess, setShowSuccess] = useState(false);
+
+    const handlePlaceOrder = async () => {
+        if (!tableNumber.trim()) {
+            alert("Please enter a table number");
+            return;
+        }
+
+        setIsPlacingOrder(true);
+
+        try {
+            // 1. Group items to get ID and Quantity (e.g., Pizza x2)
+            const groupedItems: Record<string, number> = {};
+            basket.forEach(item => {
+                groupedItems[item.id] = (groupedItems[item.id] || 0) + 1;
+            });
+
+            // 2. Format for service
+            const itemsToSend = Object.entries(groupedItems).map(([id, qty]) => ({
+                id: id,
+                quantity: qty
+            }));
+
+            // 3. Send to API
+            await createOrder(tableNumber, itemsToSend);
+
+            // 4. Success handling
+            setShowCheckout(false); // Close modal
+            setBasket([]);          // Clear basket
+            setTableNumber('');     // Clear table input
+            setShowSuccess(true);   // Show success toast
+
+        } catch (error) {
+            console.error(error);
+            alert("Failed to place order. Is the backend running?");
+        } finally {
+            setIsPlacingOrder(false);
+        }
+    };
 
     const getGroupedItems = () => {
         const grouped: Record<string, MenuItem & { count: number }> = {};
@@ -218,9 +259,10 @@ const CustomerMenuPage = () => {
                 <Button
                     variant="success"
                     className="w-100"
-                    onClick={() => {}}
+                    onClick={handlePlaceOrder}
+                    disabled={isPlacingOrder || !tableNumber}
                 >
-                    Place Order
+                    {isPlacingOrder ? 'Sending...' : 'Place Order'}
                 </Button>
                 </Modal.Footer>
         </Modal>
@@ -239,6 +281,10 @@ const CustomerMenuPage = () => {
                 <Toast.Body className="text-white">
                     Maximum capacity of item added
                 </Toast.Body>
+            </Toast>
+            <Toast onClose={() => setShowSuccess(false)} show={showSuccess} delay={3000} autohide bg="success">
+                <Toast.Header><strong className="me-auto text-success">Success</strong></Toast.Header>
+                <Toast.Body className="text-white">Order placed successfully!</Toast.Body>
             </Toast>
         </ToastContainer>
     </div>);
