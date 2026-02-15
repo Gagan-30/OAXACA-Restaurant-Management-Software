@@ -5,7 +5,18 @@ import {getMenuItems} from '../services/menuService.ts';
 import type {MenuItem} from '../types/MenuItem';
 import './CustomerMenuPage.css';
 import SideNav from "../components/layout/SideNav.tsx";
-import { Button, Badge, Offcanvas, ListGroup, ButtonGroup, Toast, ToastContainer} from 'react-bootstrap';
+import {
+    Button,
+    Badge,
+    Offcanvas,
+    ListGroup,
+    ButtonGroup,
+    Toast,
+    ToastContainer,
+    Modal,
+    Form,
+    FormGroup, FormLabel
+} from 'react-bootstrap';
 
 const CustomerMenuPage = () => {
     const [items, setItems] = useState<MenuItem[]>([]);
@@ -13,6 +24,8 @@ const CustomerMenuPage = () => {
     const [showBasket, setShowBasket] = useState(false);
     const [showError, setShowError] = useState(false);
     const grandTotal = basket.reduce((total, item) => total + item.price, 0);
+    const [showCheckout, setShowCheckout] = useState(false);
+    const [tableNumber, setTableNumber] = useState('');
 
     const getGroupedItems = () => {
         const grouped: Record<string, MenuItem & { count: number }> = {};
@@ -169,7 +182,8 @@ const CustomerMenuPage = () => {
                                 <h4>Total</h4>
                                 <h4 className="text-primary">£{grandTotal.toFixed(2)}</h4>
                             </div>
-                            <Button variant="success" size="lg" className="w-100">
+                            <Button variant="success" size="lg" className="w-100"
+                            onClick={() => setShowCheckout(true)}>
                                 Checkout
                             </Button>
                         </div>
@@ -177,6 +191,39 @@ const CustomerMenuPage = () => {
                 )}
             </Offcanvas.Body>
         </Offcanvas>
+        {/* Checkout Popup */}
+        <Modal
+            show={showCheckout}
+            onHide={() => setShowCheckout(false)}
+            centered
+            >
+            <Modal.Header closeButton>
+                <Modal.Title>Checkout</Modal.Title>
+            </Modal.Header>
+            <Modal.Body>
+                <Form>
+                    <FormGroup className={"mb-3"} controlId={tableNumber}>
+                        <FormLabel>Table Number</FormLabel>
+                        <Form.Control
+                            type="text"
+                            placeholder="Enter table number"
+                            value={tableNumber}
+                            onChange={(e) => setTableNumber(e.target.value)}
+                            autoFocus
+                            />
+                    </FormGroup>
+                </Form>
+            </Modal.Body>
+            <Modal.Footer>
+                <Button
+                    variant="success"
+                    className="w-100"
+                    onClick={() => {}}
+                >
+                    Place Order
+                </Button>
+                </Modal.Footer>
+        </Modal>
         {/* Error Popup Notification */}
         <ToastContainer position="top-center" className="p-3" style={{ zIndex: 1060 }}>
             <Toast
