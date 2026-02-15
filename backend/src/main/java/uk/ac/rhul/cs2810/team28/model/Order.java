@@ -4,6 +4,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -32,6 +33,9 @@ public class Order {
   private LocalDateTime created_at;
 
   private LocalDateTime updated_at;
+
+  @Column(name = "total_price")
+  private double totalPrice;
 
 
   // one order has many order items , saving the orders means it will save the order items and
@@ -90,6 +94,14 @@ public class Order {
 
   public List<OrderItem> getOrderItems() {
     return orderItems;
+  }
+
+  public double getTotalPrice() {
+    return totalPrice;
+  }
+
+  public void setTotalPrice(double totalPrice) {
+    this.totalPrice = totalPrice;
   }
 
   /**
