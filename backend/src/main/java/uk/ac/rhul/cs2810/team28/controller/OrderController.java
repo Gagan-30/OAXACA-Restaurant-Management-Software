@@ -36,9 +36,17 @@ public class OrderController {
    * @return : list of Order objects
    */
   @GetMapping
-  public List<Order> getAllOrders() {
-    return StreamSupport.stream(orderRepository.findAll().spliterator(), false)
-            .collect(Collectors.toList());
+  public List<Order> getOrders(
+      @RequestParam(name = "status", required = false) OrderStatus status) {
+
+    // If status is not provided, keep current behaviour basically it will return all in the list.
+    if (status == null) {
+      return StreamSupport.stream(orderRepository.findAll().spliterator(), false)
+          .collect(Collectors.toList());
+    }
+
+    // If status is provided, return filtered list
+    return orderRepository.findByOrderStatus(status);
   }
 
   /**
