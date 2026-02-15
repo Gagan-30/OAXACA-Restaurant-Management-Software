@@ -50,14 +50,17 @@ const MenuList: React.FC<Props> = ({items, setItems, readonly = false, onAddToBa
     const saveEdit = async (data: Omit<MenuItem, 'id'>) => {
         if (!editingItem) return;
 
-        // Merge the ID back in for the backend request
+        // Construct the item to send
         const updatedItem: MenuItem = {...data, id: editingItem.id};
 
         try {
-            // Sync with backend
+            // 1. Send to backend
             await updateMenuItem(editingItem.id, updatedItem);
-            // Update local state
+
+            // 2. Update local state
+            // Since our service now handles types correctly, this match will work:
             setItems(prev => prev.map(i => (i.id === editingItem.id ? updatedItem : i)));
+
             setEditingItem(null);
         } catch (error) {
             console.error('Failed to save edits:', error);
