@@ -6,7 +6,6 @@ const SideNav = () => {
 
     const items = [
         {label: 'Menu Management', path: '/'},
-        {label: 'Orders', path: '/orders'},
         {label: 'Kitchen', path: '/kitchen'},
         {label: 'Customers', path: '/customer'},];
 
