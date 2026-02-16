@@ -6,18 +6,45 @@ interface Props {
     updateItemStatus: (orderId: string, itemId: string, newStatus: KitchenOrderItem['status']) => void;
 }
 
+const getStatusVariant = (status: string) => {
+    switch (status) {
+        case 'PENDING':
+            return 'warning';
+        case 'IN_PROGRESS':
+            return 'primary';
+        case 'READY':
+            return 'success';
+        case 'SERVED':
+            return 'dark';
+        case 'CANCELLED':
+            return 'danger';
+        default:
+            return 'secondary';
+    }
+};
+
+
 const OrderDetails = ({ order, updateItemStatus }: Props) => {
     const getCategoryColor = (category: string) =>
         ({'Appetizers': '#ffc107', 'Main Course': '#0d6efd', 'Side': '#6c757d', 'Beverage': '#0dcaf0', 'Dessert': '#6f42c1'})[category] || '#6c757d';
 
     return (
         <Card className="detail-card">
-            <Card.Header className="detail-header">
-                <div className="detail-title">
-                    <h4>{order.table}</h4>
-                    <Badge bg="secondary">{order.orderedMinutesAgo} min</Badge>
+            <Card.Header className="detail-header d-flex justify-content-between align-items-center">
+                <div>
+                    <div className="detail-title d-flex align-items-center gap-2">
+                        <h4>{order.table}</h4>
+                    </div>
+                    <div className="detail-subtitle">
+                        <span className="text-muted fw-semibold"> #{order.id} </span>
+                        • {order.customerCount} guests • {order.waiter}
+                    </div>
                 </div>
-                <div className="detail-subtitle"> {order.id} • {order.customerCount} guests • {order.waiter}</div>
+
+                <div className="d-flex align-items-center gap-2">
+                    <Badge bg="secondary">{order.orderedMinutesAgo} min</Badge>
+                    <Badge bg={getStatusVariant(order.status)}>{order.status.replace('_', ' ')}</Badge>
+                </div>
             </Card.Header>
 
             <Card.Body className="p-0">
