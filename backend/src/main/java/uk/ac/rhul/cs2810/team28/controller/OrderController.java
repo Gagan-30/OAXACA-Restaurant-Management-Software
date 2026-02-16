@@ -189,6 +189,14 @@ public class OrderController {
     if (orderItem == null) return ResponseEntity.notFound().build();
 
     orderItem.setItemStatus(status);
+    
+    boolean anyInProgress = order.getOrderItems().stream()
+    		.anyMatch(item -> item.getItemStatus() == OrderItemStatus.IN_PROGRESS);
+    
+    if (anyInProgress && order.getOrderStatus() == OrderStatus.PENDING) {
+    	order.setOrderStatus(OrderStatus.IN_PROGRESS);
+    
+    }
     order.setUpdatedAt(LocalDateTime.now());
 
     orderRepository.save(order); // Saves both order and items
