@@ -1,12 +1,10 @@
-package uk.ac.rhul.cs2810.team28;
+package uk.ac.rhul.cs2810.team28.model;
 
 import java.util.ArrayList;
 import java.util.List;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import jakarta.persistence.*;
 
 /**
  * A menu Item that represents items that can be ordered from the menu.
@@ -21,17 +19,18 @@ public class MenuItem {
     private String description;
     private double price;
     private boolean available = true;
-    private String category; // Starter,main or dessert
+
+    @Column(name = "category")
+    @Enumerated(EnumType.STRING)
+    private MenuCategory category; // Starter,main or dessert
+
     private Integer displayOrder;
-
     private Integer quantity;
-
-
     private String ingredients;
     private String allergies;
 
     /**
-     * Default constuctor, creates an empty object.
+     * Default constructor, creates an empty object.
      */
     public MenuItem() {
 
@@ -46,7 +45,7 @@ public class MenuItem {
      * @param category    the type (starter,main or dessert)
      */
 
-    public MenuItem(String name, String description, double price, String category) {
+    public MenuItem(String name, String description, double price, MenuCategory category) {
         this.name = name;
         this.description = description;
         this.price = price;
@@ -94,11 +93,11 @@ public class MenuItem {
         this.available = available;
     }
 
-    public String getCategory() {
+    public MenuCategory getCategory() {
         return category;
     }
 
-    public void setCategory(String category) {
+    public void setCategory(MenuCategory category) {
         this.category = category;
     }
 
@@ -206,6 +205,7 @@ public class MenuItem {
      *
      * @param allergiesList the list of allergies to set
      */
+    @JsonProperty("allergiesList")
     public void setAllergiesFromList(List<String> allergiesList) {
         if (allergiesList == null || allergiesList.isEmpty()) {
             this.allergies = "";

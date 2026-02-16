@@ -1,36 +1,42 @@
-import {useState, useMemo} from 'react';
+import {useState, useMemo, useEffect} from 'react';
 import Header from '../components/layout/Header';
 import './KitchenMenuPage.css';
 import SideNav from "../components/layout/SideNav.tsx";
 import type {KitchenOrder, KitchenOrderItem} from "../types/Order.ts";
 import OrderCard from "../components/menu/OrderCard.tsx";
 import OrderDetails from "../components/menu/OrderDetails.tsx";
+import { getKitchenOrders, updateItemStatusInBackend } from '../services/orderService';
 
 
 const KitchenMenuPage = () => {
     const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
     const [filter, setFilter] = useState<'all' | 'urgent' | 'in-progress' >('all');
 
-    const [orders, setOrders] = useState<KitchenOrder[]>([
-        { id: 'ORD-104', table: 'T-12', waiter: 'Sarah', orderedMinutesAgo: 45, status: 'In Progress', priority: 85, customerCount: 4, items: [
-            { id: '1', name: 'Guacamole & Chips', quantity: 1, status: 'Ready', category: 'Appetizers', estimatedCookTime: 5 },
-            { id: '2', name: 'Tacos Al Pastor', quantity: 2, status: 'In Progress', category: 'Main Course', allergens: ['Gluten'], notes: 'Extra pineapple', estimatedCookTime: 12 },
-            { id: '3', name: 'Enchiladas Verdes', quantity: 1, status: 'Pending', category: 'Main Course', allergens: ['Dairy', 'Gluten'], estimatedCookTime: 15 }]},
-        { id: 'ORD-105', table: 'T-08', waiter: 'Mike', orderedMinutesAgo: 8, status: 'Pending', priority: 95, customerCount: 2, items: [
-            { id: '4', name: 'Queso Fundido', quantity: 1, status: 'Pending', category: 'Appetizers', allergens: ['Dairy'], estimatedCookTime: 8 },
-            { id: '5', name: 'Carne Asada', quantity: 2, status: 'Pending', category: 'Side', notes: 'Medium rare', estimatedCookTime: 18 }]},
-        { id: 'ORD-103', table: 'T-15', waiter: 'Sarah', orderedMinutesAgo: 62, status: 'In Progress', priority: 100, customerCount: 6, items: [
-            { id: '6', name: 'Elote', quantity: 3, status: 'Ready', category: 'Dessert', allergens: ['Dairy'], estimatedCookTime: 6 },
-            { id: '7', name: 'Mole Poblano', quantity: 2, status: 'In Progress', category: 'Beverage', allergens: ['Nuts'], notes: 'No sesame', estimatedCookTime: 20 },
-            { id: '8', name: 'Churros', quantity: 3, status: 'Pending', category: 'Dessert', allergens: ['Gluten'], estimatedCookTime: 10 }]}
-    ]);
+    const [orders, setOrders] = useState<KitchenOrder[]>([]); // Start empty
 
-    const updateItemStatus = (orderId: string, itemId: string, newStatus: KitchenOrderItem['status']) => {
+    // Poll backend every 5 seconds
+    useEffect(() => {
+        const fetchOrders = async () => {
+            try {
+                const data = await getKitchenOrders();
+                setOrders(data);
+            } catch (error) {
+                console.error("Failed to fetch kitchen orders", error);
+            }
+        };
+
+        fetchOrders();
+        const interval = setInterval(fetchOrders, 5000); // Poll
+
+        return () => clearInterval(interval); // Cleanup
+    }, []);
+
+    const updateItemStatus = async(orderId: string, itemId: string, newStatus: KitchenOrderItem['status']) => {
         setOrders(prev => prev.map(order => {
             if (order.id !== orderId) return order;
 
             const updatedItems = order.items.map(item => item.id === itemId ? {...item, status: newStatus} : item);
-            const allReady = updatedItems.every(item => item.status === 'Ready');
+            const allReady = updatedItems.every(item => item.status === 'Ready' || item.status === 'Cancelled');
             const anyInProgress = updatedItems.some(item => item.status === 'In Progress');
             const anyPending = updatedItems.some(item => item.status === 'Pending');
 
@@ -41,6 +47,11 @@ const KitchenMenuPage = () => {
 
             return {...order, items: updatedItems, status: newOrderStatus};
         }));
+        try {
+            await updateItemStatusInBackend(orderId, itemId, newStatus);
+        } catch (error) {
+            console.error("Failed to sync status with backend", error);
+        }
     };
 
     const sortedOrders = useMemo(() => {

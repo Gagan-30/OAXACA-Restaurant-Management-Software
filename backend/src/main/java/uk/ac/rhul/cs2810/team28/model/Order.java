@@ -3,15 +3,10 @@ package uk.ac.rhul.cs2810.team28.model;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import jakarta.persistence.CascadeType;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.OneToMany;
-import jakarta.persistence.Table;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
+
+import jakarta.persistence.*;
+
 
 /**
  * ENTITY REPRESENTING THE 'ORDER_ITEMS' TABLE
@@ -23,20 +18,32 @@ public class Order {
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
   private Long id;
-  private Integer table_number;
-  private String order_status;
+
+  @Column(name = "table_number")
+  private Integer tableNumber;
+
+  @Column(name = "order_status")
+  @Enumerated(EnumType.STRING)
+  private OrderStatus orderStatus;
+
+  @Column(name = "created_at")
+  private LocalDateTime createdAt;
+
+  @Column(name = "updated_at")
+  private LocalDateTime updatedAt;
 
   @ManyToOne // Many orders can be handled by waiter
   @JoinColumn(name = "waiter_id")
   private Waiter waiter;
-  private LocalDateTime created_at;
 
-  private LocalDateTime updated_at;
+  @Column(name = "total_price")
+  private double totalPrice;
 
 
   // one order has many order items , saving the orders means it will save the order items and
   // removing the item will remove it from database
   @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
+  @JsonManagedReference
   private List<OrderItem> orderItems = new ArrayList<>();
 
 
@@ -49,19 +56,19 @@ public class Order {
   }
 
   public Integer getTableNumber() {
-    return table_number;
+    return tableNumber;
   }
 
   public void setTableNumber(Integer tableNumber) {
-    this.table_number = tableNumber;
+    this.tableNumber = tableNumber;
   }
 
-  public String getOrderStatus() {
-    return order_status;
+  public OrderStatus getOrderStatus() {
+    return orderStatus;
   }
 
-  public void setOrderStatus(String orderStatus) {
-    this.order_status = orderStatus;
+  public void setOrderStatus(OrderStatus orderStatus) {
+    this.orderStatus = orderStatus;
   }
 
   public Waiter getWaiter() {
@@ -73,23 +80,31 @@ public class Order {
   }
 
   public LocalDateTime getCreatedAt() {
-    return created_at;
+    return createdAt;
   }
 
   public void setCreatedAt(LocalDateTime createdAt) {
-    this.created_at = createdAt;
+    this.createdAt = createdAt;
   }
 
   public LocalDateTime getUpdatedAt() {
-    return updated_at;
+    return updatedAt;
   }
 
   public void setUpdatedAt(LocalDateTime updatedAt) {
-    this.updated_at = updatedAt;
+    this.updatedAt = updatedAt;
   }
 
   public List<OrderItem> getOrderItems() {
     return orderItems;
+  }
+
+  public double getTotalPrice() {
+    return totalPrice;
+  }
+
+  public void setTotalPrice(double totalPrice) {
+    this.totalPrice = totalPrice;
   }
 
   /**
