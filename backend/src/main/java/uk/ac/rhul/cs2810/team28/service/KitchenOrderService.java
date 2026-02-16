@@ -20,12 +20,12 @@ public class KitchenOrderService {
   }
 
   /**
-   * Checks that the order exists and is currently in PLACED state.
+   * Checks that the order exists and is currently in PENDING state.
    *
    * @param orderId is the id of the order being checked
-   * @return the Order if it exists and is in PLACED state
+   * @return the Order if it exists and is in PENDING state
    */
-  public Order validateOrderIsAcceptPending(Long orderId) {
+  public Order validateOrderIsPending(Long orderId) {
 
     if (orderId == null) {
       throw new IllegalArgumentException("Order id cannot be null");
@@ -34,9 +34,9 @@ public class KitchenOrderService {
     Order order = orderRepository.findById(orderId)
         .orElseThrow(() -> new IllegalArgumentException("Order not found: " + orderId));
 
-    if (order.getOrderStatus() != OrderStatus.ACCEPT_PENDING) {
+    if (order.getOrderStatus() != OrderStatus.PENDING) {
       throw new IllegalArgumentException(
-          "Order must be in ACCEPT_PENDING state. Current state: " + order.getOrderStatus());
+          "Order must be in PENDING state. Current state: " + order.getOrderStatus());
     }
 
     return order;
@@ -50,9 +50,9 @@ public class KitchenOrderService {
    */
   public Order confirmOrder(Long orderId) {
 	  
-	Order order = validateOrderIsAcceptPending(orderId);
+	Order order = validateOrderIsPending(orderId);
 
-    order.setOrderStatus(OrderStatus.PENDING);
+    order.setOrderStatus(OrderStatus.IN_PROGRESS);
 	order.setUpdatedAt(LocalDateTime.now());
 
 	return orderRepository.save(order);
@@ -66,7 +66,7 @@ public class KitchenOrderService {
 	 */
   public Order rejectOrder(Long orderId) {
 	  
-	  Order order = validateOrderIsAcceptPending(orderId); 
+	  Order order = validateOrderIsPending(orderId); 
 	  
 	  order.setOrderStatus(OrderStatus.CANCELLED);
 	  order.setUpdatedAt(LocalDateTime.now());
