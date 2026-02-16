@@ -167,11 +167,11 @@ public class OrderController {
   }
 
   /**
-   * PUT /orders/{id}/status Updates order status
+   * PUT Updates order status
    *
    * @param orderId : Long id of the order status being updated
    * @param itemId: Long id of the item status being updated
-   * @param status : string Enum of the status to update to
+   * @param status : string enum of the status to update to
    */
   @PutMapping("/{orderId}/items/{itemId}/status")
   public ResponseEntity<Void> updateOrderItemStatus(
@@ -194,4 +194,73 @@ public class OrderController {
     orderRepository.save(order); // Saves both order and items
     return ResponseEntity.ok().build();
   }
+
+  /**
+   * PUT /orders/{orderId}/kitchen/confirm
+   * <p>
+   * Confirms an order by the kitchen.
+   *
+   * @param orderId : the ID of the order to confirm
+   * @return : the updated Order if successful.
+   */
+  @PutMapping("/{orderId}/kitchen/confirm")
+  public ResponseEntity<Order> kitchenConfirmOrder(@PathVariable Long orderId) {
+
+
+    Order order = orderRepository.findById(orderId).orElse(null);
+
+    // If order does not exist
+    if (order == null) {
+      return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+    }
+
+    // Only allow confirmation if the order is still PENDING
+    if (order.getOrderStatus() != OrderStatus.PENDING) {
+      return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
+    }
+
+    // Update status and timestamp
+    order.setOrderStatus(OrderStatus.IN_PROGRESS);
+    order.setUpdatedAt(LocalDateTime.now());
+
+
+    Order saved = orderRepository.save(order);
+    return ResponseEntity.ok(saved);
+  }
+
+
+  /**
+   * PUT /orders/{orderId}/kitchen/reject
+   * <p>
+   * Rejects an order by the kitchen.
+   *
+   * @param orderId : the ID of the order to reject
+   * @return : the updated Order if successful.
+   */
+  @PutMapping("/{orderId}/kitchen/reject")
+  public ResponseEntity<Order> kitchenRejectOrder(@PathVariable Long orderId) {
+
+    Order order = orderRepository.findById(orderId).orElse(null);
+
+    // If order does not exist.
+    if (order == null) {
+      return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+    }
+
+    // Only allow rejection if the order is still PENDING
+    if (order.getOrderStatus() != OrderStatus.PENDING) {
+      return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
+    }
+
+    // Update status and timestamp
+    order.setOrderStatus(OrderStatus.CANCELLED);
+    order.setUpdatedAt(LocalDateTime.now());
+
+
+    Order saved = orderRepository.save(order);
+    return ResponseEntity.ok(saved);
+  }
+
+
+
 }

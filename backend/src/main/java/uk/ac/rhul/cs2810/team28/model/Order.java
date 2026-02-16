@@ -37,7 +37,7 @@ public class Order {
   private Waiter waiter;
 
   @Column(name = "total_price")
-  private double totalPrice;
+  private Double totalPrice;
 
 
   // one order has many order items , saving the orders means it will save the order items and
@@ -99,7 +99,7 @@ public class Order {
     return orderItems;
   }
 
-  public double getTotalPrice() {
+  public Double getTotalPrice() {
     return totalPrice;
   }
 
