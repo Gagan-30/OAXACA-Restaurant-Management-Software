@@ -7,7 +7,7 @@ import OrderCard from "../components/menu/OrderCard.tsx";
 import OrderDetails from "../components/menu/OrderDetails.tsx";
 import { getKitchenOrders, updateItemStatusInBackend, updateOrderStatus } from '../services/orderService';
 
-const KitchenMenuPage = () => {
+const WaiterOrderPage = () => {
     const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
     const [filter, setFilter] = useState<'all' | 'urgent' | 'in-progress'>('all');
     const [orders, setOrders] = useState<KitchenOrder[]>([]);
@@ -119,4 +119,4 @@ const KitchenMenuPage = () => {
     </div>);
 };
 
-export default KitchenMenuPage;
+export default WaiterOrderPage;
