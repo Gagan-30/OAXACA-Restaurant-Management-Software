@@ -63,6 +63,19 @@ export const updateItemStatusInBackend = async (orderId: string, itemId: string,
     });
 };
 
+export const updateOrderStatus = async (orderId: string, status: string) => {
+    const backendStatus = status === 'In Progress' ? 'IN_PROGRESS' : status.toUpperCase();
+
+    const response = await fetch(`${API_URL}/${orderId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ orderStatus: backendStatus })
+    });
+
+    if (!response.ok) throw new Error('Failed to update order status');
+    return response.json();
+};
+
 // --- HELPERS ---
 function mapBackendCategoryToFrontend(category: string): MenuItem['category'] {
     switch(category) {

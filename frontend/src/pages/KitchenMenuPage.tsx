@@ -1,54 +1,75 @@
-import {useState, useMemo, useEffect} from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import Header from '../components/layout/Header';
 import './KitchenMenuPage.css';
 import SideNav from "../components/layout/SideNav.tsx";
-import type {KitchenOrder, KitchenOrderItem} from "../types/Order.ts";
+import type { KitchenOrder, KitchenOrderItem } from "../types/Order.ts";
 import OrderCard from "../components/menu/OrderCard.tsx";
 import OrderDetails from "../components/menu/OrderDetails.tsx";
-import { getKitchenOrders, updateItemStatusInBackend } from '../services/orderService';
-
+import { getKitchenOrders, updateItemStatusInBackend, updateOrderStatus } from '../services/orderService';
 
 const KitchenMenuPage = () => {
     const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
-    const [filter, setFilter] = useState<'all' | 'urgent' | 'in-progress' >('all');
+    const [filter, setFilter] = useState<'all' | 'urgent' | 'in-progress'>('all');
+    const [orders, setOrders] = useState<KitchenOrder[]>([]);
 
-    const [orders, setOrders] = useState<KitchenOrder[]>([]); // Start empty
-
-    // Poll backend every 5 seconds
+    // Fetch orders on mount
     useEffect(() => {
-        const fetchOrders = async () => {
-            try {
-                const data = await getKitchenOrders();
-                setOrders(data);
-            } catch (error) {
-                console.error("Failed to fetch kitchen orders", error);
-            }
-        };
-
-        fetchOrders();
-        const interval = setInterval(fetchOrders, 5000); // Poll
-
-        return () => clearInterval(interval); // Cleanup
+        loadOrders();
     }, []);
 
-    const updateItemStatus = async(orderId: string, itemId: string, newStatus: KitchenOrderItem['status']) => {
-        setOrders(prev => prev.map(order => {
-            if (order.id !== orderId) return order;
-
-            const updatedItems = order.items.map(item => item.id === itemId ? {...item, status: newStatus} : item);
-            const allReady = updatedItems.every(item => item.status === 'Ready' || item.status === 'Cancelled');
-            const anyInProgress = updatedItems.some(item => item.status === 'In Progress');
-            const anyPending = updatedItems.some(item => item.status === 'Pending');
-
-            let newOrderStatus = order.status;
-            if (allReady) newOrderStatus = 'Ready';
-            else if (anyInProgress) newOrderStatus = 'In Progress';
-            else if (anyPending) newOrderStatus = 'Pending';
-
-            return {...order, items: updatedItems, status: newOrderStatus};
-        }));
+    const loadOrders = async () => {
         try {
+            const fetchedOrders = await getKitchenOrders();
+            setOrders(fetchedOrders);
+        } catch (error) {
+            console.error('Failed to load kitchen orders:', error);
+        }
+    };
+
+    const updateItemStatus = async (
+        orderId: string, itemId: string, newStatus: KitchenOrderItem['status']) => {
+        try {
+            // 1. Update the item status in the backend
             await updateItemStatusInBackend(orderId, itemId, newStatus);
+
+            // 2. Update local state
+            setOrders(prev => prev.map(order => {
+                if (order.id !== orderId) return order;
+
+                const updatedItems = order.items.map(item =>
+                    item.id === itemId ? { ...item, status: newStatus } : item
+                );
+
+                // 3. Calculate new order status based on all item statuses
+                const allCancelled = updatedItems.every(item => item.status === 'Cancelled');
+                const allReady = updatedItems.every(item =>
+                    item.status === 'Ready' || item.status === 'Cancelled'
+                );
+                const anyInProgress = updatedItems.some(item => item.status === 'In Progress');
+                const anyPending = updatedItems.some(item => item.status === 'Pending');
+
+                let newOrderStatus = order.status;
+
+                //4. Check for all canceled BEFORE checking all ready
+                if (allCancelled) {
+                    newOrderStatus = 'Cancelled';
+                } else if (allReady) {
+                    newOrderStatus = 'Ready';
+                } else if (anyInProgress) {
+                    newOrderStatus = 'In Progress';
+                } else if (anyPending) {
+                    newOrderStatus = 'Pending';
+                }
+
+                // 5. Sync the new order status to backend (fire and forget, no await)
+                if (newOrderStatus !== order.status) {
+                    updateOrderStatus(orderId, newOrderStatus).catch(err =>
+                        console.error('Failed to update order status:', err)
+                    );
+                }
+
+                return { ...order, items: updatedItems, status: newOrderStatus };
+            }));
         } catch (error) {
             console.error("Failed to sync status with backend", error);
         }
@@ -56,8 +77,11 @@ const KitchenMenuPage = () => {
 
     const sortedOrders = useMemo(() => {
         let filtered = orders;
-        if (filter === 'urgent') filtered = orders.filter(o => o.priority >= 90 || o.orderedMinutesAgo > 30);
-        else if (filter === 'in-progress') filtered = orders.filter(o => o.status === 'In Progress');
+        if (filter === 'urgent')
+            filtered = orders.filter(o => o.priority >= 90 || o.orderedMinutesAgo > 30);
+        else if (filter === 'in-progress')
+            filtered = orders.filter(o => o.status === 'In Progress');
+
         return filtered.sort((a, b) => b.priority - a.priority);
     }, [orders, filter]);
 

@@ -8,18 +8,18 @@ interface Props {
 
 const getStatusVariant = (status: string) => {
     switch (status) {
-        case 'PENDING':
-            return 'warning';
-        case 'IN_PROGRESS':
-            return 'primary';
-        case 'READY':
-            return 'success';
-        case 'SERVED':
-            return 'dark';
-        case 'CANCELLED':
-            return 'danger';
+        case 'Pending':
+            return 'info';       // blue-ish
+        case 'In Progress':
+            return 'warning';    // yellow
+        case 'Ready':
+            return 'success';    // green
+        case 'Served':
+            return 'secondary';  // gray
+        case 'Cancelled':
+            return 'danger';     // red
         default:
-            return 'secondary';
+            return 'light';
     }
 };
 
