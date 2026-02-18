@@ -25,14 +25,6 @@ const getStatusVariant = (status: string) => {
     }
 };
 
-/*const acceptOrder = async () => {
-    try {
-        await updateOrderStatus(order.id, 'Pending');
-    } catch (err) {
-        console.error('Failed to accept order', err);
-    }
-};*/
-
 const OrderDetails = ({ order, updateItemStatus, onAcceptOrder }: Props) => {
     const getCategoryColor = (category: string) =>
         ({'Appetizers': '#ffc107', 'Main Course': '#0d6efd', 'Side': '#6c757d', 'Beverage': '#0dcaf0', 'Dessert': '#6f42c1'})[category] || '#6c757d';
