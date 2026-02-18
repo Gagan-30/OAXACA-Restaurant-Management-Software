@@ -1,6 +1,9 @@
 package uk.ac.rhul.cs2810.team28.service;
 
 import java.time.LocalDateTime;
+import java.time.Duration;
+import java.util.HashMap;
+import java.util.Map;
 
 import org.springframework.stereotype.Service;
 import uk.ac.rhul.cs2810.team28.model.Order;
@@ -78,6 +81,7 @@ public class KitchenOrderService {
  * Calculates time elapsed since order creation.
  *
  * @param orderId the id of the order
+ * @return the time elapsed since order creation.
  */
   public String getTimeSinceOrder(Long orderId) {
       Order order = orderRepository.findById(orderId)
@@ -105,5 +109,4 @@ public class KitchenOrderService {
               minutes, minutes == 1 ? "" : "s");
       }
   }
-  
 }
