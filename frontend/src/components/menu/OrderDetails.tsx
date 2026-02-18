@@ -4,6 +4,7 @@ import type { KitchenOrder, KitchenOrderItem } from "../../types/Order";
 interface Props {
     order: KitchenOrder;
     updateItemStatus: (orderId: string, itemId: string, newStatus: KitchenOrderItem['status']) => void;
+    onAcceptOrder?: (orderId: string) => void;
 }
 
 const getStatusVariant = (status: string) => {
@@ -25,15 +26,15 @@ const getStatusVariant = (status: string) => {
     }
 };
 
-const acceptOrder = async () => {
+/*const acceptOrder = async () => {
     try {
         await updateOrderStatus(order.id, 'Pending');
     } catch (err) {
         console.error('Failed to accept order', err);
     }
-};
+};*/
 
-const OrderDetails = ({ order, updateItemStatus }: Props) => {
+const OrderDetails = ({ order, updateItemStatus, onAcceptOrder }: Props) => {
     const getCategoryColor = (category: string) =>
         ({'Appetizers': '#ffc107', 'Main Course': '#0d6efd', 'Side': '#6c757d', 'Beverage': '#0dcaf0', 'Dessert': '#6f42c1'})[category] || '#6c757d';
 
@@ -124,7 +125,7 @@ const OrderDetails = ({ order, updateItemStatus }: Props) => {
                         variant="success"
                         size="lg"
                         className="w-100"
-                        onClick={acceptOrder}
+                        onClick={() => onAcceptOrder && onAcceptOrder(order.id)}
                     >
                         ✅ Accept Order & Send to Kitchen
                     </Button>

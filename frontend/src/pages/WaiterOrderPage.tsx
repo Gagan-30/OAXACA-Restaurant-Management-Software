@@ -26,6 +26,23 @@ const WaiterOrderPage = () => {
         }
     };
 
+    const handleAcceptOrder = async (orderId: string) => {
+        try {
+            // 1. Tell Backend: Status -> 'Pending' (So Kitchen can see it)
+            await updateOrderStatus(orderId, 'Pending');
+
+            // 2. Update Frontend immediately
+            setOrders(prev => prev.map(order =>
+                order.id === orderId
+                    ? { ...order, status: 'Pending' }
+                    : order
+            ));
+        } catch (error) {
+            console.error("Failed to accept order:", error);
+            alert("Failed to accept order. Please try again.");
+        }
+    };
+
     const updateItemStatus = async (
         orderId: string, itemId: string, newStatus: KitchenOrderItem['status']) => {
         try {
@@ -109,7 +126,13 @@ const WaiterOrderPage = () => {
                 </div>
 
                 <div className="detail-column">
-                    {selectedOrder ? (<OrderDetails order={selectedOrder} updateItemStatus={updateItemStatus}/>) : (
+                    {selectedOrder ? (
+                        <OrderDetails
+                            order={selectedOrder}
+                            updateItemStatus={updateItemStatus}
+                            onAcceptOrder={handleAcceptOrder}
+                        />
+                    ) : (
                         <div className="no-selection">
                             <h4>Select an order to view details</h4>
                         </div>)}
