@@ -5,9 +5,9 @@ import SideNav from "../components/layout/SideNav.tsx";
 import type { KitchenOrder, KitchenOrderItem } from "../types/Order.ts";
 import OrderCard from "../components/menu/OrderCard.tsx";
 import OrderDetails from "../components/menu/OrderDetails.tsx";
-import { getKitchenOrders, updateItemStatusInBackend, updateOrderStatus } from '../services/orderService';
+import { getWaiterOrders, updateItemStatusInBackend, updateOrderStatus } from '../services/orderService';
 
-const KitchenMenuPage = () => {
+const WaiterOrderPage = () => {
     const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
     const [filter, setFilter] = useState<'all' | 'urgent' | 'in-progress'>('all');
     const [orders, setOrders] = useState<KitchenOrder[]>([]);
@@ -19,10 +19,27 @@ const KitchenMenuPage = () => {
 
     const loadOrders = async () => {
         try {
-            const fetchedOrders = await getKitchenOrders();
+            const fetchedOrders = await getWaiterOrders();
             setOrders(fetchedOrders);
         } catch (error) {
             console.error('Failed to load kitchen orders:', error);
+        }
+    };
+
+    const handleAcceptOrder = async (orderId: string) => {
+        try {
+            // 1. Tell Backend: Status -> 'Pending' (So Kitchen can see it)
+            await updateOrderStatus(orderId, 'Pending');
+
+            // 2. Update Frontend immediately
+            setOrders(prev => prev.map(order =>
+                order.id === orderId
+                    ? { ...order, status: 'Pending' }
+                    : order
+            ));
+        } catch (error) {
+            console.error("Failed to accept order:", error);
+            alert("Failed to accept order. Please try again.");
         }
     };
 
@@ -91,7 +108,7 @@ const KitchenMenuPage = () => {
         <SideNav/>
 
         <main className="kitchen-menu-content">
-            <Header title="Kitchen Display System" subtitle="Real-time order management • Touch items to update status" />
+            <Header title="Waiter Order Display System" subtitle="Real-time order management • Touch items to update status" />
 
             <div className="kitchen-filters">
                 {(['all', 'urgent', 'in-progress'] as const).map(f => (
@@ -109,7 +126,13 @@ const KitchenMenuPage = () => {
                 </div>
 
                 <div className="detail-column">
-                    {selectedOrder ? (<OrderDetails order={selectedOrder} updateItemStatus={updateItemStatus}/>) : (
+                    {selectedOrder ? (
+                        <OrderDetails
+                            order={selectedOrder}
+                            updateItemStatus={updateItemStatus}
+                            onAcceptOrder={handleAcceptOrder}
+                        />
+                    ) : (
                         <div className="no-selection">
                             <h4>Select an order to view details</h4>
                         </div>)}
@@ -119,4 +142,4 @@ const KitchenMenuPage = () => {
     </div>);
 };
 
-export default KitchenMenuPage;
+export default WaiterOrderPage;
