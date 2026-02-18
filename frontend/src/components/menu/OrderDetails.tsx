@@ -8,6 +8,8 @@ interface Props {
 
 const getStatusVariant = (status: string) => {
     switch (status) {
+        case 'Accept Pending':
+            return 'primary';   // blue
         case 'Pending':
             return 'info';       // blue-ish
         case 'In Progress':
@@ -23,6 +25,13 @@ const getStatusVariant = (status: string) => {
     }
 };
 
+const acceptOrder = async () => {
+    try {
+        await updateOrderStatus(order.id, 'Pending');
+    } catch (err) {
+        console.error('Failed to accept order', err);
+    }
+};
 
 const OrderDetails = ({ order, updateItemStatus }: Props) => {
     const getCategoryColor = (category: string) =>
@@ -44,6 +53,11 @@ const OrderDetails = ({ order, updateItemStatus }: Props) => {
                 <div className="d-flex align-items-center gap-2">
                     <Badge bg="secondary">{order.orderedMinutesAgo} min</Badge>
                     <Badge bg={getStatusVariant(order.status)}>{order.status.replace('_', ' ')}</Badge>
+                    {order.status === 'Accept Pending' && (
+                        <small className="text-warning fw-semibold">
+                            ⏳ Waiting for waiter confirmation
+                        </small>
+                    )}
                 </div>
             </Card.Header>
 
@@ -80,7 +94,7 @@ const OrderDetails = ({ order, updateItemStatus }: Props) => {
                                         <div className="item-actions">
                                             <Badge className={`status-badge ${item.status.toLowerCase().replace(' ', '-')}`}>{item.status}</Badge>
                                             <div className="action-buttons">
-                                                {item.status === 'Pending' && (
+                                                {item.status === 'Pending' && order.status !== 'Accept Pending' && (
                                                     <Button size="sm" variant="primary" onClick={() => updateItemStatus(order.id, item.id, 'In Progress')}>
                                                         Start Cooking
                                                     </Button>)}
@@ -105,12 +119,27 @@ const OrderDetails = ({ order, updateItemStatus }: Props) => {
             </Card.Body>
 
             <Card.Footer className="detail-footer">
-                <Button variant="outline-success" size="lg" className="w-100"
-                    disabled={!order.items.every(i => i.status === 'Ready')}>
-                    {order.items.every(i => i.status === 'Ready')
-                        ? '✓ All Items Ready - Notify Waiter'
-                        : `${order.items.filter(i => i.status !== 'Ready').length} items remaining`}
-                </Button>
+                {order.status === 'Accept Pending' ? (
+                    <Button
+                        variant="success"
+                        size="lg"
+                        className="w-100"
+                        onClick={acceptOrder}
+                    >
+                        ✅ Accept Order & Send to Kitchen
+                    </Button>
+                ) : (
+                    <Button
+                        variant="outline-success"
+                        size="lg"
+                        className="w-100"
+                        disabled={!order.items.every(i => i.status === 'Ready')}
+                    >
+                        {order.items.every(i => i.status === 'Ready')
+                            ? '✓ All Items Ready - Notify Waiter'
+                            : `${order.items.filter(i => i.status !== 'Ready').length} items remaining`}
+                    </Button>
+                )}
             </Card.Footer>
         </Card>
     );

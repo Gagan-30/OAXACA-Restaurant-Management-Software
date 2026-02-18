@@ -42,7 +42,8 @@ public class OrderController {
     // If status is not provided, keep current behaviour basically it will return all in the list.
     if (status == null) {
       return StreamSupport.stream(orderRepository.findAll().spliterator(), false)
-          .collect(Collectors.toList());
+              .filter(o -> o.getOrderStatus() != OrderStatus.ACCEPT_PENDING)
+              .collect(Collectors.toList());
     }
 
     // If status is provided, return filtered list
@@ -85,7 +86,7 @@ public class OrderController {
 
     Order order = new Order();
     order.setTableNumber(tableNumber);
-    order.setOrderStatus(OrderStatus.PENDING);
+    order.setOrderStatus(OrderStatus.ACCEPT_PENDING);
     order.setCreatedAt(LocalDateTime.now());
     order.setUpdatedAt(LocalDateTime.now());
 
@@ -269,6 +270,22 @@ public class OrderController {
     return ResponseEntity.ok(saved);
   }
 
+  @PutMapping("/{orderId}/waiter/accept")
+  public ResponseEntity<Order> waiterAcceptOrder(@PathVariable Long orderId) {
 
+    Order order = orderRepository.findById(orderId).orElse(null);
+    if (order == null) {
+      return ResponseEntity.notFound().build();
+    }
+
+    if (order.getOrderStatus() != OrderStatus.ACCEPT_PENDING) {
+      return ResponseEntity.badRequest().build();
+    }
+
+    order.setOrderStatus(OrderStatus.PENDING);
+    order.setUpdatedAt(LocalDateTime.now());
+
+    return ResponseEntity.ok(orderRepository.save(order));
+  }
 
 }

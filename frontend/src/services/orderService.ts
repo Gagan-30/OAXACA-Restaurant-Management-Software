@@ -24,15 +24,23 @@ export const createOrder = async (tableNumber: string, items: { id: string; quan
     return response.json();
 };
 
-// --- KITCHEN: GET ORDERS ---
+// --- WAITER: GET ORDERS (includes ACCEPT_PENDING) ---
+export const getWaiterOrders = async (): Promise<KitchenOrder[]> => {
+    const response = await fetch(`${API_URL}?status=ACCEPT_PENDING`);
+    if (!response.ok) throw new Error('Failed to fetch waiter orders');
+    return mapOrders(await response.json());
+};
+
+// --- KITCHEN: GET ORDERS (ONLY PENDING+) ---
 export const getKitchenOrders = async (): Promise<KitchenOrder[]> => {
-    const response = await fetch(API_URL);
-    if (!response.ok) throw new Error('Failed to fetch orders');
+    const response = await fetch(`${API_URL}?status=PENDING`);
+    if (!response.ok) throw new Error('Failed to fetch kitchen orders');
+    return mapOrders(await response.json());
+};
 
-    const rawData = await response.json();
-
-    // Map Backend Data -> Frontend KitchenOrder Interface
-    return rawData.map((order: any) => ({
+// shared mapper
+const mapOrders = (rawData: any[]): KitchenOrder[] =>
+    rawData.map(order => ({
         id: order.id.toString(),
         table: `T-${order.tableNumber}`,
         waiter: "Server", // Backend doesn't store waiter name yet
@@ -51,7 +59,6 @@ export const getKitchenOrders = async (): Promise<KitchenOrder[]> => {
             estimatedCookTime: 10 // Placeholder
         }))
     }));
-};
 
 // --- KITCHEN: UPDATE ITEM STATUS ---
 export const updateItemStatusInBackend = async (orderId: string, itemId: string, status: string) => {
@@ -90,6 +97,7 @@ function mapBackendCategoryToFrontend(category: string): MenuItem['category'] {
 
 function mapBackendStatusToFrontend(status: string): KitchenOrderItem['status'] {
     switch(status) {
+        case 'ACCEPT_PENDING': return 'Accept Pending';
         case 'PENDING': return 'Pending';
         case 'IN_PROGRESS': return 'In Progress';
         case 'READY': return 'Ready';

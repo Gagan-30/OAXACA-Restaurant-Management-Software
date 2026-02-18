@@ -5,7 +5,7 @@ import SideNav from "../components/layout/SideNav.tsx";
 import type { KitchenOrder, KitchenOrderItem } from "../types/Order.ts";
 import OrderCard from "../components/menu/OrderCard.tsx";
 import OrderDetails from "../components/menu/OrderDetails.tsx";
-import { getKitchenOrders, updateItemStatusInBackend, updateOrderStatus } from '../services/orderService';
+import { getWaiterOrders, updateItemStatusInBackend, updateOrderStatus } from '../services/orderService';
 
 const WaiterOrderPage = () => {
     const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
@@ -19,7 +19,7 @@ const WaiterOrderPage = () => {
 
     const loadOrders = async () => {
         try {
-            const fetchedOrders = await getKitchenOrders();
+            const fetchedOrders = await getWaiterOrders();
             setOrders(fetchedOrders);
         } catch (error) {
             console.error('Failed to load kitchen orders:', error);
@@ -91,7 +91,7 @@ const WaiterOrderPage = () => {
         <SideNav/>
 
         <main className="kitchen-menu-content">
-            <Header title="Kitchen Display System" subtitle="Real-time order management • Touch items to update status" />
+            <Header title="Waiter Order Display System" subtitle="Real-time order management • Touch items to update status" />
 
             <div className="kitchen-filters">
                 {(['all', 'urgent', 'in-progress'] as const).map(f => (
