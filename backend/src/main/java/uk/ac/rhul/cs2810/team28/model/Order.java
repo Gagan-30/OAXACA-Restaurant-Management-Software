@@ -32,6 +32,12 @@ public class Order {
   @Column(name = "updated_at")
   private LocalDateTime updatedAt;
 
+  @Column(name = "confirmed_by_waiter_at")
+  private LocalDateTime confirmedByWaterAt;
+
+  @Column(name = "confirmed_by_kitchen_at")
+  private LocalDateTime confirmedByKitchenAt;
+
   @ManyToOne // Many orders can be handled by waiter
   @JoinColumn(name = "waiter_id")
   private Waiter waiter;
@@ -94,6 +100,23 @@ public class Order {
   public void setUpdatedAt(LocalDateTime updatedAt) {
     this.updatedAt = updatedAt;
   }
+
+  public LocalDateTime getConfirmedWaiterAt() {
+    return confirmedByWaterAt;
+  }
+
+  public void setConfirmedByWatierAt(LocalDateTime confirmedByWaterAt) {
+    this.confirmedByWaterAt = confirmedByWaterAt;
+  }
+
+  public LocalDateTime getConfirmedByKitchenAt() {
+    return confirmedByKitchenAt;
+  }
+
+  public void setConfirmedByKitchenAt(LocalDateTime confirmedByKitchenAt) {
+    this.confirmedByKitchenAt = confirmedByKitchenAt;
+  }
+
 
   public List<OrderItem> getOrderItems() {
     return orderItems;
