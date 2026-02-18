@@ -29,6 +29,8 @@ CREATE TABLE orders (
   waiter_id INT NOT NULL,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  confirmed_by_waiter_at TIMESTAMP,
+  confirmed_by_kitchen at TIMESTAMP,
   
   FOREIGN KEY (waiter_id) REFERENCES waiter (id)
   );
