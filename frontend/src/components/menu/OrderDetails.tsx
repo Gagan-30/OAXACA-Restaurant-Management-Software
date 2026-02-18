@@ -4,7 +4,6 @@ import type { KitchenOrder, KitchenOrderItem } from "../../types/Order";
 interface Props {
     order: KitchenOrder;
     updateItemStatus: (orderId: string, itemId: string, newStatus: KitchenOrderItem['status']) => void;
-    onAcceptOrder?: (orderId: string) => void;
 }
 
 const getStatusVariant = (status: string) => {
