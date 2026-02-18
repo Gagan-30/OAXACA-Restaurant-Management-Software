@@ -1,6 +1,9 @@
 package uk.ac.rhul.cs2810.team28.service;
 
 import java.time.LocalDateTime;
+import java.time.Duration;
+import java.util.HashMap;
+import java.util.Map;
 
 import org.springframework.stereotype.Service;
 import uk.ac.rhul.cs2810.team28.model.Order;
@@ -73,5 +76,37 @@ public class KitchenOrderService {
 
 	  return orderRepository.save(order);
   }
-  
+
+    /**
+ * Calculates time elapsed since order creation.
+ *
+ * @param orderId the id of the order
+ * @return the time elapsed since order creation.
+ */
+  public String getTimeSinceOrder(Long orderId) {
+      Order order = orderRepository.findById(orderId)
+          .orElseThrow(() -> new IllegalArgumentException("Order not found: " + orderId));
+      
+      LocalDateTime now = LocalDateTime.now();
+      LocalDateTime createdAt = order.getCreatedAt();
+      
+      // Handle case where createdAt might be null, i.e. order was never created
+      if (createdAt == null) {
+          return "Creation time not available";
+      }
+      
+      Duration duration = Duration.between(createdAt, now);
+      
+      long hours = duration.toHours();
+      long minutes = duration.toMinutesPart();
+      
+      if (hours > 0) {
+          return String.format("%d hour%s %d minute%s", 
+              hours, hours == 1 ? "" : "s",
+              minutes, minutes == 1 ? "" : "s");
+      } else {
+          return String.format("%d minute%s", 
+              minutes, minutes == 1 ? "" : "s");
+      }
+  }
 }
