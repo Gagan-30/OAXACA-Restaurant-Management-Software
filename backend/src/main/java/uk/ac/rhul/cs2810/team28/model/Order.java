@@ -1,15 +1,26 @@
 package uk.ac.rhul.cs2810.team28.model;
 
+
+import com.fasterxml.jackson.annotation.JsonManagedReference;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import com.fasterxml.jackson.annotation.JsonManagedReference;
-
-import jakarta.persistence.*;
 
 
 /**
- * ENTITY REPRESENTING THE 'ORDER_ITEMS' TABLE
+ * ENTITY REPRESENTING THE 'ORDER_ITEMS' TABLE.
  */
 @Entity
 @Table(name = "orders")
@@ -33,7 +44,7 @@ public class Order {
   private LocalDateTime updatedAt;
 
   @Column(name = "confirmed_by_waiter_at")
-  private LocalDateTime confirmedByWaterAt;
+  private LocalDateTime confirmedByWaiterAt;
 
   @Column(name = "confirmed_by_kitchen_at")
   private LocalDateTime confirmedByKitchenAt;
@@ -102,11 +113,11 @@ public class Order {
   }
 
   public LocalDateTime getConfirmedWaiterAt() {
-    return confirmedByWaterAt;
+    return confirmedByWaiterAt;
   }
 
-  public void setConfirmedByWatierAt(LocalDateTime confirmedByWaterAt) {
-    this.confirmedByWaterAt = confirmedByWaterAt;
+  public void setConfirmedByWaiterAt(LocalDateTime confirmedByWaiterAt) {
+    this.confirmedByWaiterAt = confirmedByWaiterAt;
   }
 
   public LocalDateTime getConfirmedByKitchenAt() {
@@ -131,9 +142,9 @@ public class Order {
   }
 
   /**
-   * Adds the order item to this Order
+   * Adds the order item to this Order.
    *
-   * @param item
+   * @param item the order item to add
    */
   public void addOrderItem(OrderItem item) {
     this.orderItems.add(item);
@@ -144,11 +155,78 @@ public class Order {
   /**
    * removes the order Item from this order.
    *
-   * @param item
+   * @param item the item to remove
    */
   public void removeOrderItem(OrderItem item) {
     this.orderItems.remove(item);
     item.setOrder(null);
   }
+
+  // status changes
+
+  /**
+   * Changes status to ACCEPT_PENDING. waiter has accepted and pending from kitchen.
+   */
+  public void acceptOrder() {
+    this.orderStatus = OrderStatus.ACCEPT_PENDING;
+    this.confirmedByWaiterAt = LocalDateTime.now();
+    this.updatedAt = LocalDateTime.now();
+  }
+
+  /**
+   * Changes status to IN_PROGRESS. kitchen has started preparing order.
+   */
+
+  public void startPreparing() {
+    this.orderStatus = OrderStatus.IN_PROGRESS;
+    this.confirmedByKitchenAt = LocalDateTime.now();
+    this.updatedAt = LocalDateTime.now();
+  }
+
+  /**
+   * Changes status to READY. order is prepared and ready to be served.
+   */
+
+  public void readyToServe() {
+    this.orderStatus = OrderStatus.READY;
+    this.updatedAt = LocalDateTime.now();
+  }
+
+  /**
+   * Changes status to SERVED. order has been served to customer.
+   */
+
+  public void served() {
+    this.orderStatus = OrderStatus.SERVED;
+    this.updatedAt = LocalDateTime.now();
+  }
+
+  /**
+   * Changes state to REDO_REQUESTED. customer has requested order to be remade.
+   */
+
+  public void requestRedo() {
+    this.orderStatus = OrderStatus.REDO_REQUESTED;
+    this.updatedAt = LocalDateTime.now();
+  }
+
+  /**
+   * Changes status to REDONE. the requested redo has been redone and is ready to serve.
+   */
+
+  public void redoReadyToServe() {
+    this.orderStatus = OrderStatus.REDONE;
+    this.updatedAt = LocalDateTime.now();
+  }
+
+  /**
+   * Changes status to CANCELLED. the order has been cancelled.
+   */
+
+  public void cancelOrder() {
+    this.orderStatus = OrderStatus.CANCELLED;
+    this.updatedAt = LocalDateTime.now();
+  }
+
 
 }
