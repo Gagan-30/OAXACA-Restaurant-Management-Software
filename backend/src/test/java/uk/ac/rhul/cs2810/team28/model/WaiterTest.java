@@ -6,7 +6,6 @@ import org.junit.jupiter.api.Test;
 
 public class WaiterTest {
 
-
   // Test 1 - Testing to check if the roles and name for waiters are set properly.
   @Test
   void testToCheckConstructors() {
@@ -46,4 +45,15 @@ public class WaiterTest {
     assertNull(waiter.getName());
     assertNull(waiter.getRole());
   }
+
+  // Test 4 - testing default constructor
+  // creates empty waiter
+  @Test
+  void testDefaultConstructor() {
+    Waiter emptyWaiter = new Waiter();
+    assertNull(emptyWaiter.getName());
+    assertNull(emptyWaiter.getRole());
+    assertNull(emptyWaiter.getId());
+  }
+
 }

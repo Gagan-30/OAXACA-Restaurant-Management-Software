@@ -78,7 +78,68 @@ public class MenuItemTest {
 	    MenuItem item = new MenuItem();
 	    item.setAllergies("Nuts,  Gluten , Dairy");
 
-	    List<String> expected = Arrays.asList("Nuts,  Gluten , Dairy");
+        List<String> expected = Arrays.asList("Nuts", "Gluten", "Dairy");
 	    assertEquals(expected, item.getAllergiesList());
 	  }
+
+      @Test
+      // Test 8 - checks that getIngredientsList returns an empty list when ingredients is null
+      void getIngredientsList_returnsEmptyWhenNull() {
+        MenuItem item = new MenuItem();
+        item.setIngredients(null);
+
+        assertTrue(item.getIngredientsList().isEmpty());
+      }
+
+      @Test
+      // Test 9 - checks that getIngredientsList returns an empty list when ingredients is empty
+      void getIngredientsList_returnEmptyWhenEmpty() {
+        MenuItem item = new MenuItem();
+        item.setIngredients("");
+
+        assertTrue(item.getIngredientsList().isEmpty());
+      }
+
+      @Test
+      // Test 9 - checks isInStock when quantity is null
+      // should return true
+      void isInStock_whenQuantityNull() {
+        MenuItem item = new MenuItem();
+        item.setAvailable(true);
+        item.setQuantity(null);
+
+        assertTrue(item.isInStock());
+      }
+
+      @Test
+      // Test 10 - checks isINSyock when avilabliliy is false and quantity null
+      // Should return false
+      void isInStock_whenAvailabilityNull() {
+        MenuItem item = new MenuItem();
+        item.setAvailable(false);
+        item.setQuantity(null);
+
+        assertFalse(item.isInStock());
+      }
+
+      @Test
+      // Test 11 - checks setIngredientsFromList can handle null list values
+      void setIngredientsFromList_Null() {
+        MenuItem item = new MenuItem();
+        item.setIngredients("original");
+        item.setIngredientsFromList(null);
+
+        assertEquals("", item.getIngredients());
+
+      }
+
+      @Test
+      // Test 12 - checks setIngredientsFromList can handle null list values
+      void setIAllergensFromList_Null() {
+        MenuItem item = new MenuItem();
+        item.setAllergies("original");
+        item.setAllergiesFromList(null);
+
+        assertEquals("", item.getAllergies());
+      }
 }
