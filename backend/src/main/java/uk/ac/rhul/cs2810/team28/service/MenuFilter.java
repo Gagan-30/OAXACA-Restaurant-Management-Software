@@ -1,4 +1,4 @@
-package uk.ac.rhul.cs2810.team28.config.service;
+package uk.ac.rhul.cs2810.team28.service;
 
 import java.util.ArrayList;
 import java.util.List;
