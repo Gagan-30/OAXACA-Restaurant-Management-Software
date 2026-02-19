@@ -196,6 +196,8 @@ public class OrderController {
     
     if (anyInProgress && order.getOrderStatus() == OrderStatus.PENDING) {
     	order.setOrderStatus(OrderStatus.IN_PROGRESS);
+        order.setConfirmedByKitchenAt(LocalDateTime.now());// should update the time once the order
+                                                           // status changes.
     
     }
     order.setUpdatedAt(LocalDateTime.now());
