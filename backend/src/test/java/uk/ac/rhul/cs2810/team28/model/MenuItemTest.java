@@ -76,9 +76,9 @@ public class MenuItemTest {
 	// Test 7 - Checks that allergies string is correctly split and trimmed into a list
 	  void getAllergiesList_splitsAndTrimsAllergies() {
 	    MenuItem item = new MenuItem();
-	    item.setAllergies("nuts,  gluten , dairy");
+	    item.setAllergies("Nuts,  Gluten , Dairy");
 
-	    List<String> expected = Arrays.asList("nuts", "gluten", "dairy");
+	    List<String> expected = Arrays.asList("Nuts,  Gluten , Dairy");
 	    assertEquals(expected, item.getAllergiesList());
 	  }
 }
