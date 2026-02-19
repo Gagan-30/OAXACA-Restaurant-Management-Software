@@ -7,6 +7,7 @@ import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.web.bind.annotation.*;
 import jakarta.transaction.Transactional;
 import uk.ac.rhul.cs2810.team28.model.*;
@@ -22,10 +23,17 @@ public class OrderController {
 
   private OrderRepository orderRepository;
   private MenuItemRepository menuItemRepository;
+  private SimpMessagingTemplate messagingTemplate;
 
-  public OrderController(OrderRepository orderRepository, MenuItemRepository menuItemRepository) {
+  public OrderController(OrderRepository orderRepository, MenuItemRepository menuItemRepository,
+                         SimpMessagingTemplate messagingTemplate) {
     this.orderRepository = orderRepository;
     this.menuItemRepository = menuItemRepository;
+    this.messagingTemplate = messagingTemplate;
+  }
+
+  private void broadcastOrder(Order order) {
+    messagingTemplate.convertAndSend("/topic/orders", order);
   }
 
   /**
@@ -111,6 +119,7 @@ public class OrderController {
     }
 
     Order savedOrder = orderRepository.save(order);
+    broadcastOrder(order); // <-- broadcast after save
     return ResponseEntity.status(HttpStatus.CREATED).body(savedOrder);
   }
 
@@ -203,6 +212,7 @@ public class OrderController {
     order.setUpdatedAt(LocalDateTime.now());
 
     orderRepository.save(order); // Saves both order and items
+    broadcastOrder(order); // broadcast
     return ResponseEntity.ok().build();
   }
 
@@ -238,6 +248,7 @@ public class OrderController {
 
 
     Order saved = orderRepository.save(order);
+    broadcastOrder(saved); // broadcast
     return ResponseEntity.ok(saved);
   }
 
@@ -291,7 +302,9 @@ public class OrderController {
                                                        // time here
     order.setUpdatedAt(LocalDateTime.now());
 
-    return ResponseEntity.ok(orderRepository.save(order));
+    Order saved = orderRepository.save(order);
+    broadcastOrder(saved);
+    return ResponseEntity.ok(saved);
   }
 
 }

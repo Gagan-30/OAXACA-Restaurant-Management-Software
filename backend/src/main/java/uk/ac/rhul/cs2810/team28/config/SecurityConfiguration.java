@@ -52,15 +52,12 @@ public class SecurityConfiguration {
   @Bean
   public CorsConfigurationSource corsConfigurationSource() {
     CorsConfiguration config = new CorsConfiguration();
-    config.setAllowedOriginPatterns(Arrays.asList("*"));
+    config.setAllowedOrigins(Arrays.asList("http://localhost:5173")); // must be exact origin
     config.setAllowedHeaders(Arrays.asList("*"));
-    config.setAllowedMethods(Arrays.asList("*"));
-    config.setAllowCredentials(false);
-    config.applyPermitDefaultValues();
-
+    config.setAllowedMethods(Arrays.asList("GET","POST","PUT","DELETE","OPTIONS"));
+    config.setAllowCredentials(true); // <--- must be true if frontend uses cookies
     UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
     source.registerCorsConfiguration("/**", config);
-
     return source;
   }
 }
