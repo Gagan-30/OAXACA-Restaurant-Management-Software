@@ -1,16 +1,35 @@
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, useCallback } from 'react';
 import Header from '../components/layout/Header';
 import './KitchenMenuPage.css';
 import SideNav from "../components/layout/SideNav.tsx";
 import type { KitchenOrder, KitchenOrderItem } from "../types/Order.ts";
 import OrderCard from "../components/menu/OrderCard.tsx";
 import OrderDetails from "../components/menu/OrderDetails.tsx";
-import { getKitchenOrders, updateItemStatusInBackend, updateOrderStatus } from '../services/orderService';
+import { getKitchenOrders, updateItemStatusInBackend, updateOrderStatus, mapSingleOrder } from '../services/orderService';
+import { useWebSocket } from '../hooks/useWebSocket';
 
 const KitchenOrderPage = () => {
     const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
     const [filter, setFilter] = useState<'all' | 'urgent' | 'in-progress'>('all');
     const [orders, setOrders] = useState<KitchenOrder[]>([]);
+
+    // WebSocket handler - must be defined before useWebSocket
+    const handleOrderUpdate = useCallback((rawOrder: any) => {
+        const updatedOrder = mapSingleOrder(rawOrder); // Map backend format to frontend
+
+        setOrders(prev => {
+            const exists = prev.find(o => o.id === updatedOrder.id);
+            if (exists) {
+                // Update existing
+                return prev.map(o => o.id === updatedOrder.id ? updatedOrder : o);
+            } else {
+                // Add new order to top
+                return [updatedOrder, ...prev];
+            }
+        });
+    }, []);
+
+    useWebSocket(handleOrderUpdate);
 
     // Fetch orders on mount
     useEffect(() => {
@@ -29,49 +48,22 @@ const KitchenOrderPage = () => {
     const updateItemStatus = async (
         orderId: string, itemId: string, newStatus: KitchenOrderItem['status']) => {
         try {
-            // 1. Update the item status in the backend
             await updateItemStatusInBackend(orderId, itemId, newStatus);
 
-            // 2. Update local state
-            setOrders(prev => prev.map(order => {
-                if (order.id !== orderId) return order;
+            // Optimistic update - WebSocket will confirm shortly
+            setOrders(prev =>
+                prev.map(order => {
+                    if (order.id !== orderId) return order;
 
-                const updatedItems = order.items.map(item =>
-                    item.id === itemId ? { ...item, status: newStatus } : item
-                );
-
-                // 3. Calculate new order status based on all item statuses
-                const allCancelled = updatedItems.every(item => item.status === 'Cancelled');
-                const allReady = updatedItems.every(item =>
-                    item.status === 'Ready' || item.status === 'Cancelled'
-                );
-                const anyInProgress = updatedItems.some(item => item.status === 'In Progress');
-                const anyPending = updatedItems.some(item => item.status === 'Pending');
-
-                let newOrderStatus = order.status;
-
-                //4. Check for all canceled BEFORE checking all ready
-                if (allCancelled) {
-                    newOrderStatus = 'Cancelled';
-                } else if (allReady) {
-                    newOrderStatus = 'Ready';
-                } else if (anyInProgress) {
-                    newOrderStatus = 'In Progress';
-                } else if (anyPending) {
-                    newOrderStatus = 'Pending';
-                }
-
-                // 5. Sync the new order status to backend (fire and forget, no await)
-                if (newOrderStatus !== order.status) {
-                    updateOrderStatus(orderId, newOrderStatus).catch(err =>
-                        console.error('Failed to update order status:', err)
+                    const updatedItems = order.items.map(item =>
+                        item.id === itemId ? { ...item, status: newStatus } : item
                     );
-                }
 
-                return { ...order, items: updatedItems, status: newOrderStatus };
-            }));
+                    return { ...order, items: updatedItems };
+                })
+            );
         } catch (error) {
-            console.error("Failed to sync status with backend", error);
+            console.error('Failed to update item status', error);
         }
     };
 
