@@ -196,6 +196,8 @@ public class OrderController {
     
     if (anyInProgress && order.getOrderStatus() == OrderStatus.PENDING) {
     	order.setOrderStatus(OrderStatus.IN_PROGRESS);
+        order.setConfirmedByKitchenAt(LocalDateTime.now());// should update the time once the order
+                                                           // status changes.
     
     }
     order.setUpdatedAt(LocalDateTime.now());
@@ -230,6 +232,8 @@ public class OrderController {
 
     // Update status and timestamp
     order.setOrderStatus(OrderStatus.IN_PROGRESS);
+    order.setConfirmedByKitchenAt(LocalDateTime.now()); // once kitchen confirms it so we store the
+                                                        // time.
     order.setUpdatedAt(LocalDateTime.now());
 
 
@@ -283,6 +287,8 @@ public class OrderController {
     }
 
     order.setOrderStatus(OrderStatus.PENDING);
+    order.setConfirmedByWaiterAt(LocalDateTime.now()); // waiter accepts the order, which stores the
+                                                       // time here
     order.setUpdatedAt(LocalDateTime.now());
 
     return ResponseEntity.ok(orderRepository.save(order));
