@@ -28,4 +28,7 @@ export interface KitchenOrder extends Order {
     priority: number;
     customerCount: number;
     createdAt: string;
+    updatedAt: string;
+    confirmedByWaiterAt?: string | null;
+    confirmedByKitchenAt?: string | null;
 }

@@ -30,7 +30,7 @@ CREATE TABLE orders (
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   confirmed_by_waiter_at TIMESTAMP,
-  confirmed_by_kitchen at TIMESTAMP,
+  confirmed_by_kitchen_at TIMESTAMP,
   
   FOREIGN KEY (waiter_id) REFERENCES waiter (id)
   );

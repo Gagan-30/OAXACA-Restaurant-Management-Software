@@ -75,6 +75,10 @@ const mapOrders = (rawData: any[]): KitchenOrder[] =>
         priority: calculatePriority(order.createdAt),
         orderedMinutesAgo: calculateMinutesAgo(order.createdAt),
         customerCount: 1, // Placeholder
+        createdAt: order.createdAt,
+        updatedAt: order.updatedAt,
+        confirmedByWaiterAt: order.confirmedByWaiterAt,
+        confirmedByKitchenAt: order.confirmedByKitchenAt,
         items: order.orderItems.map((item: any) => ({
             id: item.id.toString(),
             name: item.menuItem.name,
