@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
 import org.springframework.http.ResponseEntity;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.web.bind.annotation.*;
 import uk.ac.rhul.cs2810.team28.model.MenuItem;
 import uk.ac.rhul.cs2810.team28.repository.MenuItemRepository;
@@ -19,12 +20,20 @@ public class MenuItemController {
     private MenuItemRepository menuItemRepository;
     private MenuList menuList;
     private List<MenuItem> menuItems;
+    private final SimpMessagingTemplate messagingTemplate;
 
-    public MenuItemController(MenuItemRepository menuItemRepository, MenuList menuList) {
+    public MenuItemController(MenuItemRepository menuItemRepository, MenuList menuList,
+                              SimpMessagingTemplate messagingTemplate) {
         this.menuItemRepository = menuItemRepository;
         this.menuList = menuList;
         this.menuItems = this.menuList.getMenuItems();
+        this.messagingTemplate = messagingTemplate;
     }
+
+    private void broadcastMenuItem(MenuItem item) {
+        messagingTemplate.convertAndSend("/topic/menuitems", item);
+    }
+
 
     /**
      * GET /menuitems gets all menu items.
@@ -41,6 +50,7 @@ public class MenuItemController {
     @PostMapping
     public ResponseEntity<MenuItem> addMenuItem(@RequestBody MenuItem menuItem) {
         MenuItem savedItem = menuItemRepository.save(menuItem);
+        broadcastMenuItem(savedItem);
         return ResponseEntity.ok(savedItem);
     }
 
@@ -61,6 +71,7 @@ public class MenuItemController {
                     existing.setAllergies(updatedItem.getAllergies());
 
                     MenuItem saved = menuItemRepository.save(existing);
+                    broadcastMenuItem(saved);
                     return ResponseEntity.ok(saved);
                 }).orElse(ResponseEntity.notFound().build());
     }
@@ -74,6 +85,7 @@ public class MenuItemController {
             return ResponseEntity.notFound().build();
         }
         menuItemRepository.deleteById(id);
+        messagingTemplate.convertAndSend("/topic/menuitems/deleted", id);
         return ResponseEntity.noContent().build();
     }
 }

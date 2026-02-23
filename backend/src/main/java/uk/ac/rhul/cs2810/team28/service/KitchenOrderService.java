@@ -1,0 +1,112 @@
+package uk.ac.rhul.cs2810.team28.service;
+
+import java.time.LocalDateTime;
+import java.time.Duration;
+import java.util.HashMap;
+import java.util.Map;
+
+import org.springframework.stereotype.Service;
+import uk.ac.rhul.cs2810.team28.model.Order;
+import uk.ac.rhul.cs2810.team28.model.OrderStatus;
+import uk.ac.rhul.cs2810.team28.repository.OrderRepository;
+
+/**
+ * Service class handles kitchen actions such as confirming and rejecting orders.
+ */
+@Service
+public class KitchenOrderService {
+
+  private final OrderRepository orderRepository;
+
+  public KitchenOrderService(OrderRepository orderRepository) {
+    this.orderRepository = orderRepository;
+  }
+
+  /**
+   * Checks that the order exists and is currently in PENDING state.
+   *
+   * @param orderId is the id of the order being checked
+   * @return the Order if it exists and is in PENDING state
+   */
+  public Order validateOrderIsPending(Long orderId) {
+
+    if (orderId == null) {
+      throw new IllegalArgumentException("Order id cannot be null");
+    }
+
+    Order order = orderRepository.findById(orderId)
+        .orElseThrow(() -> new IllegalArgumentException("Order not found: " + orderId));
+
+    if (order.getOrderStatus() != OrderStatus.PENDING) {
+      throw new IllegalArgumentException(
+          "Order must be in PENDING state. Current state: " + order.getOrderStatus());
+    }
+
+    return order;
+  }
+  
+  /**
+   * Confirms the order by updating its status and updated_at timestamp.
+   *
+   * @param orderId the id of the order to confirm
+   * @return the updated Order after saving
+   */
+  public Order confirmOrder(Long orderId) {
+	  
+	Order order = validateOrderIsPending(orderId);
+
+    order.setOrderStatus(OrderStatus.IN_PROGRESS);
+	order.setUpdatedAt(LocalDateTime.now());
+
+	return orderRepository.save(order);
+  }
+
+	/**
+	 * Rejects the order by updating its status and updated_at timestamp.
+	 *
+	 * @param orderId the id of the order to reject
+	 * @return the updated Order after saving
+	 */
+  public Order rejectOrder(Long orderId) {
+	  
+	  Order order = validateOrderIsPending(orderId); 
+	  
+	  order.setOrderStatus(OrderStatus.CANCELLED);
+	  order.setUpdatedAt(LocalDateTime.now());
+
+	  return orderRepository.save(order);
+  }
+
+    /**
+ * Calculates time elapsed since order creation.
+ *
+ * @param orderId the id of the order
+ * @return the time elapsed since order creation.
+ */
+  public String getTimeSinceOrder(Long orderId) {
+      Order order = orderRepository.findById(orderId)
+          .orElseThrow(() -> new IllegalArgumentException("Order not found: " + orderId));
+      
+      LocalDateTime now = LocalDateTime.now();
+      LocalDateTime createdAt = order.getCreatedAt();
+      
+      // Handle case where createdAt might be null, i.e. order was never created
+      if (createdAt == null) {
+          return "Creation time not available";
+      }
+      
+      Duration duration = Duration.between(createdAt, now);
+      
+      long hours = duration.toHours();
+      long minutes = duration.toMinutesPart();
+      
+      if (hours > 0) {
+          return String.format("%d hour%s %d minute%s", 
+              hours, hours == 1 ? "" : "s",
+              minutes, minutes == 1 ? "" : "s");
+      } else {
+          return String.format("%d minute%s", 
+              minutes, minutes == 1 ? "" : "s");
+      }
+  }
+}

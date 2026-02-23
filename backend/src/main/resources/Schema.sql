@@ -30,6 +30,8 @@ CREATE TABLE orders (
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   total_price DOUBLE PRECISION NOT NULL DEFAULT 0.00,
+  confirmed_by_waiter_at TIMESTAMP,
+  confirmed_by_kitchen_at TIMESTAMP,
   
   FOREIGN KEY (waiter_id) REFERENCES waiter (id)
   );
