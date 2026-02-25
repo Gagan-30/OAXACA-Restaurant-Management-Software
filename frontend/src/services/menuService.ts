@@ -16,6 +16,8 @@ interface BackendMenuItemUpdate extends BackendMenuItemCreate {
     id: number;
 }
 
+interface BackendMenuItem extends BackendMenuItemUpdate {
+}
 
 // Helper to convert Backend Data -> Frontend Data
 const mapToFrontend = (backendItem: BackendMenuItem): MenuItem => {
@@ -26,7 +28,7 @@ const mapToFrontend = (backendItem: BackendMenuItem): MenuItem => {
         description: backendItem.description,
         available: backendItem.available,
         vegetarian: backendItem.vegetarian ?? false,
-        category: backendItem.category as MenuItem['category'], // Cast to your Union type
+        category: mapBackendToFrontend(backendItem.category),
         allergens: backendItem.allergiesList ?? [], // Map allergiesList -> allergens
     };
 };

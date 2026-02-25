@@ -4,6 +4,7 @@ import type { KitchenOrder, KitchenOrderItem } from "../../types/Order";
 interface Props {
     order: KitchenOrder;
     updateItemStatus: (orderId: string, itemId: string, newStatus: KitchenOrderItem['status']) => void;
+    onAcceptOrder?: (orderId: string) => void;
 }
 
 const getStatusVariant = (status: string) => {
@@ -105,7 +106,7 @@ const OrderDetails = ({ order, updateItemStatus, onAcceptOrder }: Props) => {
                                         <div className="item-actions">
                                             <Badge className={`status-badge ${item.status.toLowerCase().replace(' ', '-')}`}>{item.status}</Badge>
                                             <div className="action-buttons">
-                                                {item.status === 'Pending' && order.status !== 'Accept Pending' && (
+                                                {item.status === 'Pending' && order.status !== 'Accepted Pending' && (
                                                     <Button size="sm" variant="primary" onClick={() => updateItemStatus(order.id, item.id, 'In Progress')}>
                                                         Start Cooking
                                                     </Button>)}
@@ -130,7 +131,7 @@ const OrderDetails = ({ order, updateItemStatus, onAcceptOrder }: Props) => {
             </Card.Body>
 
             <Card.Footer className="detail-footer">
-                {order.status === 'Accept Pending' ? (
+                {order.status === 'Accepted Pending' ? (
                     <Button
                         variant="success" size="lg" className="w-100"
                         onClick={() => onAcceptOrder && onAcceptOrder(order.id)}
