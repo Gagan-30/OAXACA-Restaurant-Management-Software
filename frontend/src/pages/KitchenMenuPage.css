@@ -332,9 +332,31 @@
     letter-spacing: 0.5px;
 }
 
-.status-badge.pending { background: #ffc107; color: #000; }
-.status-badge.in-progress { background: #0dcaf0; color: #000; }
-.status-badge.ready { background: #198754; color: #fff; }
+/* Match getStatusVariant colors */
+.status-badge.accept-pending {
+    background: #0d6efd !important;  /* primary blue */
+    color: #fff !important;
+}
+.status-badge.pending {
+    background: #0dcaf0 !important;  /* info cyan */
+    color: #fff !important;
+}
+.status-badge.in-progress {
+    background: #ffc107 !important;  /* warning yellow */
+    color: #fff !important;
+}
+.status-badge.ready {
+    background: #198754 !important;  /* success green */
+    color: #fff !important;
+}
+.status-badge.served {
+    background: #6c757d !important;  /* secondary gray */
+    color: #fff !important;
+}
+.status-badge.cancelled {
+    background: #dc3545 !important;  /* danger red */
+    color: #fff !important;
+}
 
 .action-buttons button {
     width: 120px;

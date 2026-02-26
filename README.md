@@ -26,6 +26,10 @@ http://localhost:2800/h2-console
 
 Note: (Intellij database viewer works but not simultaneously run with backend)
 
+JDBC = jdbc:h2:file:./data/team28db;MODE=PostgreSQL
+
+No username or password needed (leave blank)
+
 ---
 
 Access Swagger UI for Endpoint checking (run backend first)
