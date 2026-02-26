@@ -125,6 +125,17 @@ export const getKitchenOrders = async (): Promise<KitchenOrder[]> => {
     return mapOrders(data).filter(o => activeStatuses.includes(o.status));
 };
 
+export const getCustomerOrders = async (): Promise<CustomerOrder[]> => {
+    try {
+        // Replace with your actual API endpoint
+        const response = await api.get('/orders/customer'); 
+        return response.data.map(mapToCustomerOrder);
+    } catch (error) {
+        console.error('Error fetching customer orders:', error);
+        throw error; // throw again so component can handle error
+    }
+};
+
 // Status updates for both items and orders
 export const updateItemStatusInBackend = async (
     orderId: string,
