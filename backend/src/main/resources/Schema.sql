@@ -28,7 +28,8 @@ CREATE TABLE menu_item (
   category VARCHAR(50) NOT NULL,
   display_order INT,
   ingredients TEXT,
-  allergies TEXT
+  allergies TEXT,
+  vegetarian BOOLEAN NOT NULL DEFAULT FALSE
  );
  
 CREATE TABLE orders (
@@ -38,6 +39,7 @@ CREATE TABLE orders (
   waiter_id INT NOT NULL,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  total_price DOUBLE PRECISION NOT NULL DEFAULT 0.00,
   confirmed_by_waiter_at TIMESTAMP,
   confirmed_by_kitchen_at TIMESTAMP,
   

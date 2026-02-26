@@ -4,6 +4,7 @@ import MenuList from '../components/menu/MenuList';
 import {getMenuItems} from '../services/menuService.ts';
 import { createOrder } from '../services/orderService';
 import type {MenuItem} from '../types/MenuItem';
+import DietaryFilter, { type DietaryFilterState } from '../components/menu/DietaryFilter';
 import './CustomerMenuPage.css';
 import SideNav from "../components/layout/SideNav.tsx";
 import {
@@ -21,6 +22,11 @@ import {
 
 const CustomerMenuPage = () => {
     const [items, setItems] = useState<MenuItem[]>([]);
+    const [filters, setFilters] = useState<DietaryFilterState>({
+        vegetarian: false,
+        glutenFree: false,
+        dairyFree: false,
+    });
     const [basket, setBasket] = useState<MenuItem[]>([]);
     const [showBasket, setShowBasket] = useState(false);
     const [showError, setShowError] = useState(false);
@@ -29,6 +35,30 @@ const CustomerMenuPage = () => {
     const [tableNumber, setTableNumber] = useState('');
     const [isPlacingOrder, setIsPlacingOrder] = useState(false);
     const [showSuccess, setShowSuccess] = useState(false);
+
+    const hasActiveFilters = Object.values(filters).some(Boolean);
+
+    const isGlutenFree = (item: MenuItem) =>
+        !item.allergens.some(allergen => allergen.toLowerCase().includes('gluten'));
+
+    const isDairyFree = (item: MenuItem) =>
+        !item.allergens.some(allergen => allergen.toLowerCase().includes('dairy'));
+
+    const filteredItems = items.filter(item => {
+        if (!item.available) {
+            return false;
+        }
+
+        if (!hasActiveFilters) {
+            return true;
+        }
+
+        return (
+            (filters.vegetarian && item.vegetarian) ||
+            (filters.glutenFree && isGlutenFree(item)) ||
+            (filters.dairyFree && isDairyFree(item))
+        );
+    });
 
     const handlePlaceOrder = async () => {
         if (!tableNumber.trim()) {
@@ -146,9 +176,21 @@ const CustomerMenuPage = () => {
                 </Button>
             </div>
 
+            <DietaryFilter
+                filters={filters}
+                onChange={setFilters}
+                onReset={() =>
+                    setFilters({
+                        vegetarian: false,
+                        glutenFree: false,
+                        dairyFree: false,
+                    })
+                }
+            />
+
             {/* Only show available items */}
             <MenuList
-                items={items.filter(item => item.available)}
+                items={filteredItems}
                 setItems={() => {
                 }}
                 readonly

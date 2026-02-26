@@ -7,15 +7,6 @@ import {addMenuItem, getMenuItems} from '../services/menuService.ts';
 import type {MenuItem} from '../types/MenuItem';
 import './WaiterMenuPage.css';
 
-// Map frontend category names to backend enum strings
-const categoryMap: Record<MenuItem['category'], string> = {
-    'Appetizers': 'STARTER',
-    'Main Course': 'MAIN_COURSE',
-    'Side': 'SIDE',
-    'Dessert': 'DESSERT',
-    'Beverage': 'BEVERAGE'
-};
-
 const WaiterMenuPage = () => {
     const [items, setItems] = useState<MenuItem[]>([]);
 
@@ -27,13 +18,7 @@ const WaiterMenuPage = () => {
 
     const addItemHandler = async (data: Omit<MenuItem, 'id'>) => {
         try {
-            const payload = {
-                ...data,
-                category: categoryMap[data.category], // map to backend enum
-                allergiesList: data.allergens ?? []
-            };
-
-            const savedItem = await addMenuItem(payload);
+            const savedItem = await addMenuItem(data);
             setItems(prev => [...prev, savedItem]);
         } catch (error) {
             console.error('Failed to add menu item:', error);
