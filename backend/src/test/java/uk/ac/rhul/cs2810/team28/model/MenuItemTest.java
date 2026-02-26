@@ -142,4 +142,61 @@ public class MenuItemTest {
 
         assertEquals("", item.getAllergies());
       }
+
+      @Test
+      // Test 13 - testing adding items with setters
+      void testAddingItemsWithSetters() {
+        MenuItem item = new MenuItem();
+        item.setName("Burger");
+        item.setDescription("Beef Burger");
+        item.setPrice(10.00);
+        item.setCategory(MenuCategory.MAIN_COURSE);
+        item.setAvailable(true);
+        item.setQuantity(2);
+        item.setIngredients("Beef, lettuce, tomato, mayo");
+        item.setAllergies("gluten");
+
+        assertEquals("Burger", item.getName());
+        assertEquals("Beef Burger", item.getDescription());
+        assertEquals(10.99, item.getPrice());
+        assertEquals(MenuCategory.MAIN_COURSE, item.getCategory());
+        assertTrue(item.isAvailable());
+        assertEquals("Beef, lettuce, tomato, mayo", item.getIngredients());
+        assertEquals("gluten", item.getAllergies());
+      }
+
+      @Test
+      // Test 14 - updating item details
+      void testUpdateItem() {
+        MenuItem item = new MenuItem("Pizza", "Cheese", 15.00, MenuCategory.MAIN_COURSE);
+
+        item.setName("Maghaerita");
+        item.setDescription("Cheese Pizza with fresh tomato sauce and basil");
+        item.setPrice(12.00);
+        item.setCategory(MenuCategory.MAIN_COURSE);
+        item.setIngredients("tomato sauce, cheese, basil");
+        item.setAllergies("dairy");
+
+        assertEquals("Maghaerita", item.getName());
+        assertEquals("Cheese Pizza with fresh tomato sauce and basil", item.getDescription());
+        assertEquals(12.00, item.getPrice());
+        assertEquals(MenuCategory.MAIN_COURSE, item.getCategory());
+        assertEquals("tomato sauce, cheese, basil", item.getIngredients());
+        assertEquals("dairy", item.getAllergies());
+      }
+
+      @Test
+      // Test 15 - updating availability
+      void testAvailability() {
+        MenuItem item = new MenuItem("Pizza", "Cheese", 15.00, MenuCategory.MAIN_COURSE);
+
+        assertTrue(item.isAvailable());
+
+        item.setAvailable(false);
+        assertFalse(item.isAvailable());
+
+        // item available again
+        item.setAvailable(true);
+        assertTrue(item.isAvailable());
+      }
 }
