@@ -6,8 +6,17 @@ DROP TABLE IF EXISTS orders CASCADE;
 CREATE TABLE waiter (
   id SERIAL PRIMARY KEY,
   name VARCHAR(100) NOT NULL,
+  username VARCHAR(100) NOT NULL UNIQUE,
+  password VARCHAR(50) NOT NULL,
   role VARCHAR(30) DEFAULT 'WAITER'
 );
+
+-- test for waiter&kitchen staff user
+INSERT INTO waiter (name, username, password, role)
+VALUES ('First_waiter','waiter','password','WAITER');
+
+INSERT INTO waiter (name, username, password, role)
+VALUES ('First_kitchen','kitchen','password','KITCHEN');
 
 CREATE TABLE menu_item (
   id SERIAL PRIMARY KEY,
@@ -19,7 +28,8 @@ CREATE TABLE menu_item (
   category VARCHAR(50) NOT NULL,
   display_order INT,
   ingredients TEXT,
-  allergies TEXT
+  allergies TEXT,
+  vegetarian BOOLEAN NOT NULL DEFAULT FALSE
  );
  
 CREATE TABLE orders (
@@ -29,8 +39,9 @@ CREATE TABLE orders (
   waiter_id INT NOT NULL,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  total_price DOUBLE PRECISION NOT NULL DEFAULT 0.00,
   confirmed_by_waiter_at TIMESTAMP,
-  confirmed_by_kitchen at TIMESTAMP,
+  confirmed_by_kitchen_at TIMESTAMP,
   
   FOREIGN KEY (waiter_id) REFERENCES waiter (id)
   );

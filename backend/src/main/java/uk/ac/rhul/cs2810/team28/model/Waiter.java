@@ -1,5 +1,6 @@
 package uk.ac.rhul.cs2810.team28.model;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -15,7 +16,15 @@ public class Waiter {
 	 @GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
 	
+    // NEW: login username
 	private String name;
+    @Column(nullable = false, unique = true)
+    private String username;
+
+    // NEW: login password
+    @Column(nullable = false)
+    private String password;
+
 	private String role;
 	
 	// Default constructor required by JPA
@@ -28,9 +37,16 @@ public class Waiter {
 	 * @param name the waiter's name
 	 * @param role the waiter's role
 	 */
-	public Waiter(String name, String role) {
-		this.setName(name);
-		this.setRole(role);
+    public Waiter(String name, String role) {
+      this.name = name;
+      this.role = role;
+    }
+
+    public Waiter(String name, String role, String username, String password) {
+      this.name = name;
+      this.role = role;
+      this.username = username;
+      this.password = password;
 	}
 
 	public String getName() {
@@ -52,4 +68,21 @@ public class Waiter {
 	public Long getId() {
 		return id;
 	}
-}
+
+    public String getUsername() {
+      return username;
+    }
+
+    public void setUsername(String username) {
+      this.username = username;
+    }
+
+    public String getPassword() {
+      return password;
+    }
+
+    public void setPassword(String password) {
+      this.password = password;
+    }
+  }
+

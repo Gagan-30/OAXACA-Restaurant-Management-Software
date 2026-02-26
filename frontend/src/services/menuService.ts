@@ -7,6 +7,7 @@ interface BackendMenuItemCreate {
     price: number;
     description: string;
     available: boolean;
+    vegetarian: boolean;
     category: string;
     allergiesList?: string[];
 }
@@ -15,6 +16,8 @@ interface BackendMenuItemUpdate extends BackendMenuItemCreate {
     id: number;
 }
 
+interface BackendMenuItem extends BackendMenuItemUpdate {
+}
 
 // Helper to convert Backend Data -> Frontend Data
 const mapToFrontend = (backendItem: BackendMenuItem): MenuItem => {
@@ -24,7 +27,8 @@ const mapToFrontend = (backendItem: BackendMenuItem): MenuItem => {
         price: backendItem.price,
         description: backendItem.description,
         available: backendItem.available,
-        category: backendItem.category as MenuItem['category'], // Cast to your Union type
+        vegetarian: backendItem.vegetarian ?? false,
+        category: mapBackendToFrontend(backendItem.category),
         allergens: backendItem.allergiesList ?? [], // Map allergiesList -> allergens
     };
 };
@@ -36,7 +40,7 @@ const mapCategoryToBackend = (category: MenuItem['category']): string => {
         case 'Side': return 'SIDE';
         case 'Beverage': return 'BEVERAGE';
         case 'Dessert': return 'DESSERT';
-        default: return category.toUpperCase();
+        default: return (category as string).toUpperCase();
     }
 };
 
@@ -57,6 +61,7 @@ const mapCreateToBackend = (item: Omit<MenuItem, 'id'>): BackendMenuItemCreate =
     price: item.price,
     description: item.description,
     available: item.available,
+    vegetarian: item.vegetarian,
     category: mapCategoryToBackend(item.category),
     allergiesList: item.allergens ?? [],
 });

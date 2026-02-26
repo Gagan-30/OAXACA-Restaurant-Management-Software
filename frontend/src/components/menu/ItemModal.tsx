@@ -15,6 +15,7 @@ const ItemModal: React.FC<Props> = ({show, onHide, onSave, item}) => {
     const [description, setDescription] = useState('');
     const [price, setPrice] = useState<number>(0);
     const [category, setCategory] = useState<MenuItem['category']>('Appetizers');
+    const [vegetarian, setVegetarian] = useState(false);
     const [allergens, setAllergen] = useState<string[]>([]);
     // Prefill fields if editing
     useEffect(() => {
@@ -24,12 +25,14 @@ const ItemModal: React.FC<Props> = ({show, onHide, onSave, item}) => {
             setDescription(item.description);
             setPrice(item.price);
             setCategory(item.category);
+            setVegetarian(item.vegetarian ?? false);
             setAllergen(item.allergens ?? [])
         } else {
             setName('');
             setDescription('');
             setPrice(0);
             setCategory('Appetizers');
+            setVegetarian(false);
             setAllergen([]);
         }
     }, [item, show]);
@@ -43,6 +46,7 @@ const ItemModal: React.FC<Props> = ({show, onHide, onSave, item}) => {
             price,
             category,
             available: item?.available ?? true,
+            vegetarian,
             allergens
         });
 
@@ -111,8 +115,19 @@ const ItemModal: React.FC<Props> = ({show, onHide, onSave, item}) => {
                     />
                 </Form.Group>
 
-                {/* Allergens */}
                 <Form.Group className="mb-3">
+                    {/* Dietary Preferences */}
+                    <Form.Label>Dietary Preferences</Form.Label>
+                    <div className="d-flex flex-wrap gap-2 mb-3">
+                        <Form.Check
+                            type="checkbox"
+                            label="Vegetarian"
+                            checked={vegetarian}
+                            onChange={(e) => setVegetarian(e.target.checked)}
+                        />
+                    </div>
+
+                    {/* Allergens */}
                     <Form.Label>Allergens</Form.Label>
                     <div className="d-flex flex-wrap gap-2">
                         {Allergen_List.map(a => (

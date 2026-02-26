@@ -4,6 +4,7 @@ import type { KitchenOrder, KitchenOrderItem } from "../../types/Order";
 interface Props {
     order: KitchenOrder;
     updateItemStatus: (orderId: string, itemId: string, newStatus: KitchenOrderItem['status']) => void;
+    onAcceptOrder?: (orderId: string) => void;
 }
 
 const getStatusVariant = (status: string) => {
@@ -25,6 +26,14 @@ const getStatusVariant = (status: string) => {
     }
 };
 
+const formatTime = (iso?: string) => {
+    if (!iso) return null;
+    return new Date(iso).toLocaleTimeString([], {
+        hour: '2-digit',
+        minute: '2-digit'
+    });
+};
+
 const OrderDetails = ({ order, updateItemStatus, onAcceptOrder }: Props) => {
     const getCategoryColor = (category: string) =>
         ({'Appetizers': '#ffc107', 'Main Course': '#0d6efd', 'Side': '#6c757d', 'Beverage': '#0dcaf0', 'Dessert': '#6f42c1'})[category] || '#6c757d';
@@ -36,21 +45,32 @@ const OrderDetails = ({ order, updateItemStatus, onAcceptOrder }: Props) => {
                     <div className="detail-title d-flex align-items-center gap-2">
                         <h4>{order.table}</h4>
                     </div>
+
                     <div className="detail-subtitle">
-                        <span className="text-muted fw-semibold"> #{order.id} </span>
+                        <span className="text-muted fw-semibold">#{order.id}</span>
                         • {order.customerCount} guests • {order.waiter}
+                    </div>
+
+                    <div className="text-muted small mt-1">
+                        {order.createdAt && (
+                            <div><strong>🕒 Placed at {formatTime(order.createdAt)}</strong></div>
+                        )}
+                        {order.confirmedByWaiterAt && (
+                            <div><strong>✅ Accepted by waiter at {formatTime(order.confirmedByWaiterAt)}</strong></div>
+                        )}
+                        {order.confirmedByKitchenAt && (
+                            <div><strong>🍳 Kitchen started at {formatTime(order.confirmedByKitchenAt)}</strong></div>
+                        )}
                     </div>
                 </div>
 
                 <div className="d-flex align-items-center gap-2">
                     <Badge bg="secondary">{order.orderedMinutesAgo} min</Badge>
-                    <Badge bg={getStatusVariant(order.status)}>{order.status.replace('_', ' ')}</Badge>
-                    {order.status === 'Accept Pending' && (
-                        <small className="text-warning fw-semibold">
-                            ⏳ Waiting for waiter confirmation
-                        </small>
-                    )}
+                    <Badge bg={getStatusVariant(order.status)}>
+                        {order.status}
+                    </Badge>
                 </div>
+
             </Card.Header>
 
             <Card.Body className="p-0">
@@ -86,7 +106,7 @@ const OrderDetails = ({ order, updateItemStatus, onAcceptOrder }: Props) => {
                                         <div className="item-actions">
                                             <Badge className={`status-badge ${item.status.toLowerCase().replace(' ', '-')}`}>{item.status}</Badge>
                                             <div className="action-buttons">
-                                                {item.status === 'Pending' && order.status !== 'Accept Pending' && (
+                                                {item.status === 'Pending' && order.status !== 'Accepted Pending' && (
                                                     <Button size="sm" variant="primary" onClick={() => updateItemStatus(order.id, item.id, 'In Progress')}>
                                                         Start Cooking
                                                     </Button>)}
@@ -111,20 +131,16 @@ const OrderDetails = ({ order, updateItemStatus, onAcceptOrder }: Props) => {
             </Card.Body>
 
             <Card.Footer className="detail-footer">
-                {order.status === 'Accept Pending' ? (
+                {order.status === 'Accepted Pending' ? (
                     <Button
-                        variant="success"
-                        size="lg"
-                        className="w-100"
+                        variant="success" size="lg" className="w-100"
                         onClick={() => onAcceptOrder && onAcceptOrder(order.id)}
                     >
                         ✅ Accept Order & Send to Kitchen
                     </Button>
                 ) : (
                     <Button
-                        variant="outline-success"
-                        size="lg"
-                        className="w-100"
+                        variant="outline-success" size="lg" className="w-100"
                         disabled={!order.items.every(i => i.status === 'Ready')}
                     >
                         {order.items.every(i => i.status === 'Ready')
