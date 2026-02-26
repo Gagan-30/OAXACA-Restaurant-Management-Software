@@ -1,47 +1,115 @@
-import type { KitchenOrder } from '../types/Order';
+import type { KitchenOrder, KitchenOrderItem } from '../types/Order';
 import type { MenuItem } from '../types/MenuItem';
 
 const API_URL = 'http://localhost:2800/api/orders';
 
-// --- CUSTOMER: SEND ORDER ---
+
+type OrderStatus = 'ACCEPT_PENDING' | 'PENDING' | 'IN_PROGRESS' | 'READY' | 'SERVED' | 'CANCELLED';
+type Category = 'STARTER' | 'MAIN_COURSE' | 'SIDE' | 'BEVERAGE' | 'DESSERT';
+
+// Mapping backend status/category enums to frontend types
+
+const statusMap: Record<OrderStatus, KitchenOrderItem['status']> = {
+    'ACCEPT_PENDING': 'Accept Pending',
+    'PENDING': 'Pending',
+    'IN_PROGRESS': 'In Progress',
+    'READY': 'Ready',
+    'SERVED': 'Served',
+    'CANCELLED': 'Cancelled'
+};
+
+const categoryMap: Record<Category, MenuItem['category']> = {
+    'STARTER': 'Appetizers',
+    'MAIN_COURSE': 'Main Course',
+    'SIDE': 'Side',
+    'BEVERAGE': 'Beverage',
+    'DESSERT': 'Dessert'
+};
+
+const mapStatus = (status: string): KitchenOrderItem['status'] =>
+    statusMap[status as OrderStatus] || 'Pending';
+
+const mapCategory = (category: string): MenuItem['category'] =>
+    categoryMap[category as Category] || 'Main Course';
+
+const calculateMinutesAgo = (dateString: string): number => {
+    const diff = Date.now() - new Date(dateString).getTime();
+    return Math.floor(diff / 60000);
+};
+
+const calculatePriority = (dateString: string): number => {
+    const mins = calculateMinutesAgo(dateString);
+    return Math.min(100, mins * 2 + 10);
+};
+
+// Order mapping: Convert backend order format to frontend KitchenOrder
+
+export const mapSingleOrder = (order: any): KitchenOrder => ({
+    id: order.id.toString(),
+    table: `T-${order.tableNumber}`,
+    waiter: "Server",
+    status: mapStatus(order.orderStatus),
+    priority: calculatePriority(order.createdAt),
+    orderedMinutesAgo: calculateMinutesAgo(order.createdAt),
+    customerCount: 1,
+    createdAt: order.createdAt,
+    updatedAt: order.updatedAt,
+    confirmedByWaiterAt: order.confirmedByWaiterAt,
+    confirmedByKitchenAt: order.confirmedByKitchenAt,
+    items: order.orderItems?.map((item: any): KitchenOrderItem => ({
+        id: item.id.toString(),
+        name: item.menuItem?.name || 'Unknown',
+        quantity: item.quantity,
+        status: mapStatus(item.itemStatus),
+        category: mapCategory(item.menuItem?.category),
+        allergens: item.menuItem?.allergiesList || [],
+        notes: item.specialInstructions,
+        estimatedCookTime: 10
+    })) || []
+});
+
+const mapOrders = (rawData: any[]): KitchenOrder[] =>
+    rawData.map(mapSingleOrder);
+
+// API helper to handle JSON responses and errors
+const fetchJson = async (url: string, options?: RequestInit) => {
+    const response = await fetch(url, options);
+    if (!response.ok) throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+    return response.json();
+};
+
+// Customer order creation
 export const createOrder = async (tableNumber: string, items: { id: string; quantity: number }[]) => {
-    // Format payload to match Java Map<String, Object> structure
     const payload = {
         tableNumber: parseInt(tableNumber),
         items: items.map(i => ({
             menuItemId: i.id,
             quantity: i.quantity
-            // specialInstructions: "None" // Optional field
         }))
     };
 
-    const response = await fetch(API_URL, {
+    return fetchJson(API_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
     });
-
-    if (!response.ok) throw new Error('Failed to place order');
-    return response.json();
 };
 
-// --- WAITER: GET ORDERS (includes ACCEPT_PENDING) ---
+// Waiter views: Fetch both new and active orders, then merge/deduplicate
 export const getWaiterOrders = async (): Promise<KitchenOrder[]> => {
     try {
-        const newOrdersReq = fetch(`${API_URL}?status=ACCEPT_PENDING`);
-
-        const activeOrdersReq = fetch(API_URL);
-
-        const [newRes, activeRes] = await Promise.all([newOrdersReq, activeOrdersReq]);
+        const [newRes, activeRes] = await Promise.all([
+            fetch(`${API_URL}?status=ACCEPT_PENDING`),
+            fetch(API_URL)
+        ]);
 
         if (!newRes.ok || !activeRes.ok) throw new Error('Failed to fetch orders');
 
         const newOrders = mapOrders(await newRes.json());
         const activeOrders = mapOrders(await activeRes.json());
 
-        const orderMap = new Map();
-        [...newOrders, ...activeOrders].forEach(o => orderMap.set(o.id, o));
-
+        // Deduplicate: active orders take precedence
+        const orderMap = new Map([...newOrders, ...activeOrders].map(o => [o.id, o]));
         return Array.from(orderMap.values());
     } catch (error) {
         console.error("Error fetching waiter orders:", error);
@@ -49,47 +117,20 @@ export const getWaiterOrders = async (): Promise<KitchenOrder[]> => {
     }
 };
 
-// --- KITCHEN: GET ORDERS (ONLY PENDING+) ---
+// Kitchen views: Fetch all orders and filter to active ones (Pending, In Progress, Ready)
 export const getKitchenOrders = async (): Promise<KitchenOrder[]> => {
-    const response = await fetch(API_URL); // Default GET excludes ACCEPT_PENDING
-    if (!response.ok) throw new Error('Failed to fetch kitchen orders');
+    const data = await fetchJson(API_URL);
+    const activeStatuses = ['Pending', 'In Progress', 'Ready'];
 
-    const allOrders = mapOrders(await response.json());
-
-    // Filter: Kitchen only sees orders that are truly active
-    // We explicitly exclude 'Accept Pending' just in case, and 'Served'/'Cancelled'
-    return allOrders.filter(o =>
-        o.status === 'Pending' ||
-        o.status === 'In Progress' ||
-        o.status === 'Ready'
-    );
+    return mapOrders(data).filter(o => activeStatuses.includes(o.status));
 };
 
-// shared mapper
-const mapOrders = (rawData: any[]): KitchenOrder[] =>
-    rawData.map(order => ({
-        id: order.id.toString(),
-        table: `T-${order.tableNumber}`,
-        waiter: "Server", // Backend doesn't store waiter name yet
-        status: mapBackendStatusToFrontend(order.orderStatus),
-        priority: calculatePriority(order.createdAt),
-        orderedMinutesAgo: calculateMinutesAgo(order.createdAt),
-        customerCount: 1, // Placeholder
-        items: order.orderItems.map((item: any) => ({
-            id: item.id.toString(),
-            name: item.menuItem.name,
-            quantity: item.quantity,
-            status: mapBackendStatusToFrontend(item.itemStatus),
-            category: mapBackendCategoryToFrontend(item.menuItem.category),
-            allergens: item.menuItem.allergiesList || [],
-            notes: item.specialInstructions,
-            estimatedCookTime: 10 // Placeholder
-        }))
-    }));
-
-// --- KITCHEN: UPDATE ITEM STATUS ---
-export const updateItemStatusInBackend = async (orderId: string, itemId: string, status: string) => {
-    // Convert frontend 'In Progress' -> backend 'IN_PROGRESS'
+// Status updates for both items and orders
+export const updateItemStatusInBackend = async (
+    orderId: string,
+    itemId: string,
+    status: string
+) => {
     const backendStatus = status === 'In Progress' ? 'IN_PROGRESS' : status.toUpperCase();
 
     await fetch(`${API_URL}/${orderId}/items/${itemId}/status?status=${backendStatus}`, {
@@ -98,62 +139,17 @@ export const updateItemStatusInBackend = async (orderId: string, itemId: string,
 };
 
 export const updateOrderStatus = async (orderId: string, status: string) => {
-    let endpoint = '';
+    const endpoints: Record<string, string> = {
+        'Pending': `/waiter/accept`,
+        'In Progress': `/kitchen/confirm`,
+        'Cancelled': `/kitchen/reject`
+    };
 
-    // Route logic based on your OrderController.java endpoints
-    if (status === 'Pending') {
-        // WAITER ACCEPT: Maps to waiterAcceptOrder()
-        endpoint = `${API_URL}/${orderId}/waiter/accept`;
-    } else if (status === 'In Progress') {
-        // KITCHEN START: Maps to kitchenConfirmOrder()
-        endpoint = `${API_URL}/${orderId}/kitchen/confirm`;
-    } else if (status === 'Cancelled') {
-        // KITCHEN REJECT: Maps to kitchenRejectOrder()
-        endpoint = `${API_URL}/${orderId}/kitchen/reject`;
-    } else {
-        console.warn(`No specific endpoint for status ${status}`);
+    const suffix = endpoints[status];
+    if (!suffix) {
+        console.warn(`No endpoint for status: ${status}`);
         return;
     }
 
-    const response = await fetch(endpoint, {
-        method: 'PUT'
-    });
-
-    if (!response.ok) throw new Error(`Failed to update order status to ${status}`);
-    return response.json();
+    return fetchJson(`${API_URL}/${orderId}${suffix}`, { method: 'PUT' });
 };
-
-// --- HELPERS ---
-function mapBackendCategoryToFrontend(category: string): MenuItem['category'] {
-    switch(category) {
-        case 'STARTER': return 'Appetizers';
-        case 'MAIN_COURSE': return 'Main Course';
-        case 'SIDE': return 'Side';
-        case 'BEVERAGE': return 'Beverage';
-        case 'DESSERT': return 'Dessert';
-        default: return 'Main Course';
-    }
-}
-
-function mapBackendStatusToFrontend(status: string): KitchenOrderItem['status'] {
-    switch(status) {
-        case 'ACCEPT_PENDING': return 'Accept Pending';
-        case 'PENDING': return 'Pending';
-        case 'IN_PROGRESS': return 'In Progress';
-        case 'READY': return 'Ready';
-        case 'SERVED': return 'Served';
-        case 'CANCELLED': return 'Cancelled';
-        default: return 'Pending';
-    }
-}
-
-function calculateMinutesAgo(dateString: string) {
-    const created = new Date(dateString);
-    const now = new Date();
-    return Math.floor((now.getTime() - created.getTime()) / 60000);
-}
-
-function calculatePriority(dateString: string) {
-    const mins = calculateMinutesAgo(dateString);
-    return Math.min(100, mins * 2 + 10);
-}

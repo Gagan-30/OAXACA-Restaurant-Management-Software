@@ -11,8 +11,11 @@ public class RestConfiguration implements RepositoryRestConfigurer {
 
   @Override
   public void configureRepositoryRestConfiguration(RepositoryRestConfiguration config,
-      CorsRegistry cors) {
-    
+                                                   CorsRegistry cors) {
+    cors.addMapping("/**")
+            .allowedOrigins("http://localhost:5173")
+            .allowedMethods("GET", "POST", "PUT", "DELETE")
+            .allowCredentials(true);
   }
 
 }
