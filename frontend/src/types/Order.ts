@@ -5,7 +5,7 @@ export interface Order {
     table: string;
     waiter: string;
     orderedMinutesAgo: number;
-    status: 'Accepted Pending' |'Pending' | 'In Progress' | 'Ready' | 'Served' | 'Cancelled';
+    status: 'Accept Pending' |'Pending' | 'In Progress' | 'Ready' | 'Served' | 'Cancelled';
     items: OrderItem[];
 }
 
@@ -13,7 +13,7 @@ export interface OrderItem {
     id : string;
     name: string;
     quantity: number;
-    status: 'Accepted Pending' |'Pending' | 'In Progress' | 'Ready' | 'Served' | 'Cancelled';
+    status: 'Accept Pending' |'Pending' | 'In Progress' | 'Ready' | 'Served' | 'Cancelled';
 }
 
 export interface KitchenOrderItem extends OrderItem {

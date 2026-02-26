@@ -5,8 +5,28 @@ import SideNav from "../components/layout/SideNav.tsx";
 import type { KitchenOrder, KitchenOrderItem } from "../types/Order.ts";
 import OrderCard from "../components/menu/OrderCard.tsx";
 import OrderDetails from "../components/menu/OrderDetails.tsx";
-import { getKitchenOrders, updateItemStatusInBackend, updateOrderStatus, mapSingleOrder } from '../services/orderService';
+import { getKitchenOrders, updateItemStatusInBackend, mapSingleOrder } from '../services/orderService';
 import { useWebSocket } from '../hooks/useWebSocket';
+
+const deriveOrderStatusFromItems = (
+    currentStatus: KitchenOrder['status'],
+    items: KitchenOrderItem[]
+): KitchenOrder['status'] => {
+    if (!items.length) return currentStatus;
+
+    const allCancelled = items.every(item => item.status === 'Cancelled');
+    if (allCancelled) return 'Cancelled';
+
+    const allCompleteOrCancelled = items.every(
+        item => item.status === 'Ready' || item.status === 'Cancelled'
+    );
+    if (allCompleteOrCancelled) return 'Ready';
+
+    if (items.some(item => item.status === 'In Progress')) return 'In Progress';
+    if (items.some(item => item.status === 'Pending')) return 'Pending';
+
+    return currentStatus;
+};
 
 const KitchenOrderPage = () => {
     const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
@@ -59,7 +79,9 @@ const KitchenOrderPage = () => {
                         item.id === itemId ? { ...item, status: newStatus } : item
                     );
 
-                    return { ...order, items: updatedItems };
+                    const updatedOrderStatus = deriveOrderStatusFromItems(order.status, updatedItems);
+
+                    return { ...order, status: updatedOrderStatus, items: updatedItems };
                 })
             );
         } catch (error) {
