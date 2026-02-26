@@ -87,7 +87,7 @@ const MenuList: React.FC<Props> = ({items, setItems, readonly = false, onAddToBa
                         </div>
                         <div className="d-flex align-items-center gap-2">
                             <h5 className="mb-0">£{item.price.toFixed(2)}</h5>
-                            {item.calories && (
+                            {item.calories !== undefined && item.calories !== null && (
                                 <Badge bg="light" text="dark" className="border fw-normal" >
                                     {item.calories} kcal
                                 </Badge>

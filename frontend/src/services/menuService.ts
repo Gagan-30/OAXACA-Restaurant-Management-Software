@@ -9,6 +9,7 @@ interface BackendMenuItemCreate {
     available: boolean;
     category: string;
     allergiesList?: string[];
+    calories?: number;
 }
 // For PUT requests, we need to include the ID as well
 interface BackendMenuItemUpdate extends BackendMenuItemCreate {
@@ -24,8 +25,9 @@ const mapToFrontend = (backendItem: BackendMenuItem): MenuItem => {
         price: backendItem.price,
         description: backendItem.description,
         available: backendItem.available,
-        category: backendItem.category as MenuItem['category'], // Cast to your Union type
+        category: mapBackendToFrontend(backendItem.category),
         allergens: backendItem.allergiesList ?? [], // Map allergiesList -> allergens
+        calories: backendItem.calories,
     };
 };
 
@@ -36,7 +38,6 @@ const mapCategoryToBackend = (category: MenuItem['category']): string => {
         case 'Side': return 'SIDE';
         case 'Beverage': return 'BEVERAGE';
         case 'Dessert': return 'DESSERT';
-        default: return category.toUpperCase();
     }
 };
 
@@ -59,6 +60,7 @@ const mapCreateToBackend = (item: Omit<MenuItem, 'id'>): BackendMenuItemCreate =
     available: item.available,
     category: mapCategoryToBackend(item.category),
     allergiesList: item.allergens ?? [],
+    calories: item.calories,
 });
 
 const mapUpdateToBackend = (item: MenuItem): BackendMenuItemUpdate => ({
