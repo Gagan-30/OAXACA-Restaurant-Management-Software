@@ -5,7 +5,7 @@ import SideNav from "../components/layout/SideNav.tsx";
 import type { KitchenOrder, KitchenOrderItem } from "../types/Order.ts";
 import OrderCard from "../components/menu/OrderCard.tsx";
 import OrderDetails from "../components/menu/OrderDetails.tsx";
-import { getKitchenOrders, updateItemStatusInBackend, updateOrderStatus, mapSingleOrder } from '../services/orderService';
+import { getKitchenOrders, updateItemStatusInBackend, mapSingleOrder, recalculateOrderTimers } from '../services/orderService';
 import { useWebSocket } from '../hooks/useWebSocket';
 
 const KitchenOrderPage = () => {
@@ -29,7 +29,11 @@ const KitchenOrderPage = () => {
         });
     }, []);
 
-    useWebSocket(handleOrderUpdate);
+    const refreshOrderTimers = useCallback(() => {
+        setOrders(prev => recalculateOrderTimers(prev));
+    }, []);
+
+    useWebSocket(handleOrderUpdate, refreshOrderTimers);
 
     // Fetch orders on mount
     useEffect(() => {

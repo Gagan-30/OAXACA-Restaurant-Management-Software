@@ -42,6 +42,13 @@ const calculatePriority = (dateString: string): number => {
     return Math.min(100, mins * 2 + 10);
 };
 
+export const recalculateOrderTimers = (orders: KitchenOrder[]): KitchenOrder[] =>
+    orders.map(order => ({
+        ...order,
+        orderedMinutesAgo: calculateMinutesAgo(order.createdAt),
+        priority: calculatePriority(order.createdAt)
+    }));
+
 // Order mapping: Convert backend order format to frontend KitchenOrder
 
 export const mapSingleOrder = (order: any): KitchenOrder => ({
