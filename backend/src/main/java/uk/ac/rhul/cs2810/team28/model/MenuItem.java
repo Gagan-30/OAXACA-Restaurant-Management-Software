@@ -28,6 +28,7 @@ public class MenuItem {
     private Integer quantity;
     private String ingredients;
     private String allergies;
+    private boolean vegetarian;
 
     /**
      * Default constructor, creates an empty object.
@@ -144,6 +145,14 @@ public class MenuItem {
 
     public void setCalories(Integer calories) {
         this.calories = calories;
+    }
+
+    public boolean isVegetarian() {
+        return vegetarian;
+    }
+
+    public void setVegetarian(boolean vegetarian) {
+        this.vegetarian = vegetarian;
     }
 
     /**

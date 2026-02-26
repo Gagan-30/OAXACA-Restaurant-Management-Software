@@ -101,6 +101,13 @@ const MenuList: React.FC<Props> = ({items, setItems, readonly = false, onAddToBa
                     {/* Description */}
                     <p className="mt-2 text-muted">{item.description}</p>
 
+                    {/* Dietary Restriction */}
+                    {item.vegetarian && (<div className="mt-2 d-flex flex-wrap gap-1">
+                        <Badge bg="success" className="fw-normal">
+                            Vegetarian
+                        </Badge>
+                    </div>)}
+
                     {/* Allergens */}
                     {item.allergens && item.allergens.length > 0 && (<div className="mt-2 d-flex flex-wrap gap-1">
                         {item.allergens.map(a => (<Badge key={a} bg="danger" className="fw-normal">

@@ -7,12 +7,12 @@ import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.web.bind.annotation.*;
 import jakarta.transaction.Transactional;
 import uk.ac.rhul.cs2810.team28.model.*;
 import uk.ac.rhul.cs2810.team28.repository.MenuItemRepository;
 import uk.ac.rhul.cs2810.team28.repository.OrderRepository;
+import uk.ac.rhul.cs2810.team28.service.OrderService;
 
 /**
  * Rest controller for an Order and OrderItems.
@@ -21,19 +21,17 @@ import uk.ac.rhul.cs2810.team28.repository.OrderRepository;
 @RequestMapping("/api/orders")
 public class OrderController {
 
-  private OrderRepository orderRepository;
-  private MenuItemRepository menuItemRepository;
-  private SimpMessagingTemplate messagingTemplate;
+  private final OrderRepository orderRepository;
+  private final MenuItemRepository menuItemRepository;
+  private final OrderService orderService;
 
-  public OrderController(OrderRepository orderRepository, MenuItemRepository menuItemRepository,
-                         SimpMessagingTemplate messagingTemplate) {
+  public OrderController(
+      OrderRepository orderRepository,
+      MenuItemRepository menuItemRepository,
+      OrderService orderService) {
     this.orderRepository = orderRepository;
     this.menuItemRepository = menuItemRepository;
-    this.messagingTemplate = messagingTemplate;
-  }
-
-  private void broadcastOrder(Order order) {
-    messagingTemplate.convertAndSend("/topic/orders", order);
+    this.orderService = orderService;
   }
 
   /**
@@ -50,8 +48,7 @@ public class OrderController {
     // If status is not provided, keep current behaviour basically it will return all in the list.
     if (status == null) {
       return StreamSupport.stream(orderRepository.findAll().spliterator(), false)
-              .filter(o -> o.getOrderStatus() != OrderStatus.ACCEPT_PENDING)
-              .collect(Collectors.toList());
+          .collect(Collectors.toList());
     }
 
     // If status is provided, return filtered list
@@ -94,7 +91,7 @@ public class OrderController {
 
     Order order = new Order();
     order.setTableNumber(tableNumber);
-    order.setOrderStatus(OrderStatus.ACCEPT_PENDING);
+    order.setOrderStatus(OrderStatus.PENDING);
     order.setCreatedAt(LocalDateTime.now());
     order.setUpdatedAt(LocalDateTime.now());
 
@@ -118,8 +115,8 @@ public class OrderController {
       order.addOrderItem(orderItem);
     }
 
-    Order savedOrder = orderRepository.save(order);
-    broadcastOrder(order); // <-- broadcast after save
+    Order savedOrder = orderService.calculateTotalOrderPrice(order);
+    savedOrder = orderRepository.save(savedOrder);
     return ResponseEntity.status(HttpStatus.CREATED).body(savedOrder);
   }
 
@@ -177,11 +174,11 @@ public class OrderController {
   }
 
   /**
-   * PUT Updates order status
+   * PUT /orders/{id}/status Updates order status
    *
    * @param orderId : Long id of the order status being updated
    * @param itemId: Long id of the item status being updated
-   * @param status : string enum of the status to update to
+   * @param status : string Enum of the status to update to
    */
   @PutMapping("/{orderId}/items/{itemId}/status")
   public ResponseEntity<Void> updateOrderItemStatus(
@@ -199,112 +196,9 @@ public class OrderController {
     if (orderItem == null) return ResponseEntity.notFound().build();
 
     orderItem.setItemStatus(status);
-    
-    boolean anyInProgress = order.getOrderItems().stream()
-    		.anyMatch(item -> item.getItemStatus() == OrderItemStatus.IN_PROGRESS);
-    
-    if (anyInProgress && order.getOrderStatus() == OrderStatus.PENDING) {
-    	order.setOrderStatus(OrderStatus.IN_PROGRESS);
-        order.setConfirmedByKitchenAt(LocalDateTime.now());// should update the time once the order
-                                                           // status changes.
-    
-    }
     order.setUpdatedAt(LocalDateTime.now());
 
     orderRepository.save(order); // Saves both order and items
-    broadcastOrder(order); // broadcast
     return ResponseEntity.ok().build();
   }
-
-  /**
-   * PUT /orders/{orderId}/kitchen/confirm
-   * <p>
-   * Confirms an order by the kitchen.
-   *
-   * @param orderId : the ID of the order to confirm
-   * @return : the updated Order if successful.
-   */
-  @PutMapping("/{orderId}/kitchen/confirm")
-  public ResponseEntity<Order> kitchenConfirmOrder(@PathVariable Long orderId) {
-
-
-    Order order = orderRepository.findById(orderId).orElse(null);
-
-    // If order does not exist
-    if (order == null) {
-      return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
-    }
-
-    // Only allow confirmation if the order is still PENDING
-    if (order.getOrderStatus() != OrderStatus.PENDING) {
-      return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
-    }
-
-    // Update status and timestamp
-    order.setOrderStatus(OrderStatus.IN_PROGRESS);
-    order.setConfirmedByKitchenAt(LocalDateTime.now()); // once kitchen confirms it so we store the
-                                                        // time.
-    order.setUpdatedAt(LocalDateTime.now());
-
-
-    Order saved = orderRepository.save(order);
-    broadcastOrder(saved); // broadcast
-    return ResponseEntity.ok(saved);
-  }
-
-
-  /**
-   * PUT /orders/{orderId}/kitchen/reject
-   * <p>
-   * Rejects an order by the kitchen.
-   *
-   * @param orderId : the ID of the order to reject
-   * @return : the updated Order if successful.
-   */
-  @PutMapping("/{orderId}/kitchen/reject")
-  public ResponseEntity<Order> kitchenRejectOrder(@PathVariable Long orderId) {
-
-    Order order = orderRepository.findById(orderId).orElse(null);
-
-    // If order does not exist.
-    if (order == null) {
-      return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
-    }
-
-    // Only allow rejection if the order is still PENDING
-    if (order.getOrderStatus() != OrderStatus.PENDING) {
-      return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
-    }
-
-    // Update status and timestamp
-    order.setOrderStatus(OrderStatus.CANCELLED);
-    order.setUpdatedAt(LocalDateTime.now());
-
-
-    Order saved = orderRepository.save(order);
-    return ResponseEntity.ok(saved);
-  }
-
-  @PutMapping("/{orderId}/waiter/accept")
-  public ResponseEntity<Order> waiterAcceptOrder(@PathVariable Long orderId) {
-
-    Order order = orderRepository.findById(orderId).orElse(null);
-    if (order == null) {
-      return ResponseEntity.notFound().build();
-    }
-
-    if (order.getOrderStatus() != OrderStatus.ACCEPT_PENDING) {
-      return ResponseEntity.badRequest().build();
-    }
-
-    order.setOrderStatus(OrderStatus.PENDING);
-    order.setConfirmedByWaiterAt(LocalDateTime.now()); // waiter accepts the order, which stores the
-                                                       // time here
-    order.setUpdatedAt(LocalDateTime.now());
-
-    Order saved = orderRepository.save(order);
-    broadcastOrder(saved);
-    return ResponseEntity.ok(saved);
-  }
-
 }
