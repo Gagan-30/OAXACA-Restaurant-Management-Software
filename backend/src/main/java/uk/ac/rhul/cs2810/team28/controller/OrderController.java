@@ -12,6 +12,7 @@ import jakarta.transaction.Transactional;
 import uk.ac.rhul.cs2810.team28.model.*;
 import uk.ac.rhul.cs2810.team28.repository.MenuItemRepository;
 import uk.ac.rhul.cs2810.team28.repository.OrderRepository;
+import uk.ac.rhul.cs2810.team28.service.OrderService;
 
 /**
  * Rest controller for an Order and OrderItems.
@@ -20,12 +21,17 @@ import uk.ac.rhul.cs2810.team28.repository.OrderRepository;
 @RequestMapping("/api/orders")
 public class OrderController {
 
-  private OrderRepository orderRepository;
-  private MenuItemRepository menuItemRepository;
+  private final OrderRepository orderRepository;
+  private final MenuItemRepository menuItemRepository;
+  private final OrderService orderService;
 
-  public OrderController(OrderRepository orderRepository, MenuItemRepository menuItemRepository) {
+  public OrderController(
+      OrderRepository orderRepository,
+      MenuItemRepository menuItemRepository,
+      OrderService orderService) {
     this.orderRepository = orderRepository;
     this.menuItemRepository = menuItemRepository;
+    this.orderService = orderService;
   }
 
   /**
@@ -109,7 +115,8 @@ public class OrderController {
       order.addOrderItem(orderItem);
     }
 
-    Order savedOrder = orderRepository.save(order);
+    Order savedOrder = orderService.calculateTotalOrderPrice(order);
+    savedOrder = orderRepository.save(savedOrder);
     return ResponseEntity.status(HttpStatus.CREATED).body(savedOrder);
   }
 
