@@ -16,6 +16,8 @@ const ItemModal: React.FC<Props> = ({show, onHide, onSave, item}) => {
     const [price, setPrice] = useState<number>(0);
     const [category, setCategory] = useState<MenuItem['category']>('Appetizers');
     const [allergens, setAllergen] = useState<string[]>([]);
+    const [calories, setCalories] = useState<number | ''>('');
+
     // Prefill fields if editing
     useEffect(() => {
         if (item) {
@@ -24,13 +26,15 @@ const ItemModal: React.FC<Props> = ({show, onHide, onSave, item}) => {
             setDescription(item.description);
             setPrice(item.price);
             setCategory(item.category);
-            setAllergen(item.allergens ?? [])
+            setAllergen(item.allergens ?? []);
+            setCalories(item.calories ?? '');
         } else {
             setName('');
             setDescription('');
             setPrice(0);
             setCategory('Appetizers');
             setAllergen([]);
+            setCalories('');
         }
     }, [item, show]);
 
@@ -43,7 +47,8 @@ const ItemModal: React.FC<Props> = ({show, onHide, onSave, item}) => {
             price,
             category,
             available: item?.available ?? true,
-            allergens
+            allergens,
+            calories: calories === '' ? undefined : Number(calories)
         });
 
         onHide();
@@ -108,6 +113,15 @@ const ItemModal: React.FC<Props> = ({show, onHide, onSave, item}) => {
                         step="0.01"
                         value={price}
                         onChange={(e) => setPrice(Number(e.target.value))}
+                    />
+                </Form.Group>
+                <Form.Group className="flex-fill">
+                    <Form.Label>Calories (kcal)</Form.Label>
+                    <Form.Control
+                        type="number"
+                        placeholder="e.g. 450"
+                        value={calories}
+                        onChange={(e) => setCalories(e.target.value === '' ? '' : Number(e.target.value))}
                     />
                 </Form.Group>
 

@@ -69,6 +69,7 @@ public class MenuItemController {
                     existing.setDisplayOrder(updatedItem.getDisplayOrder());
                     existing.setQuantity(updatedItem.getQuantity());
                     existing.setAllergies(updatedItem.getAllergies());
+                    existing.setCalories(updatedItem.getCalories());
 
                     MenuItem saved = menuItemRepository.save(existing);
                     broadcastMenuItem(saved);

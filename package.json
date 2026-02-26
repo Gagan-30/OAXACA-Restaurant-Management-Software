@@ -1,6 +1,8 @@
 {
   "dependencies": {
-    "react-router-dom": "^7.13.0"
+    "react-router-dom": "^7.13.0",
+    "sockjs": "^0.3.24",
+    "websocket": "^1.0.35"
   },
   "devDependencies": {
     "vite": "^7.3.1"
