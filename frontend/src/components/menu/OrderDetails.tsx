@@ -3,7 +3,7 @@ import type { KitchenOrder, KitchenOrderItem } from "../../types/Order";
 
 interface Props {
     order: KitchenOrder;
-    updateItemStatus: (orderId: string, itemId: string, newStatus: KitchenOrderItem['status']) => void;
+    updateItemStatus?: (orderId: string, itemId: string, newStatus: KitchenOrderItem['status']) => void;
     onAcceptOrder?: (orderId: string) => void;
 }
 
@@ -105,22 +105,24 @@ const OrderDetails = ({ order, updateItemStatus, onAcceptOrder }: Props) => {
 
                                         <div className="item-actions">
                                             <Badge className={`status-badge ${item.status.toLowerCase().replace(' ', '-')}`}>{item.status}</Badge>
-                                            <div className="action-buttons">
-                                                {item.status === 'Pending' && order.status !== 'Accepted Pending' && (
-                                                    <Button size="sm" variant="primary" onClick={() => updateItemStatus(order.id, item.id, 'In Progress')}>
-                                                        Start Cooking
-                                                    </Button>)}
-                                                {item.status === 'In Progress' && (
-                                                    <Button size="sm" variant="success" onClick={() => updateItemStatus(order.id, item.id, 'Ready')}>
-                                                        Mark Ready
-                                                    </Button>)}
-                                                {item.status !== 'Cancelled' && (
-                                                    <Button size="sm" variant="danger" onClick={() => {
-                                                        if (window.confirm('Are you sure you want to cancel this item?')) {
-                                                            updateItemStatus(order.id, item.id, 'Cancelled');}}}>
-                                                        Cancel
-                                                    </Button>)}
-                                            </div>
+                                            {updateItemStatus && (
+                                                <div className="action-buttons">
+                                                    {item.status === 'Pending' && order.status !== 'Accept Pending' && (
+                                                        <Button size="sm" variant="primary" onClick={() => updateItemStatus(order.id, item.id, 'In Progress')}>
+                                                            Start Cooking
+                                                        </Button>)}
+                                                    {item.status === 'In Progress' && (
+                                                        <Button size="sm" variant="success" onClick={() => updateItemStatus(order.id, item.id, 'Ready')}>
+                                                            Mark Ready
+                                                        </Button>)}
+                                                    {item.status !== 'Cancelled' && (
+                                                        <Button size="sm" variant="danger" onClick={() => {
+                                                            if (window.confirm('Are you sure you want to cancel this item?')) {
+                                                                updateItemStatus(order.id, item.id, 'Cancelled');}}}>
+                                                            Cancel
+                                                        </Button>)}
+                                                </div>
+                                            )}
                                         </div>
                                     </div>
                                 ))}
@@ -131,7 +133,7 @@ const OrderDetails = ({ order, updateItemStatus, onAcceptOrder }: Props) => {
             </Card.Body>
 
             <Card.Footer className="detail-footer">
-                {order.status === 'Accepted Pending' ? (
+                {order.status === 'Accept Pending' ? (
                     <Button
                         variant="success" size="lg" className="w-100"
                         onClick={() => onAcceptOrder && onAcceptOrder(order.id)}
