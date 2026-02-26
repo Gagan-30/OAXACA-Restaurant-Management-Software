@@ -28,7 +28,8 @@ CREATE TABLE menu_item (
   category VARCHAR(50) NOT NULL,
   display_order INT,
   ingredients TEXT,
-  allergies TEXT
+  allergies TEXT,
+  vegetarian BOOLEAN NOT NULL DEFAULT FALSE
  );
  
 CREATE TABLE orders (

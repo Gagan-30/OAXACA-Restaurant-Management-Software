@@ -302,3 +302,5 @@ $RECYCLE.BIN/
 # End of https://www.toptal.com/developers/gitignore/api/maven,windows,macos,intellij,linux,eclipse,java
 /.idea/
 /.idea/
+backend/data/team28db.mv.db
+backend/data/team28db.trace.db
