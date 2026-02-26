@@ -16,6 +16,27 @@ export interface OrderItem {
     status: 'Accepted Pending' |'Pending' | 'In Progress' | 'Ready' | 'Served' | 'Cancelled';
 }
 
+export interface CustomerOrder {
+    id: string;
+    orderNumber?: string;
+    tableNumber: string;
+    status: 'PLACED' | 'CONFIRMED' | 'IN_PROGRESS' | 'READY' | 'COMPLETED';
+    orderedMinutesAgo: number;
+    items: CustomerOrderItem[];
+    totalAmount?: number;
+    statusTimestamps?: Record<string, Date>;
+    priority: number;
+}
+
+export interface CustomerOrderItem {
+    id: string;
+    name: string;
+    quantity: number;
+    price: number;
+    notes?: string;
+    status: string;
+}
+
 export interface KitchenOrderItem extends OrderItem {
     category: MenuItem['category'];
     allergens?: string[];
