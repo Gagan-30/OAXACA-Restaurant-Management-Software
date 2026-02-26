@@ -3,12 +3,14 @@ import './SideNav.css';
 
 const SideNav = () => {
     const nav = useNavigate();
+    const location = useLocation(): // Added to retrieve current path for active state
 
     const items = [
         {label: 'Menu Management', path: '/'},
         {label: 'Waiter Orders', path: '/orders'},
         {label: 'Kitchen Orders', path: '/kitchen'},
         {label: 'Customers', path: '/customer'},];
+        {label: 'My Orders', path: '/customer/orders'}, // Order tracking page for customers
 
     return (<nav className="side-nav">
         <div className="side-nav-header">
