@@ -42,6 +42,34 @@ const calculatePriority = (dateString: string): number => {
     return Math.min(100, mins * 2 + 10);
 };
 
+export const recalculateOrderTimers = (orders: KitchenOrder[]): KitchenOrder[] =>
+    orders.map(order => {
+        if (order.status === 'Cancelled' || order.status === 'Served') return order;
+
+        return {
+            ...order,
+            orderedMinutesAgo: calculateMinutesAgo(order.createdAt),
+            priority: calculatePriority(order.createdAt)
+        };
+    });
+
+export const deriveOrderStatusFromItems = (
+    currentStatus: KitchenOrder['status'],
+    items: KitchenOrderItem[]
+): KitchenOrder['status'] => {
+    if (!items.length) return currentStatus;
+
+    if (items.every(item => item.status === 'Cancelled')) return 'Cancelled';
+
+    if (items.every(item => item.status === 'Ready' || item.status === 'Cancelled')) return 'Ready';
+
+    if (items.some(item => item.status === 'In Progress')) return 'In Progress';
+    
+    if (items.some(item => item.status === 'Pending')) return 'Pending';
+
+    return currentStatus;
+};
+
 // Order mapping: Convert backend order format to frontend KitchenOrder
 
 export const mapSingleOrder = (order: any): KitchenOrder => ({
