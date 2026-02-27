@@ -7,4 +7,5 @@ export interface MenuItem {
     description: string;
     category: 'Appetizers' | 'Main Course' | 'Side' | 'Beverage' | 'Dessert';
     allergens: string[];
+    calories?: number;
 }
