@@ -6,17 +6,9 @@ DROP TABLE IF EXISTS orders CASCADE;
 CREATE TABLE waiter (
   id SERIAL PRIMARY KEY,
   name VARCHAR(100) NOT NULL,
-  username VARCHAR(100) NOT NULL UNIQUE,
-  password VARCHAR(50) NOT NULL,
   role VARCHAR(30) DEFAULT 'WAITER'
 );
 
--- test for waiter&kitchen staff user
-INSERT INTO waiter (name, username, password, role)
-VALUES ('First_waiter','waiter','password','WAITER');
-
-INSERT INTO waiter (name, username, password, role)
-VALUES ('First_kitchen','kitchen','password','KITCHEN');
 
 CREATE TABLE menu_item (
   id SERIAL PRIMARY KEY,
@@ -60,4 +52,3 @@ CREATE TABLE order_item(
   FOREIGN KEY (menu_item_id) REFERENCES menu_item(id)
   
   );
-  
