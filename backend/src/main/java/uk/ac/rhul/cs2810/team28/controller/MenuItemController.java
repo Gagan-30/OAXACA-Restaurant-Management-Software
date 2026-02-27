@@ -8,6 +8,7 @@ import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.web.bind.annotation.*;
 import uk.ac.rhul.cs2810.team28.model.MenuItem;
 import uk.ac.rhul.cs2810.team28.repository.MenuItemRepository;
+import uk.ac.rhul.cs2810.team28.service.MenuList;
 
 /**
  * Rest controller for a Menu Item.
@@ -16,12 +17,16 @@ import uk.ac.rhul.cs2810.team28.repository.MenuItemRepository;
 @RequestMapping("/menuitems")
 public class MenuItemController {
 
-    private final MenuItemRepository menuItemRepository;
+    private MenuItemRepository menuItemRepository;
+    private MenuList menuList;
+    private List<MenuItem> menuItems;
     private final SimpMessagingTemplate messagingTemplate;
 
-    public MenuItemController(MenuItemRepository menuItemRepository,
+    public MenuItemController(MenuItemRepository menuItemRepository, MenuList menuList,
                               SimpMessagingTemplate messagingTemplate) {
         this.menuItemRepository = menuItemRepository;
+        this.menuList = menuList;
+        this.menuItems = this.menuList.getMenuItems();
         this.messagingTemplate = messagingTemplate;
     }
 
@@ -64,7 +69,7 @@ public class MenuItemController {
                     existing.setDisplayOrder(updatedItem.getDisplayOrder());
                     existing.setQuantity(updatedItem.getQuantity());
                     existing.setAllergies(updatedItem.getAllergies());
-                    existing.setVegetarian(updatedItem.isVegetarian());
+                    existing.setCalories(updatedItem.getCalories());
 
                     MenuItem saved = menuItemRepository.save(existing);
                     broadcastMenuItem(saved);
