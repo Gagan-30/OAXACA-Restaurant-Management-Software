@@ -2,10 +2,10 @@ import { useState, useMemo, useEffect, useCallback } from 'react';
 import Header from '../components/layout/Header';
 import './KitchenMenuPage.css';
 import SideNav from "../components/layout/SideNav.tsx";
-import type { KitchenOrder, KitchenOrderItem } from "../types/Order.ts";
+import type { KitchenOrder } from "../types/Order.ts";
 import OrderCard from "../components/menu/OrderCard.tsx";
 import OrderDetails from "../components/menu/OrderDetails.tsx";
-import { getWaiterOrders, updateOrderStatus, mapSingleOrder } from '../services/orderService';
+import { getWaiterOrders, updateOrderStatus, mapSingleOrder, recalculateOrderTimers } from '../services/orderService';
 import { useWebSocket } from '../hooks/useWebSocket';
 
 const WaiterOrderPage = () => {
@@ -27,7 +27,11 @@ const WaiterOrderPage = () => {
         });
     }, []);
 
-    useWebSocket(handleOrderUpdate);
+    const refreshOrderTimers = useCallback(() => {
+        setOrders(prev => recalculateOrderTimers(prev));
+    }, []);
+
+    useWebSocket(handleOrderUpdate, refreshOrderTimers);
 
     // Fetch orders on mount
     useEffect(() => {
