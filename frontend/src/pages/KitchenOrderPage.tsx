@@ -8,6 +8,26 @@ import OrderDetails from "../components/menu/OrderDetails.tsx";
 import { getKitchenOrders, updateItemStatusInBackend, mapSingleOrder, recalculateOrderTimers, deriveOrderStatusFromItems } from '../services/orderService';
 import { useWebSocket } from '../hooks/useWebSocket';
 
+const deriveOrderStatusFromItems = (
+    currentStatus: KitchenOrder['status'],
+    items: KitchenOrderItem[]
+): KitchenOrder['status'] => {
+    if (!items.length) return currentStatus;
+
+    const allCancelled = items.every(item => item.status === 'Cancelled');
+    if (allCancelled) return 'Cancelled';
+
+    const allCompleteOrCancelled = items.every(
+        item => item.status === 'Ready' || item.status === 'Cancelled'
+    );
+    if (allCompleteOrCancelled) return 'Ready';
+
+    if (items.some(item => item.status === 'In Progress')) return 'In Progress';
+    if (items.some(item => item.status === 'Pending')) return 'Pending';
+
+    return currentStatus;
+};
+
 const KitchenOrderPage = () => {
     const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
     const [filter, setFilter] = useState<'all' | 'urgent' | 'in-progress'>('all');
