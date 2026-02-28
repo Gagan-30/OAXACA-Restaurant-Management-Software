@@ -5,10 +5,12 @@ const SideNav = () => {
     const nav = useNavigate();
 
     const items = [
-        {label: 'Menu Management', path: '/'},
+        {label: 'Menu Management', path: '/waiter'},
         {label: 'Waiter Orders', path: '/orders'},
         {label: 'Kitchen Orders', path: '/kitchen'},
-        {label: 'Customers', path: '/customer'},];
+        {label: 'Customers', path: '/customer'},
+        {label: 'Profile', path: '/'},];
+
 
     return (<nav className="side-nav">
         <div className="side-nav-header">

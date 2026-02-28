@@ -304,3 +304,4 @@ $RECYCLE.BIN/
 /.idea/
 backend/data/team28db.mv.db
 backend/data/team28db.trace.db
+backend/data/team28db.mv.db
