@@ -6,8 +6,17 @@ DROP TABLE IF EXISTS orders CASCADE;
 CREATE TABLE waiter (
   id SERIAL PRIMARY KEY,
   name VARCHAR(100) NOT NULL,
+  username VARCHAR(100) NOT NULL UNIQUE,
+  password VARCHAR(50) NOT NULL,
   role VARCHAR(30) DEFAULT 'WAITER'
 );
+
+-- test for waiter&kitchen staff user
+INSERT INTO waiter (name, username, password, role)
+VALUES ('First_waiter','waiter','password','WAITER');
+
+INSERT INTO waiter (name, username, password, role)
+VALUES ('First_kitchen','kitchen','password','KITCHEN');
 
 
 CREATE TABLE menu_item (
@@ -37,7 +46,7 @@ CREATE TABLE orders (
   confirmed_by_kitchen_at TIMESTAMP,
   
   FOREIGN KEY (waiter_id) REFERENCES waiter (id)
-  );
+);
   
 CREATE TABLE order_item(
   id SERIAL PRIMARY KEY,
@@ -50,5 +59,4 @@ CREATE TABLE order_item(
 
   FOREIGN KEY (order_id) REFERENCES orders (id) ON DELETE CASCADE,
   FOREIGN KEY (menu_item_id) REFERENCES menu_item(id)
-  
-  );
+);

@@ -1,12 +1,24 @@
 import type {MenuItem} from "../types/MenuItem.ts";
-
 const BASE_URL = 'http://localhost:2800/menuitems';
+
+interface BackendMenuItem {
+    id: number;
+    name: string;
+    price: number;
+    description: string;
+    available: boolean;
+    vegetarian: boolean;
+    category: string;
+    allergiesList?: string[];
+    calories?: number;
+}
 
 interface BackendMenuItemCreate {
     name: string;
     price: number;
     description: string;
     available: boolean;
+    vegetarian: boolean;
     category: string;
     allergiesList?: string[];
     calories?: number;
@@ -20,13 +32,14 @@ interface BackendMenuItemUpdate extends BackendMenuItemCreate {
 // Helper to convert Backend Data -> Frontend Data
 const mapToFrontend = (backendItem: BackendMenuItem): MenuItem => {
     return {
-        id: String(backendItem.id), // FORCE conversion to String
+        id: String(backendItem.id),
         name: backendItem.name,
         price: backendItem.price,
         description: backendItem.description,
         available: backendItem.available,
+        vegetarian: backendItem.vegetarian ?? false,
         category: mapBackendToFrontend(backendItem.category),
-        allergens: backendItem.allergiesList ?? [], // Map allergiesList -> allergens
+        allergens: backendItem.allergiesList ?? [],
         calories: backendItem.calories,
     };
 };
@@ -58,6 +71,7 @@ const mapCreateToBackend = (item: Omit<MenuItem, 'id'>): BackendMenuItemCreate =
     price: item.price,
     description: item.description,
     available: item.available,
+    vegetarian: item.vegetarian,
     category: mapCategoryToBackend(item.category),
     allergiesList: item.allergens ?? [],
     calories: item.calories,
@@ -111,6 +125,4 @@ export async function deleteMenuItem(id: string): Promise<void> {
     const response = await fetch(`${BASE_URL}/${id}`, {method: 'DELETE',});
 
     if (!response.ok) throw new Error('Failed to delete menu item');
-
-    console.log('Menu item deleted successfully');
 }
