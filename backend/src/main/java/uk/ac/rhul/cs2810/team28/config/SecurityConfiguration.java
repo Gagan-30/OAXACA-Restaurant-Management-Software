@@ -48,6 +48,10 @@ public class SecurityConfiguration {
                             "/swagger-ui.html"
                     ).permitAll()
                     
+            // Auth endpoints (require valid login via Basic Auth)
+            .requestMatchers(HttpMethod.POST, "/api/auth/login").authenticated()
+            .requestMatchers(HttpMethod.POST, "/api/auth/logout").authenticated()
+
                     // Allow anyone to view menu items
                     .requestMatchers(HttpMethod.GET, "/menuitems/**").permitAll()
                     
