@@ -1,25 +1,33 @@
-import {BrowserRouter as Router, Route, Routes} from 'react-router-dom';
-import WaiterMenuPage from './pages/WaiterMenuPage'
-import CustomerMenuPage from './pages/CustomerMenuPage'
-import KitchenOrderPage from "./pages/KitchenOrderPage";
-import WaiterOrderPage from "./pages/WaiterOrderPage";
+import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
+
 import MainDashboardPage from './pages/MainDashboardPage';
-
-
+import WaiterMenuPage from './pages/WaiterMenuPage';
+import CustomerMenuPage from './pages/CustomerMenuPage';
+import KitchenOrderPage from './pages/KitchenOrderPage';
+import WaiterOrderPage from './pages/WaiterOrderPage';
+import CustomerOrderStatusPage from './pages/CustomerOrderStatusPage';
 
 function App() {
-    return (
-        <Router>
-            <Routes>
-                <Route path="/" element={<MainDashboardPage/>}/>
-                <Route path="/login" element={<MainDashboardPage/>}/>
-                <Route path="/customer" element={<CustomerMenuPage/>}/>
-                <Route path="/kitchen" element={<KitchenOrderPage/>}/>
-                <Route path="/orders" element={<WaiterOrderPage/>}/>
-                <Route path="/waiter" element={<WaiterMenuPage/>}/>
-            </Routes>
-        </Router>
-    );
+  return (
+    <Router>
+      <Routes>
+        {/* Auth */}
+        <Route path="/" element={<MainDashboardPage />} />
+        <Route path="/login" element={<MainDashboardPage />} />
+
+        {/* Waiter */}
+        <Route path="/waiter" element={<WaiterMenuPage />} />
+        <Route path="/orders" element={<WaiterOrderPage />} />
+
+        {/* Kitchen */}
+        <Route path="/kitchen" element={<KitchenOrderPage />} />
+
+        {/* Customer */}
+        <Route path="/customer" element={<CustomerMenuPage />} />
+        <Route path="/customer/orders" element={<CustomerOrderStatusPage />} />
+      </Routes>
+    </Router>
+  );
 }
 
-export default App
+export default App;
