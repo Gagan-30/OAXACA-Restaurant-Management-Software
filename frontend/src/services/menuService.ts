@@ -1,4 +1,5 @@
 import type {MenuItem} from "../types/MenuItem.ts";
+import { getStoredAuthHeader } from './httpAuth';
 const BASE_URL = 'http://localhost:2800/menuitems';
 
 interface BackendMenuItem {
@@ -82,6 +83,18 @@ const mapUpdateToBackend = (item: MenuItem): BackendMenuItemUpdate => ({
     ...mapCreateToBackend(item),
 });
 
+const authHeaders = (baseHeaders: HeadersInit = {}): HeadersInit => {
+    const authHeader = getStoredAuthHeader();
+    if (!authHeader) {
+        return baseHeaders;
+    }
+
+    return {
+        ...baseHeaders,
+        Authorization: authHeader,
+    };
+};
+
 export async function getMenuItems(): Promise<MenuItem[]> {
     const response = await fetch(BASE_URL);
     if (!response.ok) throw new Error('Failed to fetch menu items');
@@ -96,7 +109,7 @@ export async function addMenuItem(item: Omit<MenuItem, 'id'>): Promise<MenuItem>
 
     const response = await fetch(BASE_URL, {
         method: 'POST',
-        headers: {'Content-Type': 'application/json'},
+        headers: authHeaders({'Content-Type': 'application/json'}),
         body: JSON.stringify(payload),
     });
 
@@ -111,7 +124,7 @@ export const updateMenuItem = async (id: string, item: MenuItem): Promise<MenuIt
 
     const response = await fetch(`${BASE_URL}/${id}`, {
         method: 'PUT',
-        headers: {'Content-Type': 'application/json'},
+        headers: authHeaders({'Content-Type': 'application/json'}),
         body: JSON.stringify(payload)
     });
 
@@ -122,7 +135,10 @@ export const updateMenuItem = async (id: string, item: MenuItem): Promise<MenuIt
 };
 
 export async function deleteMenuItem(id: string): Promise<void> {
-    const response = await fetch(`${BASE_URL}/${id}`, {method: 'DELETE',});
+    const response = await fetch(`${BASE_URL}/${id}`, {
+        method: 'DELETE',
+        headers: authHeaders(),
+    });
 
     if (!response.ok) throw new Error('Failed to delete menu item');
 }

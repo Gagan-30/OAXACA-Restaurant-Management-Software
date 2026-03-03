@@ -1,23 +1,45 @@
 import { type SubmitEvent, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { loginWithBasic } from '../services/httpAuth';
 import './MainDashboardPage.css';
 
 type UserRole = 'waiter' | 'kitchen';
 type AuthMode = 'signin' | 'signup';
 
 function MainDashboardPage() {
+    const navigate = useNavigate();
     const [mode, setMode] = useState<AuthMode>('signin');
     const [name, setName] = useState('');
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [role, setRole] = useState<UserRole>('waiter');
     const [activeUser, setActiveUser] = useState<{ name: string; role: UserRole } | null>(null);
+    const [authError, setAuthError] = useState<string | null>(null);
+    const [isSubmitting, setIsSubmitting] = useState(false);
 
     const pageTitle = useMemo(() => {
         return mode === 'signin' ? 'Sign in to Dashboard' : 'Create an Account';
     }, [mode]);
 
-    const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
+    const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
         event.preventDefault();
+
+        if (mode === 'signin') {
+            setAuthError(null);
+            setIsSubmitting(true);
+
+            try {
+                const username = email.trim();
+                await loginWithBasic(username, password);
+                navigate(role === 'waiter' ? '/waiter' : '/kitchen');
+                return;
+            } catch (error) {
+                const message = error instanceof Error ? error.message : 'Sign in failed.';
+                setAuthError(message);
+            } finally {
+                setIsSubmitting(false);
+            }
+        }
 
         const displayName = name.trim() || email.split('@')[0] || 'Team Member';
         setActiveUser({ name: displayName, role });
@@ -58,11 +80,11 @@ function MainDashboardPage() {
                     )}
 
                     <div>
-                        <label className="form-label">Email</label>
+                        <label className="form-label">{mode === 'signin' ? 'Username' : 'Email'}</label>
                         <input
-                            type="email" className="form-control"  value={email}
+                            type={mode === 'signin' ? 'text' : 'email'} className="form-control"  value={email}
                             onChange={(event) => setEmail(event.target.value)}
-                            placeholder="name@restaurant.com" required
+                            placeholder={mode === 'signin' ? 'waiter' : 'name@restaurant.com'} required
                         />
                     </div>
 
@@ -86,7 +108,11 @@ function MainDashboardPage() {
                         </select>
                     </div>
 
-                    <button type="submit" className="btn btn-primary auth-submit-btn">
+                    {authError && mode === 'signin' && (
+                        <p className="text-danger mb-0" role="alert">{authError}</p>
+                    )}
+
+                    <button type="submit" className="btn btn-primary auth-submit-btn" disabled={isSubmitting}>
                         {mode === 'signin' ? 'Continue to Dashboard' : 'Create Account'}
                     </button>
                 </form>

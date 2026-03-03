@@ -16,7 +16,7 @@ INSERT INTO waiter (name, username, password, role)
 VALUES ('First_waiter','waiter','password','WAITER');
 
 INSERT INTO waiter (name, username, password, role)
-VALUES ('First_kitchen','kitchen','password','KITCHEN');
+VALUES ('First_kitchen','kitchen','$2a$10$7EqJtq98hPqEX7fNZaFWoOHi7qR6POjISiFDUFxIr05oig3NbS1u.','KITCHEN');
 
 
 CREATE TABLE menu_item (

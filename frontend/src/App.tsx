@@ -12,6 +12,7 @@ function App() {
         <Router>
             <Routes>
                 <Route path="/" element={<MainDashboardPage/>}/>
+                <Route path="/login" element={<MainDashboardPage/>}/>
                 <Route path="/customer" element={<CustomerMenuPage/>}/>
                 <Route path="/kitchen" element={<KitchenOrderPage/>}/>
                 <Route path="/orders" element={<WaiterOrderPage/>}/>
