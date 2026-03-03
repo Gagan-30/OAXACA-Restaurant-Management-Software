@@ -1,39 +1,56 @@
-import {useNavigate} from 'react-router-dom';
+import {useNavigate, useLocation} from 'react-router-dom';
 import './SideNav.css';
+
+interface NavItem {
+    label: string;
+    path: string;
+}
 
 const SideNav = () => {
     const nav = useNavigate();
-    const location = useLocation(): // Added to retrieve current path for active state
+    const location = useLocation();
 
-    const items = [
+    const items: NavItem[] = [
         {label: 'Menu Management', path: '/'},
         {label: 'Waiter Orders', path: '/orders'},
         {label: 'Kitchen Orders', path: '/kitchen'},
-        {label: 'Customers', path: '/customer'},];
-        {label: 'My Orders', path: '/customer/orders'}, // Order tracking page for customers
+        {label: 'Customers', path: '/customer'},
+        {label: 'My Orders', path: '/customer/orders'},
+    ];
 
-    return (<nav className="side-nav">
-        <div className="side-nav-header">
-            <h2>Management Menu</h2>
-            <hr/>
-        </div>
+    const isActive = (itemPath: string): boolean => {
+        if (itemPath === '/') {
+            return location.pathname === '/';
+        }
+        return location.pathname.startsWith(itemPath);
+    };
 
-        <ul className="side-nav-menu">
-            {items.map((it) => (<li
-                key={it.path}
-                className={location.pathname === it.path ? 'active' : ''}
-                onClick={() => nav(it.path)}
-            >
-                {it.label}
-            </li>))}
-        </ul>
+    return (
+        <nav className="side-nav">
+            <div className="side-nav-header">
+                <h2>Management Menu</h2>
+                <hr/>
+            </div>
 
-        <hr className="side-nav-footer-divider"/>
+            <ul className="side-nav-menu">
+                {items.map((item) => (
+                    <li
+                        key={item.path}
+                        className={isActive(item.path) ? 'active' : ''}
+                        onClick={() => nav(item.path)}
+                    >
+                        {item.label}
+                    </li>
+                ))}
+            </ul>
 
-        <div className="side-nav-footer">
-            <li onClick={() => nav('/profile')}>Profile</li>
-        </div>
-    </nav>);
+            <hr className="side-nav-footer-divider"/>
+
+            <ul className="side-nav-footer">
+                <li onClick={() => nav('/profile')}>Profile</li>
+            </ul>
+        </nav>
+    );
 };
 
 export default SideNav;
