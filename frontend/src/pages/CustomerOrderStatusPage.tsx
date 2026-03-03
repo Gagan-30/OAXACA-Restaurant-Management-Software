@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, type ReactNode } from 'react';
 import { Card, Badge, ProgressBar, Spinner, Alert } from 'react-bootstrap';
 import { Clock, CheckCircle, Circle, ChevronRight } from 'react-bootstrap-icons';
 import SideNav from '../components/layout/SideNav';
@@ -13,7 +13,7 @@ const STATUS_FLOW = ['PLACED', 'CONFIRMED', 'IN_PROGRESS', 'READY', 'COMPLETED']
 type OrderStatus = typeof STATUS_FLOW[number];
 
 // Status display configuration
-const STATUS_CONFIG: Record<OrderStatus, { label: string; color: string; icon: JSX.Element }> = {
+const STATUS_CONFIG: Record<OrderStatus, { label: string; color: string; icon: ReactNode }> = {
     PLACED: { 
         label: 'Order Placed', 
         color: '#6c757d', 
@@ -66,7 +66,7 @@ const CustomerOrderStatusPage = () => {
         loadOrders();
 
         // Polling fallback (every 10 seconds) if WebSocket fails
-        let pollInterval: NodeJS.Timeout;
+        let pollInterval: ReturnType<typeof setInterval> | undefined;
         if (autoRefresh) {
             pollInterval = setInterval(loadOrders, 10000);
         }
@@ -214,6 +214,16 @@ const CustomerOrderStatusPage = () => {
 };
 
 // Individual Order Status Card Component
+interface OrderStatusCardProps {
+    order: CustomerOrder;
+    isSelected: boolean;
+    onSelect: () => void;
+    getProgressPercentage: (currentStatus: OrderStatus) => number;
+    formatElapsedTime: (minutes: number) => string;
+    calculateEstimatedRemaining: (order: CustomerOrder) => string | null;
+    getStatusTimestamp: (order: CustomerOrder, status: OrderStatus) => Date | null;
+}
+
 const OrderStatusCard = ({ 
     order, 
     isSelected, 
@@ -222,7 +232,7 @@ const OrderStatusCard = ({
     formatElapsedTime,
     calculateEstimatedRemaining,
     getStatusTimestamp 
-}: any) => {
+}: OrderStatusCardProps) => {
     const progress = getProgressPercentage(order.status);
     const estimatedRemaining = calculateEstimatedRemaining(order);
     const currentStatusIndex = STATUS_FLOW.indexOf(order.status);
@@ -341,7 +351,7 @@ const OrderStatusCard = ({
                     <div className="order-details mt-3">
                         <h6 className="mb-2">Order Details</h6>
                         <ul className="list-unstyled">
-                            {order.items.map((item: any) => (
+                            {order.items.map((item) => (
                                 <li key={item.id} className="d-flex justify-content-between mb-1">
                                     <span>
                                         {item.quantity}x {item.name}

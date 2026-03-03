@@ -131,6 +131,17 @@ const mapOrders = (rawData: any[]): KitchenOrder[] =>
 
 export const mapToCustomerOrder = (rawOrder: any): CustomerOrder => {
     const createdAt = rawOrder.createdAt ? new Date(rawOrder.createdAt) : null;
+    const statusTimestamps: Record<string, Date> = {};
+
+    if (rawOrder.createdAt) {
+        statusTimestamps.PLACED = new Date(rawOrder.createdAt);
+    }
+    if (rawOrder.confirmedByWaiterAt) {
+        statusTimestamps.CONFIRMED = new Date(rawOrder.confirmedByWaiterAt);
+    }
+    if (rawOrder.confirmedByKitchenAt) {
+        statusTimestamps.IN_PROGRESS = new Date(rawOrder.confirmedByKitchenAt);
+    }
 
     return {
         id: String(rawOrder.id),
@@ -147,11 +158,7 @@ export const mapToCustomerOrder = (rawOrder: any): CustomerOrder => {
             status: item.itemStatus || 'PENDING'
         })),
         totalAmount: rawOrder.totalPrice || 0,
-        statusTimestamps: {
-            PLACED: rawOrder.createdAt ? new Date(rawOrder.createdAt) : undefined,
-            CONFIRMED: rawOrder.confirmedByWaiterAt ? new Date(rawOrder.confirmedByWaiterAt) : undefined,
-            IN_PROGRESS: rawOrder.confirmedByKitchenAt ? new Date(rawOrder.confirmedByKitchenAt) : undefined,
-        },
+        statusTimestamps,
         priority: createdAt ? calculatePriority(rawOrder.createdAt) : 0
     };
 };
