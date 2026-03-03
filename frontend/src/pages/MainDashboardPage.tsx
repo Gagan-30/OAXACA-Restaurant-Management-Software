@@ -1,6 +1,6 @@
 import { type SubmitEvent, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { loginWithBasic } from '../services/httpAuth';
+import { loginUser } from '../services/httpAuth';
 import './MainDashboardPage.css';
 
 type AuthMode = 'signin' | 'signup';
@@ -26,25 +26,23 @@ function MainDashboardPage() {
         setAuthError(null);
 
         if (mode === 'signin') {
-            setIsSubmitting(true);
-            try {
-                const username = email.trim();
-                await loginWithBasic(username, password);
+        setIsSubmitting(true);
+        try {
+            const username = email.trim();
 
-                /**
-                 * Temporary redirect:
-                 * Backend will enforce role-based access.
-                 * Later this will be replaced with /api/auth/me
-                 */
-                navigate('/dashboard');
-            } catch (error) {
-                const message =
-                    error instanceof Error ? error.message : 'Sign in failed.';
-                setAuthError(message);
-            } finally {
-                setIsSubmitting(false);
-            }
-            return;
+            const user = await loginUser(username, password);
+            // user = { staffId, username, role }
+
+            // Temporary redirect (can be role-based later)
+            navigate('/customer');
+        } catch (error) {
+            const message =
+            error instanceof Error ? error.message : 'Sign in failed.';
+            setAuthError(message);
+        } finally {
+            setIsSubmitting(false);
+        }
+        return;
         }
 
         // Sign-up is UI-only for now

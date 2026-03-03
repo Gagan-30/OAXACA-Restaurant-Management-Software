@@ -1,5 +1,5 @@
-import {useLocation, useNavigate} from 'react-router-dom';
-import {clearStoredAuth} from '../../services/httpAuth';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { logoutUser } from '../../services/httpAuth';
 import './SideNav.css';
 
 const SideNav = () => {
@@ -13,10 +13,13 @@ const SideNav = () => {
         {label: 'Customers', path: '/customer'},
     ];
 
-    const handleLogout = () => {
-        clearStoredAuth();
+    const handleLogout = async () => {
+     try {
+       await logoutUser();
+      } finally {
         nav('/login');
-    };
+      }
+      };
 
 
     return (<nav className="side-nav">

@@ -1,87 +1,111 @@
-const AUTH_STORAGE_KEY = 'team28.authHeader';
-const AUTH_CHECK_URL = 'http://localhost:2800/api/orders';
+// services/httpAuth.ts
+const USER_STORAGE_KEY = 'team28.user';
+const BASE_API = 'http://localhost:2800/api';
 
 interface AuthFetchOptions extends RequestInit {
-    requiresAuth?: boolean;
-    redirectOnUnauthorized?: boolean;
+  requiresAuth?: boolean;
+  redirectOnUnauthorized?: boolean;
 }
 
-export function buildBasicAuthHeader(username: string, password: string): string {
-    return `Basic ${btoa(`${username}:${password}`)}`;
+// Store logged-in user info (staffId, username, role)
+export function getStoredUser(): { staffId: number; username: string; role: string } | null {
+  const json = localStorage.getItem(USER_STORAGE_KEY);
+  return json ? JSON.parse(json) : null;
 }
 
-export function getStoredAuthHeader(): string | null {
-    return localStorage.getItem(AUTH_STORAGE_KEY);
+export function clearStoredUser(): void {
+  localStorage.removeItem(USER_STORAGE_KEY);
 }
 
-export function clearStoredAuth(): void {
-    localStorage.removeItem(AUTH_STORAGE_KEY);
-}
-
+// Redirect user to login page
 const redirectToLogin = () => {
-    if (typeof window === 'undefined') {
-        return;
-    }
-
-    if (window.location.pathname !== '/login') {
-        window.location.assign('/login');
-    }
+  if (typeof window !== 'undefined' && window.location.pathname !== '/login') {
+    window.location.assign('/login');
+  }
 };
 
+/**
+ * Generic fetch wrapper for auth endpoints
+ */
 export async function authFetch(url: string, options: AuthFetchOptions = {}): Promise<Response> {
-    const {
-        requiresAuth = true,
-        redirectOnUnauthorized = true,
-        headers,
-        ...rest
-    } = options;
+  const {
+    requiresAuth = true,
+    redirectOnUnauthorized = true,
+    headers,
+    ...rest
+  } = options;
 
-    const mergedHeaders = new Headers(headers);
-    if (requiresAuth) {
-        const authHeader = getStoredAuthHeader();
-        if (authHeader) {
-            mergedHeaders.set('Authorization', authHeader);
-        }
-    }
+  const mergedHeaders = new Headers(headers);
 
-    const response = await fetch(url, {
-        ...rest,
-        headers: mergedHeaders,
-    });
+  const response = await fetch(url, {
+    ...rest,
+    headers: mergedHeaders,
+    credentials: 'include', // Important: sends cookies for session-based auth
+  });
 
-    if (response.status === 401 && redirectOnUnauthorized) {
-        clearStoredAuth();
-        redirectToLogin();
-    }
+  if (response.status === 401 && redirectOnUnauthorized) {
+    clearStoredUser();
+    redirectToLogin();
+  }
 
-    return response;
+  return response;
 }
 
 export async function authFetchJson(url: string, options: AuthFetchOptions = {}) {
-    const response = await authFetch(url, options);
-    if (!response.ok) {
-        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-    }
-    return response.json();
+  const response = await authFetch(url, options);
+  if (!response.ok) {
+    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+  }
+  return response.json();
 }
 
-export async function loginWithBasic(username: string, password: string): Promise<void> {
-    const authHeader = buildBasicAuthHeader(username, password);
+/**
+ * Login user via session-based endpoint
+ */
+export async function loginUser(username: string, password: string) {
+  const res = await fetch(`${BASE_API}/auth/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    credentials: 'include', // important to store session cookie
+    body: JSON.stringify({ username, password }),
+  });
 
-    const response = await fetch(AUTH_CHECK_URL, {
-        method: 'GET',
-        headers: {
-            Authorization: authHeader,
-        },
+  if (!res.ok) {
+    throw new Error('Invalid username or password.');
+  }
+
+  const user = await res.json(); // { staffId, username, role }
+  localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(user));
+  return user;
+}
+
+/**
+ * Logout user
+ */
+export async function logoutUser() {
+  await fetch(`${BASE_API}/auth/logout`, {
+    method: 'POST',
+    credentials: 'include',
+  });
+  clearStoredUser();
+}
+
+/**
+ * Fetch currently logged-in user
+ */
+export async function fetchCurrentUser() {
+  try {
+    const res = await fetch(`${BASE_API}/auth/me`, {
+      method: 'GET',
+      credentials: 'include',
     });
 
-    if (response.status === 401) {
-        throw new Error('Invalid username or password.');
-    }
+    if (!res.ok) return null;
 
-    if (!response.ok) {
-        throw new Error(`Authentication failed (${response.status}).`);
-    }
-
-    localStorage.setItem(AUTH_STORAGE_KEY, authHeader);
+    const user = await res.json();
+    localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(user));
+    return user;
+  } catch {
+    return null;
+  }
 }
