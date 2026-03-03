@@ -50,10 +50,12 @@ const CustomerOrderStatusPage = () => {
 
     // WebSocket for real-time updates
     const handleOrderUpdate = useCallback((updatedOrder: any) => {
+        const updatedOrderId = String(updatedOrder.id);
+
         setOrders(prev => {
-            const exists = prev.find(o => o.id === updatedOrder.id);
+            const exists = prev.find(o => o.id === updatedOrderId);
             if (exists) {
-                return prev.map(o => o.id === updatedOrder.id ? mapToCustomerOrder(updatedOrder) : o);
+                return prev.map(o => o.id === updatedOrderId ? mapToCustomerOrder(updatedOrder) : o);
             }
             return prev;
         });

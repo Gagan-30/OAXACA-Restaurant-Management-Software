@@ -237,4 +237,46 @@ public class OrderController {
     orderRepository.save(order); // Saves both order and items
     return ResponseEntity.ok().build();
   }
+
+  @PutMapping("/{orderId}/waiter/accept")
+  public ResponseEntity<Order> acceptOrderByWaiter(@PathVariable Long orderId) {
+    Order order = orderRepository.findById(orderId).orElse(null);
+    if (order == null) {
+      return ResponseEntity.notFound().build();
+    }
+
+    if (order.getOrderStatus() != OrderStatus.PENDING) {
+      return ResponseEntity.badRequest().build();
+    }
+
+    order.acceptOrder();
+    return ResponseEntity.ok(orderRepository.save(order));
+  }
+
+  @PutMapping("/{orderId}/kitchen/confirm")
+  public ResponseEntity<Order> confirmOrderByKitchen(@PathVariable Long orderId) {
+    Order order = orderRepository.findById(orderId).orElse(null);
+    if (order == null) {
+      return ResponseEntity.notFound().build();
+    }
+
+    if (order.getOrderStatus() != OrderStatus.ACCEPT_PENDING
+        && order.getOrderStatus() != OrderStatus.PENDING) {
+      return ResponseEntity.badRequest().build();
+    }
+
+    order.startPreparing();
+    return ResponseEntity.ok(orderRepository.save(order));
+  }
+
+  @PutMapping("/{orderId}/kitchen/reject")
+  public ResponseEntity<Order> rejectOrderByKitchen(@PathVariable Long orderId) {
+    Order order = orderRepository.findById(orderId).orElse(null);
+    if (order == null) {
+      return ResponseEntity.notFound().build();
+    }
+
+    order.cancelOrder();
+    return ResponseEntity.ok(orderRepository.save(order));
+  }
 }

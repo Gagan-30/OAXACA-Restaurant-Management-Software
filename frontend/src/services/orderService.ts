@@ -7,18 +7,9 @@ const API_URL = 'http://localhost:2800/api/orders';
 
 type OrderStatus = 'ACCEPT_PENDING' | 'PENDING' | 'IN_PROGRESS' | 'READY' | 'SERVED' | 'CANCELLED';
 type Category = 'STARTER' | 'MAIN_COURSE' | 'SIDE' | 'BEVERAGE' | 'DESSERT';
-type BackendOrderStatus =
-    | 'PENDING'
-    | 'ACCEPT_PENDING'
-    | 'IN_PROGRESS'
-    | 'READY'
-    | 'SERVED'
-    | 'CANCELLED'
-    | 'REDO_REQUESTED'
-    | 'REDONE';
+type BackendOrderStatus = 'PENDING' | 'ACCEPT_PENDING' | 'IN_PROGRESS' | 'READY' | 'SERVED' | 'CANCELLED' | 'REDO_REQUESTED' | 'REDONE';
 
 // Mapping backend status/category enums to frontend types
-
 const statusMap: Record<OrderStatus, KitchenOrderItem['status']> = {
     'ACCEPT_PENDING': 'Accept Pending',
     'PENDING': 'Pending',
@@ -70,6 +61,32 @@ const mapBackendOrderStatusToCustomer = (status: BackendOrderStatus): CustomerOr
         default:
             return 'PLACED';
     }
+};
+
+const deriveCustomerStatusFromItems = (items: any[]): CustomerOrder['status'] | null => {
+    if (!items.length) return null;
+
+    const itemStatuses = items
+        .map(item => String(item.itemStatus || '').toUpperCase())
+        .filter(Boolean);
+
+    if (!itemStatuses.length) return null;
+
+    const allServedOrCancelled = itemStatuses.every(
+        status => status === 'SERVED' || status === 'CANCELLED'
+    );
+    if (allServedOrCancelled) return 'COMPLETED';
+
+    const allReadyServedOrCancelled = itemStatuses.every(
+        status => status === 'READY' || status === 'SERVED' || status === 'CANCELLED'
+    );
+    if (allReadyServedOrCancelled) return 'READY';
+
+    if (itemStatuses.some(status => status === 'IN_PROGRESS')) return 'IN_PROGRESS';
+
+    if (itemStatuses.some(status => status === 'PENDING')) return 'CONFIRMED';
+
+    return null;
 };
 
 export const recalculateOrderTimers = (orders: KitchenOrder[]): KitchenOrder[] =>
@@ -131,6 +148,9 @@ const mapOrders = (rawData: any[]): KitchenOrder[] =>
 
 export const mapToCustomerOrder = (rawOrder: any): CustomerOrder => {
     const createdAt = rawOrder.createdAt ? new Date(rawOrder.createdAt) : null;
+    const rawItems = rawOrder.orderItems || [];
+    const derivedStatus = deriveCustomerStatusFromItems(rawItems);
+    const fallbackStatus = mapBackendOrderStatusToCustomer(rawOrder.orderStatus as BackendOrderStatus);
     const statusTimestamps: Record<string, Date> = {};
 
     if (rawOrder.createdAt) {
@@ -147,9 +167,9 @@ export const mapToCustomerOrder = (rawOrder: any): CustomerOrder => {
         id: String(rawOrder.id),
         orderNumber: rawOrder.orderNumber ? String(rawOrder.orderNumber) : String(rawOrder.id),
         tableNumber: String(rawOrder.tableNumber ?? ''),
-        status: mapBackendOrderStatusToCustomer(rawOrder.orderStatus as BackendOrderStatus),
+        status: derivedStatus || fallbackStatus,
         orderedMinutesAgo: createdAt ? calculateMinutesAgo(rawOrder.createdAt) : 0,
-        items: (rawOrder.orderItems || []).map((item: any) => ({
+        items: rawItems.map((item: any) => ({
             id: String(item.id),
             name: item.menuItem?.name || 'Unknown Item',
             quantity: item.quantity || 0,
