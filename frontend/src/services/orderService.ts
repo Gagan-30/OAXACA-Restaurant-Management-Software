@@ -1,6 +1,6 @@
 import type { KitchenOrder, KitchenOrderItem } from '../types/Order';
 import type { MenuItem } from '../types/MenuItem';
-import { getStoredAuthHeader } from './httpAuth';
+import { authFetch, authFetchJson } from './httpAuth';
 
 const API_URL = 'http://localhost:2800/api/orders';
 
@@ -100,25 +100,6 @@ export const mapSingleOrder = (order: any): KitchenOrder => ({
 const mapOrders = (rawData: any[]): KitchenOrder[] =>
     rawData.map(mapSingleOrder);
 
-// API helper to handle JSON responses and errors
-const fetchJson = async (url: string, options?: RequestInit) => {
-    const response = await fetch(url, options);
-    if (!response.ok) throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-    return response.json();
-};
-
-const authHeaders = (baseHeaders: HeadersInit = {}): HeadersInit => {
-    const authHeader = getStoredAuthHeader();
-    if (!authHeader) {
-        return baseHeaders;
-    }
-
-    return {
-        ...baseHeaders,
-        Authorization: authHeader,
-    };
-};
-
 // Customer order creation
 export const createOrder = async (tableNumber: string, items: { id: string; quantity: number }[]) => {
     const payload = {
@@ -129,10 +110,12 @@ export const createOrder = async (tableNumber: string, items: { id: string; quan
         }))
     };
 
-    return fetchJson(API_URL, {
+    return authFetchJson(API_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
+        body: JSON.stringify(payload),
+        requiresAuth: false,
+        redirectOnUnauthorized: false,
     });
 };
 
@@ -140,8 +123,8 @@ export const createOrder = async (tableNumber: string, items: { id: string; quan
 export const getWaiterOrders = async (): Promise<KitchenOrder[]> => {
     try {
         const [newRes, activeRes] = await Promise.all([
-            fetch(`${API_URL}?status=ACCEPT_PENDING`, { headers: authHeaders() }),
-            fetch(API_URL, { headers: authHeaders() })
+            authFetch(`${API_URL}?status=ACCEPT_PENDING`),
+            authFetch(API_URL)
         ]);
 
         if (!newRes.ok || !activeRes.ok) throw new Error('Failed to fetch orders');
@@ -160,7 +143,7 @@ export const getWaiterOrders = async (): Promise<KitchenOrder[]> => {
 
 // Kitchen views: Fetch all orders and filter to active ones (Pending, In Progress, Ready)
 export const getKitchenOrders = async (): Promise<KitchenOrder[]> => {
-    const data = await fetchJson(API_URL, { headers: authHeaders() });
+    const data = await authFetchJson(API_URL);
     const activeStatuses = ['Pending', 'In Progress', 'Ready'];
 
     return mapOrders(data).filter(o => activeStatuses.includes(o.status));
@@ -174,10 +157,13 @@ export const updateItemStatusInBackend = async (
 ) => {
     const backendStatus = status === 'In Progress' ? 'IN_PROGRESS' : status.toUpperCase();
 
-    await fetch(`${API_URL}/${orderId}/items/${itemId}/status?status=${backendStatus}`, {
+    const response = await authFetch(`${API_URL}/${orderId}/items/${itemId}/status?status=${backendStatus}`, {
         method: 'PUT',
-        headers: authHeaders(),
     });
+
+    if (!response.ok) {
+        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+    }
 };
 
 export const updateOrderStatus = async (orderId: string, status: string) => {
@@ -193,8 +179,7 @@ export const updateOrderStatus = async (orderId: string, status: string) => {
         return;
     }
 
-    return fetchJson(`${API_URL}/${orderId}${suffix}`, {
+    return authFetchJson(`${API_URL}/${orderId}${suffix}`, {
         method: 'PUT',
-        headers: authHeaders(),
     });
 };
