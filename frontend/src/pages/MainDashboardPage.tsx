@@ -17,6 +17,7 @@ function MainDashboardPage() {
     const [name, setName] = useState('');
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
+    const [confirmPassword, setConfirmPassword] = useState('');
 
     const [authError, setAuthError] = useState<string | null>(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -57,6 +58,16 @@ function MainDashboardPage() {
         return;
         }
 
+        if (!name.trim() || !email.trim() || !password || !confirmPassword) {
+            setAuthError('Please complete all sign up fields.');
+            return;
+        }
+
+        if (password !== confirmPassword) {
+            setAuthError('Passwords do not match.');
+            return;
+        }
+
         // Sign-up is UI-only for now
         alert('Sign-up is not yet supported.');
     };
@@ -90,22 +101,18 @@ function MainDashboardPage() {
                             <input
                                 type="text" className="form-control" value={name}
                                 onChange={(e) => setName(e.target.value)}
-                                placeholder="Lalo Salamanca"
+                                placeholder="Lalo Salamanca" required
                             />
                         </div>
                     )}
 
                     <div>
-                        <label className="form-label">
-                            {mode === 'signin' ? 'Username' : 'Email'}
-                        </label>
+                        <label className="form-label">Username</label>
                         <input
-                            type={mode === 'signin' ? 'text' : 'email'}
+                            type="text"
                             className="form-control" value={email}
                             onChange={(e) => setEmail(e.target.value)}
-                            placeholder={
-                                mode === 'signin' ? 'waiter' : 'name@restaurant.com'
-                            }
+                            placeholder={mode === 'signin' ? 'waiter' : 'new username'}
                             required
                         />
                     </div>
@@ -118,6 +125,17 @@ function MainDashboardPage() {
                             placeholder="********" required
                         />
                     </div>
+
+                    {mode === 'signup' && (
+                        <div>
+                            <label className="form-label">Confirm password</label>
+                            <input
+                                type="password" className="form-control" value={confirmPassword}
+                                onChange={(event) => setConfirmPassword(event.target.value)}
+                                placeholder="********" required
+                            />
+                        </div>
+                    )}
 
                     {authError && mode === 'signin' && (
                         <p className="text-danger mb-0" role="alert"> {authError} </p>
