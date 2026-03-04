@@ -17,6 +17,8 @@ const ItemModal: React.FC<Props> = ({show, onHide, onSave, item}) => {
     const [category, setCategory] = useState<MenuItem['category']>('Appetizers');
     const [allergens, setAllergen] = useState<string[]>([]);
     const [calories, setCalories] = useState<number | ''>('');
+    const [imageUrl, setImageUrl] = useState('');
+
 
     // Prefill fields if editing
     useEffect(() => {
@@ -28,6 +30,7 @@ const ItemModal: React.FC<Props> = ({show, onHide, onSave, item}) => {
             setCategory(item.category);
             setAllergen(item.allergens ?? []);
             setCalories(item.calories ?? '');
+            setImageUrl(item.imageUrl ?? '');
         } else {
             setName('');
             setDescription('');
@@ -35,6 +38,7 @@ const ItemModal: React.FC<Props> = ({show, onHide, onSave, item}) => {
             setCategory('Appetizers');
             setAllergen([]);
             setCalories('');
+            setImageUrl('');
         }
     }, [item, show]);
 
@@ -48,7 +52,8 @@ const ItemModal: React.FC<Props> = ({show, onHide, onSave, item}) => {
             category,
             available: item?.available ?? true,
             allergens,
-            calories: calories === '' ? undefined : Number(calories)
+            calories: calories === '' ? undefined : Number(calories),
+            imageUrl: imageUrl.trim() || undefined
         });
 
         onHide();
@@ -115,6 +120,17 @@ const ItemModal: React.FC<Props> = ({show, onHide, onSave, item}) => {
                         onChange={(e) => setPrice(Number(e.target.value))}
                     />
                 </Form.Group>
+
+                {/* ImageUrl */}
+                <Form.Group className="mb-3">
+                    <Form.Label>Image URL</Form.Label>
+                    <Form.Control
+                        type="text"
+                        value={imageUrl}
+                        onChange={(e) => setImageUrl(e.target.value)}
+                    />
+                </Form.Group>
+
                 <Form.Group className="flex-fill">
                     <Form.Label>Calories (kcal)</Form.Label>
                     <Form.Control
