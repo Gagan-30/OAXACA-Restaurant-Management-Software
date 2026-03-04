@@ -28,6 +28,24 @@ public class AuthenticationController {
     return ResponseEntity.ok(new LoginResponse(staffId, username, role));
   }
 
+  // Me - returns info about the currently authenticated user
+  @GetMapping("/me")
+    public ResponseEntity<LoginResponse> me(Authentication authentication) {
+
+        String username = authentication.getName();
+
+        var waiter = waiterRepository.findByUsername(username)
+                .orElseThrow(() -> new IllegalStateException("Authenticated user not found"));
+
+        return ResponseEntity.ok(
+                new LoginResponse(
+                        waiter.getId(),
+                        waiter.getUsername(),
+                        waiter.getRole()
+                )
+        );
+    }
+
   // Logout for HTTP Basic is client-side (frontend clears stored credentials)
   @PostMapping("/logout")
   public ResponseEntity<Void> logout() {

@@ -1,14 +1,15 @@
-import type { KitchenOrder, KitchenOrderItem } from '../types/Order';
+import type { CustomerOrder, KitchenOrder, KitchenOrderItem } from '../types/Order';
 import type { MenuItem } from '../types/MenuItem';
+import { authFetch, authFetchJson } from './httpAuth';
 
 const API_URL = 'http://localhost:2800/api/orders';
 
 
 type OrderStatus = 'ACCEPT_PENDING' | 'PENDING' | 'IN_PROGRESS' | 'READY' | 'SERVED' | 'CANCELLED';
 type Category = 'STARTER' | 'MAIN_COURSE' | 'SIDE' | 'BEVERAGE' | 'DESSERT';
+type BackendOrderStatus = 'PENDING' | 'ACCEPT_PENDING' | 'IN_PROGRESS' | 'READY' | 'SERVED' | 'CANCELLED' | 'REDO_REQUESTED' | 'REDONE';
 
 // Mapping backend status/category enums to frontend types
-
 const statusMap: Record<OrderStatus, KitchenOrderItem['status']> = {
     'ACCEPT_PENDING': 'Accept Pending',
     'PENDING': 'Pending',
@@ -40,6 +41,52 @@ const calculateMinutesAgo = (dateString: string): number => {
 const calculatePriority = (dateString: string): number => {
     const mins = calculateMinutesAgo(dateString);
     return Math.min(100, mins * 2 + 10);
+};
+
+const mapBackendOrderStatusToCustomer = (status: BackendOrderStatus): CustomerOrder['status'] => {
+    switch (status) {
+        case 'PENDING':
+            return 'PLACED';
+        case 'ACCEPT_PENDING':
+            return 'CONFIRMED';
+        case 'IN_PROGRESS':
+        case 'REDO_REQUESTED':
+            return 'IN_PROGRESS';
+        case 'READY':
+        case 'REDONE':
+            return 'READY';
+        case 'SERVED':
+        case 'CANCELLED':
+            return 'COMPLETED';
+        default:
+            return 'PLACED';
+    }
+};
+
+const deriveCustomerStatusFromItems = (items: any[]): CustomerOrder['status'] | null => {
+    if (!items.length) return null;
+
+    const itemStatuses = items
+        .map(item => String(item.itemStatus || '').toUpperCase())
+        .filter(Boolean);
+
+    if (!itemStatuses.length) return null;
+
+    const allServedOrCancelled = itemStatuses.every(
+        status => status === 'SERVED' || status === 'CANCELLED'
+    );
+    if (allServedOrCancelled) return 'COMPLETED';
+
+    const allReadyServedOrCancelled = itemStatuses.every(
+        status => status === 'READY' || status === 'SERVED' || status === 'CANCELLED'
+    );
+    if (allReadyServedOrCancelled) return 'READY';
+
+    if (itemStatuses.some(status => status === 'IN_PROGRESS')) return 'IN_PROGRESS';
+
+    if (itemStatuses.some(status => status === 'PENDING')) return 'CONFIRMED';
+
+    return null;
 };
 
 export const recalculateOrderTimers = (orders: KitchenOrder[]): KitchenOrder[] =>
@@ -99,11 +146,41 @@ export const mapSingleOrder = (order: any): KitchenOrder => ({
 const mapOrders = (rawData: any[]): KitchenOrder[] =>
     rawData.map(mapSingleOrder);
 
-// API helper to handle JSON responses and errors
-const fetchJson = async (url: string, options?: RequestInit) => {
-    const response = await fetch(url, options);
-    if (!response.ok) throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-    return response.json();
+export const mapToCustomerOrder = (rawOrder: any): CustomerOrder => {
+    const createdAt = rawOrder.createdAt ? new Date(rawOrder.createdAt) : null;
+    const rawItems = rawOrder.orderItems || [];
+    const derivedStatus = deriveCustomerStatusFromItems(rawItems);
+    const fallbackStatus = mapBackendOrderStatusToCustomer(rawOrder.orderStatus as BackendOrderStatus);
+    const statusTimestamps: Record<string, Date> = {};
+
+    if (rawOrder.createdAt) {
+        statusTimestamps.PLACED = new Date(rawOrder.createdAt);
+    }
+    if (rawOrder.confirmedByWaiterAt) {
+        statusTimestamps.CONFIRMED = new Date(rawOrder.confirmedByWaiterAt);
+    }
+    if (rawOrder.confirmedByKitchenAt) {
+        statusTimestamps.IN_PROGRESS = new Date(rawOrder.confirmedByKitchenAt);
+    }
+
+    return {
+        id: String(rawOrder.id),
+        orderNumber: rawOrder.orderNumber ? String(rawOrder.orderNumber) : String(rawOrder.id),
+        tableNumber: String(rawOrder.tableNumber ?? ''),
+        status: derivedStatus || fallbackStatus,
+        orderedMinutesAgo: createdAt ? calculateMinutesAgo(rawOrder.createdAt) : 0,
+        items: rawItems.map((item: any) => ({
+            id: String(item.id),
+            name: item.menuItem?.name || 'Unknown Item',
+            quantity: item.quantity || 0,
+            price: item.priceAtOrderTime || item.menuItem?.price || 0,
+            notes: item.specialInstructions,
+            status: item.itemStatus || 'PENDING'
+        })),
+        totalAmount: rawOrder.totalPrice || 0,
+        statusTimestamps,
+        priority: createdAt ? calculatePriority(rawOrder.createdAt) : 0
+    };
 };
 
 // Customer order creation
@@ -116,10 +193,12 @@ export const createOrder = async (tableNumber: string, items: { id: string; quan
         }))
     };
 
-    return fetchJson(API_URL, {
+    return authFetchJson(API_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
+        body: JSON.stringify(payload),
+        requiresAuth: false,
+        redirectOnUnauthorized: false,
     });
 };
 
@@ -127,8 +206,8 @@ export const createOrder = async (tableNumber: string, items: { id: string; quan
 export const getWaiterOrders = async (): Promise<KitchenOrder[]> => {
     try {
         const [newRes, activeRes] = await Promise.all([
-            fetch(`${API_URL}?status=ACCEPT_PENDING`),
-            fetch(API_URL)
+            authFetch(`${API_URL}?status=ACCEPT_PENDING`),
+            authFetch(API_URL)
         ]);
 
         if (!newRes.ok || !activeRes.ok) throw new Error('Failed to fetch orders');
@@ -147,10 +226,20 @@ export const getWaiterOrders = async (): Promise<KitchenOrder[]> => {
 
 // Kitchen views: Fetch all orders and filter to active ones (Pending, In Progress, Ready)
 export const getKitchenOrders = async (): Promise<KitchenOrder[]> => {
-    const data = await fetchJson(API_URL);
+    const data = await authFetchJson(API_URL);
     const activeStatuses = ['Pending', 'In Progress', 'Ready'];
 
     return mapOrders(data).filter(o => activeStatuses.includes(o.status));
+};
+
+export const getCustomerOrders = async (): Promise<CustomerOrder[]> => {
+    try {
+        const response = await authFetchJson(API_URL);
+        return (response as any[]).map(mapToCustomerOrder);
+    } catch (error) {
+        console.error('Error fetching customer orders:', error);
+        throw error; // throw again so component can handle error
+    }
 };
 
 // Status updates for both items and orders
@@ -161,9 +250,13 @@ export const updateItemStatusInBackend = async (
 ) => {
     const backendStatus = status === 'In Progress' ? 'IN_PROGRESS' : status.toUpperCase();
 
-    await fetch(`${API_URL}/${orderId}/items/${itemId}/status?status=${backendStatus}`, {
-        method: 'PUT'
+    const response = await authFetch(`${API_URL}/${orderId}/items/${itemId}/status?status=${backendStatus}`, {
+        method: 'PUT',
     });
+
+    if (!response.ok) {
+        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+    }
 };
 
 export const updateOrderStatus = async (orderId: string, status: string) => {
@@ -179,5 +272,7 @@ export const updateOrderStatus = async (orderId: string, status: string) => {
         return;
     }
 
-    return fetchJson(`${API_URL}/${orderId}${suffix}`, { method: 'PUT' });
+    return authFetchJson(`${API_URL}/${orderId}${suffix}`, {
+        method: 'PUT',
+    });
 };

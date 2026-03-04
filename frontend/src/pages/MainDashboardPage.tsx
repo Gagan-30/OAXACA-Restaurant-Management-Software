@@ -1,0 +1,133 @@
+import { type SubmitEvent, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { loginUser } from '../services/httpAuth';
+import './MainDashboardPage.css';
+
+type AuthMode = 'signin' | 'signup';
+
+function MainDashboardPage() {
+    const navigate = useNavigate();
+
+    const [mode, setMode] = useState<AuthMode>('signin');
+    const [name, setName] = useState('');
+    const [email, setEmail] = useState('');
+    const [password, setPassword] = useState('');
+
+    const [authError, setAuthError] = useState<string | null>(null);
+    const [isSubmitting, setIsSubmitting] = useState(false);
+
+    const pageTitle = useMemo(
+        () => (mode === 'signin' ? 'Sign in to Dashboard' : 'Create an Account'),
+        [mode]
+    );
+
+    const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        setAuthError(null);
+
+        if (mode === 'signin') {
+        setIsSubmitting(true);
+        try {
+            const username = email.trim();
+
+            const user = await loginUser(username, password);
+            // user = { staffId, username, role }
+
+            // Temporary redirect (can be role-based later)
+            navigate('/customer');
+        } catch (error) {
+            const message =
+            error instanceof Error ? error.message : 'Sign in failed.';
+            setAuthError(message);
+        } finally {
+            setIsSubmitting(false);
+        }
+        return;
+        }
+
+        // Sign-up is UI-only for now
+        alert('Sign-up is not yet supported.');
+    };
+
+    return (
+        <div className="main-dashboard-page">
+            <div className="auth-card shadow-sm">
+                <div className="auth-switch">
+                    <button
+                        type="button"
+                        className={`btn ${mode === 'signin' ? 'btn-dark' : 'btn-outline-dark'}`}
+                        onClick={() => setMode('signin')}
+                    >
+                        Sign In
+                    </button>
+                    <button
+                        type="button"
+                        className={`btn ${mode === 'signup' ? 'btn-dark' : 'btn-outline-dark'}`}
+                        onClick={() => setMode('signup')}
+                    >
+                        Sign Up
+                    </button>
+                </div>
+
+                <h1 className="auth-title">{pageTitle}</h1>
+
+                <form onSubmit={handleSubmit} className="auth-form">
+                    {mode === 'signup' && (
+                        <div>
+                            <label className="form-label">Full name</label>
+                            <input
+                                type="text" className="form-control" value={name}
+                                onChange={(e) => setName(e.target.value)}
+                                placeholder="Lalo Salamanca"
+                            />
+                        </div>
+                    )}
+
+                    <div>
+                        <label className="form-label">
+                            {mode === 'signin' ? 'Username' : 'Email'}
+                        </label>
+                        <input
+                            type={mode === 'signin' ? 'text' : 'email'}
+                            className="form-control" value={email}
+                            onChange={(e) => setEmail(e.target.value)}
+                            placeholder={
+                                mode === 'signin' ? 'waiter' : 'name@restaurant.com'
+                            }
+                            required
+                        />
+                    </div>
+
+                    <div>
+                        <label className="form-label">Password</label>
+                        <input
+                            type="password" className="form-control"value={password}
+                            onChange={(event) => setPassword(event.target.value)}
+                            placeholder="********" required
+                        />
+                    </div>
+
+                    {authError && mode === 'signin' && (
+                        <p className="text-danger mb-0" role="alert"> {authError} </p>
+                    )}
+
+                    <button
+                        type="submit"
+                        className="btn btn-primary auth-submit-btn"
+                        disabled={isSubmitting}
+                    >
+                        {mode === 'signin' ? 'Continue to Dashboard' : 'Create Account'}
+                    </button>
+                </form>
+
+                {mode === 'signup' && (
+                    <p className="text-muted mt-3">
+                        Accounts are created by administrators only.
+                    </p>
+                )}
+            </div>
+        </div>
+    );
+}
+
+export default MainDashboardPage;
