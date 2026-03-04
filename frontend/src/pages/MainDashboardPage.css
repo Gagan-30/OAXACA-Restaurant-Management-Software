@@ -1,0 +1,49 @@
+.main-dashboard-page {
+    min-height: 100vh;
+    padding: 2rem 1rem;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    background: #f8f9fa;
+}
+
+.auth-card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 1.5rem;
+    width: 100%;
+    max-width: 520px;
+}
+
+.auth-switch {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.auth-title {
+    margin-bottom: 1rem;
+    font-size: 1.5rem;
+}
+
+.auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+}
+
+.auth-submit-btn {
+    margin-top: 0.4rem;
+}
+
+.dashboard-preview {
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid #dee2e6;
+}
+
+.dashboard-user-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}

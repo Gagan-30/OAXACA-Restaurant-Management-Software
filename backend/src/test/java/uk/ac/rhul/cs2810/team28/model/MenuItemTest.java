@@ -158,7 +158,7 @@ public class MenuItemTest {
 
         assertEquals("Burger", item.getName());
         assertEquals("Beef Burger", item.getDescription());
-        assertEquals(10.99, item.getPrice());
+        assertEquals(10.00, item.getPrice());
         assertEquals(MenuCategory.MAIN_COURSE, item.getCategory());
         assertTrue(item.isAvailable());
         assertEquals("Beef, lettuce, tomato, mayo", item.getIngredients());

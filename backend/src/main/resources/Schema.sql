@@ -16,7 +16,8 @@ INSERT INTO waiter (name, username, password, role)
 VALUES ('First_waiter','waiter','password','WAITER');
 
 INSERT INTO waiter (name, username, password, role)
-VALUES ('First_kitchen','kitchen','password','KITCHEN');
+VALUES ('First_kitchen','kitchen','$2a$10$7EqJtq98hPqEX7fNZaFWoOHi7qR6POjISiFDUFxIr05oig3NbS1u.','KITCHEN');
+
 
 CREATE TABLE menu_item (
   id SERIAL PRIMARY KEY,
@@ -46,7 +47,7 @@ CREATE TABLE orders (
   confirmed_by_kitchen_at TIMESTAMP,
   
   FOREIGN KEY (waiter_id) REFERENCES waiter (id)
-  );
+);
   
 CREATE TABLE order_item(
   id SERIAL PRIMARY KEY,
@@ -59,6 +60,4 @@ CREATE TABLE order_item(
 
   FOREIGN KEY (order_id) REFERENCES orders (id) ON DELETE CASCADE,
   FOREIGN KEY (menu_item_id) REFERENCES menu_item(id)
-  
-  );
-  
+);

@@ -85,4 +85,3 @@ public class Waiter {
       this.password = password;
     }
   }
-
