@@ -1,0 +1,36 @@
+.home-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f8f9fa;
+    padding: 1rem;
+}
+
+.home-card {
+    width: 100%;
+    max-width: 560px;
+    background: #fff;
+    border-radius: 12px;
+    padding: 2rem;
+    text-align: center;
+}
+
+.home-title {
+    margin-bottom: 0.75rem;
+}
+
+.home-subtitle {
+    color: #6c757d;
+    margin-bottom: 1.5rem;
+}
+
+.home-actions {
+    display: flex;
+    gap: 0.75rem;
+    justify-content: center;
+}
+
+.home-actions .btn {
+    min-width: 180px;
+}

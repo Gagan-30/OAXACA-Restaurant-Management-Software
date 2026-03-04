@@ -6,13 +6,16 @@ import CustomerMenuPage from './pages/CustomerMenuPage';
 import KitchenOrderPage from './pages/KitchenOrderPage';
 import WaiterOrderPage from './pages/WaiterOrderPage';
 import CustomerOrderStatusPage from './pages/CustomerOrderStatusPage';
+import HomePage from './pages/HomePage';
 
 function App() {
   return (
     <Router>
       <Routes>
+        {/* Home Page */}
+        <Route path="/" element={<HomePage/>} />
+
         {/* Auth */}
-        <Route path="/" element={<MainDashboardPage />} />
         <Route path="/login" element={<MainDashboardPage />} />
 
         {/* Waiter */}
