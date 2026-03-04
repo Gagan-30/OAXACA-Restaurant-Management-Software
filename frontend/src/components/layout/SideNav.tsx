@@ -11,15 +11,26 @@ const SideNav = () => {
   const nav = useNavigate();
   const location = useLocation();
 
-  const items: NavItem[] = [
-    { label: 'Menu Management', path: '/waiter' },
-    { label: 'Waiter Orders', path: '/orders' },
-    { label: 'Kitchen Orders', path: '/kitchen' },
+  const isCustomerView = location.pathname.startsWith('/customer');
+
+  const customerItems: NavItem[] = [
     { label: 'Customers', path: '/customer' },
     { label: 'My Orders', path: '/customer/orders' },
   ];
 
+  const staffItems: NavItem[] = [
+    { label: 'Menu Management', path: '/waiter' },
+    { label: 'Waiter Orders', path: '/orders' },
+    { label: 'Kitchen Orders', path: '/kitchen' },
+  ];
+
+  const items = isCustomerView ? customerItems : staffItems;
+
   const isActive = (itemPath: string): boolean => {
+    if (isCustomerView) {
+      return location.pathname === itemPath;
+    }
+
     if (itemPath === '/') return location.pathname === '/';
     return location.pathname.startsWith(itemPath);
   };
@@ -35,7 +46,7 @@ const SideNav = () => {
   return (
     <nav className="side-nav">
       <div className="side-nav-header">
-        <h2>Management Menu</h2>
+        <h2>Customer Menu</h2>
         <hr />
       </div>
 
@@ -51,12 +62,16 @@ const SideNav = () => {
         ))}
       </ul>
 
-      <hr className="side-nav-footer-divider" />
+      {!isCustomerView && (
+        <>
+          <hr className="side-nav-footer-divider" />
 
-      <ul className="side-nav-footer">
-        <li onClick={() => nav('/profile')}>Profile</li>
-        <li onClick={handleLogout}>Logout</li>
-      </ul>
+          <ul className="side-nav-footer">
+            <li onClick={() => nav('/profile')}>Profile</li>
+            <li onClick={handleLogout}>Logout</li>
+          </ul>
+        </>
+      )}
     </nav>
   );
 };
