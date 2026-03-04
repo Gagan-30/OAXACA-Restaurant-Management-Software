@@ -5,6 +5,11 @@ import './MainDashboardPage.css';
 
 type AuthMode = 'signin' | 'signup';
 
+const normalizeRole = (value: unknown): string => {
+    const role = String(value || '').toUpperCase();
+    return role.startsWith('ROLE_') ? role.slice(5) : role;
+};
+
 function MainDashboardPage() {
     const navigate = useNavigate();
 
@@ -31,12 +36,14 @@ function MainDashboardPage() {
             const username = email.trim();
 
             const user = await loginUser(username, password);
-            const role = String(user?.role || '').toUpperCase();
+            const role = normalizeRole(user?.role);
 
             if (role === 'WAITER') {
                 navigate('/waiter');
             } else if (role === 'KITCHEN') {
                 navigate('/kitchen');
+            } else if (role === 'ADMIN') {
+                navigate('/waiter');
             } else {
                 navigate('/customer');
             }

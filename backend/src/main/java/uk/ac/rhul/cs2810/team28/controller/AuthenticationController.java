@@ -2,6 +2,7 @@ package uk.ac.rhul.cs2810.team28.controller;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.web.bind.annotation.*;
 
 import uk.ac.rhul.cs2810.team28.repository.WaiterRepository;
@@ -23,25 +24,27 @@ public class AuthenticationController {
 
     var waiter = waiterRepository.findByUsername(username).orElse(null);
     Long staffId = (waiter != null) ? waiter.getId() : null;
-    String role = (waiter != null) ? waiter.getRole() : "UNKNOWN";
+    String role = (waiter != null) ? waiter.getRole() : extractRole(authentication);
 
     return ResponseEntity.ok(new LoginResponse(staffId, username, role));
   }
 
   // Me - returns info about the currently authenticated user
   @GetMapping("/me")
-    public ResponseEntity<LoginResponse> me(Authentication authentication) {
+      public ResponseEntity<LoginResponse> me(Authentication authentication) {
 
         String username = authentication.getName();
 
-        var waiter = waiterRepository.findByUsername(username)
-                .orElseThrow(() -> new IllegalStateException("Authenticated user not found"));
+    var waiter = waiterRepository.findByUsername(username).orElse(null);
+    Long staffId = (waiter != null) ? waiter.getId() : null;
+    String resolvedUsername = (waiter != null) ? waiter.getUsername() : username;
+    String role = (waiter != null) ? waiter.getRole() : extractRole(authentication);
 
         return ResponseEntity.ok(
                 new LoginResponse(
-                        waiter.getId(),
-                        waiter.getUsername(),
-                        waiter.getRole()
+        staffId,
+        resolvedUsername,
+        role
                 )
         );
     }
@@ -50,6 +53,21 @@ public class AuthenticationController {
   @PostMapping("/logout")
   public ResponseEntity<Void> logout() {
     return ResponseEntity.noContent().build();
+  }
+
+  private String extractRole(Authentication authentication) {
+    if (authentication == null || authentication.getAuthorities() == null) {
+      return "UNKNOWN";
+    }
+
+    for (GrantedAuthority authority : authentication.getAuthorities()) {
+      String auth = authority.getAuthority();
+      if (auth != null && auth.startsWith("ROLE_")) {
+        return auth.substring("ROLE_".length());
+      }
+    }
+
+    return "UNKNOWN";
   }
 
   // Simple response DTO

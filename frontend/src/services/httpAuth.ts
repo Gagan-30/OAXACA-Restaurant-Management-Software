@@ -63,11 +63,16 @@ export async function authFetchJson(url: string, options: AuthFetchOptions = {})
  * Login user via session-based endpoint
  */
 export async function loginUser(username: string, password: string) {
+  const basicToken = window.btoa(`${username}:${password}`);
+
   const res = await fetch(`${BASE_API}/auth/login`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Basic ${basicToken}`,
+    },
     credentials: 'include', // important to store session cookie
-    body: JSON.stringify({ username, password }),
+    body: JSON.stringify({ username }),
   });
 
   if (!res.ok) {

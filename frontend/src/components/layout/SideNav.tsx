@@ -7,14 +7,20 @@ interface NavItem {
   path: string;
 }
 
+const normalizeRole = (value: unknown): string => {
+  const role = String(value || '').toUpperCase();
+  return role.startsWith('ROLE_') ? role.slice(5) : role;
+};
+
 const SideNav = () => {
   const nav = useNavigate();
   const location = useLocation();
   const user = getStoredUser();
-  const role = String(user?.role || '').toUpperCase();
+  const role = normalizeRole(user?.role);
   const isWaiter = role === 'WAITER';
   const isKitchen = role === 'KITCHEN';
-  const isCustomerOnly = !isWaiter && !isKitchen;
+  const isAdmin = role === 'ADMIN';
+  const isCustomerOnly = !isWaiter && !isKitchen && !isAdmin;
 
   const customerItems: NavItem[] = [
     { label: 'Customers', path: '/customer' },
@@ -31,7 +37,18 @@ const SideNav = () => {
     { label: 'Kitchen Orders', path: '/kitchen' },
   ];
 
-  const items = isWaiter ? waiterItems : isKitchen ? kitchenItems : customerItems;
+  const adminItems: NavItem[] = [
+    ...waiterItems,
+    ...kitchenItems,
+  ];
+
+  const items = isAdmin
+    ? adminItems
+    : isWaiter
+      ? waiterItems
+      : isKitchen
+        ? kitchenItems
+        : customerItems;
 
   const isActive = (itemPath: string): boolean => {
     if (itemPath.startsWith('/customer')) {
