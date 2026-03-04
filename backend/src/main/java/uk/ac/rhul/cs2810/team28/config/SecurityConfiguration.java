@@ -58,11 +58,11 @@ public class SecurityConfiguration {
                     // Allow anyone to create an order
                     .requestMatchers(HttpMethod.POST, "/api/orders").permitAll()
                     
-                 // Only users with WAITER role can access waiter endpoints
-                    .requestMatchers("/api/orders/*/waiter/**").hasRole("WAITER")
+                 // Only users with WAITER or ADMIN role can access waiter endpoints
+                    .requestMatchers("/api/orders/*/waiter/**").hasAnyRole("WAITER", "ADMIN")
                     
-                 // Only users with KITCHEN role can access kitchen endpoints
-                    .requestMatchers("/api/orders/*/kitchen/**").hasRole("KITCHEN")
+                 // Only users with KITCHEN or ADMIN role can access kitchen endpoints
+                    .requestMatchers("/api/orders/*/kitchen/**").hasAnyRole("KITCHEN", "ADMIN")
                     
                  // Must be logged in to update or delete orders
                     .requestMatchers(HttpMethod.PUT, "/api/orders/**").authenticated()
@@ -103,7 +103,13 @@ public class SecurityConfiguration {
         .roles("KITCHEN")
         .build();
 
-    return new InMemoryUserDetailsManager(waiter, kitchen);
+   UserDetails admin = User.builder() // Admin user
+      .username("admin")
+      .password(encoder.encode("password"))
+      .roles("ADMIN")
+      .build();
+
+   return new InMemoryUserDetailsManager(waiter, kitchen, admin);
   }
   
   /**
