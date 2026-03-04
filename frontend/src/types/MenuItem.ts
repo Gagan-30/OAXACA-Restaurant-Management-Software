@@ -8,4 +8,5 @@ export interface MenuItem {
     category: 'Appetizers' | 'Main Course' | 'Side' | 'Beverage' | 'Dessert';
     allergens: string[];
     calories?: number;
+    imageUrl?: string;
 }
