@@ -1,5 +1,5 @@
 import { useLocation, useNavigate } from 'react-router-dom';
-import { logoutUser } from '../../services/httpAuth';
+import { getStoredUser, logoutUser } from '../../services/httpAuth';
 import './SideNav.css';
 
 interface NavItem {
@@ -10,8 +10,11 @@ interface NavItem {
 const SideNav = () => {
   const nav = useNavigate();
   const location = useLocation();
+  const user = getStoredUser();
+  const role = String(user?.role || '').toUpperCase();
+  const isStaffUser = role === 'WAITER' || role === 'KITCHEN';
 
-  const isCustomerView = location.pathname.startsWith('/customer');
+  const isCustomerView = location.pathname.startsWith('/customer') && !isStaffUser;
 
   const customerItems: NavItem[] = [
     { label: 'Customers', path: '/customer' },
@@ -46,7 +49,7 @@ const SideNav = () => {
   return (
     <nav className="side-nav">
       <div className="side-nav-header">
-        <h2>Customer Menu</h2>
+        <h2>{isCustomerView ? 'Customer Menu' : 'Management Menu'}</h2>
         <hr />
       </div>
 

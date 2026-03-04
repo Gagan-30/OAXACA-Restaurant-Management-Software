@@ -31,10 +31,15 @@ function MainDashboardPage() {
             const username = email.trim();
 
             const user = await loginUser(username, password);
-            // user = { staffId, username, role }
+            const role = String(user?.role || '').toUpperCase();
 
-            // Temporary redirect (can be role-based later)
-            navigate('/customer');
+            if (role === 'WAITER') {
+                navigate('/waiter');
+            } else if (role === 'KITCHEN') {
+                navigate('/kitchen');
+            } else {
+                navigate('/customer');
+            }
         } catch (error) {
             const message =
             error instanceof Error ? error.message : 'Sign in failed.';
