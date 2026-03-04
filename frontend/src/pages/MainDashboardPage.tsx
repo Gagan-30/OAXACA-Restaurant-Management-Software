@@ -132,6 +132,14 @@ function MainDashboardPage() {
                     </button>
                 </form>
 
+                <button
+                    type="button"
+                    className="btn btn-outline-secondary w-100 mt-2"
+                    onClick={() => navigate('/')}
+                >
+                    Back to Home
+                </button>
+
                 {mode === 'signup' && (
                     <p className="text-muted mt-3">
                         Accounts are created by administrators only.

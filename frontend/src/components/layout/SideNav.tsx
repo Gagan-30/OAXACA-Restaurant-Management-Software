@@ -63,7 +63,7 @@ const SideNav = () => {
     try {
       await logoutUser();
     } finally {
-      nav('/login');
+      nav('/');
     }
   };
 
@@ -86,16 +86,14 @@ const SideNav = () => {
         ))}
       </ul>
 
-      {!isCustomerOnly && (
-        <>
-          <hr className="side-nav-footer-divider" />
+      <>
+        <hr className="side-nav-footer-divider" />
 
-          <ul className="side-nav-footer">
-            <li onClick={() => nav('/profile')}>Profile</li>
-            <li onClick={handleLogout}>Logout</li>
-          </ul>
-        </>
-      )}
+        <ul className="side-nav-footer">
+          {!isCustomerOnly && <li onClick={() => nav('/profile')}>Profile</li>}
+          <li onClick={handleLogout}>Logout</li>
+        </ul>
+      </>
     </nav>
   );
 };
