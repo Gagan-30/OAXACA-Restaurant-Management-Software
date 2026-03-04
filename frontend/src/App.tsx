@@ -1,5 +1,5 @@
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
-
+import ProfilePage from './pages/ProfilePage';
 import MainDashboardPage from './pages/MainDashboardPage';
 import WaiterMenuPage from './pages/WaiterMenuPage';
 import CustomerMenuPage from './pages/CustomerMenuPage';
@@ -21,6 +21,9 @@ function App() {
 
         {/* Kitchen */}
         <Route path="/kitchen" element={<KitchenOrderPage />} />
+
+        {/* Profile */}
+        <Route path="/profile" element={<ProfilePage />} />
 
         {/* Customer */}
         <Route path="/customer" element={<CustomerMenuPage />} />
