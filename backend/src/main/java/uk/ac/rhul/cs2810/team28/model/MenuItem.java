@@ -30,7 +30,7 @@ public class MenuItem {
     private String allergies;
     private boolean vegetarian;
 
-    @Column(name = "image_url")
+    @Column(name = "image_url", insertable = true, updatable = true)
     private String imageUrl;
 
     /**

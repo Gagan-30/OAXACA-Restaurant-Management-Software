@@ -45,7 +45,7 @@ const ItemModal: React.FC<Props> = ({show, onHide, onSave, item}) => {
     const handleSave = () => {
         if (!name.trim() || price <= 0) return;
 
-        onSave({
+        const dataToSave = {
             name: name.trim(),
             description: description.trim(),
             price,
@@ -54,8 +54,10 @@ const ItemModal: React.FC<Props> = ({show, onHide, onSave, item}) => {
             allergens,
             calories: calories === '' ? undefined : Number(calories),
             imageUrl: imageUrl.trim() || undefined
-        });
-
+        };
+        // log to check if item saved correctly
+        console.log('Saving menu item with data:', dataToSave); 
+        onSave(dataToSave);
         onHide();
     };
 
