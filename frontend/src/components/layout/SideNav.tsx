@@ -12,25 +12,29 @@ const SideNav = () => {
   const location = useLocation();
   const user = getStoredUser();
   const role = String(user?.role || '').toUpperCase();
-  const isStaffUser = role === 'WAITER' || role === 'KITCHEN';
-
-  const isCustomerView = location.pathname.startsWith('/customer') && !isStaffUser;
+  const isWaiter = role === 'WAITER';
+  const isKitchen = role === 'KITCHEN';
+  const isCustomerOnly = !isWaiter && !isKitchen;
 
   const customerItems: NavItem[] = [
     { label: 'Customers', path: '/customer' },
     { label: 'My Orders', path: '/customer/orders' },
   ];
 
-  const staffItems: NavItem[] = [
+  const waiterItems: NavItem[] = [
     { label: 'Menu Management', path: '/waiter' },
     { label: 'Waiter Orders', path: '/orders' },
+    ...customerItems,
+  ];
+
+  const kitchenItems: NavItem[] = [
     { label: 'Kitchen Orders', path: '/kitchen' },
   ];
 
-  const items = isCustomerView ? customerItems : staffItems;
+  const items = isWaiter ? waiterItems : isKitchen ? kitchenItems : customerItems;
 
   const isActive = (itemPath: string): boolean => {
-    if (isCustomerView) {
+    if (itemPath.startsWith('/customer')) {
       return location.pathname === itemPath;
     }
 
@@ -49,7 +53,7 @@ const SideNav = () => {
   return (
     <nav className="side-nav">
       <div className="side-nav-header">
-        <h2>{isCustomerView ? 'Customer Menu' : 'Management Menu'}</h2>
+        <h2>{isCustomerOnly ? 'Customer Menu' : 'Management Menu'}</h2>
         <hr />
       </div>
 
@@ -65,7 +69,7 @@ const SideNav = () => {
         ))}
       </ul>
 
-      {!isCustomerView && (
+      {!isCustomerOnly && (
         <>
           <hr className="side-nav-footer-divider" />
 
