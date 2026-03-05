@@ -1,5 +1,6 @@
 // services/httpAuth.ts
 const USER_STORAGE_KEY = 'team28.user';
+const AUTH_TOKEN_KEY = 'team28.authToken';
 const BASE_API = 'http://localhost:2800/api';
 
 interface AuthFetchOptions extends RequestInit {
@@ -15,6 +16,7 @@ export function getStoredUser(): { staffId: number; username: string; role: stri
 
 export function clearStoredUser(): void {
   localStorage.removeItem(USER_STORAGE_KEY);
+  localStorage.removeItem(AUTH_TOKEN_KEY);
 }
 
 // Redirect user to login page
@@ -36,6 +38,12 @@ export async function authFetch(url: string, options: AuthFetchOptions = {}): Pr
   } = options;
 
   const mergedHeaders = new Headers(headers);
+  if (requiresAuth) {
+    const token = localStorage.getItem(AUTH_TOKEN_KEY);
+    if (token) {
+      mergedHeaders.set('Authorization', `Basic ${token}`);
+    }
+  }
 
   const response = await fetch(url, {
     ...rest,
@@ -81,6 +89,7 @@ export async function loginUser(username: string, password: string) {
 
   const user = await res.json(); // { staffId, username, role }
   localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(user));
+  localStorage.setItem(AUTH_TOKEN_KEY, basicToken);
   return user;
 }
 

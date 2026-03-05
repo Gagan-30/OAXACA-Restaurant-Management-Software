@@ -75,10 +75,10 @@ const mapCreateToBackend = (item: Omit<MenuItem, 'id'>): BackendMenuItemCreate =
     price: item.price,
     description: item.description,
     available: item.available,
-    vegetarian: item.vegetarian,
+    vegetarian: item.vegetarian ?? false,
     category: mapCategoryToBackend(item.category),
     allergiesList: item.allergens ?? [],
-    calories: item.calories,
+    calories: item.calories ?? 0,
     imageUrl: item.imageUrl
 });
 
