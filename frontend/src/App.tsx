@@ -1,6 +1,6 @@
 import { BrowserRouter as Router, Navigate, Route, Routes } from 'react-router-dom';
 import ProfilePage from './pages/ProfilePage';
-import MainDashboardPage from './pages/MainDashboardPage';
+import LoginPage from './pages/LoginPage';
 import WaiterMenuPage from './pages/WaiterMenuPage';
 import CustomerMenuPage from './pages/CustomerMenuPage';
 import KitchenOrderPage from './pages/KitchenOrderPage';
@@ -20,7 +20,7 @@ function App() {
         <Route path="/" element={<HomePage/>} />
 
         {/* Auth */}
-        <Route path="/login" element={<MainDashboardPage />} />
+        <Route path="/login" element={<LoginPage />} />
 
         {/* Waiter */}
         <Route path="/waiter" element={<WaiterMenuPage />} />

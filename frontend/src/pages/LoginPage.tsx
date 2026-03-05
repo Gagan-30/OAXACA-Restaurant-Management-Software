@@ -1,7 +1,7 @@
 import { type SubmitEvent, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { loginUser, signupUser } from '../services/httpAuth';
-import './MainDashboardPage.css';
+import './LoginPage.css';
 
 type AuthMode = 'signin' | 'signup';
 
@@ -10,7 +10,7 @@ const normalizeRole = (value: unknown): string => {
     return role.startsWith('ROLE_') ? role.slice(5) : role;
 };
 
-function MainDashboardPage() {
+function LoginPage() {
     const navigate = useNavigate();
 
     const [mode, setMode] = useState<AuthMode>('signin');
@@ -197,4 +197,4 @@ function MainDashboardPage() {
     );
 }
 
-export default MainDashboardPage;
+export default LoginPage;
