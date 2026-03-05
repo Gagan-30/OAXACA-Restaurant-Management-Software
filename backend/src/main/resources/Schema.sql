@@ -7,17 +7,9 @@ CREATE TABLE waiter (
   id SERIAL PRIMARY KEY,
   name VARCHAR(100) NOT NULL,
   username VARCHAR(100) NOT NULL UNIQUE,
-  password VARCHAR(50) NOT NULL,
+  password VARCHAR(255) NOT NULL,
   role VARCHAR(30) DEFAULT 'WAITER'
 );
-
--- test for waiter&kitchen staff user
-INSERT INTO waiter (name, username, password, role)
-VALUES ('First_waiter','waiter','password','WAITER');
-
-INSERT INTO waiter (name, username, password, role)
-VALUES ('First_kitchen','kitchen','$2a$10$7EqJtq98hPqEX7fNZaFWoOHi7qR6POjISiFDUFxIr05oig3NbS1u.','KITCHEN');
-
 
 CREATE TABLE menu_item (
   id SERIAL PRIMARY KEY,
@@ -26,7 +18,7 @@ CREATE TABLE menu_item (
   price DOUBLE PRECISION NOT NULL,
   available BOOLEAN NOT NULL DEFAULT TRUE,
   quantity INT,
-  calories INT NOT NULL,
+  calories INT,
   category VARCHAR(50) NOT NULL,
   display_order INT,
   ingredients TEXT,
@@ -34,6 +26,7 @@ CREATE TABLE menu_item (
   vegetarian BOOLEAN NOT NULL DEFAULT FALSE,
   image_url VARCHAR(500)
  );
+
  
 CREATE TABLE orders (
   id SERIAL PRIMARY KEY,

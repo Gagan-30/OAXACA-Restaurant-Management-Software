@@ -103,7 +103,7 @@
 }
 
 .kitchen-order-card.urgent {
-    animation: pulse 2s infinite;
+    animation: urgentPulseRed 2s infinite;
 }
 
 .kitchen-order-card.urgent.selected {
@@ -111,7 +111,7 @@
     animation: none;
 }
 
-@keyframes pulse {
+@keyframes urgentPulseRed {
     0%, 100% { box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
     50% { box-shadow: 0 4px 12px rgba(220, 53, 69, 0.8); }
 }
@@ -169,6 +169,13 @@
     font-size: 0.75rem;
     margin-bottom: 0.25rem;
     font-weight: 600;
+}
+
+.progress-stats .stat {
+    background: transparent !important;
+    box-shadow: none;
+    border-radius: 0;
+    padding: 0;
 }
 
 .stat.pending { color: #ffc107; }

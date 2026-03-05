@@ -1,20 +1,28 @@
 // services/httpAuth.ts
 const USER_STORAGE_KEY = 'team28.user';
+const AUTH_TOKEN_KEY = 'team28.authToken';
 const BASE_API = 'http://localhost:2800/api';
 
 interface AuthFetchOptions extends RequestInit {
   requiresAuth?: boolean;
   redirectOnUnauthorized?: boolean;
 }
+export interface AuthUser {
+  staffId: string;
+  username: string;
+  role: string;
+  name: string;
+}
 
 // Store logged-in user info (staffId, username, role)
-export function getStoredUser(): { staffId: number; username: string; role: string } | null {
+export function getStoredUser(): AuthUser | null {
   const json = localStorage.getItem(USER_STORAGE_KEY);
   return json ? JSON.parse(json) : null;
 }
 
 export function clearStoredUser(): void {
   localStorage.removeItem(USER_STORAGE_KEY);
+  localStorage.removeItem(AUTH_TOKEN_KEY);
 }
 
 // Redirect user to login page
@@ -36,6 +44,12 @@ export async function authFetch(url: string, options: AuthFetchOptions = {}): Pr
   } = options;
 
   const mergedHeaders = new Headers(headers);
+  if (requiresAuth) {
+    const token = localStorage.getItem(AUTH_TOKEN_KEY);
+    if (token) {
+      mergedHeaders.set('Authorization', `Basic ${token}`);
+    }
+  }
 
   const response = await fetch(url, {
     ...rest,
@@ -62,12 +76,17 @@ export async function authFetchJson(url: string, options: AuthFetchOptions = {})
 /**
  * Login user via session-based endpoint
  */
-export async function loginUser(username: string, password: string) {
+export async function loginUser(username: string, password: string): Promise<AuthUser> {
+  const basicToken = window.btoa(`${username}:${password}`);
+
   const res = await fetch(`${BASE_API}/auth/login`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Basic ${basicToken}`,
+    },
     credentials: 'include', // important to store session cookie
-    body: JSON.stringify({ username, password }),
+    body: JSON.stringify({ username }),
   });
 
   if (!res.ok) {
@@ -76,7 +95,28 @@ export async function loginUser(username: string, password: string) {
 
   const user = await res.json(); // { staffId, username, role }
   localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(user));
+  localStorage.setItem(AUTH_TOKEN_KEY, basicToken);
   return user;
+}
+
+export async function signupUser(
+  fullName: string,
+  username: string,
+  password: string,
+  role: 'WAITER' | 'KITCHEN'
+) {
+  const res = await fetch(`${BASE_API}/auth/signup`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ fullName, username, password, role }),
+  });
+
+  if (!res.ok) {
+    const message = await res.text();
+    throw new Error(message || 'Sign up failed.');
+  }
+
+  return res.json();
 }
 
 /**
@@ -93,7 +133,7 @@ export async function logoutUser() {
 /**
  * Fetch currently logged-in user
  */
-export async function fetchCurrentUser() {
+export async function fetchCurrentUser(): Promise<AuthUser | null> {
   try {
     const res = await fetch(`${BASE_API}/auth/me`, {
       method: 'GET',

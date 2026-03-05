@@ -52,7 +52,7 @@ const ItemModal: React.FC<Props> = ({show, onHide, onSave, item}) => {
             category,
             available: item?.available ?? true,
             allergens,
-            calories: calories === '' ? undefined : Number(calories),
+            calories: calories === '' ? 0 : Number(calories),
             imageUrl: imageUrl.trim() || item?.imageUrl || undefined
         };
         // log to check if item saved correctly

@@ -8,16 +8,15 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.core.userdetails.User;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+
+import uk.ac.rhul.cs2810.team28.repository.WaiterRepository;
 
 /**
  * Configures security settings.
@@ -35,6 +34,11 @@ public class SecurityConfiguration {
   public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
     http.csrf(csrf -> csrf.disable()).cors(withDefaults())
             .httpBasic(withDefaults())
+                  .exceptionHandling(ex -> ex.authenticationEntryPoint((request, response, authException) -> {
+                     response.setStatus(401);
+                     response.setContentType("application/json");
+                     response.getWriter().write("{\"error\":\"Unauthorized\"}");
+                  }))
             .authorizeHttpRequests(auth -> auth
             		
                     // H2 console
@@ -47,22 +51,29 @@ public class SecurityConfiguration {
                             "/v3/api-docs.yaml",
                             "/swagger-ui.html"
                     ).permitAll()
+
+                   // WebSocket/SockJS handshake endpoints
+                   .requestMatchers("/ws/**").permitAll()
                     
-            // Auth endpoints (require valid login via Basic Auth)
+            // Auth endpoints
+            .requestMatchers(HttpMethod.POST, "/api/auth/signup").permitAll()
             .requestMatchers(HttpMethod.POST, "/api/auth/login").authenticated()
-            .requestMatchers(HttpMethod.POST, "/api/auth/logout").authenticated()
+            .requestMatchers(HttpMethod.POST, "/api/auth/logout").permitAll()
 
                     // Allow anyone to view menu items
                     .requestMatchers(HttpMethod.GET, "/menuitems/**").permitAll()
                     
                     // Allow anyone to create an order
                     .requestMatchers(HttpMethod.POST, "/api/orders").permitAll()
+
+                    // Allow customers to view their own orders by table number
+                    .requestMatchers(HttpMethod.GET, "/api/orders/customer").permitAll()
                     
-                 // Only users with WAITER role can access waiter endpoints
-                    .requestMatchers("/api/orders/*/waiter/**").hasRole("WAITER")
+                 // Only users with WAITER or ADMIN role can access waiter endpoints
+                    .requestMatchers("/api/orders/*/waiter/**").hasAnyRole("WAITER", "ADMIN")
                     
-                 // Only users with KITCHEN role can access kitchen endpoints
-                    .requestMatchers("/api/orders/*/kitchen/**").hasRole("KITCHEN")
+                 // Only users with KITCHEN or ADMIN role can access kitchen endpoints
+                    .requestMatchers("/api/orders/*/kitchen/**").hasAnyRole("KITCHEN", "ADMIN")
                     
                  // Must be logged in to update or delete orders
                     .requestMatchers(HttpMethod.PUT, "/api/orders/**").authenticated()
@@ -89,21 +100,15 @@ public class SecurityConfiguration {
    * @return a UserDetailsService containing predefined users
    */
   @Bean
-  public UserDetailsService users(PasswordEncoder encoder) {
-
-    UserDetails waiter = User.builder() // Waiter user
-        .username("waiter")
-        .password(encoder.encode("password"))
-        .roles("WAITER")
-        .build();
-
-    UserDetails kitchen = User.builder() // Kitchen user
-        .username("kitchen")
-        .password(encoder.encode("password"))
-        .roles("KITCHEN")
-        .build();
-
-    return new InMemoryUserDetailsManager(waiter, kitchen);
+  public UserDetailsService users(WaiterRepository waiterRepository) {
+   return username -> waiterRepository.findByUsername(username)
+      .map(waiter -> org.springframework.security.core.userdetails.User
+         .withUsername(waiter.getUsername())
+         .password(waiter.getPassword())
+         .roles(waiter.getRole())
+         .build())
+      .orElseThrow(() -> new org.springframework.security.core.userdetails.UsernameNotFoundException(
+         "User not found: " + username));
   }
   
   /**

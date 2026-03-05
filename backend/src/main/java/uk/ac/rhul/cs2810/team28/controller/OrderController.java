@@ -60,6 +60,20 @@ public class OrderController {
     return orderRepository.findByOrderStatus(status);
   }
 
+  @GetMapping("/customer")
+  public List<Order> getCustomerOrders(@RequestParam(name = "tableNumber", required = false) Integer tableNumber) {
+    List<Order> orders = StreamSupport.stream(orderRepository.findAll().spliterator(), false)
+        .collect(Collectors.toList());
+
+    if (tableNumber == null) {
+      return orders;
+    }
+
+    return orders.stream()
+        .filter(order -> order.getTableNumber() != null && order.getTableNumber().equals(tableNumber))
+        .collect(Collectors.toList());
+  }
+
   /**
    * GET /orders/{orderId}
    * <p>
@@ -98,7 +112,7 @@ public class OrderController {
 
     Order order = new Order();
     order.setTableNumber(tableNumber);
-    order.setOrderStatus(OrderStatus.PENDING);
+    order.setOrderStatus(OrderStatus.ACCEPT_PENDING);
     order.setCreatedAt(LocalDateTime.now());
     order.setUpdatedAt(LocalDateTime.now());
 
@@ -245,11 +259,13 @@ public class OrderController {
       return ResponseEntity.notFound().build();
     }
 
-    if (order.getOrderStatus() != OrderStatus.PENDING) {
+    if (order.getOrderStatus() != OrderStatus.ACCEPT_PENDING) {
       return ResponseEntity.badRequest().build();
     }
 
-    order.acceptOrder();
+    order.setOrderStatus(OrderStatus.PENDING);
+    order.setConfirmedByWaiterAt(LocalDateTime.now());
+    order.setUpdatedAt(LocalDateTime.now());
     return ResponseEntity.ok(orderRepository.save(order));
   }
 
@@ -260,8 +276,7 @@ public class OrderController {
       return ResponseEntity.notFound().build();
     }
 
-    if (order.getOrderStatus() != OrderStatus.ACCEPT_PENDING
-        && order.getOrderStatus() != OrderStatus.PENDING) {
+    if (order.getOrderStatus() != OrderStatus.PENDING) {
       return ResponseEntity.badRequest().build();
     }
 

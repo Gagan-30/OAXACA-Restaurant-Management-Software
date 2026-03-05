@@ -1,17 +1,24 @@
 import { type SubmitEvent, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { loginUser } from '../services/httpAuth';
-import './MainDashboardPage.css';
+import { loginUser, signupUser } from '../services/httpAuth';
+import './LoginPage.css';
 
 type AuthMode = 'signin' | 'signup';
 
-function MainDashboardPage() {
+const normalizeRole = (value: unknown): string => {
+    const role = String(value || '').toUpperCase();
+    return role.startsWith('ROLE_') ? role.slice(5) : role;
+};
+
+function LoginPage() {
     const navigate = useNavigate();
 
     const [mode, setMode] = useState<AuthMode>('signin');
     const [name, setName] = useState('');
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
+    const [confirmPassword, setConfirmPassword] = useState('');
+    const [signupRole, setSignupRole] = useState<'WAITER' | 'KITCHEN'>('WAITER');
 
     const [authError, setAuthError] = useState<string | null>(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -31,10 +38,17 @@ function MainDashboardPage() {
             const username = email.trim();
 
             const user = await loginUser(username, password);
-            // user = { staffId, username, role }
+            const role = normalizeRole(user?.role);
 
-            // Temporary redirect (can be role-based later)
-            navigate('/customer');
+            if (role === 'WAITER') {
+                navigate('/waiter');
+            } else if (role === 'KITCHEN') {
+                navigate('/kitchen');
+            } else if (role === 'ADMIN') {
+                navigate('/waiter');
+            } else {
+                navigate('/customer');
+            }
         } catch (error) {
             const message =
             error instanceof Error ? error.message : 'Sign in failed.';
@@ -45,8 +59,31 @@ function MainDashboardPage() {
         return;
         }
 
-        // Sign-up is UI-only for now
-        alert('Sign-up is not yet supported.');
+        if (!name.trim() || !email.trim() || !password || !confirmPassword) {
+            setAuthError('Please complete all sign up fields.');
+            return;
+        }
+
+        if (password !== confirmPassword) {
+            setAuthError('Passwords do not match.');
+            return;
+        }
+
+        setIsSubmitting(true);
+        try {
+            await signupUser(name.trim(), email.trim(), password, signupRole);
+            setMode('signin');
+            setName('');
+            setPassword('');
+            setConfirmPassword('');
+            setSignupRole('WAITER');
+            setAuthError('Account created. Please sign in.');
+        } catch (error) {
+            const message = error instanceof Error ? error.message : 'Sign up failed.';
+            setAuthError(message);
+        } finally {
+            setIsSubmitting(false);
+        }
     };
 
     return (
@@ -78,22 +115,18 @@ function MainDashboardPage() {
                             <input
                                 type="text" className="form-control" value={name}
                                 onChange={(e) => setName(e.target.value)}
-                                placeholder="Lalo Salamanca"
+                                placeholder="Lalo Salamanca" required
                             />
                         </div>
                     )}
 
                     <div>
-                        <label className="form-label">
-                            {mode === 'signin' ? 'Username' : 'Email'}
-                        </label>
+                        <label className="form-label">Username</label>
                         <input
-                            type={mode === 'signin' ? 'text' : 'email'}
+                            type="text"
                             className="form-control" value={email}
                             onChange={(e) => setEmail(e.target.value)}
-                            placeholder={
-                                mode === 'signin' ? 'waiter' : 'name@restaurant.com'
-                            }
+                            placeholder={mode === 'signin' ? 'waiter' : 'new username'}
                             required
                         />
                     </div>
@@ -107,7 +140,33 @@ function MainDashboardPage() {
                         />
                     </div>
 
-                    {authError && mode === 'signin' && (
+                    {mode === 'signup' && (
+                        <div>
+                            <label className="form-label">Confirm password</label>
+                            <input
+                                type="password" className="form-control" value={confirmPassword}
+                                onChange={(event) => setConfirmPassword(event.target.value)}
+                                placeholder="********" required
+                            />
+                        </div>
+                    )}
+
+                    {mode === 'signup' && (
+                        <div>
+                            <label className="form-label">Role</label>
+                            <select
+                                className="form-select"
+                                value={signupRole}
+                                onChange={(event) => setSignupRole(event.target.value as 'WAITER' | 'KITCHEN')}
+                                required
+                            >
+                                <option value="WAITER">Waiter</option>
+                                <option value="KITCHEN">Kitchen</option>
+                            </select>
+                        </div>
+                    )}
+
+                    {authError && (
                         <p className="text-danger mb-0" role="alert"> {authError} </p>
                     )}
 
@@ -120,14 +179,16 @@ function MainDashboardPage() {
                     </button>
                 </form>
 
-                {mode === 'signup' && (
-                    <p className="text-muted mt-3">
-                        Accounts are created by administrators only.
-                    </p>
-                )}
+                <button
+                    type="button"
+                    className="btn btn-outline-secondary w-100 mt-2"
+                    onClick={() => navigate('/')}
+                >
+                    Back to Home
+                </button>
             </div>
         </div>
     );
 }
 
-export default MainDashboardPage;
+export default LoginPage;

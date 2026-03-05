@@ -1,5 +1,5 @@
 import { useLocation, useNavigate } from 'react-router-dom';
-import { logoutUser } from '../../services/httpAuth';
+import { getStoredUser, logoutUser } from '../../services/httpAuth';
 import './SideNav.css';
 
 interface NavItem {
@@ -7,19 +7,54 @@ interface NavItem {
   path: string;
 }
 
+const normalizeRole = (value: unknown): string => {
+  const role = String(value || '').toUpperCase();
+  return role.startsWith('ROLE_') ? role.slice(5) : role;
+};
+
 const SideNav = () => {
   const nav = useNavigate();
   const location = useLocation();
+  const user = getStoredUser();
+  const role = normalizeRole(user?.role);
+  const isWaiter = role === 'WAITER';
+  const isKitchen = role === 'KITCHEN';
+  const isAdmin = role === 'ADMIN';
+  const isCustomerOnly = !isWaiter && !isKitchen && !isAdmin;
 
-  const items: NavItem[] = [
-    { label: 'Menu Management', path: '/waiter' },
-    { label: 'Waiter Orders', path: '/orders' },
-    { label: 'Kitchen Orders', path: '/kitchen' },
+  const customerItems: NavItem[] = [
     { label: 'Customers', path: '/customer' },
     { label: 'My Orders', path: '/customer/orders' },
   ];
 
+  const waiterItems: NavItem[] = [
+    { label: 'Menu Management', path: '/waiter' },
+    { label: 'Waiter Orders', path: '/orders' },
+    ...customerItems,
+  ];
+
+  const kitchenItems: NavItem[] = [
+    { label: 'Kitchen Orders', path: '/kitchen' },
+  ];
+
+  const adminItems: NavItem[] = [
+    ...waiterItems,
+    ...kitchenItems,
+  ];
+
+  const items = isAdmin
+    ? adminItems
+    : isWaiter
+      ? waiterItems
+      : isKitchen
+        ? kitchenItems
+        : customerItems;
+
   const isActive = (itemPath: string): boolean => {
+    if (itemPath.startsWith('/customer')) {
+      return location.pathname === itemPath;
+    }
+
     if (itemPath === '/') return location.pathname === '/';
     return location.pathname.startsWith(itemPath);
   };
@@ -28,14 +63,14 @@ const SideNav = () => {
     try {
       await logoutUser();
     } finally {
-      nav('/login');
+      nav('/');
     }
   };
 
   return (
     <nav className="side-nav">
       <div className="side-nav-header">
-        <h2>Management Menu</h2>
+        <h2>{isCustomerOnly ? 'Customer Menu' : 'Management Menu'}</h2>
         <hr />
       </div>
 
@@ -51,12 +86,14 @@ const SideNav = () => {
         ))}
       </ul>
 
-      <hr className="side-nav-footer-divider" />
+      <>
+        <hr className="side-nav-footer-divider" />
 
-      <ul className="side-nav-footer">
-        <li onClick={() => nav('/profile')}>Profile</li>
-        <li onClick={handleLogout}>Logout</li>
-      </ul>
+        <ul className="side-nav-footer">
+          {!isCustomerOnly && <li onClick={() => nav('/profile')}>Profile</li>}
+          <li onClick={handleLogout}>Logout</li>
+        </ul>
+      </>
     </nav>
   );
 };
