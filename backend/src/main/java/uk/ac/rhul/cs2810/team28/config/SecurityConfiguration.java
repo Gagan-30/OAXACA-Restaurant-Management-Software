@@ -65,6 +65,9 @@ public class SecurityConfiguration {
                     
                     // Allow anyone to create an order
                     .requestMatchers(HttpMethod.POST, "/api/orders").permitAll()
+
+                    // Allow customers to view their own orders by table number
+                    .requestMatchers(HttpMethod.GET, "/api/orders/customer").permitAll()
                     
                  // Only users with WAITER or ADMIN role can access waiter endpoints
                     .requestMatchers("/api/orders/*/waiter/**").hasAnyRole("WAITER", "ADMIN")

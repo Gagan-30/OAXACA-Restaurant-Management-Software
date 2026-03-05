@@ -186,12 +186,6 @@ function LoginPage() {
                 >
                     Back to Home
                 </button>
-
-                {mode === 'signup' && (
-                    <p className="text-muted mt-3">
-                        Accounts are created by administrators only.
-                    </p>
-                )}
             </div>
         </div>
     );

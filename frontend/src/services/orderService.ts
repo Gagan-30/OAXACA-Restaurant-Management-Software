@@ -244,15 +244,15 @@ export const getKitchenOrders = async (): Promise<KitchenOrder[]> => {
 
 export const getCustomerOrders = async (tableNumber?: string | null): Promise<CustomerOrder[]> => {
     try {
-        const response = await authFetchJson(API_URL);
+        const query = tableNumber && tableNumber.trim()
+            ? `?tableNumber=${encodeURIComponent(tableNumber.trim())}`
+            : '';
+        const response = await authFetchJson(`${API_URL}/customer${query}`, {
+            requiresAuth: false,
+            redirectOnUnauthorized: false,
+        });
         const orders = (response as any[]).map(mapToCustomerOrder);
-
-        if (!tableNumber || !tableNumber.trim()) {
-            return orders;
-        }
-
-        const normalizedTable = tableNumber.trim();
-        return orders.filter(order => order.tableNumber === normalizedTable);
+        return orders;
     } catch (error) {
         console.error('Error fetching customer orders:', error);
         throw error; // throw again so component can handle error

@@ -60,6 +60,20 @@ public class OrderController {
     return orderRepository.findByOrderStatus(status);
   }
 
+  @GetMapping("/customer")
+  public List<Order> getCustomerOrders(@RequestParam(name = "tableNumber", required = false) Integer tableNumber) {
+    List<Order> orders = StreamSupport.stream(orderRepository.findAll().spliterator(), false)
+        .collect(Collectors.toList());
+
+    if (tableNumber == null) {
+      return orders;
+    }
+
+    return orders.stream()
+        .filter(order -> order.getTableNumber() != null && order.getTableNumber().equals(tableNumber))
+        .collect(Collectors.toList());
+  }
+
   /**
    * GET /orders/{orderId}
    * <p>
