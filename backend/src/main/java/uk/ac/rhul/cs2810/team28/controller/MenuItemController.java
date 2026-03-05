@@ -70,6 +70,7 @@ public class MenuItemController {
                     existing.setQuantity(updatedItem.getQuantity());
                     existing.setAllergies(updatedItem.getAllergies());
                     existing.setCalories(updatedItem.getCalories());
+              existing.setImageUrl(updatedItem.getImageUrl());
 
                     MenuItem saved = menuItemRepository.save(existing);
                     broadcastMenuItem(saved);

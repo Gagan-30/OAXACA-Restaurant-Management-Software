@@ -30,6 +30,9 @@ public class MenuItem {
     private String allergies;
     private boolean vegetarian;
 
+    @Column(name = "image_url", insertable = true, updatable = true)
+    private String imageUrl;
+
     /**
      * Default constructor, creates an empty object.
      */
@@ -153,6 +156,14 @@ public class MenuItem {
 
     public void setVegetarian(boolean vegetarian) {
         this.vegetarian = vegetarian;
+    }
+
+    public String getImageUrl() {
+      return imageUrl;
+    }
+
+    public void setImageUrl(String imageUrl) {
+      this.imageUrl = imageUrl;
     }
 
     /**

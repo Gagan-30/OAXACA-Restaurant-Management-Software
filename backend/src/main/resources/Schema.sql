@@ -33,8 +33,9 @@ CREATE TABLE menu_item (
   display_order INT,
   ingredients TEXT,
   allergies TEXT,
-  vegetarian BOOLEAN NOT NULL DEFAULT FALSE
-);
+  vegetarian BOOLEAN NOT NULL DEFAULT FALSE,
+  image_url VARCHAR(500)
+ );
  
 CREATE TABLE orders (
   id SERIAL PRIMARY KEY,
