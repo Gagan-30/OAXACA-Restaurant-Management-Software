@@ -3,7 +3,7 @@ import { Card, Container, Row, Col} from 'react-bootstrap';
 import {getStoredUser, type AuthUser} from "../services/httpAuth.ts";
 import SideNav from '../components/layout/SideNav';
 import Header from '../components/layout/Header';
-import './CustomerMenuPage.css';
+import './ProfilePage.css';
 
 
 const ProfilePage = () => {
@@ -15,9 +15,9 @@ const ProfilePage = () => {
     }, []);
     if (!userInfo) {
         return (
-            <div className="customer-menu-page">
+            <div className="profile-page-container">
                 <SideNav />
-                <main className="customer-menu-content bg-light d-flex justify-content-center align-items-center">
+                <main className="profile-page-content d-flex justify-content-center align-items-center">
                     <h4>Loading profile...</h4>
                 </main>
             </div>
@@ -25,12 +25,12 @@ const ProfilePage = () => {
     }
 
     return (
-        <div className="customer-menu-page">
+        <div className="profile-page-container">
             {/* Sidebar Navigation */}
             <SideNav />
 
             {/* Main Content Area */}
-            <main className="customer-menu-content bg-light">
+            <main className="profile-page-content">
                 <Header title="Profile" subtitle="View your account information" />
 
                 <Container className="mt-5">
