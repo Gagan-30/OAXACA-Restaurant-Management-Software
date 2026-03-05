@@ -2,7 +2,7 @@ import {useEffect, useState} from 'react';
 import Header from '../components/layout/Header';
 import MenuList from '../components/menu/MenuList';
 import {getMenuItems} from '../services/menuService.ts';
-import { createOrder } from '../services/orderService';
+import { createOrder, setCustomerTableNumber } from '../services/orderService';
 import type {MenuItem} from '../types/MenuItem';
 import DietaryFilter, { type DietaryFilterState } from '../components/menu/DietaryFilter';
 import './CustomerMenuPage.css';
@@ -83,6 +83,7 @@ const CustomerMenuPage = () => {
 
             // 3. Send to API
             await createOrder(tableNumber, itemsToSend);
+            setCustomerTableNumber(tableNumber);
 
             // 4. Success handling
             setShowCheckout(false); // Close modal

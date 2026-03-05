@@ -3,6 +3,7 @@ import type { MenuItem } from '../types/MenuItem';
 import { authFetch, authFetchJson } from './httpAuth';
 
 const API_URL = 'http://localhost:2800/api/orders';
+const CUSTOMER_TABLE_KEY = 'team28.customerTableNumber';
 
 
 type OrderStatus = 'ACCEPT_PENDING' | 'PENDING' | 'IN_PROGRESS' | 'READY' | 'SERVED' | 'CANCELLED';
@@ -202,6 +203,15 @@ export const createOrder = async (tableNumber: string, items: { id: string; quan
     });
 };
 
+export const setCustomerTableNumber = (tableNumber: string) => {
+    localStorage.setItem(CUSTOMER_TABLE_KEY, tableNumber.trim());
+};
+
+export const getCustomerTableNumber = (): string | null => {
+    const value = localStorage.getItem(CUSTOMER_TABLE_KEY);
+    return value ? value.trim() : null;
+};
+
 // Waiter views: Fetch both new and active orders, then merge/deduplicate
 export const getWaiterOrders = async (): Promise<KitchenOrder[]> => {
     try {
@@ -232,10 +242,17 @@ export const getKitchenOrders = async (): Promise<KitchenOrder[]> => {
     return mapOrders(data).filter(o => activeStatuses.includes(o.status));
 };
 
-export const getCustomerOrders = async (): Promise<CustomerOrder[]> => {
+export const getCustomerOrders = async (tableNumber?: string | null): Promise<CustomerOrder[]> => {
     try {
         const response = await authFetchJson(API_URL);
-        return (response as any[]).map(mapToCustomerOrder);
+        const orders = (response as any[]).map(mapToCustomerOrder);
+
+        if (!tableNumber || !tableNumber.trim()) {
+            return orders;
+        }
+
+        const normalizedTable = tableNumber.trim();
+        return orders.filter(order => order.tableNumber === normalizedTable);
     } catch (error) {
         console.error('Error fetching customer orders:', error);
         throw error; // throw again so component can handle error

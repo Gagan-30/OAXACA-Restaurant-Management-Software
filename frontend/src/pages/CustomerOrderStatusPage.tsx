@@ -3,7 +3,7 @@ import { Card, Badge, ProgressBar, Spinner, Alert } from 'react-bootstrap';
 import { Clock, CheckCircle, Circle, ChevronRight } from 'react-bootstrap-icons';
 import SideNav from '../components/layout/SideNav';
 import Header from '../components/layout/Header';
-import { getCustomerOrders, mapToCustomerOrder } from '../services/orderService';
+import { getCustomerOrders, getCustomerTableNumber, mapToCustomerOrder } from '../services/orderService';
 import { useWebSocket } from '../hooks/useWebSocket';
 import type { CustomerOrder } from '../types/Order';
 import './CustomerOrderStatusPage.css';
@@ -47,19 +47,25 @@ const CustomerOrderStatusPage = () => {
     const [error, setError] = useState<string | null>(null);
     const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
     const [autoRefresh, setAutoRefresh] = useState(true);
+    const customerTableNumber = getCustomerTableNumber();
 
     // WebSocket for real-time updates
     const handleOrderUpdate = useCallback((updatedOrder: any) => {
         const updatedOrderId = String(updatedOrder.id);
+        const mappedOrder = mapToCustomerOrder(updatedOrder);
+
+        if (customerTableNumber && mappedOrder.tableNumber !== customerTableNumber) {
+            return;
+        }
 
         setOrders(prev => {
             const exists = prev.find(o => o.id === updatedOrderId);
             if (exists) {
-                return prev.map(o => o.id === updatedOrderId ? mapToCustomerOrder(updatedOrder) : o);
+                return prev.map(o => o.id === updatedOrderId ? mappedOrder : o);
             }
             return prev;
         });
-    }, []);
+    }, [customerTableNumber]);
 
     useWebSocket(handleOrderUpdate);
 
@@ -81,7 +87,7 @@ const CustomerOrderStatusPage = () => {
     const loadOrders = async () => {
         try {
             setLoading(true);
-            const fetchedOrders = await getCustomerOrders();
+            const fetchedOrders = await getCustomerOrders(customerTableNumber);
             setOrders(fetchedOrders);
             setError(null);
             
