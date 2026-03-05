@@ -79,7 +79,7 @@ const mapCreateToBackend = (item: Omit<MenuItem, 'id'>): BackendMenuItemCreate =
     category: mapCategoryToBackend(item.category),
     allergiesList: item.allergens ?? [],
     calories: item.calories ?? 0,
-    imageUrl: item.imageUrl
+    imageUrl: item.imageUrl?.trim() || undefined
 });
 
 const mapUpdateToBackend = (item: MenuItem): BackendMenuItemUpdate => ({

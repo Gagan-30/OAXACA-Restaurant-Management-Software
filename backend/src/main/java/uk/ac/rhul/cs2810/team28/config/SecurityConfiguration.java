@@ -58,7 +58,7 @@ public class SecurityConfiguration {
             // Auth endpoints
             .requestMatchers(HttpMethod.POST, "/api/auth/signup").permitAll()
             .requestMatchers(HttpMethod.POST, "/api/auth/login").authenticated()
-            .requestMatchers(HttpMethod.POST, "/api/auth/logout").authenticated()
+            .requestMatchers(HttpMethod.POST, "/api/auth/logout").permitAll()
 
                     // Allow anyone to view menu items
                     .requestMatchers(HttpMethod.GET, "/menuitems/**").permitAll()

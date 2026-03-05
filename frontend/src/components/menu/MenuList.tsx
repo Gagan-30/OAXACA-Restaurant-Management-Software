@@ -12,6 +12,34 @@ type Props = {
 
 const MenuList: React.FC<Props> = ({items, setItems, readonly = false, onAddToBasket}) => {
     const [editingItem, setEditingItem] = useState<MenuItem | null>(null);
+    const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
+
+    const getImageSources = (rawUrl?: string): { primary?: string; fallback?: string } => {
+        const trimmed = rawUrl?.trim();
+        if (!trimmed) {
+            return {};
+        }
+
+        const backendOrigin = 'http://localhost:2800';
+        const isUnixAbsolutePath = trimmed.startsWith('/home/') || trimmed.startsWith('/Users/');
+        const isWindowsAbsolutePath = /^[a-zA-Z]:\\/.test(trimmed);
+        if (isUnixAbsolutePath || isWindowsAbsolutePath) {
+            const proxied = `${backendOrigin}/menuitems/image?path=${encodeURIComponent(trimmed)}`;
+            return { primary: proxied };
+        }
+
+        if (/^(https?:)?\/\//i.test(trimmed) || trimmed.startsWith('data:')) {
+            return { primary: trimmed };
+        }
+
+        const path = trimmed.startsWith('/') ? trimmed : `/${trimmed.replace(/^\/+/, '')}`;
+        const frontendOrigin = window.location.origin;
+
+        return {
+            primary: `${frontendOrigin}${path}`,
+            fallback: `${backendOrigin}${path}`,
+        };
+    };
 
     // Individual quantities for each Item
     const [quantity, setQuantity] = useState<Record<string, number>>({});
@@ -69,16 +97,37 @@ const MenuList: React.FC<Props> = ({items, setItems, readonly = false, onAddToBa
 
     return (<>
         <div className="menu-list">
-            {items.map(item => (<Card
-                key={item.id}
-                className={`menu-item-card ${item.available ? 'available' : 'unavailable'}`}
-            >
-                <Card.Body className="menu-card-body">
-                    <div className="menu-item-image-wrapper">
-                        <img src={item.imageUrl}
-                            alt={item.name}
-                            className="menu-item-image"/>
-                    </div>
+            {items.map(item => {
+                const { primary, fallback } = getImageSources(item.imageUrl);
+                const imageKey = `${item.id}:${item.imageUrl?.trim() ?? ''}`;
+                const shouldShowImage = Boolean(primary) && !failedImages[imageKey];
+
+                return (<Card
+                    key={item.id}
+                    className={`menu-item-card ${item.available ? 'available' : 'unavailable'}`}
+                >
+                    <Card.Body className="menu-card-body">
+                    {shouldShowImage && (
+                        <div className="menu-item-image-wrapper">
+                            <img
+                                src={primary}
+                                alt={item.name}
+                                className="menu-item-image"
+                                onError={(event) => {
+                                    const img = event.currentTarget;
+                                    const hasRetried = img.dataset.retried === 'true';
+
+                                    if (fallback && !hasRetried) {
+                                        img.dataset.retried = 'true';
+                                        img.src = fallback;
+                                        return;
+                                    }
+
+                                    setFailedImages(prev => ({ ...prev, [imageKey]: true }));
+                                }}
+                            />
+                        </div>
+                    )}
 
                     {/* Top row: Name + Available badge, Price */}
                     <div className="d-flex justify-content-between align-items-center mb-2">
@@ -184,8 +233,9 @@ const MenuList: React.FC<Props> = ({items, setItems, readonly = false, onAddToBa
                             </Button>
                         </div>
                     )}
-                </Card.Body>
-            </Card>))}
+                    </Card.Body>
+                </Card>);
+            })}
         </div>
 
         {/* Edit Item Modal */}
