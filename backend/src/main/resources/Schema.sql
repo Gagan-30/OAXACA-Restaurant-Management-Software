@@ -11,16 +11,6 @@ CREATE TABLE waiter (
   role VARCHAR(30) DEFAULT 'WAITER'
 );
 
-INSERT INTO waiter (name, username, password, role)
-VALUES ('First_waiter','waiter','password','WAITER');
-
-INSERT INTO waiter (name, username, password, role)
-VALUES ('First_kitchen','kitchen','password','KITCHEN');
-
-INSERT INTO waiter (name, username, password, role)
-VALUES ('First_admin','admin','password','ADMIN');
-
-
 CREATE TABLE menu_item (
   id SERIAL PRIMARY KEY,
   name VARCHAR(120) NOT NULL,
