@@ -30,7 +30,7 @@ const ItemModal: React.FC<Props> = ({show, onHide, onSave, item}) => {
             setCategory(item.category);
             setAllergen(item.allergens ?? []);
             setCalories(item.calories ?? '');
-            setImageUrl(item.imageUrl ?? '');
+            setImageUrl(item.imageUrl || '');
         } else {
             setName('');
             setDescription('');
@@ -53,7 +53,7 @@ const ItemModal: React.FC<Props> = ({show, onHide, onSave, item}) => {
             available: item?.available ?? true,
             allergens,
             calories: calories === '' ? undefined : Number(calories),
-            imageUrl: imageUrl.trim() || undefined
+            imageUrl: imageUrl.trim() || item?.imageUrl || undefined
         };
         // log to check if item saved correctly
         console.log('Saving menu item with data:', dataToSave); 
