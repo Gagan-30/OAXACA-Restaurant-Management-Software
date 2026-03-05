@@ -1,20 +1,28 @@
-import React, { useEffect, useState } from 'react';
-import { Card, Container, Row, Col } from 'react-bootstrap';
+import {useEffect, useState } from 'react';
+import { Card, Container, Row, Col} from 'react-bootstrap';
+import {getStoredUser, type AuthUser} from "../services/httpAuth.ts";
 import SideNav from '../components/layout/SideNav';
 import Header from '../components/layout/Header';
 import './CustomerMenuPage.css';
 
+
 const ProfilePage = () => {
-    const [staffId, setStaffId] = useState<string>('Loading...');
-    const [role, setRole] = useState<string>('Loading...');
+    const [userInfo, setUserInfo] = useState<AuthUser | null>(null);
 
     useEffect(() => {
-        const storedId = localStorage.getItem('staffId') || 'EMP-1042';
-        const storedRole = localStorage.getItem('role') || 'WAITER';
-
-        setStaffId(storedId);
-        setRole(storedRole);
+        const user = getStoredUser();
+        setUserInfo(user);
     }, []);
+    if (!userInfo) {
+        return (
+            <div className="customer-menu-page">
+                <SideNav />
+                <main className="customer-menu-content bg-light d-flex justify-content-center align-items-center">
+                    <h4>Loading profile...</h4>
+                </main>
+            </div>
+        )
+    }
 
     return (
         <div className="customer-menu-page">
@@ -33,7 +41,8 @@ const ProfilePage = () => {
                                     <div className="display-1 mb-2">
                                         <i className="bi bi-person-circle"></i>
                                     </div>
-                                    <h3 className="mb-0">Staff Profile</h3>
+                                    <h3 className="mb-0">{userInfo.name}</h3>
+                                    <p className="text-white-50 mb-0">@{userInfo.username}</p>
                                 </Card.Header>
 
                                 <Card.Body className="p-4">
@@ -44,7 +53,7 @@ const ProfilePage = () => {
                                         </div>
                                         <div>
                                             <p className="text-muted mb-0 fw-semibold text-uppercase" style={{ fontSize: '0.85rem' }}>Staff ID</p>
-                                            <h5 className="mb-0 fw-bold">{staffId}</h5>
+                                            <h5 className="mb-0 fw-bold">EMP-{userInfo.staffId}</h5>
                                         </div>
                                     </div>
 
@@ -55,7 +64,7 @@ const ProfilePage = () => {
                                         </div>
                                         <div>
                                             <p className="text-muted mb-0 fw-semibold text-uppercase" style={{ fontSize: '0.85rem' }}>Assigned Role</p>
-                                            <h5 className="mb-0 fw-bold text-uppercase">{role}</h5>
+                                            <h5 className="mb-0 fw-bold text-uppercase">{userInfo.role}</h5>
                                         </div>
                                     </div>
                                 </Card.Body>
