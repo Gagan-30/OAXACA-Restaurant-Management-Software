@@ -7,9 +7,15 @@ interface AuthFetchOptions extends RequestInit {
   requiresAuth?: boolean;
   redirectOnUnauthorized?: boolean;
 }
+export interface AuthUser {
+  staffId: string;
+  username: string;
+  role: string;
+  name: string;
+}
 
 // Store logged-in user info (staffId, username, role)
-export function getStoredUser(): { staffId: number; username: string; role: string } | null {
+export function getStoredUser(): AuthUser | null {
   const json = localStorage.getItem(USER_STORAGE_KEY);
   return json ? JSON.parse(json) : null;
 }
@@ -70,7 +76,7 @@ export async function authFetchJson(url: string, options: AuthFetchOptions = {})
 /**
  * Login user via session-based endpoint
  */
-export async function loginUser(username: string, password: string) {
+export async function loginUser(username: string, password: string): Promise<AuthUser> {
   const basicToken = window.btoa(`${username}:${password}`);
 
   const res = await fetch(`${BASE_API}/auth/login`, {
@@ -127,7 +133,7 @@ export async function logoutUser() {
 /**
  * Fetch currently logged-in user
  */
-export async function fetchCurrentUser() {
+export async function fetchCurrentUser(): Promise<AuthUser | null> {
   try {
     const res = await fetch(`${BASE_API}/auth/me`, {
       method: 'GET',
