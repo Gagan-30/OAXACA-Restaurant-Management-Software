@@ -52,7 +52,7 @@ public class AuthenticationController {
     user.setRole(normalizedRole);
 
     Waiter saved = waiterRepository.save(user);
-    return ResponseEntity.ok(new LoginResponse(saved.getId(), saved.getUsername(), saved.getRole()));
+    return ResponseEntity.ok(new LoginResponse(saved.getId(), saved.getUsername(), saved.getRole(), saved.getName()));
   }
 
   // Login - once the Login in frontend is correct proceed to login
@@ -63,8 +63,9 @@ public class AuthenticationController {
     var waiter = waiterRepository.findByUsername(username).orElse(null);
     Long staffId = (waiter != null) ? waiter.getId() : null;
     String role = (waiter != null) ? waiter.getRole() : extractRole(authentication);
+    String name = (waiter != null) ? waiter.getName() : "Unknown";
 
-    return ResponseEntity.ok(new LoginResponse(staffId, username, role));
+    return ResponseEntity.ok(new LoginResponse(staffId, username, role, name));
   }
 
   // Me - returns info about the currently authenticated user
@@ -77,12 +78,14 @@ public class AuthenticationController {
     Long staffId = (waiter != null) ? waiter.getId() : null;
     String resolvedUsername = (waiter != null) ? waiter.getUsername() : username;
     String role = (waiter != null) ? waiter.getRole() : extractRole(authentication);
+    String name = (waiter != null) ? waiter.getName() : "Unknown";
 
         return ResponseEntity.ok(
                 new LoginResponse(
         staffId,
         resolvedUsername,
-        role
+        role,
+        name
                 )
         );
     }
@@ -113,11 +116,13 @@ public class AuthenticationController {
     public Long staffId;
     public String username;
     public String role;
+    public String name;
 
-    public LoginResponse(Long staffId, String username, String role) {
+    public LoginResponse(Long staffId, String username, String role, String name) {
       this.staffId = staffId;
       this.username = username;
       this.role = role;
+      this.name = name;
     }
   }
 
