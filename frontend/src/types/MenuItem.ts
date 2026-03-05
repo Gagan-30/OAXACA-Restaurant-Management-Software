@@ -3,9 +3,10 @@ export interface MenuItem {
     name: string;
     price: number;
     available: boolean;
-    vegetarian: boolean;
+    vegetarian?: boolean;
     description: string;
     category: 'Appetizers' | 'Main Course' | 'Side' | 'Beverage' | 'Dessert';
     allergens: string[];
     calories?: number;
+    imageUrl?: string;
 }

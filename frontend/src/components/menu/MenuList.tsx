@@ -74,6 +74,12 @@ const MenuList: React.FC<Props> = ({items, setItems, readonly = false, onAddToBa
                 className={`menu-item-card ${item.available ? 'available' : 'unavailable'}`}
             >
                 <Card.Body className="menu-card-body">
+                    <div className="menu-item-image-wrapper">
+                        <img src={item.imageUrl}
+                            alt={item.name}
+                            className="menu-item-image"/>
+                    </div>
+
                     {/* Top row: Name + Available badge, Price */}
                     <div className="d-flex justify-content-between align-items-center mb-2">
                         <div className="d-flex align-items-center gap-3">
