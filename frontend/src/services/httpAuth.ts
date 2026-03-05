@@ -93,6 +93,26 @@ export async function loginUser(username: string, password: string) {
   return user;
 }
 
+export async function signupUser(
+  fullName: string,
+  username: string,
+  password: string,
+  role: 'WAITER' | 'KITCHEN'
+) {
+  const res = await fetch(`${BASE_API}/auth/signup`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ fullName, username, password, role }),
+  });
+
+  if (!res.ok) {
+    const message = await res.text();
+    throw new Error(message || 'Sign up failed.');
+  }
+
+  return res.json();
+}
+
 /**
  * Logout user
  */

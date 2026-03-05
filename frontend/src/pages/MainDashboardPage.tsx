@@ -1,6 +1,6 @@
 import { type SubmitEvent, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { loginUser } from '../services/httpAuth';
+import { loginUser, signupUser } from '../services/httpAuth';
 import './MainDashboardPage.css';
 
 type AuthMode = 'signin' | 'signup';
@@ -18,6 +18,7 @@ function MainDashboardPage() {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
+    const [signupRole, setSignupRole] = useState<'WAITER' | 'KITCHEN'>('WAITER');
 
     const [authError, setAuthError] = useState<string | null>(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -68,8 +69,21 @@ function MainDashboardPage() {
             return;
         }
 
-        // Sign-up is UI-only for now
-        alert('Sign-up is not yet supported.');
+        setIsSubmitting(true);
+        try {
+            await signupUser(name.trim(), email.trim(), password, signupRole);
+            setMode('signin');
+            setName('');
+            setPassword('');
+            setConfirmPassword('');
+            setSignupRole('WAITER');
+            setAuthError('Account created. Please sign in.');
+        } catch (error) {
+            const message = error instanceof Error ? error.message : 'Sign up failed.';
+            setAuthError(message);
+        } finally {
+            setIsSubmitting(false);
+        }
     };
 
     return (
@@ -137,7 +151,22 @@ function MainDashboardPage() {
                         </div>
                     )}
 
-                    {authError && mode === 'signin' && (
+                    {mode === 'signup' && (
+                        <div>
+                            <label className="form-label">Role</label>
+                            <select
+                                className="form-select"
+                                value={signupRole}
+                                onChange={(event) => setSignupRole(event.target.value as 'WAITER' | 'KITCHEN')}
+                                required
+                            >
+                                <option value="WAITER">Waiter</option>
+                                <option value="KITCHEN">Kitchen</option>
+                            </select>
+                        </div>
+                    )}
+
+                    {authError && (
                         <p className="text-danger mb-0" role="alert"> {authError} </p>
                     )}
 

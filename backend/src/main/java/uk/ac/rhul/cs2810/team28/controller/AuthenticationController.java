@@ -3,8 +3,10 @@ package uk.ac.rhul.cs2810.team28.controller;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
+import uk.ac.rhul.cs2810.team28.model.Waiter;
 import uk.ac.rhul.cs2810.team28.repository.WaiterRepository;
 
 @RestController
@@ -12,9 +14,45 @@ import uk.ac.rhul.cs2810.team28.repository.WaiterRepository;
 public class AuthenticationController {
 
   private final WaiterRepository waiterRepository;
+  private final PasswordEncoder passwordEncoder;
 
-  public AuthenticationController(WaiterRepository waiterRepository) {
+  public AuthenticationController(WaiterRepository waiterRepository, PasswordEncoder passwordEncoder) {
     this.waiterRepository = waiterRepository;
+    this.passwordEncoder = passwordEncoder;
+  }
+
+  @PostMapping("/signup")
+  public ResponseEntity<?> signup(@RequestBody SignupRequest request) {
+    if (request == null
+        || request.username == null
+        || request.password == null
+        || request.fullName == null
+        || request.role == null
+        || request.username.trim().isEmpty()
+        || request.password.trim().isEmpty()
+        || request.fullName.trim().isEmpty()
+        || request.role.trim().isEmpty()) {
+      return ResponseEntity.badRequest().body("Invalid signup payload.");
+    }
+
+    String username = request.username.trim();
+    if (waiterRepository.findByUsername(username).isPresent()) {
+      return ResponseEntity.status(409).body("Username already exists.");
+    }
+
+    String normalizedRole = request.role.trim().toUpperCase();
+    if (!normalizedRole.equals("WAITER") && !normalizedRole.equals("KITCHEN")) {
+      return ResponseEntity.badRequest().body("Role must be WAITER or KITCHEN.");
+    }
+
+    Waiter user = new Waiter();
+    user.setName(request.fullName.trim());
+    user.setUsername(username);
+    user.setPassword(passwordEncoder.encode(request.password));
+    user.setRole(normalizedRole);
+
+    Waiter saved = waiterRepository.save(user);
+    return ResponseEntity.ok(new LoginResponse(saved.getId(), saved.getUsername(), saved.getRole()));
   }
 
   // Login - once the Login in frontend is correct proceed to login
@@ -81,5 +119,12 @@ public class AuthenticationController {
       this.username = username;
       this.role = role;
     }
+  }
+
+  public static class SignupRequest {
+    public String fullName;
+    public String username;
+    public String password;
+    public String role;
   }
 }

@@ -8,16 +8,15 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.core.userdetails.User;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+
+import uk.ac.rhul.cs2810.team28.repository.WaiterRepository;
 
 /**
  * Configures security settings.
@@ -35,6 +34,11 @@ public class SecurityConfiguration {
   public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
     http.csrf(csrf -> csrf.disable()).cors(withDefaults())
             .httpBasic(withDefaults())
+                  .exceptionHandling(ex -> ex.authenticationEntryPoint((request, response, authException) -> {
+                     response.setStatus(401);
+                     response.setContentType("application/json");
+                     response.getWriter().write("{\"error\":\"Unauthorized\"}");
+                  }))
             .authorizeHttpRequests(auth -> auth
             		
                     // H2 console
@@ -47,8 +51,12 @@ public class SecurityConfiguration {
                             "/v3/api-docs.yaml",
                             "/swagger-ui.html"
                     ).permitAll()
+
+                   // WebSocket/SockJS handshake endpoints
+                   .requestMatchers("/ws/**").permitAll()
                     
-            // Auth endpoints (require valid login via Basic Auth)
+            // Auth endpoints
+            .requestMatchers(HttpMethod.POST, "/api/auth/signup").permitAll()
             .requestMatchers(HttpMethod.POST, "/api/auth/login").authenticated()
             .requestMatchers(HttpMethod.POST, "/api/auth/logout").authenticated()
 
@@ -89,27 +97,15 @@ public class SecurityConfiguration {
    * @return a UserDetailsService containing predefined users
    */
   @Bean
-  public UserDetailsService users(PasswordEncoder encoder) {
-
-    UserDetails waiter = User.builder() // Waiter user
-        .username("waiter")
-        .password(encoder.encode("password"))
-        .roles("WAITER")
-        .build();
-
-    UserDetails kitchen = User.builder() // Kitchen user
-        .username("kitchen")
-        .password(encoder.encode("password"))
-        .roles("KITCHEN")
-        .build();
-
-   UserDetails admin = User.builder() // Admin user
-      .username("admin")
-      .password(encoder.encode("password"))
-      .roles("ADMIN")
-      .build();
-
-   return new InMemoryUserDetailsManager(waiter, kitchen, admin);
+  public UserDetailsService users(WaiterRepository waiterRepository) {
+   return username -> waiterRepository.findByUsername(username)
+      .map(waiter -> org.springframework.security.core.userdetails.User
+         .withUsername(waiter.getUsername())
+         .password(waiter.getPassword())
+         .roles(waiter.getRole())
+         .build())
+      .orElseThrow(() -> new org.springframework.security.core.userdetails.UsernameNotFoundException(
+         "User not found: " + username));
   }
   
   /**
