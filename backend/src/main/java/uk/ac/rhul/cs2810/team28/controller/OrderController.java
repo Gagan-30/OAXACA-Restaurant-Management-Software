@@ -98,7 +98,7 @@ public class OrderController {
 
     Order order = new Order();
     order.setTableNumber(tableNumber);
-    order.setOrderStatus(OrderStatus.PENDING);
+    order.setOrderStatus(OrderStatus.ACCEPT_PENDING);
     order.setCreatedAt(LocalDateTime.now());
     order.setUpdatedAt(LocalDateTime.now());
 
@@ -245,11 +245,13 @@ public class OrderController {
       return ResponseEntity.notFound().build();
     }
 
-    if (order.getOrderStatus() != OrderStatus.PENDING) {
+    if (order.getOrderStatus() != OrderStatus.ACCEPT_PENDING) {
       return ResponseEntity.badRequest().build();
     }
 
-    order.acceptOrder();
+    order.setOrderStatus(OrderStatus.PENDING);
+    order.setConfirmedByWaiterAt(LocalDateTime.now());
+    order.setUpdatedAt(LocalDateTime.now());
     return ResponseEntity.ok(orderRepository.save(order));
   }
 
@@ -260,8 +262,7 @@ public class OrderController {
       return ResponseEntity.notFound().build();
     }
 
-    if (order.getOrderStatus() != OrderStatus.ACCEPT_PENDING
-        && order.getOrderStatus() != OrderStatus.PENDING) {
+    if (order.getOrderStatus() != OrderStatus.PENDING) {
       return ResponseEntity.badRequest().build();
     }
 
