@@ -14,6 +14,7 @@ const ItemModal: React.FC<Props> = ({show, onHide, onSave, item}) => {
     const [name, setName] = useState('');
     const [description, setDescription] = useState('');
     const [price, setPrice] = useState<number>(0);
+    const [vegetarian, setVegetarian] = useState(false);
     const [category, setCategory] = useState<MenuItem['category']>('Appetizers');
     const [allergens, setAllergen] = useState<string[]>([]);
     const [calories, setCalories] = useState<number | ''>('');
@@ -27,6 +28,7 @@ const ItemModal: React.FC<Props> = ({show, onHide, onSave, item}) => {
             setName(item.name);
             setDescription(item.description);
             setPrice(item.price);
+            setVegetarian(item.vegetarian ?? false);
             setCategory(item.category);
             setAllergen(item.allergens ?? []);
             setCalories(item.calories ?? '');
@@ -35,6 +37,7 @@ const ItemModal: React.FC<Props> = ({show, onHide, onSave, item}) => {
             setName('');
             setDescription('');
             setPrice(0);
+            setVegetarian(false);
             setCategory('Appetizers');
             setAllergen([]);
             setCalories('');
@@ -50,6 +53,7 @@ const ItemModal: React.FC<Props> = ({show, onHide, onSave, item}) => {
             description: description.trim(),
             price,
             category,
+            vegetarian,
             available: item?.available ?? true,
             allergens,
             calories: calories === '' ? 0 : Number(calories),
@@ -140,6 +144,15 @@ const ItemModal: React.FC<Props> = ({show, onHide, onSave, item}) => {
                         placeholder="e.g. 450"
                         value={calories}
                         onChange={(e) => setCalories(e.target.value === '' ? '' : Number(e.target.value))}
+                    />
+                </Form.Group>
+
+                <Form.Group className="mb-3 mt-3">
+                    <Form.Check
+                        type="checkbox"
+                        label="Vegetarian"
+                        checked={vegetarian}
+                        onChange={(e) => setVegetarian(e.target.checked)}
                     />
                 </Form.Group>
 
