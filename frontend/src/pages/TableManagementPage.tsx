@@ -92,8 +92,12 @@ const TableManagementPage = () => {
 				/>
 
 				<div className="table-management-summary">
-					<div><strong>Current waiter:</strong> {currentWaiter}</div>
-					<div><strong>My assigned tables:</strong> {myTablesCount}</div>
+					<div>
+						<strong>Current waiter:</strong> {currentWaiter}
+					</div>
+					<div>
+						<strong>My assigned tables:</strong> {myTablesCount}
+					</div>
 				</div>
 
 				<section className="table-grid" aria-label="Restaurant tables">
@@ -112,7 +116,9 @@ const TableManagementPage = () => {
 									<span>Capacity {table.capacity}</span>
 								</div>
 								<div className="table-assignee">
-									{table.assignedWaiter ? `Assigned: ${table.assignedWaiter}` : 'Unassigned'}
+									{table.assignedWaiter
+										? `Assigned: ${table.assignedWaiter}`
+										: 'Unassigned'}
 								</div>
 
 								<div className="table-actions">

@@ -7,8 +7,8 @@ import KitchenOrderPage from './pages/KitchenOrderPage';
 import WaiterOrderPage from './pages/WaiterOrderPage';
 import CustomerOrderStatusPage from './pages/CustomerOrderStatusPage';
 import HomePage from './pages/HomePage';
-import { getStoredUser } from './services/httpAuth';
 import TableManagementPage from './pages/TableManagementPage';
+import { getStoredUser } from './services/httpAuth';
 
 function App() {
   const role = String(getStoredUser()?.role || '').toUpperCase();
