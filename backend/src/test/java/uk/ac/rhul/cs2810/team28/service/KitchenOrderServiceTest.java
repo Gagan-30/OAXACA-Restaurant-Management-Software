@@ -22,11 +22,13 @@ class KitchenOrderServiceTest {
 	
 	private OrderRepository orderRepository;
 	  private KitchenOrderService kitchenOrderService;
+	  private NotificationService notificationService;
 
 	  @BeforeEach
 	  void setUp() {
 	    orderRepository = mock(OrderRepository.class);
-	    kitchenOrderService = new KitchenOrderService(orderRepository);
+	    notificationService = mock(NotificationService.class);
+	    kitchenOrderService = new KitchenOrderService(orderRepository, notificationService);
 	  }
 
 	  /**
