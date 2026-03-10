@@ -6,10 +6,11 @@ interface BackendMenuItem {
     id: number;
     name: string;
     price: number;
-    description: string;
+    description?: string;
     available: boolean;
     vegetarian: boolean;
     category: string;
+    ingredientsList?: string[];
     allergiesList?: string[];
     calories?: number;
     imageUrl?: string;
@@ -18,10 +19,11 @@ interface BackendMenuItem {
 interface BackendMenuItemCreate {
     name: string;
     price: number;
-    description: string;
+    description?: string;
     available: boolean;
     vegetarian: boolean;
     category: string;
+    ingredientsList?: string[];
     allergiesList?: string[];
     calories?: number;
     imageUrl?: string;
@@ -38,10 +40,10 @@ const mapToFrontend = (backendItem: BackendMenuItem): MenuItem => {
         id: String(backendItem.id),
         name: backendItem.name,
         price: backendItem.price,
-        description: backendItem.description,
         available: backendItem.available,
         vegetarian: backendItem.vegetarian ?? false,
         category: mapBackendToFrontend(backendItem.category),
+        ingredients: backendItem.ingredientsList ?? [],
         allergens: backendItem.allergiesList ?? [],
         calories: backendItem.calories,
         imageUrl: backendItem.imageUrl
@@ -73,10 +75,10 @@ const mapBackendToFrontend = (category: string): MenuItem['category'] => {
 const mapCreateToBackend = (item: Omit<MenuItem, 'id'>): BackendMenuItemCreate => ({
     name: item.name,
     price: item.price,
-    description: item.description,
     available: item.available,
     vegetarian: item.vegetarian ?? false,
     category: mapCategoryToBackend(item.category),
+    ingredientsList: item.ingredients ?? [],
     allergiesList: item.allergens ?? [],
     calories: item.calories ?? 0,
     imageUrl: item.imageUrl?.trim() || undefined

@@ -16,7 +16,6 @@ public class MenuItem {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     private String name;
-    private String description;
     private double price;
     private boolean available = true;
 
@@ -43,15 +42,13 @@ public class MenuItem {
     /**
      * Menu item constructor.
      *
-     * @param name        the name of the item
-     * @param description a description of the item
-     * @param price       the price of an item
-     * @param category    the type (starter,main or dessert)
+     * @param name     the name of the item
+     * @param price    the price of an item
+     * @param category the type (starter,main or dessert)
      */
 
-    public MenuItem(String name, String description, double price, MenuCategory category) {
+    public MenuItem(String name, double price, MenuCategory category) {
         this.name = name;
-        this.description = description;
         this.price = price;
         this.category = category;
     }
@@ -71,14 +68,6 @@ public class MenuItem {
 
     public void setName(String name) {
         this.name = name;
-    }
-
-    public String getDescription() {
-        return description;
-    }
-
-    public void setDescription(String description) {
-        this.description = description;
     }
 
     public double getPrice() {
@@ -189,6 +178,7 @@ public class MenuItem {
      * @return the list of ingredients, empty if no ingredients
      *
      */
+    @JsonProperty("ingredientsList")
     public List<String> getIngredientsList() {
         List<String> list = new ArrayList<>();
         if (ingredients != null && !ingredients.isEmpty()) {
@@ -221,6 +211,7 @@ public class MenuItem {
      *
      * @param ingredientsList the list of ingredients to set
      */
+    @JsonProperty("ingredientsList")
     public void setIngredientsFromList(List<String> ingredientsList) {
         if (ingredientsList == null || ingredientsList.isEmpty()) {
             this.ingredients = "";

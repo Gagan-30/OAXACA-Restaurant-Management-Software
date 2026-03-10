@@ -14,14 +14,12 @@ CREATE TABLE waiter (
 CREATE TABLE menu_item (
   id SERIAL PRIMARY KEY,
   name VARCHAR(120) NOT NULL,
-  description VARCHAR(500),
+  ingredients TEXT,
   price DOUBLE PRECISION NOT NULL,
   available BOOLEAN NOT NULL DEFAULT TRUE,
   quantity INT,
   calories INT,
   category VARCHAR(50) NOT NULL,
-  display_order INT,
-  ingredients TEXT,
   allergies TEXT,
   vegetarian BOOLEAN NOT NULL DEFAULT FALSE,
   image_url VARCHAR(500)
@@ -47,7 +45,6 @@ CREATE TABLE order_item(
   order_id INT NOT NULL,
   menu_item_id INT NOT NULL,
   quantity INT NOT NULL CHECK (quantity>0),
-  price_at_order_time DOUBLE PRECISION NOT NULL,
   special_instructions VARCHAR(300),
   item_status VARCHAR(30) NOT NULL DEFAULT 'PENDING',
 

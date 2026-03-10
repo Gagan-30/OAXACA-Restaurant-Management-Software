@@ -153,8 +153,10 @@ const MenuList: React.FC<Props> = ({items, setItems, readonly = false, onAddToBa
                     {/* Category */}
                     <Badge bg="info">{item.category}</Badge>
 
-                    {/* Description */}
-                    <p className="mt-2 text-muted">{item.description}</p>
+                    {/* Ingredients */}
+                    {item.ingredients && item.ingredients.length > 0 && (
+                        <p className="mt-2 text-muted">Ingredients: {item.ingredients.join(', ')}</p>
+                    )}
 
                     {/* Dietary Restriction */}
                     {item.vegetarian && (<div className="mt-2 d-flex flex-wrap gap-1">

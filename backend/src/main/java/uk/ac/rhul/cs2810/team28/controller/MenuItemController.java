@@ -93,13 +93,14 @@ public class MenuItemController {
         return menuItemRepository.findById(id)
                 .map(existing -> {
                     existing.setName(updatedItem.getName());
-                    existing.setDescription(updatedItem.getDescription());
                     existing.setPrice(updatedItem.getPrice());
                     existing.setAvailable(updatedItem.isAvailable());
                     existing.setCategory(updatedItem.getCategory());
                     existing.setDisplayOrder(updatedItem.getDisplayOrder());
                     existing.setQuantity(updatedItem.getQuantity());
+                    existing.setIngredients(updatedItem.getIngredients());
                     existing.setAllergies(updatedItem.getAllergies());
+                    existing.setVegetarian(updatedItem.isVegetarian());
                     existing.setCalories(updatedItem.getCalories());
                     existing.setImageUrl(updatedItem.getImageUrl());
 
