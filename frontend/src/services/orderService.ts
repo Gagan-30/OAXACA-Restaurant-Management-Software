@@ -185,12 +185,13 @@ export const mapToCustomerOrder = (rawOrder: any): CustomerOrder => {
 };
 
 // Customer order creation
-export const createOrder = async (tableNumber: string, items: { id: string; quantity: number }[]) => {
+export const createOrder = async ( tableNumber: string, items: { id: string; quantity: number; specialInstructions?: string }[]) => {
     const payload = {
         tableNumber: parseInt(tableNumber),
         items: items.map(i => ({
             menuItemId: i.id,
-            quantity: i.quantity
+            quantity: i.quantity,
+            specialInstructions: i.specialInstructions,
         }))
     };
 

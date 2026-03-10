@@ -35,7 +35,7 @@ public class OrderServiceTest {
 
 	    Order order = new Order();
 
-	    MenuItem menuItem = new MenuItem("Pizza", "Cheese pizza", 10.0, MenuCategory.MAIN_COURSE);
+	    MenuItem menuItem = new MenuItem("Pizza", 10.0, MenuCategory.MAIN_COURSE);
 
 	    OrderItem orderItem = new OrderItem();
 	    orderItem.setMenuItem(menuItem);
@@ -58,8 +58,8 @@ public class OrderServiceTest {
 
 	    Order order = new Order();
 
-	    MenuItem item1 = new MenuItem("Burger", "Beef burger", 8.0, MenuCategory.MAIN_COURSE);
-	    MenuItem item2 = new MenuItem("Fries", "Large fries", 4.0, MenuCategory.MAIN_COURSE);
+	    MenuItem item1 = new MenuItem("Burger", 8.0, MenuCategory.MAIN_COURSE);
+	    MenuItem item2 = new MenuItem("Fries", 4.0, MenuCategory.MAIN_COURSE);
 
 	    OrderItem orderItem1 = new OrderItem();
 	    orderItem1.setMenuItem(item1);
@@ -87,7 +87,7 @@ public class OrderServiceTest {
 
 	    Order order = new Order();
 
-	    MenuItem menuItem = new MenuItem("Pasta", "Creamy pasta", 12.0, MenuCategory.MAIN_COURSE);
+	    MenuItem menuItem = new MenuItem("Pasta", 12.0, MenuCategory.MAIN_COURSE);
 
 	    OrderItem orderItem = new OrderItem();
 	    orderItem.setMenuItem(menuItem);
