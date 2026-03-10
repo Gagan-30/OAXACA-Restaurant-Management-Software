@@ -2,6 +2,7 @@ DROP TABLE IF EXISTS order_item CASCADE;
 DROP TABLE IF EXISTS menu_item CASCADE;
 DROP TABLE IF EXISTS users CASCADE;
 DROP TABLE IF EXISTS orders CASCADE;
+DROP TABLE IF EXISTS notification CASCADE;
 
 CREATE TABLE users (
   id SERIAL PRIMARY KEY,
@@ -52,3 +53,17 @@ CREATE TABLE order_item(
   FOREIGN KEY (order_id) REFERENCES orders (id) ON DELETE CASCADE,
   FOREIGN KEY (menu_item_id) REFERENCES menu_item(id)
 );
+
+CREATE TABLE notification (
+  id SERIAL PRIMARY KEY,
+  user_id INT NOT NULL,
+  type VARCHAR(50) NOT NULL,
+  message VARCHAR(500) NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  read BOOLEAN NOT NULL DEFAULT FALSE,
+  
+  FOREIGN KEY (user_id) REFERENCES users (id)
+);
+
+CREATE INDEX idx_notification_user_id ON notification(userId);
+CREATE INDEX idx_notification_created_at ON notification(created_at);
