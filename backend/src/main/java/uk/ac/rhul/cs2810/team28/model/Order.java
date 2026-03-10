@@ -49,9 +49,9 @@ public class Order {
   @Column(name = "confirmed_by_kitchen_at")
   private LocalDateTime confirmedByKitchenAt;
 
-  @ManyToOne // Many orders can be handled by waiter
-  @JoinColumn(name = "waiter_id")
-  private Waiter waiter;
+  @ManyToOne // Many orders can be handled by a user
+  @JoinColumn(name = "user_id")
+  private User user;
 
   @Column(name = "total_price")
   private Double totalPrice = 0.00;
@@ -89,12 +89,12 @@ public class Order {
     this.orderStatus = orderStatus;
   }
 
-  public Waiter getWaiter() {
-    return waiter;
+  public User getUser() {
+    return user;
   }
 
-  public void setWaiter(Waiter waiter) {
-    this.waiter = waiter;
+  public void setUser(User user) {
+    this.user = user;
   }
 
   public LocalDateTime getCreatedAt() {

@@ -13,7 +13,7 @@ import jakarta.transaction.Transactional;
 import uk.ac.rhul.cs2810.team28.model.*;
 import uk.ac.rhul.cs2810.team28.repository.MenuItemRepository;
 import uk.ac.rhul.cs2810.team28.repository.OrderRepository;
-import uk.ac.rhul.cs2810.team28.repository.WaiterRepository;
+import uk.ac.rhul.cs2810.team28.repository.UserRepository;
 import uk.ac.rhul.cs2810.team28.service.OrderService;
 
 /**
@@ -25,17 +25,17 @@ public class OrderController {
 
   private final OrderRepository orderRepository;
   private final MenuItemRepository menuItemRepository;
-  private final WaiterRepository waiterRepository;
+  private final UserRepository userRepository;
   private final OrderService orderService;
 
   public OrderController(
       OrderRepository orderRepository,
       MenuItemRepository menuItemRepository,
-      WaiterRepository waiterRepository,
+      UserRepository userRepository,
       OrderService orderService) {
     this.orderRepository = orderRepository;
     this.menuItemRepository = menuItemRepository;
-    this.waiterRepository = waiterRepository;
+    this.userRepository = userRepository;
     this.orderService = orderService;
   }
 
@@ -116,34 +116,34 @@ public class OrderController {
     order.setCreatedAt(LocalDateTime.now());
     order.setUpdatedAt(LocalDateTime.now());
 
-    Waiter assignedWaiter = null;
+    User assignedUser = null;
     if (authentication != null
         && authentication.isAuthenticated()
         && authentication.getName() != null
         && !"anonymousUser".equals(authentication.getName())) {
-      assignedWaiter = waiterRepository.findByUsername(authentication.getName()).orElse(null);
+      assignedUser = userRepository.findByUsername(authentication.getName()).orElse(null);
     }
 
-    if (assignedWaiter == null) {
-      assignedWaiter = waiterRepository.findByUsername("waiter").orElse(null);
+    if (assignedUser == null) {
+      assignedUser = userRepository.findByUsername("waiter").orElse(null);
     }
 
-    if (assignedWaiter == null) {
-      assignedWaiter = StreamSupport.stream(waiterRepository.findAll().spliterator(), false)
+    if (assignedUser == null) {
+      assignedUser = StreamSupport.stream(userRepository.findAll().spliterator(), false)
           .findFirst()
           .orElse(null);
     }
 
-    if (assignedWaiter == null) {
-      Waiter systemWaiter = new Waiter();
-      systemWaiter.setName("System Waiter");
-      systemWaiter.setUsername("system_waiter");
-      systemWaiter.setPassword("password");
-      systemWaiter.setRole("WAITER");
-      assignedWaiter = waiterRepository.save(systemWaiter);
+    if (assignedUser == null) {
+      User systemUser = new User();
+      systemUser.setName("System Waiter");
+      systemUser.setUsername("system_waiter");
+      systemUser.setPassword("password");
+      systemUser.setRole("WAITER");
+      assignedUser = userRepository.save(systemUser);
     }
 
-    order.setWaiter(assignedWaiter);
+    order.setUser(assignedUser);
 
     for (Map<String, Object> item : menuItems) {
       Long menuItemId = Long.valueOf(item.get("menuItemId").toString());
