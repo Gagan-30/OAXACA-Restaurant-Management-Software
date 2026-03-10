@@ -7,18 +7,23 @@ import type {MenuItem} from '../types/MenuItem';
 import DietaryFilter, { type DietaryFilterState } from '../components/menu/DietaryFilter';
 import './CustomerMenuPage.css';
 import SideNav from "../components/layout/SideNav.tsx";
-import {
-    Button,
-    Badge,
-    Offcanvas,
-    ListGroup,
-    ButtonGroup,
-    Toast,
-    ToastContainer,
-    Modal,
-    Form,
-    FormGroup, FormLabel
-} from 'react-bootstrap';
+import { Button, Badge, Offcanvas, ListGroup, ButtonGroup, Toast, ToastContainer, Modal, Form, FormGroup, FormLabel } from 'react-bootstrap';
+
+type BasketItem = MenuItem & {
+    selectedIngredients: string[];
+    specialRequest: string;
+};
+
+type GroupedBasketItem = BasketItem & {
+    count: number;
+    groupKey: string;
+};
+
+const getBasketGroupKey = (item: BasketItem): string => {
+    const ingredientsKey = (item.selectedIngredients ?? []).join('|');
+    const requestKey = (item.specialRequest ?? '').trim();
+    return `${item.id}::${ingredientsKey}::${requestKey}`;
+};
 
 const CustomerMenuPage = () => {
     const [items, setItems] = useState<MenuItem[]>([]);
@@ -27,11 +32,16 @@ const CustomerMenuPage = () => {
         glutenFree: false,
         dairyFree: false,
     });
-    const [basket, setBasket] = useState<MenuItem[]>([]);
+    const [basket, setBasket] = useState<BasketItem[]>([]);
     const [showBasket, setShowBasket] = useState(false);
     const [showError, setShowError] = useState(false);
     const grandTotal = basket.reduce((total, item) => total + item.price, 0);
     const [showCheckout, setShowCheckout] = useState(false);
+    const [showCustomize, setShowCustomize] = useState(false);
+    const [pendingItem, setPendingItem] = useState<MenuItem | null>(null);
+    const [pendingQuantity, setPendingQuantity] = useState(1);
+    const [selectedIngredients, setSelectedIngredients] = useState<string[]>([]);
+    const [specialRequest, setSpecialRequest] = useState('');
     const [tableNumber, setTableNumber] = useState('');
     const [isPlacingOrder, setIsPlacingOrder] = useState(false);
     const [showSuccess, setShowSuccess] = useState(false);
@@ -70,16 +80,29 @@ const CustomerMenuPage = () => {
 
         try {
             // 1. Group items to get ID and Quantity (e.g., Pizza x2)
-            const groupedItems: Record<string, number> = {};
+            const groupedItems: Record<string, { id: string; quantity: number; specialInstructions?: string }> = {};
             basket.forEach(item => {
-                groupedItems[item.id] = (groupedItems[item.id] || 0) + 1;
+                const key = getBasketGroupKey(item);
+
+                if (!groupedItems[key]) {
+                    const instructionParts: string[] = [];
+                    if (item.selectedIngredients.length > 0) {
+                        instructionParts.push(`Ingredients: ${item.selectedIngredients.join(', ')}`);
+                    }
+                    if (item.specialRequest.trim()) {
+                        instructionParts.push(`Request: ${item.specialRequest.trim()}`);
+                    }
+            // 2. Format for service
+                    groupedItems[key] = {
+                        id: item.id, quantity: 0,
+                        specialInstructions: instructionParts.length > 0 ? instructionParts.join(' | ') : undefined,
+                    };
+                }
+
+                groupedItems[key].quantity += 1;
             });
 
-            // 2. Format for service
-            const itemsToSend = Object.entries(groupedItems).map(([id, qty]) => ({
-                id: id,
-                quantity: qty
-            }));
+            const itemsToSend = Object.values(groupedItems);
 
             // 3. Send to API
             await createOrder(tableNumber, itemsToSend);
@@ -99,20 +122,21 @@ const CustomerMenuPage = () => {
         }
     };
 
-    const getGroupedItems = () => {
-        const grouped: Record<string, MenuItem & { count: number }> = {};
+    const getGroupedItems = (): GroupedBasketItem[] => {
+        const grouped: Record<string, GroupedBasketItem> = {};
         basket.forEach(item => {
-            if (!grouped[item.id]) {
-                grouped[item.id] = { ...item, count: 0 };
+            const key = getBasketGroupKey(item);
+            if (!grouped[key]) {
+                grouped[key] = { ...item, count: 0, groupKey: key };
             }
-            grouped[item.id].count += 1;
+            grouped[key].count += 1;
         });
         return Object.values(grouped);
     };
-    const handleAddToBasket = (item: MenuItem, quantity: number) => {
-        // 1. Calculate how many of this specific item are ALREADY in the basket
-        const currentQty = basket.filter(i => i.id === item.id).length;
 
+    const addConfiguredItemToBasket = (configuredItem: BasketItem, quantity: number) => {
+        // 1. Calculate how many of this specific item are ALREADY in the basket
+        const currentQty = basket.filter(i => i.id === configuredItem.id).length;
         // 2. Calculate how much space is left for this item (Max 100)
         const spaceRemaining = 100 - currentQty;
 
@@ -121,12 +145,12 @@ const CustomerMenuPage = () => {
             setShowError(true);
             return;
         }
-
+        
         // 4. Determine how many we can ACTUALLY add
         const amountToAdd = Math.min(quantity, spaceRemaining);
 
         // 5. Add that calculated amount to the basket
-        setBasket(prev => [...prev, ...Array(amountToAdd).fill(item)]);
+        setBasket(prev => [...prev, ...Array(amountToAdd).fill(configuredItem)]);
 
         // 6. If  we hit the cap, show the error
         if (amountToAdd < quantity) {
@@ -134,8 +158,31 @@ const CustomerMenuPage = () => {
         }
     };
 
-    const handleRemoveOne = (itemId: string) => {
-        const index = basket.findIndex(i => i.id === itemId);
+    const handleAddToBasket = (item: MenuItem, quantity: number) => {
+        setPendingItem(item);
+        setPendingQuantity(quantity);
+        setSelectedIngredients(item.ingredients ?? []);
+        setSpecialRequest('');
+        setShowCustomize(true);
+    };
+
+    const confirmAddToBasket = () => {
+        if (!pendingItem) return;
+
+        const configuredItem: BasketItem = {
+            ...pendingItem,
+            selectedIngredients: selectedIngredients,
+            specialRequest: specialRequest,
+        };
+
+        addConfiguredItemToBasket(configuredItem, pendingQuantity);
+        setShowCustomize(false);
+        setPendingItem(null);
+        setPendingQuantity(1);
+    };
+
+    const handleRemoveOne = (groupKey: string) => {
+        const index = basket.findIndex(i => getBasketGroupKey(i) === groupKey);
         if (index !== -1) {
             const newBasket = [...basket];
             newBasket.splice(index, 1);
@@ -144,8 +191,16 @@ const CustomerMenuPage = () => {
     };
 
     // Remove all instances of an item (Logic: Filter out everything with that ID)
-    const handleRemoveLine = (itemId: string) => {
-        setBasket(prev => prev.filter(i => i.id !== itemId));
+    const handleRemoveLine = (groupKey: string) => {
+        setBasket(prev => prev.filter(i => getBasketGroupKey(i) !== groupKey));
+    };
+
+    const toggleIngredientSelection = (ingredient: string, checked: boolean) => {
+        if (checked) {
+            setSelectedIngredients(prev => [...prev, ingredient]);
+            return;
+        }
+        setSelectedIngredients(prev => prev.filter(i => i !== ingredient));
     };
 
     useEffect(() => {
@@ -216,9 +271,21 @@ const CustomerMenuPage = () => {
                     <>
                         <ListGroup variant="flush" className="flex-grow-1 overflow-auto">
                             {getGroupedItems().map(item => (
-                                <ListGroup.Item key={item.id} className="d-flex flex-column gap-2 px-0 py-3">
+                                <ListGroup.Item key={item.groupKey} className="d-flex flex-column gap-2 px-0 py-3">
                                     <div className="d-flex justify-content-between align-items-start w-100">
-                                        <div className="fw-bold">{item.name}</div>
+                                        <div>
+                                            <div className="fw-bold">{item.name}</div>
+                                            {item.selectedIngredients.length > 0 && (
+                                                <small className="text-muted d-block">
+                                                    Ingredients: {item.selectedIngredients.join(', ')}
+                                                </small>
+                                            )}
+                                            {item.specialRequest.trim() && (
+                                                <small className="text-muted d-block">
+                                                    Request: {item.specialRequest}
+                                                </small>
+                                            )}
+                                        </div>
                                         <div className="fw-bold">£{(item.count * item.price).toFixed(2)}</div>
                                     </div>
 
@@ -230,7 +297,7 @@ const CustomerMenuPage = () => {
                                             <ButtonGroup size="sm">
                                                 <Button
                                                     variant="outline-secondary"
-                                                    onClick={() => handleRemoveOne(item.id)}
+                                                    onClick={() => handleRemoveOne(item.groupKey)}
                                                 >
                                                     -
                                                 </Button>
@@ -239,7 +306,7 @@ const CustomerMenuPage = () => {
                                                 </Button>
                                                 <Button
                                                     variant="outline-secondary"
-                                                    onClick={() => handleAddToBasket(item, 1)}
+                                                    onClick={() => addConfiguredItemToBasket(item, 1)}
                                                 >
                                                     +
                                                 </Button>
@@ -247,9 +314,8 @@ const CustomerMenuPage = () => {
 
                                             {/* Delete Line Button */}
                                             <Button
-                                                variant="outline-danger"
-                                                size="sm"
-                                                onClick={() => handleRemoveLine(item.id)}
+                                                variant="outline-danger" size="sm"
+                                                onClick={() => handleRemoveLine(item.groupKey)}
                                                 title="Remove all"
                                             >
                                                 ✕
@@ -275,12 +341,52 @@ const CustomerMenuPage = () => {
                 )}
             </Offcanvas.Body>
         </Offcanvas>
+        {/* Ingredient / special request popup */}
+        <Modal show={showCustomize} onHide={() => setShowCustomize(false)} centered >
+            <Modal.Header closeButton>
+                <Modal.Title>Customize Item</Modal.Title>
+            </Modal.Header>
+            <Modal.Body>
+                <div className="mb-3">
+                    <strong>{pendingItem?.name}</strong>
+                    <div className="text-muted small">Choose ingredients and add any request</div>
+                </div>
+
+                {pendingItem && pendingItem.ingredients.length > 0 ? (
+                    <FormGroup className="mb-3">
+                        <FormLabel>Ingredients</FormLabel>
+                        {pendingItem.ingredients.map((ingredient) => (
+                            <Form.Check
+                                key={ingredient} type="checkbox" label={ingredient}
+                                checked={selectedIngredients.includes(ingredient)}
+                                onChange={(e) => toggleIngredientSelection(ingredient, e.target.checked)}
+                            />
+                        ))}
+                    </FormGroup>
+                ) : (
+                    <p className="text-muted small mb-3">No ingredient list available for this item.</p>
+                )}
+
+                <FormGroup>
+                    <FormLabel>Special Request</FormLabel>
+                    <Form.Control
+                        as="textarea" rows={3} value={specialRequest}
+                        placeholder="e.g. extra spicy, no sauce, etc."
+                        onChange={(e) => setSpecialRequest(e.target.value)}
+                    />
+                </FormGroup>
+            </Modal.Body>
+            <Modal.Footer>
+                <Button variant="secondary" onClick={() => setShowCustomize(false)}>
+                    Cancel
+                </Button>
+                <Button variant="primary" onClick={confirmAddToBasket}>
+                    Add to Basket
+                </Button>
+            </Modal.Footer>
+        </Modal>
         {/* Checkout Popup */}
-        <Modal
-            show={showCheckout}
-            onHide={() => setShowCheckout(false)}
-            centered
-            >
+        <Modal show={showCheckout} onHide={() => setShowCheckout(false)} centered>
             <Modal.Header closeButton>
                 <Modal.Title>Checkout</Modal.Title>
             </Modal.Header>
@@ -289,20 +395,15 @@ const CustomerMenuPage = () => {
                     <FormGroup className={"mb-3"} controlId={tableNumber}>
                         <FormLabel>Table Number</FormLabel>
                         <Form.Control
-                            type="text"
-                            placeholder="Enter table number"
-                            value={tableNumber}
-                            onChange={(e) => setTableNumber(e.target.value)}
-                            autoFocus
+                            type="text" placeholder="Enter table number" value={tableNumber}
+                            onChange={(e) => setTableNumber(e.target.value)} autoFocus
                             />
                     </FormGroup>
                 </Form>
             </Modal.Body>
             <Modal.Footer>
                 <Button
-                    variant="success"
-                    className="w-100"
-                    onClick={handlePlaceOrder}
+                    variant="success" className="w-100" onClick={handlePlaceOrder}
                     disabled={isPlacingOrder || !tableNumber}
                 >
                     {isPlacingOrder ? 'Sending...' : 'Place Order'}
@@ -312,11 +413,8 @@ const CustomerMenuPage = () => {
         {/* Error Popup Notification */}
         <ToastContainer position="top-center" className="p-3" style={{ zIndex: 1060 }}>
             <Toast
-                onClose={() => setShowError(false)}
-                show={showError}
-                delay={5000}
-                autohide
-                bg="danger"
+                onClose={() => setShowError(false)} show={showError}
+                delay={5000} autohide bg="danger"
             >
                 <Toast.Header>
                     <strong className="me-auto text-danger">Error</strong>
