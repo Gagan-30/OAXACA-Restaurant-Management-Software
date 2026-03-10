@@ -14,6 +14,7 @@ import uk.ac.rhul.cs2810.team28.model.*;
 import uk.ac.rhul.cs2810.team28.repository.MenuItemRepository;
 import uk.ac.rhul.cs2810.team28.repository.OrderRepository;
 import uk.ac.rhul.cs2810.team28.repository.WaiterRepository;
+import uk.ac.rhul.cs2810.team28.service.KitchenOrderService;
 import uk.ac.rhul.cs2810.team28.service.OrderService;
 
 /**
@@ -27,16 +28,19 @@ public class OrderController {
   private final MenuItemRepository menuItemRepository;
   private final WaiterRepository waiterRepository;
   private final OrderService orderService;
+  private final KitchenOrderService kitchenOrderService;
 
   public OrderController(
       OrderRepository orderRepository,
       MenuItemRepository menuItemRepository,
       WaiterRepository waiterRepository,
-      OrderService orderService) {
+      OrderService orderService,
+      KitchenOrderService kitchenOrderService) {
     this.orderRepository = orderRepository;
     this.menuItemRepository = menuItemRepository;
     this.waiterRepository = waiterRepository;
     this.orderService = orderService;
+    this.kitchenOrderService = kitchenOrderService;
   }
 
   /**
@@ -282,6 +286,26 @@ public class OrderController {
 
     order.startPreparing();
     return ResponseEntity.ok(orderRepository.save(order));
+  }
+  
+  /**
+   * PUT /orders/{orderId}/kitchen/ready
+   * Marks an order as READY when kitchen has finished preparing it.
+   *
+   * @param orderId the id of the order to mark as ready
+   * @return the updated order, or 404 if not found, or 400 if state is invalid
+   */
+  @PutMapping("/{orderId}/kitchen/ready")
+  public ResponseEntity<Order> markOrderReadyByKitchen(@PathVariable Long orderId) {
+    try {
+      Order updatedOrder = kitchenOrderService.markOrderReady(orderId);
+      return ResponseEntity.ok(updatedOrder);
+    } catch (IllegalArgumentException e) {
+      if (e.getMessage().contains("not found")) {
+        return ResponseEntity.notFound().build();
+      }
+      return ResponseEntity.badRequest().build();
+    }
   }
 
   @PutMapping("/{orderId}/kitchen/reject")
