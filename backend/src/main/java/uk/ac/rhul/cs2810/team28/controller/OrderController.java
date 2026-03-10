@@ -99,51 +99,30 @@ public class OrderController {
    */
   @PostMapping
   @Transactional
-  public ResponseEntity<Order> createOrder(
-      @RequestBody Map<String, Object> orderData,
-      Authentication authentication) {
+  public ResponseEntity<Order> createOrder(@RequestBody Map<String, Object> orderData) {
+      Integer tableNumber = (Integer) orderData.get("tableNumber");
+      List<Map<String, Object>> menuItems = (List<Map<String, Object>>) orderData.get("items");
 
-    Integer tableNumber = (Integer) orderData.get("tableNumber");
-    List<Map<String, Object>> menuItems = (List<Map<String, Object>>) orderData.get("items");
+      if (tableNumber == null || tableNumber <= 0 || menuItems == null || menuItems.isEmpty()) {
+          return ResponseEntity.badRequest().build();
+      }
 
-    if (tableNumber == null || tableNumber <= 0 || menuItems == null || menuItems.isEmpty()) {
-      return ResponseEntity.badRequest().build();
-    }
+      // Find the table
+      RestaurantTable table = tableRepository.findByTableNumber(tableNumber)
+          .orElseThrow(() -> new IllegalArgumentException("Table not found: " + tableNumber));
 
-    Order order = new Order();
-    order.setTableNumber(tableNumber);
-    order.setOrderStatus(OrderStatus.ACCEPT_PENDING);
-    order.setCreatedAt(LocalDateTime.now());
-    order.setUpdatedAt(LocalDateTime.now());
-
-    Waiter assignedWaiter = null;
-    if (authentication != null
-        && authentication.isAuthenticated()
-        && authentication.getName() != null
-        && !"anonymousUser".equals(authentication.getName())) {
-      assignedWaiter = waiterRepository.findByUsername(authentication.getName()).orElse(null);
-    }
-
-    if (assignedWaiter == null) {
-      assignedWaiter = waiterRepository.findByUsername("waiter").orElse(null);
-    }
-
-    if (assignedWaiter == null) {
-      assignedWaiter = StreamSupport.stream(waiterRepository.findAll().spliterator(), false)
-          .findFirst()
-          .orElse(null);
-    }
-
-    if (assignedWaiter == null) {
-      Waiter systemWaiter = new Waiter();
-      systemWaiter.setName("System Waiter");
-      systemWaiter.setUsername("system_waiter");
-      systemWaiter.setPassword("password");
-      systemWaiter.setRole("WAITER");
-      assignedWaiter = waiterRepository.save(systemWaiter);
-    }
-
-    order.setWaiter(assignedWaiter);
+      Order order = new Order();
+      order.setTableNumber(tableNumber);
+      order.setTable(table);
+      order.setOrderStatus(OrderStatus.PENDING);
+      order.setCreatedAt(LocalDateTime.now());
+      order.setUpdatedAt(LocalDateTime.now());
+      
+      // Automatically assign the waiter assigned to this table
+      if (table.getAssignedWaiter() != null) {
+          order.setAssignedWaiter(table.getAssignedWaiter());
+          order.setWaiter(table.getAssignedWaiter());
+      }
 
     for (Map<String, Object> item : menuItems) {
       Long menuItemId = Long.valueOf(item.get("menuItemId").toString());
