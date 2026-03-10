@@ -99,6 +99,7 @@ public class MenuItemController {
                     existing.setDisplayOrder(updatedItem.getDisplayOrder());
                     existing.setQuantity(updatedItem.getQuantity());
                     existing.setIngredients(updatedItem.getIngredients());
+                    existing.setExtraIngredients(updatedItem.getExtraIngredients());
                     existing.setAllergies(updatedItem.getAllergies());
                     existing.setVegetarian(updatedItem.isVegetarian());
                     existing.setCalories(updatedItem.getCalories());

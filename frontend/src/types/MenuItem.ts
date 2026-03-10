@@ -5,6 +5,7 @@ export interface MenuItem {
     available: boolean;
     vegetarian?: boolean;
     ingredients: string[];
+    extraIngredients: string[];
     category: 'Appetizers' | 'Main Course' | 'Side' | 'Beverage' | 'Dessert';
     allergens: string[];
     calories?: number;

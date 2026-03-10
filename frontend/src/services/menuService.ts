@@ -11,6 +11,7 @@ interface BackendMenuItem {
     vegetarian: boolean;
     category: string;
     ingredientsList?: string[];
+    extraIngredientsList?: string[];
     allergiesList?: string[];
     calories?: number;
     imageUrl?: string;
@@ -24,6 +25,7 @@ interface BackendMenuItemCreate {
     vegetarian: boolean;
     category: string;
     ingredientsList?: string[];
+    extraIngredientsList?: string[];
     allergiesList?: string[];
     calories?: number;
     imageUrl?: string;
@@ -44,6 +46,7 @@ const mapToFrontend = (backendItem: BackendMenuItem): MenuItem => {
         vegetarian: backendItem.vegetarian ?? false,
         category: mapBackendToFrontend(backendItem.category),
         ingredients: backendItem.ingredientsList ?? [],
+        extraIngredients: backendItem.extraIngredientsList ?? [],
         allergens: backendItem.allergiesList ?? [],
         calories: backendItem.calories,
         imageUrl: backendItem.imageUrl
@@ -79,6 +82,7 @@ const mapCreateToBackend = (item: Omit<MenuItem, 'id'>): BackendMenuItemCreate =
     vegetarian: item.vegetarian ?? false,
     category: mapCategoryToBackend(item.category),
     ingredientsList: item.ingredients ?? [],
+    extraIngredientsList: item.extraIngredients ?? [],
     allergiesList: item.allergens ?? [],
     calories: item.calories ?? 0,
     imageUrl: item.imageUrl?.trim() || undefined

@@ -354,7 +354,7 @@ const CustomerMenuPage = () => {
 
                 {pendingItem && pendingItem.ingredients.length > 0 ? (
                     <FormGroup className="mb-3">
-                        <FormLabel>Ingredients</FormLabel>
+                        <FormLabel>Default Ingredients</FormLabel>
                         {pendingItem.ingredients.map((ingredient) => (
                             <Form.Check
                                 key={ingredient} type="checkbox" label={ingredient}
@@ -365,6 +365,19 @@ const CustomerMenuPage = () => {
                     </FormGroup>
                 ) : (
                     <p className="text-muted small mb-3">No ingredient list available for this item.</p>
+                )}
+
+                {pendingItem && pendingItem.extraIngredients.length > 0 && (
+                    <FormGroup className="mb-3">
+                        <FormLabel>Extra Ingredients</FormLabel>
+                        {pendingItem.extraIngredients.map((ingredient) => (
+                            <Form.Check
+                                key={`extra-${ingredient}`} type="checkbox" label={ingredient}
+                                checked={selectedIngredients.includes(ingredient)}
+                                onChange={(e) => toggleIngredientSelection(ingredient, e.target.checked)}
+                            />
+                        ))}
+                    </FormGroup>
                 )}
 
                 <FormGroup>

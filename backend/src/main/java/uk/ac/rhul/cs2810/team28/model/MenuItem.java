@@ -26,6 +26,7 @@ public class MenuItem {
     private Integer displayOrder;
     private Integer quantity;
     private String ingredients;
+    private String extraIngredients;
     private String allergies;
     private boolean vegetarian;
 
@@ -122,6 +123,14 @@ public class MenuItem {
         return allergies;
     }
 
+    public String getExtraIngredients() {
+        return extraIngredients;
+    }
+
+    public void setExtraIngredients(String extraIngredients) {
+        this.extraIngredients = extraIngredients;
+    }
+
     public void setAllergies(String allergies) {
         this.allergies = allergies;
     }
@@ -206,6 +215,18 @@ public class MenuItem {
         return list;
     }
 
+    @JsonProperty("extraIngredientsList")
+    public List<String> getExtraIngredientsList() {
+        List<String> list = new ArrayList<>();
+        if (extraIngredients != null && !extraIngredients.isEmpty()) {
+            String[] items = extraIngredients.split(",");
+            for (String item : items) {
+                list.add(item.trim());
+            }
+        }
+        return list;
+    }
+
     /**
      * Sets ingredients from a list into comma separated.
      *
@@ -217,6 +238,15 @@ public class MenuItem {
             this.ingredients = "";
         } else {
             this.ingredients = String.join(", ", ingredientsList);
+        }
+    }
+
+    @JsonProperty("extraIngredientsList")
+    public void setExtraIngredientsFromList(List<String> extraIngredientsList) {
+        if (extraIngredientsList == null || extraIngredientsList.isEmpty()) {
+            this.extraIngredients = "";
+        } else {
+            this.extraIngredients = String.join(", ", extraIngredientsList);
         }
     }
 

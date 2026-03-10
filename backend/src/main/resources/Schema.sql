@@ -15,6 +15,7 @@ CREATE TABLE menu_item (
   id SERIAL PRIMARY KEY,
   name VARCHAR(120) NOT NULL,
   ingredients TEXT,
+  extra_ingredients TEXT,
   price DOUBLE PRECISION NOT NULL,
   available BOOLEAN NOT NULL DEFAULT TRUE,
   quantity INT,

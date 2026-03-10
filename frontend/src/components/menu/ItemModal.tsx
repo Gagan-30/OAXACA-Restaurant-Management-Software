@@ -13,6 +13,7 @@ const Allergen_List = ['Gluten', 'Dairy', 'Nuts', 'Fish', 'Eggs', 'Soy'] as cons
 const ItemModal: React.FC<Props> = ({show, onHide, onSave, item}) => {
     const [name, setName] = useState('');
     const [ingredientsText, setIngredientsText] = useState('');
+    const [extraIngredientsText, setExtraIngredientsText] = useState('');
     const [price, setPrice] = useState<number>(0);
     const [vegetarian, setVegetarian] = useState(false);
     const [category, setCategory] = useState<MenuItem['category']>('Appetizers');
@@ -27,6 +28,7 @@ const ItemModal: React.FC<Props> = ({show, onHide, onSave, item}) => {
             // eslint-disable-next-line react-hooks/set-state-in-effect
             setName(item.name);
             setIngredientsText((item.ingredients ?? []).join(', '));
+            setExtraIngredientsText((item.extraIngredients ?? []).join(', '));
             setPrice(item.price);
             setVegetarian(item.vegetarian ?? false);
             setCategory(item.category);
@@ -36,6 +38,7 @@ const ItemModal: React.FC<Props> = ({show, onHide, onSave, item}) => {
         } else {
             setName('');
             setIngredientsText('');
+            setExtraIngredientsText('');
             setPrice(0);
             setVegetarian(false);
             setCategory('Appetizers');
@@ -53,9 +56,15 @@ const ItemModal: React.FC<Props> = ({show, onHide, onSave, item}) => {
             .map((value) => value.trim())
             .filter(Boolean);
 
+        const extraIngredients = extraIngredientsText
+            .split(',')
+            .map((value) => value.trim())
+            .filter(Boolean);
+
         const dataToSave = {
             name: name.trim(),
             ingredients,
+            extraIngredients,
             price,
             category,
             vegetarian,
@@ -117,6 +126,16 @@ const ItemModal: React.FC<Props> = ({show, onHide, onSave, item}) => {
                         value={ingredientsText}
                         onChange={(e) => setIngredientsText(e.target.value)}
                         placeholder="e.g. Chicken, Garlic, Butter"
+                    />
+                </Form.Group>
+
+                <Form.Group className="mb-3">
+                    <Form.Label>Extra Ingredients (comma-separated)</Form.Label>
+                    <Form.Control
+                        type="text"
+                        value={extraIngredientsText}
+                        onChange={(e) => setExtraIngredientsText(e.target.value)}
+                        placeholder="e.g. Extra cheese, Jalapeños"
                     />
                 </Form.Group>
 
