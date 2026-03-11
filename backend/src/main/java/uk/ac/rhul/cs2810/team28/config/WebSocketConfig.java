@@ -11,8 +11,9 @@ import org.springframework.web.socket.config.annotation.WebSocketMessageBrokerCo
 public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
     @Override
     public void configureMessageBroker(MessageBrokerRegistry config) {
-        config.enableSimpleBroker("/topic"); // for broadcasting messages
+        config.enableSimpleBroker("/topic", "/queue"); // for broadcasting and user queue messages
         config.setApplicationDestinationPrefixes("/app"); // for messages sent from client
+        config.setUserDestinationPrefix("/user");
     }
 
     @Override

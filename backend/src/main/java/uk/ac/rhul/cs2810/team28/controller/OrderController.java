@@ -14,6 +14,7 @@ import uk.ac.rhul.cs2810.team28.model.*;
 import uk.ac.rhul.cs2810.team28.repository.MenuItemRepository;
 import uk.ac.rhul.cs2810.team28.repository.OrderRepository;
 import uk.ac.rhul.cs2810.team28.repository.UserRepository;
+import uk.ac.rhul.cs2810.team28.service.NotificationService;
 import uk.ac.rhul.cs2810.team28.service.OrderService;
 
 /**
@@ -27,16 +28,19 @@ public class OrderController {
   private final MenuItemRepository menuItemRepository;
   private final UserRepository userRepository;
   private final OrderService orderService;
+  private final NotificationService notificationService;
 
   public OrderController(
       OrderRepository orderRepository,
       MenuItemRepository menuItemRepository,
       UserRepository userRepository,
-      OrderService orderService) {
+      OrderService orderService,
+      NotificationService notificationService) {
     this.orderRepository = orderRepository;
     this.menuItemRepository = menuItemRepository;
     this.userRepository = userRepository;
     this.orderService = orderService;
+    this.notificationService = notificationService;
   }
 
   /**
@@ -199,6 +203,7 @@ public class OrderController {
               existing.setOrderStatus(updatedOrder.getOrderStatus());
               existing.setUpdatedAt(LocalDateTime.now());
               Order saved = orderRepository.save(existing);
+              notificationService.notifyOrderStatusChanged(saved, "Order updated");
               return ResponseEntity.ok(saved);
             }).orElse(ResponseEntity.notFound().build());
   }
@@ -275,7 +280,8 @@ public class OrderController {
     orderItem.setItemStatus(status);
     order.setUpdatedAt(LocalDateTime.now());
 
-    orderRepository.save(order); // Saves both order and items
+    Order saved = orderRepository.save(order); // Saves both order and items
+    notificationService.notifyKitchenUpdate(saved, "Order item status updated.");
     return ResponseEntity.ok().build();
   }
 
@@ -293,7 +299,9 @@ public class OrderController {
     order.setOrderStatus(OrderStatus.PENDING);
     order.setConfirmedByWaiterAt(LocalDateTime.now());
     order.setUpdatedAt(LocalDateTime.now());
-    return ResponseEntity.ok(orderRepository.save(order));
+    Order saved = orderRepository.save(order);
+    notificationService.notifyOrderStatusChanged(saved, "Waiter accepted order");
+    return ResponseEntity.ok(saved);
   }
 
   @PutMapping("/{orderId}/kitchen/confirm")
@@ -308,7 +316,10 @@ public class OrderController {
     }
 
     order.startPreparing();
-    return ResponseEntity.ok(orderRepository.save(order));
+    Order saved = orderRepository.save(order);
+    notificationService.notifyKitchenUpdate(saved, "Kitchen confirmed order and started preparing.");
+    notificationService.notifyOrderStatusChanged(saved, "Kitchen confirmed order");
+    return ResponseEntity.ok(saved);
   }
 
   @PutMapping("/{orderId}/kitchen/reject")
@@ -319,7 +330,10 @@ public class OrderController {
     }
 
     order.cancelOrder();
-    return ResponseEntity.ok(orderRepository.save(order));
+    Order saved = orderRepository.save(order);
+    notificationService.notifyKitchenUpdate(saved, "Kitchen rejected order.");
+    notificationService.notifyOrderStatusChanged(saved, "Kitchen rejected order");
+    return ResponseEntity.ok(saved);
   }
 
   /**
@@ -356,6 +370,8 @@ public class OrderController {
       }
     }
 
-    return ResponseEntity.ok(orderRepository.save(order));
+    Order saved = orderRepository.save(order);
+    notificationService.notifyOrderStatusChanged(saved, "Cancelled order restored");
+    return ResponseEntity.ok(saved);
   }
 }

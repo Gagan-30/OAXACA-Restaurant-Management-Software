@@ -53,7 +53,7 @@ public class SecurityConfiguration {
                     ).permitAll()
 
                    // WebSocket/SockJS handshake endpoints
-                   .requestMatchers("/ws/**").permitAll()
+                   .requestMatchers("/ws", "/ws/**").permitAll()
                     
             // Auth endpoints
             .requestMatchers(HttpMethod.POST, "/api/auth/signup").permitAll()
