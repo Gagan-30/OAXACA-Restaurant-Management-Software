@@ -9,51 +9,51 @@ public class UserTest {
   // Test 1 - Testing to check if the roles and name for waiters are set properly.
   @Test
   void testToCheckConstructors() {
-    Waiter waiter = new Waiter("Ameera", "WAITER");
+    User user = new User("Ameera", "WAITER");
 
-    assertEquals("Ameera", waiter.getName());
-    assertEquals("WAITER", waiter.getRole());
+    assertEquals("Ameera", user.getName());
+    assertEquals("WAITER", user.getRole());
 
 
-    assertNull(waiter.getId());
+    assertNull(user.getId());
   }
 
 
   // Test 2 - This test checks if the values are correctly updates and return the updates values.
   @Test
   void testToUpdateCorrectValues() {
-    Waiter waiter = new Waiter();
+    User user = new User();
 
-    waiter.setName("Rob");
-    waiter.setRole("MANAGER");
+    user.setName("Rob");
+    user.setRole("MANAGER");
 
     // Verify the values were stored properly
-    assertEquals("Rob", waiter.getName());
-    assertEquals("MANAGER", waiter.getRole());
+    assertEquals("Rob", user.getName());
+    assertEquals("MANAGER", user.getRole());
   }
 
 
   // Test 3 - Validating the null values.
   @Test
   void allowsNullValues_whenNoValidationExists() {
-    Waiter waiter = new Waiter();
+    User user = new User();
 
-    waiter.setName(null);
-    waiter.setRole(null);
+    user.setName(null);
+    user.setRole(null);
 
     // Model does not prevent null values
-    assertNull(waiter.getName());
-    assertNull(waiter.getRole());
+    assertNull(user.getName());
+    assertNull(user.getRole());
   }
 
   // Test 4 - testing default constructor
   // creates empty waiter
   @Test
   void testDefaultConstructor() {
-    Waiter emptyWaiter = new Waiter();
-    assertNull(emptyWaiter.getName());
-    assertNull(emptyWaiter.getRole());
-    assertNull(emptyWaiter.getId());
+    User emptyUser = new User();
+    assertNull(emptyUser.getName());
+    assertNull(emptyUser.getRole());
+    assertNull(emptyUser.getId());
   }
 
 }

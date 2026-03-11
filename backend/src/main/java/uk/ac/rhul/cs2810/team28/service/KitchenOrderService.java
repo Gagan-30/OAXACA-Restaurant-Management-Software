@@ -17,9 +17,12 @@ import uk.ac.rhul.cs2810.team28.repository.OrderRepository;
 public class KitchenOrderService {
 
   private final OrderRepository orderRepository;
+  private final NotificationService notificationService;
 
-  public KitchenOrderService(OrderRepository orderRepository) {
+  public KitchenOrderService(OrderRepository orderRepository, 
+		  NotificationService notificationService) {
     this.orderRepository = orderRepository;
+    this.notificationService = notificationService;
   }
 
   /**
@@ -60,7 +63,35 @@ public class KitchenOrderService {
 
 	return orderRepository.save(order);
   }
+  
+  /**
+   * Marks the order as READY when kitchen has finished preparing it.
+   *
+   * @param orderId the id of the order to mark as ready
+   * @return the updated Order after saving
+   */
+  public Order markOrderReady(Long orderId) {
 
+    if (orderId == null) {
+      throw new IllegalArgumentException("Order id cannot be null");
+    }
+
+    Order order = orderRepository.findById(orderId)
+        .orElseThrow(() -> new IllegalArgumentException("Order not found: " + orderId));
+
+    if (order.getOrderStatus() != OrderStatus.IN_PROGRESS) {
+      throw new IllegalArgumentException(
+          "Order must be in IN_PROGRESS state. Current state: " + order.getOrderStatus());
+    }
+
+    order.readyToServe();
+    
+    notificationService.notifyWaiterOrderReady(order);
+
+    return orderRepository.save(order);
+  }
+
+  
 	/**
 	 * Rejects the order by updating its status and updated_at timestamp.
 	 *

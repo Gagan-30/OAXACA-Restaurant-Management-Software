@@ -4,7 +4,8 @@ export interface MenuItem {
     price: number;
     available: boolean;
     vegetarian?: boolean;
-    description: string;
+    ingredients: string[];
+    extraIngredients: string[];
     category: 'Appetizers' | 'Main Course' | 'Side' | 'Beverage' | 'Dessert';
     allergens: string[];
     calories?: number;
