@@ -13,7 +13,7 @@ import jakarta.transaction.Transactional;
 import uk.ac.rhul.cs2810.team28.model.*;
 import uk.ac.rhul.cs2810.team28.repository.MenuItemRepository;
 import uk.ac.rhul.cs2810.team28.repository.OrderRepository;
-import uk.ac.rhul.cs2810.team28.repository.WaiterRepository;
+import uk.ac.rhul.cs2810.team28.repository.TableRepository;
 import uk.ac.rhul.cs2810.team28.service.OrderService;
 
 /**
@@ -25,17 +25,17 @@ public class OrderController {
 
   private final OrderRepository orderRepository;
   private final MenuItemRepository menuItemRepository;
-  private final WaiterRepository waiterRepository;
+  private final TableRepository tableRepository;
   private final OrderService orderService;
 
   public OrderController(
       OrderRepository orderRepository,
       MenuItemRepository menuItemRepository,
-      WaiterRepository waiterRepository,
+      TableRepository tableRepository,
       OrderService orderService) {
     this.orderRepository = orderRepository;
     this.menuItemRepository = menuItemRepository;
-    this.waiterRepository = waiterRepository;
+    this.tableRepository = tableRepository;
     this.orderService = orderService;
   }
 

@@ -1,79 +1,73 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import SideNav from '../components/layout/SideNav';
 import Header from '../components/layout/Header';
 import { getStoredUser } from '../services/httpAuth';
+import { assignWaiterToTable, getTables, unassignWaiterFromTable, type RestaurantTable } from '../services/tableService';
 import './TableManagementPage.css';
 
 type TableData = {
 	id: number;
+	tableNumber: number;
 	capacity: number;
 	seatedGuests: number;
 	assignedWaiter?: string;
 };
 
-const STORAGE_KEY = 'team28.tableAssignments.v1';
-
-const defaultTables: TableData[] = [
-	{ id: 1, capacity: 2, seatedGuests: 2 },
-	{ id: 2, capacity: 2, seatedGuests: 1 },
-	{ id: 3, capacity: 4, seatedGuests: 3 },
-	{ id: 4, capacity: 4, seatedGuests: 2 },
-	{ id: 5, capacity: 4, seatedGuests: 4 },
-	{ id: 6, capacity: 4, seatedGuests: 2 },
-	{ id: 7, capacity: 6, seatedGuests: 5 },
-	{ id: 8, capacity: 6, seatedGuests: 4 },
-	{ id: 9, capacity: 6, seatedGuests: 2 },
-	{ id: 10, capacity: 8, seatedGuests: 6 },
-	{ id: 11, capacity: 8, seatedGuests: 7 },
-	{ id: 12, capacity: 8, seatedGuests: 3 },
-];
-
-const readInitialTables = (): TableData[] => {
-	const raw = localStorage.getItem(STORAGE_KEY);
-	if (!raw) {
-		return defaultTables;
-	}
-
-	try {
-		const parsed = JSON.parse(raw) as TableData[];
-		if (!Array.isArray(parsed) || parsed.length !== 12) {
-			return defaultTables;
-		}
-
-		return defaultTables.map((table) => {
-			const found = parsed.find((saved) => saved.id === table.id);
-			if (!found) return table;
-			return {
-				...table,
-				assignedWaiter: found.assignedWaiter,
-			};
-		});
-	} catch {
-		return defaultTables;
-	}
-};
+const mapBackendTable = (table: RestaurantTable): TableData => ({
+	id: table.id,
+	tableNumber: table.tableNumber,
+	capacity: table.capacity ?? 0,
+	seatedGuests: 0,
+	assignedWaiter: table.assignedWaiter?.username || table.assignedWaiter?.name,
+});
 
 const TableManagementPage = () => {
 	const currentWaiter = getStoredUser()?.username || 'waiter';
-	const [tables, setTables] = useState<TableData[]>(() => readInitialTables());
+	const currentWaiterId = Number(getStoredUser()?.staffId);
+	const [tables, setTables] = useState<TableData[]>([]);
+	const [loading, setLoading] = useState(true);
+	const [error, setError] = useState<string | null>(null);
 
-	const saveTables = (next: TableData[]) => {
-		setTables(next);
-		localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+	const loadTables = async () => {
+		setLoading(true);
+		setError(null);
+		try {
+			const backendTables = await getTables();
+			setTables(backendTables.map(mapBackendTable));
+		} catch {
+			setError('Failed to load tables.');
+		} finally {
+			setLoading(false);
+		}
 	};
 
-	const assignToMe = (tableId: number) => {
-		const next = tables.map((table) =>
-			table.id === tableId ? { ...table, assignedWaiter: currentWaiter } : table
-		);
-		saveTables(next);
+	useEffect(() => {
+		loadTables();
+	}, []);
+
+	const assignToMe = async (tableId: number) => {
+		if (!currentWaiterId || Number.isNaN(currentWaiterId)) {
+			setError('Your waiter account is missing a valid staff id.');
+			return;
+		}
+
+		setError(null);
+		try {
+			await assignWaiterToTable(tableId, currentWaiterId);
+			await loadTables();
+		} catch {
+			setError('Failed to assign table.');
+		}
 	};
 
-	const unassign = (tableId: number) => {
-		const next = tables.map((table) =>
-			table.id === tableId ? { ...table, assignedWaiter: undefined } : table
-		);
-		saveTables(next);
+	const unassign = async (tableId: number) => {
+		setError(null);
+		try {
+			await unassignWaiterFromTable(tableId);
+			await loadTables();
+		} catch {
+			setError('Failed to release table.');
+		}
 	};
 
 	const myTablesCount = useMemo(
@@ -100,6 +94,9 @@ const TableManagementPage = () => {
 					</div>
 				</div>
 
+				{loading && <p>Loading tables...</p>}
+				{error && <p className="text-danger">{error}</p>}
+
 				<section className="table-grid" aria-label="Restaurant tables">
 					{tables.map((table) => {
 						const isMine = table.assignedWaiter === currentWaiter;
@@ -110,7 +107,7 @@ const TableManagementPage = () => {
 								key={table.id}
 								className={`table-card ${isMine ? 'mine' : ''} ${isTakenByOther ? 'taken' : ''}`}
 							>
-								<div className="table-number">Table {table.id}</div>
+								<div className="table-number">Table {table.tableNumber}</div>
 								<div className="table-info">
 									<span>{table.seatedGuests} guests</span>
 									<span>Capacity {table.capacity}</span>

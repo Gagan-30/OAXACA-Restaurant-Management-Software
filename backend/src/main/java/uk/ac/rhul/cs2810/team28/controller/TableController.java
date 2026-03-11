@@ -1,4 +1,4 @@
-package main.java.uk.ac.rhul.cs2810.team28.controller;
+package uk.ac.rhul.cs2810.team28.controller;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
