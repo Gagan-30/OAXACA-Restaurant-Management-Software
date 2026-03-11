@@ -1,5 +1,6 @@
 DROP TABLE IF EXISTS order_item CASCADE;
 DROP TABLE IF EXISTS menu_item CASCADE;
+DROP TABLE IF EXISTS restaurant_table CASCADE;
 DROP TABLE IF EXISTS waiter CASCADE;
 DROP TABLE IF EXISTS orders CASCADE;
 
@@ -9,6 +10,18 @@ CREATE TABLE waiter (
   username VARCHAR(100) NOT NULL UNIQUE,
   password VARCHAR(255) NOT NULL,
   role VARCHAR(30) DEFAULT 'WAITER'
+);
+
+CREATE TABLE restaurant_table (
+  id SERIAL PRIMARY KEY,
+  table_number INT NOT NULL UNIQUE,
+  assigned_waiter_id INT,
+  is_table_occupied BOOLEAN NOT NULL DEFAULT FALSE,
+  current_guests INT NOT NULL DEFAULT 0,
+  capacity INT,
+  section VARCHAR(100),
+
+  FOREIGN KEY (assigned_waiter_id) REFERENCES waiter (id)
 );
 
 CREATE TABLE menu_item (

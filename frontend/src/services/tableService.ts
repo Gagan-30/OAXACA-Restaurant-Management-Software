@@ -13,6 +13,7 @@ export interface RestaurantTable {
   tableNumber: number;
   capacity?: number;
   occupied: boolean;
+  currentGuests?: number;
   section?: string;
   assignedWaiter?: TableWaiter | null;
 }
@@ -60,12 +61,13 @@ export const unassignWaiterFromTable = async (
 
 export const updateTableOccupancy = async (
   tableId: number,
-  occupied: boolean
+  occupied: boolean,
+  currentGuests: number
 ): Promise<RestaurantTable> => {
   const response = await authFetch(`${BASE_URL}/${tableId}/occupancy`, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ occupied }),
+    body: JSON.stringify({ occupied, currentGuests }),
   });
 
   if (!response.ok) {

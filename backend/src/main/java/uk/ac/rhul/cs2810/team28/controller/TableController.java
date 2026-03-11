@@ -43,6 +43,8 @@ public class TableController {
     @PostMapping
     @PreAuthorize("hasRole('MANAGER')")
     public ResponseEntity<RestaurantTable> createTable(@RequestBody RestaurantTable table) {
+        table.setCurrentGuests(0);
+        table.setOccupied(false);
         RestaurantTable savedTable = tableRepository.save(table);
         return ResponseEntity.ok(savedTable);
     }
@@ -80,14 +82,25 @@ public class TableController {
     @PutMapping("/{tableId}/occupancy")
     public ResponseEntity<RestaurantTable> updateOccupancy(
             @PathVariable Long tableId,
-            @RequestBody Map<String, Boolean> request) {
-        
-        boolean occupied = request.get("occupied");
+            @RequestBody Map<String, Object> request) {
+
+        boolean occupied = Boolean.TRUE.equals(request.get("occupied"));
+        int currentGuests = 0;
+        Object guestsObj = request.get("currentGuests");
+        if (guestsObj instanceof Number number) {
+            currentGuests = number.intValue();
+        }
+        currentGuests = Math.max(0, currentGuests);
         
         RestaurantTable table = tableRepository.findById(tableId)
             .orElseThrow(() -> new IllegalArgumentException("Table not found"));
-        
+
+        if (table.getCapacity() != null && table.getCapacity() > 0) {
+            currentGuests = Math.min(currentGuests, table.getCapacity());
+        }
+
         table.setOccupied(occupied);
+        table.setCurrentGuests(currentGuests);
         RestaurantTable updatedTable = tableRepository.save(table);
         
         return ResponseEntity.ok(updatedTable);

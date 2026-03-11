@@ -19,6 +19,9 @@ public class RestaurantTable {
     
     @Column(name = "is_table_occupied")
     private boolean occupied = false;
+
+    @Column(name = "current_guests", nullable = false)
+    private Integer currentGuests = 0;
     
     @Column(name = "capacity")
     private Integer capacity;
@@ -66,6 +69,14 @@ public class RestaurantTable {
     
     public void setOccupied(boolean occupied) {
         this.occupied = occupied;
+    }
+
+    public Integer getCurrentGuests() {
+        return currentGuests;
+    }
+
+    public void setCurrentGuests(Integer currentGuests) {
+        this.currentGuests = currentGuests;
     }
     
     public Integer getCapacity() {
