@@ -60,6 +60,18 @@ public class OrderController {
     return orderRepository.findByOrderStatus(status);
   }
 
+  /**
+   * GET /orders/cancelled
+   * 
+   * allows cancelled items to be views separated from active orders.
+   * 
+   * @return all orders that has been cancelled.
+   */
+  @GetMapping("/cancelled")
+  public List<Order> getCancelledOrders() {
+    return orderRepository.findByOrderStatus(OrderStatus.CANCELLED);
+  }
+
   @GetMapping("/customer")
   public List<Order> getCustomerOrders(@RequestParam(name = "tableNumber", required = false) Integer tableNumber) {
     List<Order> orders = StreamSupport.stream(orderRepository.findAll().spliterator(), false)
@@ -224,6 +236,21 @@ public class OrderController {
   }
 
   /**
+   * GET/orders/items/cancelled
+   * 
+   * cancelled items to be viewed separately from other item status.
+   * 
+   * @return list of cancelled OrderItem
+   */
+  @GetMapping("/items/cancelled")
+  public List<OrderItem> getCancelledOrderItems() {
+    return StreamSupport.stream(orderRepository.findAll().spliterator(), false)
+        .flatMap(order -> order.getOrderItems().stream())
+        .filter(item -> item.getItemStatus() == OrderItemStatus.CANCELLED)
+        .collect(Collectors.toList());
+  }
+
+  /**
    * PUT /orders/{id}/status Updates order status
    *
    * @param orderId : Long id of the order status being updated
@@ -292,6 +319,43 @@ public class OrderController {
     }
 
     order.cancelOrder();
+    return ResponseEntity.ok(orderRepository.save(order));
+  }
+
+  /**
+   * PUT /orders/{orderId}/restore
+   * 
+   * Restores a cancelled order so that it can be processed again - waiter can restore cancelled
+   * items
+   * 
+   * @param orderId id of the order to be restored
+   * @return restore order
+   */
+  @PutMapping("/{orderId}/restore")
+  public ResponseEntity<Order> restoreCancelledOrder(@PathVariable Long orderId) {
+
+    Order order = orderRepository.findById(orderId).orElse(null);
+
+    if (order == null) {
+      return ResponseEntity.notFound().build();
+    }
+
+    // Only cancelled orders can be restored
+    if (order.getOrderStatus() != OrderStatus.CANCELLED) {
+      return ResponseEntity.badRequest().build();
+    }
+
+    // Restore order status
+    order.setOrderStatus(OrderStatus.PENDING);
+    order.setUpdatedAt(LocalDateTime.now());
+
+    // Restore any cancelled items inside the order
+    for (OrderItem item : order.getOrderItems()) {
+      if (item.getItemStatus() == OrderItemStatus.CANCELLED) {
+        item.setItemStatus(OrderItemStatus.PENDING);
+      }
+    }
+
     return ResponseEntity.ok(orderRepository.save(order));
   }
 }
