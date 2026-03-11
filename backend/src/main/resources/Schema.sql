@@ -65,5 +65,5 @@ CREATE TABLE notification (
   FOREIGN KEY (user_id) REFERENCES users (id)
 );
 
-CREATE INDEX idx_notification_user_id ON notification(userId);
+CREATE INDEX idx_notification_user_id ON notification(user_id);
 CREATE INDEX idx_notification_created_at ON notification(created_at);
