@@ -32,6 +32,7 @@ const SideNav = () => {
     { label: 'Menu Management', path: '/waiter' },
     { label: 'Waiter Orders', path: '/orders' },
     { label: 'Table Management', path: '/tables' },
+    { label: 'Notification History', path: '/notifications' },
     ...customerItems,
   ];
 

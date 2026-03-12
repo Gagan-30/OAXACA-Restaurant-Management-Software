@@ -1,4 +1,3 @@
-// services/httpAuth.ts
 const USER_STORAGE_KEY = 'team28.user';
 const AUTH_TOKEN_KEY = 'team28.authToken';
 const BASE_API = 'http://localhost:2800/api';

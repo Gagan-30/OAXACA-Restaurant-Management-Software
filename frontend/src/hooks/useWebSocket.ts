@@ -1,10 +1,12 @@
 import { useEffect } from 'react';
 import { Client } from '@stomp/stompjs';
 import SockJS from 'sockjs-client';
+import type { Notification } from '../types/Notification';
 
 export const useWebSocket = (
     onOrderUpdate: (order: any) => void,
-    onMinuteTick?: () => void
+    onMinuteTick?: () => void,
+    onNotification?: (notification: Notification) => void
 ) => {
     useEffect(() => {
         let minuteTimer: ReturnType<typeof setInterval> | null = null;
@@ -38,6 +40,17 @@ export const useWebSocket = (
                 const updatedOrder = JSON.parse(msg.body);
                 onOrderUpdate(updatedOrder);
             });
+
+            client.subscribe('/user/queue/notifications', (msg) => {
+                console.log('Received notification:', msg.body); // Debug
+
+                try {
+                    const notification = JSON.parse(msg.body) as Notification;
+                    onNotification?.(notification);
+                } catch (error) {
+                    console.error('Failed to parse notification message:', error);
+                }
+            });
         };
 
         client.onStompError = (frame) => {
@@ -54,5 +67,5 @@ export const useWebSocket = (
             stopMinuteTimer();
             client.deactivate();
         };
-    }, [onOrderUpdate, onMinuteTick]);
+    }, [onOrderUpdate, onMinuteTick, onNotification]);
 };
