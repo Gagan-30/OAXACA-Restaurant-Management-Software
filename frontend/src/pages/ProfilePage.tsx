@@ -3,6 +3,7 @@ import { Card, Container, Row, Col} from 'react-bootstrap';
 import {getStoredUser, type AuthUser} from "../services/httpAuth.ts";
 import SideNav from '../components/layout/SideNav';
 import Header from '../components/layout/Header';
+import AdminUserTable from "./AdminUserTable.tsx";
 import './ProfilePage.css';
 
 
@@ -35,7 +36,7 @@ const ProfilePage = () => {
 
                 <Container className="mt-5">
                     <Row className="justify-content-center">
-                        <Col md={8} lg={6}>
+                        <Col md={userInfo.role == 'ADMIN' ? 12 : 8} lg={userInfo.role == 'ADMIN' ? 10 : 6}>
                             <Card className="shadow-sm border-0 rounded-3">
                                 <Card.Header className="bg-primary text-white text-center py-4">
                                     <div className="display-1 mb-2">
@@ -69,6 +70,12 @@ const ProfilePage = () => {
                                     </div>
                                 </Card.Body>
                             </Card>
+                            {userInfo.role == 'ADMIN' && (
+                                <div className={"mt-5 mb-4"}>
+                                    <h4 className={"fw-bold mb-3"}>User Management</h4>
+                                    <AdminUserTable />
+                                </div>
+                            )}
                         </Col>
                     </Row>
                 </Container>
