@@ -25,6 +25,15 @@ const ProfilePage = () => {
         )
     }
 
+    const getRoleThemeColor = (role: string) => {
+        switch (role.toUpperCase()) {
+            case 'ADMIN': return '#fd7e14';
+            case 'KITCHEN': return '#0d6efd';
+            case 'WAITER': return '#198754';
+            default: return '#6c757d';
+        }
+    };
+
     return (
         <div className="profile-page-container">
             {/* Sidebar Navigation */}
@@ -38,7 +47,8 @@ const ProfilePage = () => {
                     <Row className="justify-content-center">
                         <Col md={userInfo.role == 'ADMIN' ? 12 : 8} lg={userInfo.role == 'ADMIN' ? 10 : 6}>
                             <Card className="shadow-sm border-0 rounded-3">
-                                <Card.Header className="bg-primary text-white text-center py-4">
+                                <Card.Header className="text-white text-center py-4"
+                                             style={{ backgroundColor: getRoleThemeColor(userInfo.role) }}>
                                     <div className="display-1 mb-2">
                                         <i className="bi bi-person-circle"></i>
                                     </div>
