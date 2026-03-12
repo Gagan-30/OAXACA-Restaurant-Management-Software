@@ -64,6 +64,13 @@ public class Order {
   @JoinColumn(name = "assigned_waiter_id")
   private User assignedWaiter;
 
+  @Column(name = "bill_status")
+  @Enumerated(EnumType.STRING)
+  private PaymentStatus paymentStatus; // unpaid processing paid etc
+
+  @OneToOne(mappedBy = "order", cascade = CascadeType.ALL)
+  private Payment payment;
+
   // Add getters and setters
   public RestaurantTable getTable() {
       return table;
@@ -79,6 +86,14 @@ public class Order {
 
   public void setAssignedWaiter(User assignedWaiter) {
       this.assignedWaiter = assignedWaiter;
+  }
+
+  public Payment getPayment() {
+    return payment;
+  }
+
+  public void setPayment(Payment payment) {
+    this.payment = payment;
   }
 
   // one order has many order items , saving the orders means it will save the order items and
