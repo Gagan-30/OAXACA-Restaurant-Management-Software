@@ -11,8 +11,9 @@ export type NotificationType =
 export interface Notification {
   id: number;
   userId: number;
+  title: string;
   type: NotificationType;
   message: string;
-  createdAt: string;
+  createdAt: Date;
   read: boolean;
 }
