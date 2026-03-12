@@ -5,12 +5,14 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 
 /**
- * Represents a waiter working in the  system. 
+ * Represents a system user. 
  */
 @Entity
-public class Waiter {
+@Table(name = "users")
+public class User {
 	
 	 @Id
 	 @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -28,21 +30,21 @@ public class Waiter {
 	private String role;
 	
 	// Default constructor required by JPA
-	public Waiter() {
+	public User() {
 	}
 	
 	/**
-	 * Creates a waiter with name and role.
+	 * Creates a user with name and role.
 	 *
-	 * @param name the waiter's name
-	 * @param role the waiter's role
+	 * @param name the user's name
+	 * @param role the user's role
 	 */
-    public Waiter(String name, String role) {
+    public User(String name, String role) {
       this.name = name;
       this.role = role;
     }
 
-    public Waiter(String name, String role, String username, String password) {
+    public User(String name, String role, String username, String password) {
       this.name = name;
       this.role = role;
       this.username = username;

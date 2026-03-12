@@ -55,6 +55,4 @@ public class MenuList {
     menuRepository.saveAll(menuItems);
   }
 
-
-
 }

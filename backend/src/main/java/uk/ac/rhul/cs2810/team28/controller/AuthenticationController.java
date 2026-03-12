@@ -6,18 +6,18 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
-import uk.ac.rhul.cs2810.team28.model.Waiter;
-import uk.ac.rhul.cs2810.team28.repository.WaiterRepository;
+import uk.ac.rhul.cs2810.team28.model.User;
+import uk.ac.rhul.cs2810.team28.repository.UserRepository;
 
 @RestController
 @RequestMapping("/api/auth")
 public class AuthenticationController {
 
-  private final WaiterRepository waiterRepository;
+  private final UserRepository userRepository;
   private final PasswordEncoder passwordEncoder;
 
-  public AuthenticationController(WaiterRepository waiterRepository, PasswordEncoder passwordEncoder) {
-    this.waiterRepository = waiterRepository;
+  public AuthenticationController(UserRepository userRepository, PasswordEncoder passwordEncoder) {
+    this.userRepository = userRepository;
     this.passwordEncoder = passwordEncoder;
   }
 
@@ -36,7 +36,7 @@ public class AuthenticationController {
     }
 
     String username = request.username.trim();
-    if (waiterRepository.findByUsername(username).isPresent()) {
+    if (userRepository.findByUsername(username).isPresent()) {
       return ResponseEntity.status(409).body("Username already exists.");
     }
 
@@ -45,13 +45,13 @@ public class AuthenticationController {
       return ResponseEntity.badRequest().body("Role must be WAITER or KITCHEN.");
     }
 
-    Waiter user = new Waiter();
+    User user = new User();
     user.setName(request.fullName.trim());
     user.setUsername(username);
     user.setPassword(passwordEncoder.encode(request.password));
     user.setRole(normalizedRole);
 
-    Waiter saved = waiterRepository.save(user);
+    User saved = userRepository.save(user);
     return ResponseEntity.ok(new LoginResponse(saved.getId(), saved.getUsername(), saved.getRole(), saved.getName()));
   }
 
@@ -60,10 +60,10 @@ public class AuthenticationController {
   public ResponseEntity<LoginResponse> login(Authentication authentication) {
     String username = authentication.getName();
 
-    var waiter = waiterRepository.findByUsername(username).orElse(null);
-    Long staffId = (waiter != null) ? waiter.getId() : null;
-    String role = (waiter != null) ? waiter.getRole() : extractRole(authentication);
-    String name = (waiter != null) ? waiter.getName() : "Unknown";
+    var user = userRepository.findByUsername(username).orElse(null);
+    Long staffId = (user != null) ? user.getId() : null;
+    String role = (user != null) ? user.getRole() : extractRole(authentication);
+    String name = (user != null) ? user.getName() : "Unknown";
 
     return ResponseEntity.ok(new LoginResponse(staffId, username, role, name));
   }
@@ -74,11 +74,11 @@ public class AuthenticationController {
 
         String username = authentication.getName();
 
-    var waiter = waiterRepository.findByUsername(username).orElse(null);
-    Long staffId = (waiter != null) ? waiter.getId() : null;
-    String resolvedUsername = (waiter != null) ? waiter.getUsername() : username;
-    String role = (waiter != null) ? waiter.getRole() : extractRole(authentication);
-    String name = (waiter != null) ? waiter.getName() : "Unknown";
+    var user = userRepository.findByUsername(username).orElse(null);
+    Long staffId = (user != null) ? user.getId() : null;
+    String resolvedUsername = (user != null) ? user.getUsername() : username;
+    String role = (user != null) ? user.getRole() : extractRole(authentication);
+    String name = (user != null) ? user.getName() : "Unknown";
 
         return ResponseEntity.ok(
                 new LoginResponse(

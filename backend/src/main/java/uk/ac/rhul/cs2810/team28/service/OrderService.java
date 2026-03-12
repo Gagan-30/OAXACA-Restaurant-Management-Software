@@ -10,9 +10,11 @@ import uk.ac.rhul.cs2810.team28.repository.OrderRepository;
 public class OrderService {
 
   private final OrderRepository orderRepository;
+  private final NotificationService notificationService;
 
-  public OrderService(OrderRepository orderRepository) {
+  public OrderService(OrderRepository orderRepository, NotificationService notificationService) {
     this.orderRepository = orderRepository;
+    this.notificationService = notificationService;
   }
 
   @Transactional
@@ -29,9 +31,10 @@ public class OrderService {
     order.setTotalPrice(total);
 
     // Persist the order and its items
-    return orderRepository.save(order);
-
-
+    Order savedOrder = orderRepository.save(order);
+    notificationService.notifyOrderCreated(savedOrder);
+    notificationService.notifyNewCustomerOrder(savedOrder);
+    return savedOrder;
 
   }
 }

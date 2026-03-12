@@ -16,4 +16,26 @@ public class MenuFilter {
     }
     return filteredItems;
   }
+  
+  public static List<MenuItem> filterByAllergy(List<MenuItem> menuItems, List<String> allergies) {
+    List<MenuItem> filteredItems = new ArrayList<>();
+    
+    for (MenuItem item : menuItems) {
+      boolean containsAllergy = false;
+      
+      for (String allergy : allergies) {
+        for (String itemAllergy : item.getAllergiesList()) {
+          if (itemAllergy.equalsIgnoreCase(allergy)) {
+            containsAllergy = true;
+            break;
+          }
+        }
+        if (containsAllergy) break;
+      }
+      if (!containsAllergy) {
+        filteredItems.add(item);
+      }
+    }
+    return filteredItems;
+  }
 }

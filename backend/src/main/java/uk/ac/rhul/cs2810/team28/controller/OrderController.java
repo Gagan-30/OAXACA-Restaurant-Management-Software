@@ -13,7 +13,9 @@ import jakarta.transaction.Transactional;
 import uk.ac.rhul.cs2810.team28.model.*;
 import uk.ac.rhul.cs2810.team28.repository.MenuItemRepository;
 import uk.ac.rhul.cs2810.team28.repository.OrderRepository;
-import uk.ac.rhul.cs2810.team28.repository.WaiterRepository;
+import uk.ac.rhul.cs2810.team28.repository.UserRepository;
+import uk.ac.rhul.cs2810.team28.repository.TableRepository;
+import uk.ac.rhul.cs2810.team28.service.NotificationService;
 import uk.ac.rhul.cs2810.team28.service.OrderService;
 
 /**
@@ -25,18 +27,24 @@ public class OrderController {
 
   private final OrderRepository orderRepository;
   private final MenuItemRepository menuItemRepository;
-  private final WaiterRepository waiterRepository;
+  private final UserRepository userRepository;
+  private final TableRepository tableRepository;
   private final OrderService orderService;
+  private final NotificationService notificationService;
 
   public OrderController(
       OrderRepository orderRepository,
       MenuItemRepository menuItemRepository,
-      WaiterRepository waiterRepository,
-      OrderService orderService) {
+      UserRepository userRepository,
+      OrderService orderService,
+      TableRepository tableRepository,
+      NotificationService notificationService) {
     this.orderRepository = orderRepository;
     this.menuItemRepository = menuItemRepository;
-    this.waiterRepository = waiterRepository;
+    this.userRepository = userRepository;
     this.orderService = orderService;
+    this.tableRepository = tableRepository;
+    this.notificationService = notificationService;
   }
 
   /**
@@ -58,6 +66,18 @@ public class OrderController {
 
     // If status is provided, return filtered list
     return orderRepository.findByOrderStatus(status);
+  }
+
+  /**
+   * GET /orders/cancelled
+   * 
+   * allows cancelled items to be views separated from active orders.
+   * 
+   * @return all orders that has been cancelled.
+   */
+  @GetMapping("/cancelled")
+  public List<Order> getCancelledOrders() {
+    return orderRepository.findByOrderStatus(OrderStatus.CANCELLED);
   }
 
   @GetMapping("/customer")
@@ -99,16 +119,17 @@ public class OrderController {
    */
   @PostMapping
   @Transactional
-  public ResponseEntity<Order> createOrder(
-      @RequestBody Map<String, Object> orderData,
-      Authentication authentication) {
+  public ResponseEntity<Order> createOrder(@RequestBody Map<String, Object> orderData, Authentication authentication) {
+      Integer tableNumber = (Integer) orderData.get("tableNumber");
+      List<Map<String, Object>> menuItems = (List<Map<String, Object>>) orderData.get("items");
 
-    Integer tableNumber = (Integer) orderData.get("tableNumber");
-    List<Map<String, Object>> menuItems = (List<Map<String, Object>>) orderData.get("items");
+      if (tableNumber == null || tableNumber <= 0 || menuItems == null || menuItems.isEmpty()) {
+          return ResponseEntity.badRequest().build();
+      }
 
-    if (tableNumber == null || tableNumber <= 0 || menuItems == null || menuItems.isEmpty()) {
-      return ResponseEntity.badRequest().build();
-    }
+      // Find the table
+      RestaurantTable table = tableRepository.findByTableNumber(tableNumber)
+          .orElseThrow(() -> new IllegalArgumentException("Table not found: " + tableNumber));
 
     Order order = new Order();
     order.setTableNumber(tableNumber);
@@ -116,34 +137,34 @@ public class OrderController {
     order.setCreatedAt(LocalDateTime.now());
     order.setUpdatedAt(LocalDateTime.now());
 
-    Waiter assignedWaiter = null;
+    User assignedUser = null;
     if (authentication != null
         && authentication.isAuthenticated()
         && authentication.getName() != null
         && !"anonymousUser".equals(authentication.getName())) {
-      assignedWaiter = waiterRepository.findByUsername(authentication.getName()).orElse(null);
+      assignedUser = userRepository.findByUsername(authentication.getName()).orElse(null);
     }
 
-    if (assignedWaiter == null) {
-      assignedWaiter = waiterRepository.findByUsername("waiter").orElse(null);
+    if (assignedUser == null) {
+      assignedUser = userRepository.findByUsername("waiter").orElse(null);
     }
 
-    if (assignedWaiter == null) {
-      assignedWaiter = StreamSupport.stream(waiterRepository.findAll().spliterator(), false)
+    if (assignedUser == null) {
+      assignedUser = StreamSupport.stream(userRepository.findAll().spliterator(), false)
           .findFirst()
           .orElse(null);
     }
 
-    if (assignedWaiter == null) {
-      Waiter systemWaiter = new Waiter();
-      systemWaiter.setName("System Waiter");
-      systemWaiter.setUsername("system_waiter");
-      systemWaiter.setPassword("password");
-      systemWaiter.setRole("WAITER");
-      assignedWaiter = waiterRepository.save(systemWaiter);
+    if (assignedUser == null) {
+      User systemUser = new User();
+      systemUser.setName("System Waiter");
+      systemUser.setUsername("system_waiter");
+      systemUser.setPassword("password");
+      systemUser.setRole("WAITER");
+      assignedUser = userRepository.save(systemUser);
     }
 
-    order.setWaiter(assignedWaiter);
+    order.setUser(assignedUser);
 
     for (Map<String, Object> item : menuItems) {
       Long menuItemId = Long.valueOf(item.get("menuItemId").toString());
@@ -187,6 +208,7 @@ public class OrderController {
               existing.setOrderStatus(updatedOrder.getOrderStatus());
               existing.setUpdatedAt(LocalDateTime.now());
               Order saved = orderRepository.save(existing);
+              notificationService.notifyOrderStatusChanged(saved, "Order updated");
               return ResponseEntity.ok(saved);
             }).orElse(ResponseEntity.notFound().build());
   }
@@ -224,6 +246,21 @@ public class OrderController {
   }
 
   /**
+   * GET/orders/items/cancelled
+   * 
+   * cancelled items to be viewed separately from other item status.
+   * 
+   * @return list of cancelled OrderItem
+   */
+  @GetMapping("/items/cancelled")
+  public List<OrderItem> getCancelledOrderItems() {
+    return StreamSupport.stream(orderRepository.findAll().spliterator(), false)
+        .flatMap(order -> order.getOrderItems().stream())
+        .filter(item -> item.getItemStatus() == OrderItemStatus.CANCELLED)
+        .collect(Collectors.toList());
+  }
+
+  /**
    * PUT /orders/{id}/status Updates order status
    *
    * @param orderId : Long id of the order status being updated
@@ -248,7 +285,8 @@ public class OrderController {
     orderItem.setItemStatus(status);
     order.setUpdatedAt(LocalDateTime.now());
 
-    orderRepository.save(order); // Saves both order and items
+    Order saved = orderRepository.save(order); // Saves both order and items
+    notificationService.notifyKitchenUpdate(saved, "Order item status updated.");
     return ResponseEntity.ok().build();
   }
 
@@ -266,7 +304,9 @@ public class OrderController {
     order.setOrderStatus(OrderStatus.PENDING);
     order.setConfirmedByWaiterAt(LocalDateTime.now());
     order.setUpdatedAt(LocalDateTime.now());
-    return ResponseEntity.ok(orderRepository.save(order));
+    Order saved = orderRepository.save(order);
+    notificationService.notifyOrderStatusChanged(saved, "Waiter accepted order");
+    return ResponseEntity.ok(saved);
   }
 
   @PutMapping("/{orderId}/kitchen/confirm")
@@ -281,7 +321,10 @@ public class OrderController {
     }
 
     order.startPreparing();
-    return ResponseEntity.ok(orderRepository.save(order));
+    Order saved = orderRepository.save(order);
+    notificationService.notifyKitchenUpdate(saved, "Kitchen confirmed order and started preparing.");
+    notificationService.notifyOrderStatusChanged(saved, "Kitchen confirmed order");
+    return ResponseEntity.ok(saved);
   }
 
   @PutMapping("/{orderId}/kitchen/reject")
@@ -292,6 +335,48 @@ public class OrderController {
     }
 
     order.cancelOrder();
-    return ResponseEntity.ok(orderRepository.save(order));
+    Order saved = orderRepository.save(order);
+    notificationService.notifyKitchenUpdate(saved, "Kitchen rejected order.");
+    notificationService.notifyOrderStatusChanged(saved, "Kitchen rejected order");
+    return ResponseEntity.ok(saved);
+  }
+
+  /**
+   * PUT /orders/{orderId}/restore
+   * 
+   * Restores a cancelled order so that it can be processed again - waiter can restore cancelled
+   * items
+   * 
+   * @param orderId id of the order to be restored
+   * @return restore order
+   */
+  @PutMapping("/{orderId}/restore")
+  public ResponseEntity<Order> restoreCancelledOrder(@PathVariable Long orderId) {
+
+    Order order = orderRepository.findById(orderId).orElse(null);
+
+    if (order == null) {
+      return ResponseEntity.notFound().build();
+    }
+
+    // Only cancelled orders can be restored
+    if (order.getOrderStatus() != OrderStatus.CANCELLED) {
+      return ResponseEntity.badRequest().build();
+    }
+
+    // Restore order status
+    order.setOrderStatus(OrderStatus.PENDING);
+    order.setUpdatedAt(LocalDateTime.now());
+
+    // Restore any cancelled items inside the order
+    for (OrderItem item : order.getOrderItems()) {
+      if (item.getItemStatus() == OrderItemStatus.CANCELLED) {
+        item.setItemStatus(OrderItemStatus.PENDING);
+      }
+    }
+
+    Order saved = orderRepository.save(order);
+    notificationService.notifyOrderStatusChanged(saved, "Cancelled order restored");
+    return ResponseEntity.ok(saved);
   }
 }

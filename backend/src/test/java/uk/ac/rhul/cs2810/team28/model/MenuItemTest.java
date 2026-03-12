@@ -17,10 +17,11 @@ public class MenuItemTest {
 	@Test
 	// Test 1 - Checks if constructor correctly sets all basic fields
 	  void constructor_setsFieldsCorrectly() {
-	    MenuItem item = new MenuItem("Soup", "Hot soup", 4.50, MenuCategory.STARTER);
+      MenuItem item = new MenuItem("Soup", 4.50, MenuCategory.STARTER);
+      item.setIngredients("water, salt");
 
 	    assertEquals("Soup", item.getName());
-	    assertEquals("Hot soup", item.getDescription());
+      assertEquals("water, salt", item.getIngredients());
 	    assertEquals(4.50, item.getPrice(), 0.0001);
 	    assertEquals(MenuCategory.STARTER, item.getCategory());
 	  }
@@ -148,7 +149,6 @@ public class MenuItemTest {
       void testAddingItemsWithSetters() {
         MenuItem item = new MenuItem();
         item.setName("Burger");
-        item.setDescription("Beef Burger");
         item.setPrice(10.00);
         item.setCategory(MenuCategory.MAIN_COURSE);
         item.setAvailable(true);
@@ -157,7 +157,6 @@ public class MenuItemTest {
         item.setAllergies("gluten");
 
         assertEquals("Burger", item.getName());
-        assertEquals("Beef Burger", item.getDescription());
         assertEquals(10.00, item.getPrice());
         assertEquals(MenuCategory.MAIN_COURSE, item.getCategory());
         assertTrue(item.isAvailable());
@@ -168,17 +167,15 @@ public class MenuItemTest {
       @Test
       // Test 14 - updating item details
       void testUpdateItem() {
-        MenuItem item = new MenuItem("Pizza", "Cheese", 15.00, MenuCategory.MAIN_COURSE);
+        MenuItem item = new MenuItem("Pizza", 15.00, MenuCategory.MAIN_COURSE);
 
         item.setName("Maghaerita");
-        item.setDescription("Cheese Pizza with fresh tomato sauce and basil");
         item.setPrice(12.00);
         item.setCategory(MenuCategory.MAIN_COURSE);
         item.setIngredients("tomato sauce, cheese, basil");
         item.setAllergies("dairy");
 
         assertEquals("Maghaerita", item.getName());
-        assertEquals("Cheese Pizza with fresh tomato sauce and basil", item.getDescription());
         assertEquals(12.00, item.getPrice());
         assertEquals(MenuCategory.MAIN_COURSE, item.getCategory());
         assertEquals("tomato sauce, cheese, basil", item.getIngredients());
@@ -188,7 +185,7 @@ public class MenuItemTest {
       @Test
       // Test 15 - updating availability
       void testAvailability() {
-        MenuItem item = new MenuItem("Pizza", "Cheese", 15.00, MenuCategory.MAIN_COURSE);
+        MenuItem item = new MenuItem("Pizza", 15.00, MenuCategory.MAIN_COURSE);
 
         assertTrue(item.isAvailable());
 

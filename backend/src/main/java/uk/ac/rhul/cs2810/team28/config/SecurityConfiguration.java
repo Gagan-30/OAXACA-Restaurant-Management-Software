@@ -16,7 +16,7 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
-import uk.ac.rhul.cs2810.team28.repository.WaiterRepository;
+import uk.ac.rhul.cs2810.team28.repository.UserRepository;
 
 /**
  * Configures security settings.
@@ -53,12 +53,12 @@ public class SecurityConfiguration {
                     ).permitAll()
 
                    // WebSocket/SockJS handshake endpoints
-                   .requestMatchers("/ws/**").permitAll()
+                   .requestMatchers("/ws", "/ws/**").permitAll()
                     
             // Auth endpoints
             .requestMatchers(HttpMethod.POST, "/api/auth/signup").permitAll()
             .requestMatchers(HttpMethod.POST, "/api/auth/login").authenticated()
-            .requestMatchers(HttpMethod.POST, "/api/auth/logout").authenticated()
+            .requestMatchers(HttpMethod.POST, "/api/auth/logout").permitAll()
 
                     // Allow anyone to view menu items
                     .requestMatchers(HttpMethod.GET, "/menuitems/**").permitAll()
@@ -103,12 +103,12 @@ public class SecurityConfiguration {
    * @return a UserDetailsService containing predefined users
    */
   @Bean
-  public UserDetailsService users(WaiterRepository waiterRepository) {
-   return username -> waiterRepository.findByUsername(username)
-      .map(waiter -> org.springframework.security.core.userdetails.User
-         .withUsername(waiter.getUsername())
-         .password(waiter.getPassword())
-         .roles(waiter.getRole())
+  public UserDetailsService users(UserRepository userRepository) {
+   return username -> userRepository.findByUsername(username)
+      .map(user -> org.springframework.security.core.userdetails.User
+         .withUsername(user.getUsername())
+         .password(user.getPassword())
+         .roles(user.getRole())
          .build())
       .orElseThrow(() -> new org.springframework.security.core.userdetails.UsernameNotFoundException(
          "User not found: " + username));

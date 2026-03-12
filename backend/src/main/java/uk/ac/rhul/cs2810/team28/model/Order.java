@@ -49,14 +49,37 @@ public class Order {
   @Column(name = "confirmed_by_kitchen_at")
   private LocalDateTime confirmedByKitchenAt;
 
-  @ManyToOne // Many orders can be handled by waiter
-  @JoinColumn(name = "waiter_id")
-  private Waiter waiter;
+  @ManyToOne // Many orders can be handled by a user
+  @JoinColumn(name = "user_id")
+  private User user;
 
   @Column(name = "total_price")
   private Double totalPrice = 0.00;
 
+  @ManyToOne
+  @JoinColumn(name = "table_id")
+  private RestaurantTable table;
 
+  @ManyToOne
+  @JoinColumn(name = "assigned_waiter_id")
+  private User assignedWaiter;
+
+  // Add getters and setters
+  public RestaurantTable getTable() {
+      return table;
+  }
+
+  public void setTable(RestaurantTable table) {
+      this.table = table;
+  }
+
+  public User getAssignedWaiter() {
+      return assignedWaiter;
+  }
+
+  public void setAssignedWaiter(User assignedWaiter) {
+      this.assignedWaiter = assignedWaiter;
+  }
 
   // one order has many order items , saving the orders means it will save the order items and
   // removing the item will remove it from database
@@ -89,12 +112,12 @@ public class Order {
     this.orderStatus = orderStatus;
   }
 
-  public Waiter getWaiter() {
-    return waiter;
+  public User getUser() {
+    return user;
   }
 
-  public void setWaiter(Waiter waiter) {
-    this.waiter = waiter;
+  public void setUser(User user) {
+    this.user = user;
   }
 
   public LocalDateTime getCreatedAt() {

@@ -16,7 +16,6 @@ public class MenuItem {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     private String name;
-    private String description;
     private double price;
     private boolean available = true;
 
@@ -27,6 +26,7 @@ public class MenuItem {
     private Integer displayOrder;
     private Integer quantity;
     private String ingredients;
+    private String extraIngredients;
     private String allergies;
     private boolean vegetarian;
 
@@ -43,15 +43,13 @@ public class MenuItem {
     /**
      * Menu item constructor.
      *
-     * @param name        the name of the item
-     * @param description a description of the item
-     * @param price       the price of an item
-     * @param category    the type (starter,main or dessert)
+     * @param name     the name of the item
+     * @param price    the price of an item
+     * @param category the type (starter,main or dessert)
      */
 
-    public MenuItem(String name, String description, double price, MenuCategory category) {
+    public MenuItem(String name, double price, MenuCategory category) {
         this.name = name;
-        this.description = description;
         this.price = price;
         this.category = category;
     }
@@ -71,14 +69,6 @@ public class MenuItem {
 
     public void setName(String name) {
         this.name = name;
-    }
-
-    public String getDescription() {
-        return description;
-    }
-
-    public void setDescription(String description) {
-        this.description = description;
     }
 
     public double getPrice() {
@@ -131,6 +121,14 @@ public class MenuItem {
 
     public String getAllergies() {
         return allergies;
+    }
+
+    public String getExtraIngredients() {
+        return extraIngredients;
+    }
+
+    public void setExtraIngredients(String extraIngredients) {
+        this.extraIngredients = extraIngredients;
     }
 
     public void setAllergies(String allergies) {
@@ -189,6 +187,7 @@ public class MenuItem {
      * @return the list of ingredients, empty if no ingredients
      *
      */
+    @JsonProperty("ingredientsList")
     public List<String> getIngredientsList() {
         List<String> list = new ArrayList<>();
         if (ingredients != null && !ingredients.isEmpty()) {
@@ -216,16 +215,38 @@ public class MenuItem {
         return list;
     }
 
+    @JsonProperty("extraIngredientsList")
+    public List<String> getExtraIngredientsList() {
+        List<String> list = new ArrayList<>();
+        if (extraIngredients != null && !extraIngredients.isEmpty()) {
+            String[] items = extraIngredients.split(",");
+            for (String item : items) {
+                list.add(item.trim());
+            }
+        }
+        return list;
+    }
+
     /**
      * Sets ingredients from a list into comma separated.
      *
      * @param ingredientsList the list of ingredients to set
      */
+    @JsonProperty("ingredientsList")
     public void setIngredientsFromList(List<String> ingredientsList) {
         if (ingredientsList == null || ingredientsList.isEmpty()) {
             this.ingredients = "";
         } else {
             this.ingredients = String.join(", ", ingredientsList);
+        }
+    }
+
+    @JsonProperty("extraIngredientsList")
+    public void setExtraIngredientsFromList(List<String> extraIngredientsList) {
+        if (extraIngredientsList == null || extraIngredientsList.isEmpty()) {
+            this.extraIngredients = "";
+        } else {
+            this.extraIngredients = String.join(", ", extraIngredientsList);
         }
     }
 

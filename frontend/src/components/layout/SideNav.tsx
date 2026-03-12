@@ -30,6 +30,7 @@ const SideNav = () => {
   const waiterItems: NavItem[] = [
     { label: 'Menu Management', path: '/waiter' },
     { label: 'Waiter Orders', path: '/orders' },
+    { label: 'Table Management', path: '/tables' },
     ...customerItems,
   ];
 

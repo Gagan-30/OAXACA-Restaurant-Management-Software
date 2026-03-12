@@ -7,6 +7,7 @@ import KitchenOrderPage from './pages/KitchenOrderPage';
 import WaiterOrderPage from './pages/WaiterOrderPage';
 import CustomerOrderStatusPage from './pages/CustomerOrderStatusPage';
 import HomePage from './pages/HomePage';
+import TableManagementPage from './pages/TableManagementPage';
 import { getStoredUser } from './services/httpAuth';
 
 function App() {
@@ -25,6 +26,7 @@ function App() {
         {/* Waiter */}
         <Route path="/waiter" element={<WaiterMenuPage />} />
         <Route path="/orders" element={<WaiterOrderPage />} />
+        <Route path="/tables" element={<TableManagementPage />} />
 
         {/* Kitchen */}
         <Route

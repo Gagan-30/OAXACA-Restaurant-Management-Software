@@ -12,8 +12,10 @@ interface Props {
 const Allergen_List = ['Gluten', 'Dairy', 'Nuts', 'Fish', 'Eggs', 'Soy'] as const;
 const ItemModal: React.FC<Props> = ({show, onHide, onSave, item}) => {
     const [name, setName] = useState('');
-    const [description, setDescription] = useState('');
+    const [ingredientsText, setIngredientsText] = useState('');
+    const [extraIngredientsText, setExtraIngredientsText] = useState('');
     const [price, setPrice] = useState<number>(0);
+    const [vegetarian, setVegetarian] = useState(false);
     const [category, setCategory] = useState<MenuItem['category']>('Appetizers');
     const [allergens, setAllergen] = useState<string[]>([]);
     const [calories, setCalories] = useState<number | ''>('');
@@ -25,16 +27,20 @@ const ItemModal: React.FC<Props> = ({show, onHide, onSave, item}) => {
         if (item) {
             // eslint-disable-next-line react-hooks/set-state-in-effect
             setName(item.name);
-            setDescription(item.description);
+            setIngredientsText((item.ingredients ?? []).join(', '));
+            setExtraIngredientsText((item.extraIngredients ?? []).join(', '));
             setPrice(item.price);
+            setVegetarian(item.vegetarian ?? false);
             setCategory(item.category);
             setAllergen(item.allergens ?? []);
             setCalories(item.calories ?? '');
             setImageUrl(item.imageUrl || '');
         } else {
             setName('');
-            setDescription('');
+            setIngredientsText('');
+            setExtraIngredientsText('');
             setPrice(0);
+            setVegetarian(false);
             setCategory('Appetizers');
             setAllergen([]);
             setCalories('');
@@ -45,11 +51,23 @@ const ItemModal: React.FC<Props> = ({show, onHide, onSave, item}) => {
     const handleSave = () => {
         if (!name.trim() || price <= 0) return;
 
+        const ingredients = ingredientsText
+            .split(',')
+            .map((value) => value.trim())
+            .filter(Boolean);
+
+        const extraIngredients = extraIngredientsText
+            .split(',')
+            .map((value) => value.trim())
+            .filter(Boolean);
+
         const dataToSave = {
             name: name.trim(),
-            description: description.trim(),
+            ingredients,
+            extraIngredients,
             price,
             category,
+            vegetarian,
             available: item?.available ?? true,
             allergens,
             calories: calories === '' ? 0 : Number(calories),
@@ -101,14 +119,23 @@ const ItemModal: React.FC<Props> = ({show, onHide, onSave, item}) => {
                     </Form.Select>
                 </Form.Group>
 
-                {/* Description */}
                 <Form.Group className="mb-3">
-                    <Form.Label>Description</Form.Label>
+                    <Form.Label>Ingredients (comma-separated)</Form.Label>
                     <Form.Control
-                        as="textarea"
-                        rows={3}
-                        value={description}
-                        onChange={(e) => setDescription(e.target.value)}
+                        type="text"
+                        value={ingredientsText}
+                        onChange={(e) => setIngredientsText(e.target.value)}
+                        placeholder="e.g. Chicken, Garlic, Butter"
+                    />
+                </Form.Group>
+
+                <Form.Group className="mb-3">
+                    <Form.Label>Extra Ingredients (comma-separated)</Form.Label>
+                    <Form.Control
+                        type="text"
+                        value={extraIngredientsText}
+                        onChange={(e) => setExtraIngredientsText(e.target.value)}
+                        placeholder="e.g. Extra cheese, Jalapeños"
                     />
                 </Form.Group>
 
@@ -140,6 +167,15 @@ const ItemModal: React.FC<Props> = ({show, onHide, onSave, item}) => {
                         placeholder="e.g. 450"
                         value={calories}
                         onChange={(e) => setCalories(e.target.value === '' ? '' : Number(e.target.value))}
+                    />
+                </Form.Group>
+
+                <Form.Group className="mb-3 mt-3">
+                    <Form.Check
+                        type="checkbox"
+                        label="Vegetarian"
+                        checked={vegetarian}
+                        onChange={(e) => setVegetarian(e.target.checked)}
                     />
                 </Form.Group>
 
