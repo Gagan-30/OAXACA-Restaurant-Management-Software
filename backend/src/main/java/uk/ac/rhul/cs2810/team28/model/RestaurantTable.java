@@ -15,7 +15,7 @@ public class RestaurantTable {
     
     @ManyToOne
     @JoinColumn(name = "assigned_waiter_id")
-    private Waiter assignedWaiter;
+    private User assignedWaiter;
     
     @Column(name = "is_table_occupied")
     private boolean occupied = false;
@@ -55,11 +55,11 @@ public class RestaurantTable {
         this.tableNumber = tableNumber;
     }
     
-    public Waiter getAssignedWaiter() {
+    public User getAssignedWaiter() {
         return assignedWaiter;
     }
     
-    public void setAssignedWaiter(Waiter assignedWaiter) {
+    public void setAssignedWaiter(User assignedWaiter) {
         this.assignedWaiter = assignedWaiter;
     }
     

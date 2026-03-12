@@ -14,6 +14,7 @@ import uk.ac.rhul.cs2810.team28.model.*;
 import uk.ac.rhul.cs2810.team28.repository.MenuItemRepository;
 import uk.ac.rhul.cs2810.team28.repository.OrderRepository;
 import uk.ac.rhul.cs2810.team28.repository.UserRepository;
+import uk.ac.rhul.cs2810.team28.repository.TableRepository;
 import uk.ac.rhul.cs2810.team28.service.NotificationService;
 import uk.ac.rhul.cs2810.team28.service.OrderService;
 
@@ -27,6 +28,7 @@ public class OrderController {
   private final OrderRepository orderRepository;
   private final MenuItemRepository menuItemRepository;
   private final UserRepository userRepository;
+  private final TableRepository tableRepository;
   private final OrderService orderService;
   private final NotificationService notificationService;
 
@@ -35,11 +37,13 @@ public class OrderController {
       MenuItemRepository menuItemRepository,
       UserRepository userRepository,
       OrderService orderService,
+      TableRepository tableRepository,
       NotificationService notificationService) {
     this.orderRepository = orderRepository;
     this.menuItemRepository = menuItemRepository;
     this.userRepository = userRepository;
     this.orderService = orderService;
+    this.tableRepository = tableRepository;
     this.notificationService = notificationService;
   }
 
@@ -115,7 +119,7 @@ public class OrderController {
    */
   @PostMapping
   @Transactional
-  public ResponseEntity<Order> createOrder(@RequestBody Map<String, Object> orderData) {
+  public ResponseEntity<Order> createOrder(@RequestBody Map<String, Object> orderData, Authentication authentication) {
       Integer tableNumber = (Integer) orderData.get("tableNumber");
       List<Map<String, Object>> menuItems = (List<Map<String, Object>>) orderData.get("items");
 
