@@ -83,6 +83,9 @@ public class SecurityConfiguration {
                     .requestMatchers(HttpMethod.POST, "/menuitems/**").authenticated()
                     .requestMatchers(HttpMethod.PUT, "/menuitems/**").authenticated()
                     .requestMatchers(HttpMethod.DELETE, "/menuitems/**").authenticated()
+
+                 // Only user with ADMIN role can access admin management endpoints
+                    .requestMatchers("/api/admin/**").hasRole("ADMIN")
                     
                  // Any other request requires login
                     .anyRequest().authenticated()
