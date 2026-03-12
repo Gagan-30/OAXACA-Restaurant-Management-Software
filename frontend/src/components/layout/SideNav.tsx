@@ -19,8 +19,9 @@ const SideNav = () => {
   const role = normalizeRole(user?.role);
   const isWaiter = role === 'WAITER';
   const isKitchen = role === 'KITCHEN';
+  const isManager = role === 'MANAGER';
   const isAdmin = role === 'ADMIN';
-  const isCustomerOnly = !isWaiter && !isKitchen && !isAdmin;
+  const isCustomerOnly = !isWaiter && !isKitchen && !isManager && !isAdmin;
 
   const customerItems: NavItem[] = [
     { label: 'Customers', path: '/customer' },
@@ -38,9 +39,16 @@ const SideNav = () => {
     { label: 'Kitchen Orders', path: '/kitchen' },
   ];
 
+  const managerItems: NavItem[] = [
+    { label: 'Table Management', path: '/tables' },
+    { label: 'Notification History', path: '/notifications' },
+    ...customerItems,
+  ];
+
   const adminItems: NavItem[] = [
     ...waiterItems,
     ...kitchenItems,
+    ...managerItems,
   ];
 
   const items = isAdmin
@@ -49,6 +57,8 @@ const SideNav = () => {
       ? waiterItems
       : isKitchen
         ? kitchenItems
+        : isManager
+          ? managerItems
         : customerItems;
 
   const isActive = (itemPath: string): boolean => {

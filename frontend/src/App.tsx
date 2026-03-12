@@ -10,8 +10,13 @@ import HomePage from './pages/HomePage';
 import TableManagementPage from './pages/TableManagementPage';
 import { getStoredUser } from './services/httpAuth';
 
+const normalizeRole = (value: unknown): string => {
+  const role = String(value || '').toUpperCase();
+  return role.startsWith('ROLE_') ? role.slice(5) : role;
+};
+
 function App() {
-  const role = String(getStoredUser()?.role || '').toUpperCase();
+  const role = normalizeRole(getStoredUser()?.role);
   const isWaiter = role === 'WAITER';
 
   return (

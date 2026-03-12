@@ -1,5 +1,4 @@
 import { authFetch, authFetchJson } from './httpAuth';
-
 const BASE_URL = 'http://localhost:2800/api/tables';
 
 export interface TableWaiter {

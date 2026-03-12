@@ -103,7 +103,7 @@ export async function signupUser(
   fullName: string,
   username: string,
   password: string,
-  role: 'WAITER' | 'KITCHEN'
+  role: 'WAITER' | 'KITCHEN' | 'MANAGER'
 ) {
   const res = await fetch(`${BASE_API}/auth/signup`, {
     method: 'POST',

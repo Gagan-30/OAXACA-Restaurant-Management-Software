@@ -70,10 +70,10 @@ public class SecurityConfiguration {
                     .requestMatchers(HttpMethod.GET, "/api/orders/customer").permitAll()
                     
                  // Only users with WAITER or ADMIN role can access waiter endpoints
-                    .requestMatchers("/api/orders/*/waiter/**").hasAnyRole("WAITER", "ADMIN")
+                    .requestMatchers("/api/orders/*/waiter/**").hasAnyRole("WAITER", "ADMIN", "MANAGER")
                     
                  // Only users with KITCHEN or ADMIN role can access kitchen endpoints
-                    .requestMatchers("/api/orders/*/kitchen/**").hasAnyRole("KITCHEN", "ADMIN")
+                    .requestMatchers("/api/orders/*/kitchen/**").hasAnyRole("KITCHEN", "ADMIN", "MANAGER")
                     
                  // Must be logged in to update or delete orders
                     .requestMatchers(HttpMethod.PUT, "/api/orders/**").authenticated()
