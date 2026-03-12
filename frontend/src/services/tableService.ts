@@ -1,22 +1,6 @@
 import { authFetch, authFetchJson } from './httpAuth';
-
+import type { TableWaiter, RestaurantTable } from '../types/Table';
 const BASE_URL = 'http://localhost:2800/api/tables';
-
-export interface TableWaiter {
-  id: number;
-  username?: string;
-  name?: string;
-}
-
-export interface RestaurantTable {
-  id: number;
-  tableNumber: number;
-  capacity?: number;
-  occupied: boolean;
-  currentGuests?: number;
-  section?: string;
-  assignedWaiter?: TableWaiter | null;
-}
 
 export const getTables = async (): Promise<RestaurantTable[]> => {
   const data = await authFetchJson(BASE_URL);
