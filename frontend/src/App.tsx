@@ -11,8 +11,13 @@ import TableManagementPage from './pages/TableManagementPage';
 import { getStoredUser } from './services/httpAuth';
 import NotificationPage from './pages/NotificationPage';
 
+const normalizeRole = (value: unknown): string => {
+  const role = String(value || '').toUpperCase();
+  return role.startsWith('ROLE_') ? role.slice(5) : role;
+};
+
 function App() {
-  const role = String(getStoredUser()?.role || '').toUpperCase();
+  const role = normalizeRole(getStoredUser()?.role);
   const isWaiter = role === 'WAITER';
 
   return (

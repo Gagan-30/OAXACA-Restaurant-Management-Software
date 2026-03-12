@@ -18,7 +18,7 @@ function LoginPage() {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
-    const [signupRole, setSignupRole] = useState<'WAITER' | 'KITCHEN'>('WAITER');
+    const [signupRole, setSignupRole] = useState<'WAITER' | 'KITCHEN' | 'MANAGER'>('WAITER');
 
     const [authError, setAuthError] = useState<string | null>(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -44,6 +44,8 @@ function LoginPage() {
                 navigate('/waiter');
             } else if (role === 'KITCHEN') {
                 navigate('/kitchen');
+            } else if (role === 'MANAGER') {
+                navigate('/tables');
             } else if (role === 'ADMIN') {
                 navigate('/waiter');
             } else {
@@ -157,11 +159,12 @@ function LoginPage() {
                             <select
                                 className="form-select"
                                 value={signupRole}
-                                onChange={(event) => setSignupRole(event.target.value as 'WAITER' | 'KITCHEN')}
+                                onChange={(event) => setSignupRole(event.target.value as 'WAITER' | 'KITCHEN' | 'MANAGER')}
                                 required
                             >
                                 <option value="WAITER">Waiter</option>
                                 <option value="KITCHEN">Kitchen</option>
+                                <option value="MANAGER">Manager</option>
                             </select>
                         </div>
                     )}

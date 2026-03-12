@@ -1,6 +1,5 @@
 package uk.ac.rhul.cs2810.team28.model;
 
-
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -13,10 +12,13 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
+import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+// import uk.ac.rhul.cs2810.team28.model.PaymentStatus;
+// import uk.ac.rhul.cs2810.team28.model.Payment;
 
 
 /**
@@ -64,21 +66,36 @@ public class Order {
   @JoinColumn(name = "assigned_waiter_id")
   private User assignedWaiter;
 
+  @Column(name = "bill_status")
+  @Enumerated(EnumType.STRING)
+  private PaymentStatus paymentStatus; // unpaid processing paid etc
+
+  @OneToOne(mappedBy = "order", cascade = CascadeType.ALL)
+  private Payment payment;
+
   // Add getters and setters
   public RestaurantTable getTable() {
-      return table;
+    return table;
   }
 
   public void setTable(RestaurantTable table) {
-      this.table = table;
+    this.table = table;
   }
 
   public User getAssignedWaiter() {
-      return assignedWaiter;
+    return assignedWaiter;
   }
 
   public void setAssignedWaiter(User assignedWaiter) {
-      this.assignedWaiter = assignedWaiter;
+    this.assignedWaiter = assignedWaiter;
+  }
+
+  public Payment getPayment() {
+    return payment;
+  }
+
+  public void setPayment(Payment payment) {
+    this.payment = payment;
   }
 
   // one order has many order items , saving the orders means it will save the order items and
