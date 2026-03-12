@@ -19,12 +19,14 @@ import uk.ac.rhul.cs2810.team28.repository.OrderRepository;
 public class OrderServiceTest {
 	
 	private OrderRepository orderRepository;
-	  private OrderService orderService;
+	private NotificationService notificationService;
+	private OrderService orderService;
 
 	  @BeforeEach
 	  void setUp() {
 	    orderRepository = mock(OrderRepository.class);
-	    orderService = new OrderService(orderRepository);
+	    notificationService = mock(NotificationService.class);
+	    orderService = new OrderService(orderRepository, notificationService);
 	  }
 
 	  /**

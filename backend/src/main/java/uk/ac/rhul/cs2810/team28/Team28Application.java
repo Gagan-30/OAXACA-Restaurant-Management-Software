@@ -10,6 +10,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import uk.ac.rhul.cs2810.team28.model.RestaurantTable;
 import uk.ac.rhul.cs2810.team28.model.User;
 import uk.ac.rhul.cs2810.team28.repository.UserRepository;
+import uk.ac.rhul.cs2810.team28.repository.TableRepository;
 
 @SpringBootApplication
 public class Team28Application {

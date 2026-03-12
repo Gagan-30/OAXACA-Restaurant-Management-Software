@@ -62,7 +62,7 @@ public class Order {
 
   @ManyToOne
   @JoinColumn(name = "assigned_waiter_id")
-  private Waiter assignedWaiter;
+  private User assignedWaiter;
 
   // Add getters and setters
   public RestaurantTable getTable() {
@@ -73,11 +73,11 @@ public class Order {
       this.table = table;
   }
 
-  public Waiter getAssignedWaiter() {
+  public User getAssignedWaiter() {
       return assignedWaiter;
   }
 
-  public void setAssignedWaiter(Waiter assignedWaiter) {
+  public void setAssignedWaiter(User assignedWaiter) {
       this.assignedWaiter = assignedWaiter;
   }
 

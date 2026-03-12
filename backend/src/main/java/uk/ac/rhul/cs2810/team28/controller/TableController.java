@@ -4,9 +4,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import uk.ac.rhul.cs2810.team28.model.RestaurantTable;
-import uk.ac.rhul.cs2810.team28.model.Waiter;
+import uk.ac.rhul.cs2810.team28.model.User;
 import uk.ac.rhul.cs2810.team28.repository.TableRepository;
-import uk.ac.rhul.cs2810.team28.repository.WaiterRepository;
+import uk.ac.rhul.cs2810.team28.repository.UserRepository;
 
 import java.util.List;
 import java.util.Map;
@@ -16,11 +16,11 @@ import java.util.Map;
 public class TableController {
 
     private final TableRepository tableRepository;
-    private final WaiterRepository waiterRepository;
+    private final UserRepository userRepository;
 
-    public TableController(TableRepository tableRepository, WaiterRepository waiterRepository) {
+    public TableController(TableRepository tableRepository, UserRepository userRepository) {
         this.tableRepository = tableRepository;
-        this.waiterRepository = waiterRepository;
+        this.userRepository = userRepository;
     }
 
     @GetMapping
@@ -35,7 +35,7 @@ public class TableController {
 
     @GetMapping("/waiter/{waiterId}")
     public List<RestaurantTable> getTablesByWaiter(@PathVariable Long waiterId) {
-        Waiter waiter = waiterRepository.findById(waiterId)
+        User waiter = userRepository.findById(waiterId)
             .orElseThrow(() -> new IllegalArgumentException("Waiter not found"));
         return tableRepository.findByAssignedWaiter(waiter);
     }
@@ -59,7 +59,7 @@ public class TableController {
         RestaurantTable table = tableRepository.findById(tableId)
             .orElseThrow(() -> new IllegalArgumentException("Table not found"));
         
-        Waiter waiter = waiterRepository.findById(waiterId)
+        User waiter = userRepository.findById(waiterId)
             .orElseThrow(() -> new IllegalArgumentException("Waiter not found"));
         
         table.setAssignedWaiter(waiter);
