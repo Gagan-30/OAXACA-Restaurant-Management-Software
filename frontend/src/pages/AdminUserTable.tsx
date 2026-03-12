@@ -1,89 +1,201 @@
-import { Table, Badge, Button, Card } from 'react-bootstrap';
-import type { AdminUser } from '../services/userService';
-
-// --- DUMMY DATA  ---
-const DUMMY_USERS: AdminUser[] = [
-    { id: 1, name: 'Gagan Ghatahora', username: 'Gagan30', role: 'WAITER' },
-    { id: 2, name: 'Bilal Khan', username: 'BKhan', role: 'ADMIN' },
-    { id: 3, name: 'Faheem Miah', username: 'FaheemM123', role: 'KITCHEN' },
-    { id: 4, name: 'Lalo Salamanca', username: 'lalo', role: 'WAITER' }
-];
+import { Table, Button, Card, Modal, Form, Spinner } from 'react-bootstrap';
+import {type AdminUser, deleteUser, fetchUsers, updateUserPassword} from '../services/userService';
+import {useEffect, useState} from "react";
 
 const AdminUserTable = () => {
+    const [users, setUsers] = useState<AdminUser[]>([]);
+    const [loading, setLoading] = useState(false);
+    const [processing, setProcessing] = useState(false);
 
-    const getRoleBadgeColor = (role: string) => {
+    const [selectedUser, setSelectedUser] = useState<AdminUser | null>(null);
+    const [showDeleteModal, setShowDeleteModal] = useState(false);
+    const [showPasswordModal, setShowPasswordModal] = useState(false);
+    const [newPassword, setNewPassword] = useState('');
+
+    useEffect(() => {
+        loadUsers();
+    }, []);
+    const loadUsers = async () => {
+        setLoading(true);
+        try {
+            const data = await fetchUsers();
+            setUsers(data);
+        } catch (error) {
+            console.error("Failed to fetch users:", error);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handleDeleteClick = (user: AdminUser) => {
+        setSelectedUser(user);
+        setShowDeleteModal(true);
+    };
+
+    const confirmDelete = async () => {
+        if (!selectedUser) return;
+        setProcessing(true);
+        try {
+            await deleteUser(selectedUser.id);
+            setUsers(users.filter(u => u.id !== selectedUser.id));
+            setShowDeleteModal(false);
+        }catch (error) {
+            alert("Failed to delete user");
+            console.error(error);
+        } finally {
+            setProcessing(false);
+            setSelectedUser(null);
+        }
+    };
+
+    const handlePasswordClick = (user: AdminUser) => {
+        setSelectedUser(user);
+        setNewPassword('');
+        setShowPasswordModal(true);
+    };
+
+    const confirmPasswordChange = async () => {
+        if (!selectedUser || !newPassword.trim()) return;
+        setProcessing(true);
+        try {
+            await updateUserPassword(selectedUser.id, newPassword);
+            setShowPasswordModal(false);
+            alert(`Password successfully updated for ${selectedUser.name}!`);
+        } catch (error) {
+            alert("Failed to update password. Check console for details.");
+            console.error(error);
+        } finally {
+            setProcessing(false);
+            setSelectedUser(null);
+        }
+    };
+
+    const getRoleBadgeStyle = (role: string) => {
         switch (role.toUpperCase()) {
-            case 'ADMIN': return 'danger';
-            case 'KITCHEN': return 'warning';
-            case 'WAITER': return 'success';
-            default: return 'secondary';
+            case 'ADMIN':
+                return { backgroundColor: '#fd7e14', color: 'white' }; // Solid Orange
+            case 'KITCHEN':
+                return { backgroundColor: '#0d6efd', color: 'white' }; // Solid Blue
+            case 'WAITER':
+                return { backgroundColor: '#198754', color: 'white' }; // Solid Green
+            default:
+                return { backgroundColor: '#6c757d', color: 'white' }; // Solid Grey
         }
     };
 
     return (
+        <>
         <Card className="border-0 shadow-sm mt-4">
             <Card.Body className="p-0">
-                <Table hover responsive className="mb-0 align-middle">
-                    <thead className="bg-light text-muted" style={{ fontSize: '0.85rem', textTransform: 'uppercase' }}>
-                    <tr>
-                        <th className="py-3 px-4 border-0">Name</th>
-                        <th className="py-3 px-4 border-0">Role</th>
-                        <th className="py-3 px-4 border-0 text-end">Actions</th>
-                    </tr>
-                    </thead>
-                    <tbody>
-                    {DUMMY_USERS.map((user) => (
-                        <tr key={user.id} className="border-bottom">
-                            {/* Name & Username Column */}
-                            <td className="py-3 px-4">
-                                <div className="d-flex align-items-center">
-                                    <div className="bg-light rounded-circle d-flex justify-content-center align-items-center text-secondary me-3" style={{ width: '40px', height: '40px' }}>
-                                        <i className="bi bi-person-fill fs-5"></i>
-                                    </div>
-                                    <div>
-                                        <div className="fw-bold text-dark">{user.name}</div>
-                                        <div className="text-muted" style={{ fontSize: '0.85rem' }}>{user.username}</div>
-                                    </div>
-                                </div>
-                            </td>
-
-                            {/* Role Badge Column */}
-                            <td className="py-3 px-4">
-                                <Badge
-                                    bg={getRoleBadgeColor(user.role)}
-                                    className="px-3 py-2 rounded-pill fw-normal"
-                                    style={{ letterSpacing: '0.5px' }}
-                                >
-                                    {user.role}
-                                </Badge>
-                            </td>
-
-                            {/* Actions Column */}
-                            <td className="py-3 px-4 text-end">
-                                <div className="d-flex justify-content-end gap-3">
-                                    <Button
-                                        variant="link"
-                                        className="text-decoration-none text-primary p-0 d-flex align-items-center gap-1"
-                                        onClick={() => console.log(`Change password clicked for ${user.id}`)}
-                                    >
-                                        <i className="bi bi-key"></i> Change Password
-                                    </Button>
-
-                                    <Button
-                                        variant="link"
-                                        className="text-decoration-none text-secondary p-0 d-flex align-items-center gap-1"
-                                        onClick={() => console.log(`Delete clicked for ${user.id}`)}
-                                    >
-                                        <i className="bi bi-trash"></i> Delete
-                                    </Button>
-                                </div>
-                            </td>
+                {loading ? (
+                    <div className="d-flex justify-content-center py-5">
+                        <Spinner animation="border" variant="primary" />
+                    </div>
+                ) : (
+                    <Table hover responsive className="mb-0 align-middle">
+                        <thead className="bg-light text-muted" style={{ fontSize: '0.85rem', textTransform: 'uppercase' }}>
+                        <tr>
+                            <th className="py-3 px-4 border-0">Name</th>
+                            <th className="py-3 px-4 border-0">Role</th>
+                            <th className="py-3 px-4 border-0 text-end">Actions</th>
                         </tr>
-                    ))}
-                    </tbody>
-                </Table>
+                        </thead>
+                        <tbody>
+                        {users.map((user) => (
+                            <tr key={user.id} className="border-bottom">
+                                <td className="py-3 px-4">
+                                    <div className="d-flex align-items-center">
+                                        <div className="bg-light rounded-circle d-flex justify-content-center align-items-center text-secondary me-3" style={{ width: '40px', height: '40px' }}>
+                                            <i className="bi bi-person-fill fs-5"></i>
+                                        </div>
+                                        <div>
+                                            <div className="fw-bold text-dark">{user.name}</div>
+                                            <div className="text-muted" style={{ fontSize: '0.85rem' }}>{user.username}</div>
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <td className="py-3 px-4">
+                                    <span
+                                        className="badge px-3 py-2 rounded-pill fw-semibold shadow-sm"
+                                        style={{ ...getRoleBadgeStyle(user.role), letterSpacing: '0.5px' }}
+                                    >
+                                        {user.role}
+                                    </span>
+                                </td>
+
+                                <td className="py-3 px-4 text-end">
+                                    <div className="d-flex justify-content-end gap-3">
+                                        <Button
+                                            variant="link"
+                                            className="text-decoration-none text-primary p-0 d-flex align-items-center gap-1"
+                                            onClick={() => handlePasswordClick(user)}
+                                        >
+                                            <i className="bi bi-key"></i> Change Password
+                                        </Button>
+
+                                        <Button
+                                            variant="link"
+                                            className="text-decoration-none text-danger p-0 d-flex align-items-center gap-1"
+                                            onClick={() => handleDeleteClick(user)}
+                                        >
+                                            <i className="bi bi-trash"></i> Delete
+                                        </Button>
+                                    </div>
+                                </td>
+                            </tr>
+                        ))}
+                        </tbody>
+                    </Table>
+                )}
             </Card.Body>
         </Card>
+
+    <Modal show={showPasswordModal} onHide={() => setShowPasswordModal(false)} centered>
+        <Modal.Header closeButton>
+            <Modal.Title>Change Password</Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+            <p>Enter a new password for <strong>{selectedUser?.name}</strong> (@{selectedUser?.username}).</p>
+            <Form.Group>
+                <Form.Label>New Password</Form.Label>
+                <Form.Control
+                    type="password"
+                    placeholder="Min. 8 characters"
+                    value={newPassword}
+                    onChange={(e) => setNewPassword(e.target.value)}
+                    autoFocus
+                />
+            </Form.Group>
+        </Modal.Body>
+        <Modal.Footer>
+            <Button variant="secondary" onClick={() => setShowPasswordModal(false)} disabled={processing}>
+                Cancel
+            </Button>
+            <Button variant="primary" onClick={confirmPasswordChange} disabled={!newPassword.trim() || processing}>
+                {processing ? 'Updating...' : 'Save Password'}
+            </Button>
+        </Modal.Footer>
+    </Modal>
+
+    <Modal show={showDeleteModal} onHide={() => setShowDeleteModal(false)} centered>
+        <Modal.Header closeButton>
+            <Modal.Title className="text-danger">Confirm Deletion</Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+            <p>Are you sure you want to completely delete the account for <strong>{selectedUser?.name}</strong>?</p>
+            <p className="text-muted small mb-0">This action cannot be undone.</p>
+        </Modal.Body>
+        <Modal.Footer>
+            <Button variant="secondary" onClick={() => setShowDeleteModal(false)} disabled={processing}>
+                Cancel
+            </Button>
+            <Button variant="danger" onClick={confirmDelete} disabled={processing}>
+                {processing ? 'Deleting...' : 'Yes, Delete User'}
+            </Button>
+        </Modal.Footer>
+    </Modal>
+</>
     );
 };
 
