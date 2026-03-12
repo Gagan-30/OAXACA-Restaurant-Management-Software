@@ -105,9 +105,15 @@ const AdminUserTable = () => {
                             <tr key={user.id} className="border-bottom">
                                 <td className="py-3 px-4">
                                     <div className="d-flex align-items-center">
-                                        <div className="bg-light rounded-circle d-flex justify-content-center align-items-center text-secondary me-3" style={{ width: '40px', height: '40px' }}>
-                                            <i className="bi bi-person-fill fs-5"></i>
-                                        </div>
+                                        <img
+                                            src="/profile-picture.jpg"
+                                            alt="User Avatar"
+                                            className="rounded-circle me-3"
+                                            style={{ width: '40px', height: '40px', objectFit: 'cover', border: '1px solid #dee2e6' }}
+                                            onError={(e) => {
+                                                e.currentTarget.src = "https://i.pinimg.com/736x/2c/47/d5/2c47d5dd5b532f83bb55c4cd6f5bd1ef.jpg";
+                                            }}
+                                        />
                                         <div>
                                             <div className="fw-bold text-dark">{user.name}</div>
                                             <div className="text-muted" style={{ fontSize: '0.85rem' }}>{user.username}</div>
