@@ -41,8 +41,10 @@ public class AuthenticationController {
     }
 
     String normalizedRole = request.role.trim().toUpperCase();
-    if (!normalizedRole.equals("WAITER") && !normalizedRole.equals("KITCHEN")) {
-      return ResponseEntity.badRequest().body("Role must be WAITER or KITCHEN.");
+    if (!normalizedRole.equals("WAITER")
+        && !normalizedRole.equals("KITCHEN")
+        && !normalizedRole.equals("MANAGER")) {
+      return ResponseEntity.badRequest().body("Role must be WAITER, KITCHEN, or MANAGER.");
     }
 
     User user = new User();
