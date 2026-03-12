@@ -3,8 +3,8 @@ package uk.ac.rhul.cs2810.team28.controller;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
-import uk.ac.rhul.cs2810.team28.model.Waiter;
-import uk.ac.rhul.cs2810.team28.repository.WaiterRepository;
+import uk.ac.rhul.cs2810.team28.model.User;
+import uk.ac.rhul.cs2810.team28.repository.UserRepository;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -13,11 +13,11 @@ import java.util.List;
 @RequestMapping("/api/admin/users")
 public class AdminUserController {
 
-    private final WaiterRepository waiterRepository;
+    private final UserRepository UserRepository;
     private final PasswordEncoder passwordEncoder;
 
-    public AdminUserController(WaiterRepository waiterRepository, PasswordEncoder passwordEncoder) {
-        this.waiterRepository = waiterRepository;
+    public AdminUserController(UserRepository UserRepository, PasswordEncoder passwordEncoder) {
+        this.UserRepository = UserRepository;
         this.passwordEncoder = passwordEncoder;
     }
 
@@ -25,7 +25,7 @@ public class AdminUserController {
     public ResponseEntity<List<UserDTO>> getAllUsers() {
         List<UserDTO> users = new ArrayList<>();
 
-        for (Waiter user : waiterRepository.findAll()) {
+        for (User user : UserRepository.findAll()) {
             users.add(new UserDTO(user.getId(), user.getName(), user.getUsername(), user.getRole()));
         }
 
@@ -34,10 +34,10 @@ public class AdminUserController {
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteUser(@PathVariable Long id) {
-        if (!waiterRepository.existsById(id)) {
+        if (!UserRepository.existsById(id)) {
             return ResponseEntity.notFound().build();
         }
-        waiterRepository.deleteById(id);
+        UserRepository.deleteById(id);
         return ResponseEntity.noContent().build();
     }
 
@@ -47,9 +47,9 @@ public class AdminUserController {
             return ResponseEntity.badRequest().body("Password cannot be empty.");
         }
 
-        return waiterRepository.findById(id).map(user -> {
+        return UserRepository.findById(id).map(user -> {
             user.setPassword(passwordEncoder.encode(request.newPassword));
-            waiterRepository.save(user);
+            UserRepository.save(user);
             return ResponseEntity.ok("Password updated successfully.");
         }).orElse(ResponseEntity.notFound().build());
     }
