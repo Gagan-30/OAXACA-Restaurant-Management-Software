@@ -50,6 +50,8 @@ CREATE TABLE orders (
   total_price DOUBLE PRECISION NOT NULL DEFAULT 0.00,
   confirmed_by_waiter_at TIMESTAMP,
   confirmed_by_kitchen_at TIMESTAMP,
+  bill_status VARCHAR(20) DEFAULT 'OPEN',
+  payment_status VARCHAR(20) DEFAULT 'UNPAID',
   
   FOREIGN KEY (user_id) REFERENCES users (id)
 );
@@ -75,6 +77,19 @@ CREATE TABLE notification (
   read BOOLEAN NOT NULL DEFAULT FALSE,
   
   FOREIGN KEY (user_id) REFERENCES users (id)
+);
+
+CREATE TABLE payment(
+  id SERIAL PRIMARY KEY,
+  order_id INT NOT NULL UNIQUE,
+  amount DOUBLE PRECISION NOT NULL,
+  method VARCHAR(30) NOT NULL,
+  status VARCHAR(30) NOT NULL DEFAULT 'UNPAID',
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  processed_at TIMESTAMP,
+  transaction_id VARCHAR(100),
+  
+  FOREIGN KEY (order_id) REFERENCES orders (id) ON DELETE CASCADE
 );
 
 CREATE INDEX idx_notification_user_id ON notification(user_id);
