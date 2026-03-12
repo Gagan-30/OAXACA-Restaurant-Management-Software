@@ -111,16 +111,17 @@ public class OrderController {
    */
   @PostMapping
   @Transactional
-  public ResponseEntity<Order> createOrder(
-      @RequestBody Map<String, Object> orderData,
-      Authentication authentication) {
+  public ResponseEntity<Order> createOrder(@RequestBody Map<String, Object> orderData) {
+      Integer tableNumber = (Integer) orderData.get("tableNumber");
+      List<Map<String, Object>> menuItems = (List<Map<String, Object>>) orderData.get("items");
 
-    Integer tableNumber = (Integer) orderData.get("tableNumber");
-    List<Map<String, Object>> menuItems = (List<Map<String, Object>>) orderData.get("items");
+      if (tableNumber == null || tableNumber <= 0 || menuItems == null || menuItems.isEmpty()) {
+          return ResponseEntity.badRequest().build();
+      }
 
-    if (tableNumber == null || tableNumber <= 0 || menuItems == null || menuItems.isEmpty()) {
-      return ResponseEntity.badRequest().build();
-    }
+      // Find the table
+      RestaurantTable table = tableRepository.findByTableNumber(tableNumber)
+          .orElseThrow(() -> new IllegalArgumentException("Table not found: " + tableNumber));
 
     Order order = new Order();
     order.setTableNumber(tableNumber);

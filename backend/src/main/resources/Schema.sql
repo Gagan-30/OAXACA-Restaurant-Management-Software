@@ -12,6 +12,18 @@ CREATE TABLE users (
   role VARCHAR(30) DEFAULT 'WAITER'
 );
 
+CREATE TABLE restaurant_table (
+  id SERIAL PRIMARY KEY,
+  table_number INT NOT NULL UNIQUE,
+  assigned_waiter_id INT,
+  is_table_occupied BOOLEAN NOT NULL DEFAULT FALSE,
+  current_guests INT NOT NULL DEFAULT 0,
+  capacity INT,
+  section VARCHAR(100),
+
+  FOREIGN KEY (assigned_waiter_id) REFERENCES waiter (id)
+);
+
 CREATE TABLE menu_item (
   id SERIAL PRIMARY KEY,
   name VARCHAR(120) NOT NULL,

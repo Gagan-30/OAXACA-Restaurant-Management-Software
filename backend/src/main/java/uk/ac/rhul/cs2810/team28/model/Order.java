@@ -56,7 +56,30 @@ public class Order {
   @Column(name = "total_price")
   private Double totalPrice = 0.00;
 
+  @ManyToOne
+  @JoinColumn(name = "table_id")
+  private RestaurantTable table;
 
+  @ManyToOne
+  @JoinColumn(name = "assigned_waiter_id")
+  private Waiter assignedWaiter;
+
+  // Add getters and setters
+  public RestaurantTable getTable() {
+      return table;
+  }
+
+  public void setTable(RestaurantTable table) {
+      this.table = table;
+  }
+
+  public Waiter getAssignedWaiter() {
+      return assignedWaiter;
+  }
+
+  public void setAssignedWaiter(Waiter assignedWaiter) {
+      this.assignedWaiter = assignedWaiter;
+  }
 
   // one order has many order items , saving the orders means it will save the order items and
   // removing the item will remove it from database
