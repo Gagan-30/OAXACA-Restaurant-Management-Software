@@ -1,12 +1,12 @@
 import {useEffect, useState} from 'react';
-import Header from '../components/layout/Header';
-import MenuList from '../components/menu/MenuList';
-import {getMenuItems} from '../services/menuService.ts';
-import { createOrder, setCustomerTableNumber } from '../services/orderService';
-import type {MenuItem} from '../types/MenuItem';
-import DietaryFilter, { type DietaryFilterState } from '../components/menu/DietaryFilter';
+import Header from '../../components/layout/Header';
+import MenuList from '../../components/menu/MenuList';
+import {getMenuItems} from '../../services/menuService.ts';
+import { createOrder, setCustomerTableNumber } from '../../services/orderService';
+import type {MenuItem} from '../../types/MenuItem';
+import DietaryFilter, { type DietaryFilterState } from '../../components/menu/DietaryFilter';
 import './CustomerMenuPage.css';
-import SideNav from "../components/layout/SideNav.tsx";
+import SideNav from "../../components/layout/SideNav.tsx";
 import { Button, Badge, Offcanvas, ListGroup, ButtonGroup, Toast, ToastContainer, Modal, Form, FormGroup, FormLabel } from 'react-bootstrap';
 
 type BasketItem = MenuItem & {

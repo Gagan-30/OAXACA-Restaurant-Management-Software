@@ -1,11 +1,11 @@
 import { useState, useEffect, useCallback, type ReactNode } from 'react';
 import { Card, Badge, ProgressBar, Spinner, Alert } from 'react-bootstrap';
 import { Clock, CheckCircle, Circle, ChevronRight } from 'react-bootstrap-icons';
-import SideNav from '../components/layout/SideNav';
-import Header from '../components/layout/Header';
-import { getCustomerOrders, getCustomerTableNumber, mapToCustomerOrder } from '../services/orderService';
-import { useWebSocket } from '../hooks/useWebSocket';
-import type { CustomerOrder } from '../types/Order';
+import SideNav from '../../components/layout/SideNav';
+import Header from '../../components/layout/Header';
+import { getCustomerOrders, getCustomerTableNumber, mapToCustomerOrder } from '../../services/orderService';
+import { useWebSocket } from '../../hooks/useWebSocket';
+import type { CustomerOrder } from '../../types/Order';
 import './CustomerOrderStatusPage.css';
 
 // Order status progression

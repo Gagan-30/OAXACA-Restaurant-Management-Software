@@ -1,27 +1,49 @@
 import { useState, useMemo, useEffect, useCallback } from 'react';
-import Header from '../components/layout/Header';
+import Header from '../../../components/layout/Header';
 import './KitchenMenuPage.css';
-import SideNav from "../components/layout/SideNav.tsx";
-import type { KitchenOrder } from "../types/Order.ts";
-import OrderCard from "../components/menu/OrderCard.tsx";
-import OrderDetails from "../components/menu/OrderDetails.tsx";
-import { getWaiterOrders, updateOrderStatus, mapSingleOrder, recalculateOrderTimers } from '../services/orderService';
-import { useWebSocket } from '../hooks/useWebSocket';
+import SideNav from "../../../components/layout/SideNav.tsx";
+import type { KitchenOrder, KitchenOrderItem } from "../../../types/Order.ts";
+import OrderCard from "../../../components/menu/OrderCard.tsx";
+import OrderDetails from "../../../components/menu/OrderDetails.tsx";
+import { getKitchenOrders, updateItemStatusInBackend, mapSingleOrder, recalculateOrderTimers } from '../../../services/orderService';
+import { useWebSocket } from '../../../hooks/useWebSocket';
 
-const WaiterOrderPage = () => {
+const deriveOrderStatusFromItems = (
+    currentStatus: KitchenOrder['status'],
+    items: KitchenOrderItem[]
+): KitchenOrder['status'] => {
+    if (!items.length) return currentStatus;
+
+    const allCancelled = items.every(item => item.status === 'Cancelled');
+    if (allCancelled) return 'Cancelled';
+
+    const allCompleteOrCancelled = items.every(
+        item => item.status === 'Ready' || item.status === 'Cancelled'
+    );
+    if (allCompleteOrCancelled) return 'Ready';
+
+    if (items.some(item => item.status === 'In Progress')) return 'In Progress';
+    if (items.some(item => item.status === 'Pending')) return 'Pending';
+
+    return currentStatus;
+};
+
+const KitchenOrderPage = () => {
     const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
     const [filter, setFilter] = useState<'all' | 'urgent' | 'in-progress'>('all');
     const [orders, setOrders] = useState<KitchenOrder[]>([]);
 
-    // WebSocket handler
+    // WebSocket handler - must be defined before useWebSocket
     const handleOrderUpdate = useCallback((rawOrder: any) => {
-        const updatedOrder = mapSingleOrder(rawOrder);
+        const updatedOrder = mapSingleOrder(rawOrder); // Map backend format to frontend
 
         setOrders(prev => {
             const exists = prev.find(o => o.id === updatedOrder.id);
             if (exists) {
+                // Update existing
                 return prev.map(o => o.id === updatedOrder.id ? updatedOrder : o);
             } else {
+                // Add new order to top
                 return [updatedOrder, ...prev];
             }
         });
@@ -40,26 +62,34 @@ const WaiterOrderPage = () => {
 
     const loadOrders = async () => {
         try {
-            const fetchedOrders = await getWaiterOrders();
+            const fetchedOrders = await getKitchenOrders();
             setOrders(fetchedOrders);
         } catch (error) {
-            console.error('Failed to load orders:', error);
+            console.error('Failed to load kitchen orders:', error);
         }
     };
 
-    const handleAcceptOrder = async (orderId: string) => {
+    const updateItemStatus = async (
+        orderId: string, itemId: string, newStatus: KitchenOrderItem['status']) => {
         try {
-            await updateOrderStatus(orderId, 'Pending');
+            await updateItemStatusInBackend(orderId, itemId, newStatus);
 
-            // Optimistic update
-            setOrders(prev => prev.map(order =>
-                order.id === orderId
-                    ? { ...order, status: 'Pending' }
-                    : order
-            ));
+            // Optimistic update - WebSocket will confirm shortly
+            setOrders(prev =>
+                prev.map(order => {
+                    if (order.id !== orderId) return order;
+
+                    const updatedItems = order.items.map(item =>
+                        item.id === itemId ? { ...item, status: newStatus } : item
+                    );
+
+                    const updatedStatus = deriveOrderStatusFromItems(order.status, updatedItems);
+
+                    return { ...order, status: updatedStatus, items: updatedItems };
+                })
+            );
         } catch (error) {
-            console.error("Failed to accept order:", error);
-            alert("Failed to accept order. Please try again.");
+            console.error('Failed to update item status', error);
         }
     };
 
@@ -79,7 +109,7 @@ const WaiterOrderPage = () => {
         <SideNav/>
 
         <main className="kitchen-menu-content">
-            <Header title="Waiter Order Display System" subtitle="Real-time order management • Touch items to update status" />
+            <Header title="Kitchen Display System" subtitle="Real-time order management • Touch items to update status" />
 
             <div className="kitchen-filters">
                 {(['all', 'urgent', 'in-progress'] as const).map(f => (
@@ -88,7 +118,8 @@ const WaiterOrderPage = () => {
                     </button>))}
             </div>
 
-            <div className="kitchen-layout">
+
+            <div className = "kitchen-layout">
                 <div className="order-column">
                     <h5>Active Orders ({sortedOrders.length})</h5>
                     {sortedOrders.map(order => (
@@ -96,12 +127,7 @@ const WaiterOrderPage = () => {
                 </div>
 
                 <div className="detail-column">
-                    {selectedOrder ? (
-                        <OrderDetails
-                            order={selectedOrder}
-                            onAcceptOrder={handleAcceptOrder}
-                        />
-                    ) : (
+                    {selectedOrder ? (<OrderDetails order={selectedOrder} updateItemStatus={updateItemStatus}/>) : (
                         <div className="no-selection">
                             <h4>Select an order to view details</h4>
                         </div>)}
@@ -111,4 +137,4 @@ const WaiterOrderPage = () => {
     </div>);
 };
 
-export default WaiterOrderPage;
+export default KitchenOrderPage;

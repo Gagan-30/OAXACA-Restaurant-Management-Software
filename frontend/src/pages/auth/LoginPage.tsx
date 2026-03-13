@@ -1,6 +1,6 @@
 import { type SubmitEvent, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { loginUser, signupUser } from '../services/httpAuth';
+import { loginUser, signupUser } from '../../services/httpAuth';
 import './LoginPage.css';
 
 type AuthMode = 'signin' | 'signup';

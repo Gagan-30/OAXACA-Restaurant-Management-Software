@@ -1,15 +1,15 @@
 import { BrowserRouter as Router, Navigate, Route, Routes } from 'react-router-dom';
-import ProfilePage from './pages/ProfilePage';
-import LoginPage from './pages/LoginPage';
-import WaiterMenuPage from './pages/WaiterMenuPage';
-import CustomerMenuPage from './pages/CustomerMenuPage';
-import KitchenOrderPage from './pages/KitchenOrderPage';
-import WaiterOrderPage from './pages/WaiterOrderPage';
-import CustomerOrderStatusPage from './pages/CustomerOrderStatusPage';
-import HomePage from './pages/HomePage';
-import TableManagementPage from './pages/TableManagementPage';
+import ProfilePage from './pages/staff/ProfilePage';
+import LoginPage from './pages/auth/LoginPage';
+import WaiterMenuPage from './pages/staff/waiter/WaiterMenuPage';
+import CustomerMenuPage from './pages/customer/CustomerMenuPage';
+import KitchenOrderPage from './pages/staff/kitchen/KitchenOrderPage';
+import WaiterOrderPage from './pages/staff/waiter/WaiterOrderPage';
+import CustomerOrderStatusPage from './pages/customer/CustomerOrderStatusPage';
+import HomePage from './pages/customer/HomePage';
+import TableManagementPage from './pages/staff/tables/TableManagementPage';
 import { getStoredUser } from './services/httpAuth';
-import NotificationPage from './pages/NotificationPage';
+import NotificationPage from './pages/staff/notifications/NotificationPage';
 
 const normalizeRole = (value: unknown): string => {
   const role = String(value || '').toUpperCase();

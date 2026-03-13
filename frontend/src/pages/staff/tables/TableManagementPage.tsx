@@ -1,14 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
-import SideNav from '../components/layout/SideNav';
-import Header from '../components/layout/Header';
-import { getStoredUser } from '../services/httpAuth';
+import SideNav from '../../../components/layout/SideNav';
+import Header from '../../../components/layout/Header';
+import { getStoredUser } from '../../../services/httpAuth';
 import {
 	assignWaiterToTable,
 	getTables,
 	unassignWaiterFromTable,
 	updateTableOccupancy,
-	type RestaurantTable,
-} from '../services/tableService';
+} from '../../../services/tableService';
+import type { RestaurantTable } from '../../../types/Table';
 import './TableManagementPage.css';
 
 type TableData = {

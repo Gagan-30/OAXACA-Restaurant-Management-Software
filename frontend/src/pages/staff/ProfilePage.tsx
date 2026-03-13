@@ -1,9 +1,9 @@
 import {useEffect, useState } from 'react';
 import { Card, Container, Row, Col} from 'react-bootstrap';
-import {getStoredUser, type AuthUser} from "../services/httpAuth.ts";
-import SideNav from '../components/layout/SideNav';
-import Header from '../components/layout/Header';
-import AdminUserTable from "./AdminUserTable.tsx";
+import {getStoredUser, type AuthUser} from "../../services/httpAuth.ts";
+import SideNav from '../../components/layout/SideNav';
+import Header from '../../components/layout/Header';
+import AdminUserTable from "./admin/AdminUserTable.tsx";
 import './ProfilePage.css';
 
 

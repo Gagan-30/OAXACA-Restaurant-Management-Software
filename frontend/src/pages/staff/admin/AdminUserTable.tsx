@@ -1,5 +1,5 @@
 import { Table, Button, Card, Modal, Form, Spinner } from 'react-bootstrap';
-import {type AdminUser, deleteUser, fetchUsers, updateUserPassword} from '../services/userService';
+import {type AdminUser, deleteUser, fetchUsers, updateUserPassword} from '../../../services/userService';
 import {useEffect, useState} from "react";
 
 const AdminUserTable = () => {

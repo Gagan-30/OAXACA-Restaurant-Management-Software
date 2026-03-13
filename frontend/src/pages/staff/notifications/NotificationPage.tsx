@@ -1,4 +1,4 @@
-import SideNav from '../components/layout/SideNav';
+import SideNav from '../../../components/layout/SideNav';
 import './NotificationPage.css';
 
 const NotificationPage = () => {
