@@ -7,11 +7,13 @@ import static org.mockito.Mockito.when;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import uk.ac.rhul.cs2810.team28.model.MenuCategory;
-import uk.ac.rhul.cs2810.team28.model.MenuItem;
-import uk.ac.rhul.cs2810.team28.model.Order;
-import uk.ac.rhul.cs2810.team28.model.OrderItem;
-import uk.ac.rhul.cs2810.team28.repository.OrderRepository;
+import uk.ac.rhul.cs2810.team28.model.menu.MenuCategory;
+import uk.ac.rhul.cs2810.team28.model.menu.MenuItem;
+import uk.ac.rhul.cs2810.team28.model.order.Order;
+import uk.ac.rhul.cs2810.team28.model.order.OrderItem;
+import uk.ac.rhul.cs2810.team28.repository.order.OrderRepository;
+import uk.ac.rhul.cs2810.team28.service.notification.NotificationService;
+import uk.ac.rhul.cs2810.team28.service.order.OrderService;
 
 /**
  * Basic unit tests for OrderService.

@@ -16,7 +16,7 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
-import uk.ac.rhul.cs2810.team28.repository.UserRepository;
+import uk.ac.rhul.cs2810.team28.repository.user.UserRepository;
 
 /**
  * Configures security settings.

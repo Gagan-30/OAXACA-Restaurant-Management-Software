@@ -11,9 +11,11 @@ import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import uk.ac.rhul.cs2810.team28.model.Order;
-import uk.ac.rhul.cs2810.team28.model.OrderStatus;
-import uk.ac.rhul.cs2810.team28.repository.OrderRepository;
+import uk.ac.rhul.cs2810.team28.model.order.Order;
+import uk.ac.rhul.cs2810.team28.model.order.OrderStatus;
+import uk.ac.rhul.cs2810.team28.repository.order.OrderRepository;
+import uk.ac.rhul.cs2810.team28.service.notification.NotificationService;
+import uk.ac.rhul.cs2810.team28.service.order.KitchenOrderService;
 
 /**
  * Basic unit tests for KitchenOrderService.
