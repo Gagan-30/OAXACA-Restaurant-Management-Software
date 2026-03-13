@@ -3,6 +3,8 @@ package uk.ac.rhul.cs2810.team28.model;
 import static org.junit.jupiter.api.Assertions.*;
 
 import org.junit.jupiter.api.Test;
+import uk.ac.rhul.cs2810.team28.model.order.Order;
+import uk.ac.rhul.cs2810.team28.model.order.OrderStatus;
 
 /**
  * Tests status changes and timestamp updates in Order.
