@@ -7,47 +7,61 @@ import uk.ac.rhul.cs2810.team28.model.table.RestaurantTable;
 import uk.ac.rhul.cs2810.team28.model.user.User;
 import uk.ac.rhul.cs2810.team28.repository.table.TableRepository;
 import uk.ac.rhul.cs2810.team28.repository.user.UserRepository;
+import uk.ac.rhul.cs2810.team28.service.table.TableSessionService;
 
-import javax.crypto.Mac;
-import javax.crypto.spec.SecretKeySpec;
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.time.Instant;
-import java.util.Base64;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 
+/**
+ * Exposes table management and customer table-session endpoints.
+ */
 @RestController
 @RequestMapping("/api/tables")
 public class TableController {
 
-    private static final long SESSION_TTL_MILLIS = 30 * 60 * 1000;
-
     private final TableRepository tableRepository;
     private final UserRepository userRepository;
-    private final String tableSessionSecret;
+    private final TableSessionService tableSessionService;
 
-    public TableController(TableRepository tableRepository, UserRepository userRepository) {
+    /**
+     * Creates a new table controller.
+     *
+     * @param tableRepository repository for table operations
+     * @param userRepository repository for waiter lookup
+     * @param tableSessionService service for table session token operations
+     */
+    public TableController(TableRepository tableRepository, UserRepository userRepository, TableSessionService tableSessionService) {
         this.tableRepository = tableRepository;
         this.userRepository = userRepository;
-        String configuredSecret = System.getenv("TABLE_SESSION_SECRET");
-        if (configuredSecret == null || configuredSecret.isBlank()) {
-            configuredSecret = UUID.randomUUID().toString();
-        }
-        this.tableSessionSecret = configuredSecret;
+        this.tableSessionService = tableSessionService;
     }
 
+    /**
+     * Retrieves all tables.
+     *
+     * @return list of tables
+     */
     @GetMapping
     public List<RestaurantTable> getAllTables() {
         return (List<RestaurantTable>) tableRepository.findAll();
     }
 
+    /**
+     * Retrieves all tables without an assigned waiter.
+     *
+     * @return list of available tables
+     */
     @GetMapping("/available")
     public List<RestaurantTable> getAvailableTables() {
         return tableRepository.findByAssignedWaiterIsNull();
     }
 
+    /**
+     * Retrieves all tables assigned to a specific waiter.
+     *
+     * @param waiterId waiter identifier
+     * @return list of waiter-assigned tables
+     */
     @GetMapping("/waiter/{waiterId}")
     public List<RestaurantTable> getTablesByWaiter(@PathVariable Long waiterId) {
         User waiter = userRepository.findById(waiterId)
@@ -55,6 +69,12 @@ public class TableController {
         return tableRepository.findByAssignedWaiter(waiter);
     }
 
+    /**
+     * Creates a new table.
+     *
+     * @param table table details
+     * @return the created table
+     */
     @PostMapping
     @PreAuthorize("hasRole('MANAGER')")
     public ResponseEntity<RestaurantTable> createTable(@RequestBody RestaurantTable table) {
@@ -64,100 +84,37 @@ public class TableController {
         return ResponseEntity.ok(savedTable);
     }
 
+    /**
+     * Creates a customer table session token.
+     *
+     * @param request request containing table number
+     * @return session token payload or validation error
+     */
     @PostMapping("/session")
     public ResponseEntity<?> createCustomerTableSession(@RequestBody Map<String, Object> request) {
-        Integer tableNumber = parseTableNumber(request.get("tableNumber"));
-        if (tableNumber == null) {
-            return ResponseEntity.badRequest().body(Map.of("error", "tableNumber is required"));
-        }
-
-        if (tableRepository.findByTableNumber(tableNumber).isEmpty()) {
-            return ResponseEntity.status(404).body(Map.of("error", "Table not found"));
-        }
-
-        long issuedAt = Instant.now().toEpochMilli();
-        long expiresAt = issuedAt + SESSION_TTL_MILLIS;
-        String nonce = UUID.randomUUID().toString();
-
-        String payload = tableNumber + ":" + expiresAt + ":" + nonce;
-        String encodedPayload = Base64.getUrlEncoder().withoutPadding()
-                .encodeToString(payload.getBytes(StandardCharsets.UTF_8));
-        String signature = signPayload(encodedPayload);
-        String token = encodedPayload + "." + signature;
-
-        return ResponseEntity.ok(Map.of(
-                "tableNumber", tableNumber,
-                "token", token,
-                "issuedAt", issuedAt,
-                "expiresAt", expiresAt
-        ));
+        return tableSessionService.createSession(request);
     }
 
+    /**
+     * Validates a customer table session token.
+     *
+     * @param request request containing table number and token
+     * @return validation result
+     */
     @PostMapping("/session/validate")
     public ResponseEntity<?> validateCustomerTableSession(@RequestBody Map<String, Object> request) {
-        Integer requestedTableNumber = parseTableNumber(request.get("tableNumber"));
-        String token = request.get("token") == null ? null : request.get("token").toString();
-
-        if (requestedTableNumber == null || token == null || token.isBlank()) {
-            return ResponseEntity.badRequest().body(Map.of("valid", false, "error", "tableNumber and token are required"));
-        }
-
-        String[] parts = token.split("\\.");
-        if (parts.length != 2) {
-            return ResponseEntity.status(401).body(Map.of("valid", false));
-        }
-
-        String encodedPayload = parts[0];
-        String providedSignature = parts[1];
-        String expectedSignature = signPayload(encodedPayload);
-
-        if (!MessageDigest.isEqual(providedSignature.getBytes(StandardCharsets.UTF_8),
-                expectedSignature.getBytes(StandardCharsets.UTF_8))) {
-            return ResponseEntity.status(401).body(Map.of("valid", false));
-        }
-
-        String decodedPayload;
-        try {
-            decodedPayload = new String(Base64.getUrlDecoder().decode(encodedPayload), StandardCharsets.UTF_8);
-        } catch (IllegalArgumentException ex) {
-            return ResponseEntity.status(401).body(Map.of("valid", false));
-        }
-
-        String[] payloadParts = decodedPayload.split(":");
-        if (payloadParts.length < 2) {
-            return ResponseEntity.status(401).body(Map.of("valid", false));
-        }
-
-        Integer tokenTableNumber;
-        long expiresAt;
-        try {
-            tokenTableNumber = Integer.parseInt(payloadParts[0]);
-            expiresAt = Long.parseLong(payloadParts[1]);
-        } catch (NumberFormatException ex) {
-            return ResponseEntity.status(401).body(Map.of("valid", false));
-        }
-
-        boolean tableExists = tableRepository.findByTableNumber(tokenTableNumber).isPresent();
-        boolean valid = tableExists
-                && tokenTableNumber.equals(requestedTableNumber)
-                && expiresAt > Instant.now().toEpochMilli();
-
-        if (!valid) {
-            return ResponseEntity.status(401).body(Map.of("valid", false));
-        }
-
-        return ResponseEntity.ok(Map.of(
-                "valid", true,
-                "tableNumber", tokenTableNumber,
-                "expiresAt", expiresAt
-        ));
+        return tableSessionService.validateSession(request);
     }
 
+    /**
+     * Assigns a waiter to a table.
+     *
+     * @param tableId table identifier
+     * @param request request containing waiterId
+     * @return updated table
+     */
     @PutMapping("/{tableId}/assign-waiter")
-    public ResponseEntity<RestaurantTable> assignWaiter(
-            @PathVariable Long tableId,
-            @RequestBody Map<String, Long> request) {
-        
+    public ResponseEntity<RestaurantTable> assignWaiter(@PathVariable Long tableId, @RequestBody Map<String, Long> request) {
         Long waiterId = request.get("waiterId");
         
         RestaurantTable table = tableRepository.findById(tableId)
@@ -172,6 +129,12 @@ public class TableController {
         return ResponseEntity.ok(updatedTable);
     }
 
+    /**
+     * Removes waiter assignment from a table.
+     *
+     * @param tableId table identifier
+     * @return updated table
+     */
     @PutMapping("/{tableId}/unassign-waiter")
     public ResponseEntity<RestaurantTable> unassignWaiter(@PathVariable Long tableId) {
         RestaurantTable table = tableRepository.findById(tableId)
@@ -183,11 +146,15 @@ public class TableController {
         return ResponseEntity.ok(updatedTable);
     }
 
+    /**
+     * Updates occupancy and current guest count for a table.
+     *
+     * @param tableId table identifier
+     * @param request request containing occupancy fields
+     * @return updated table
+     */
     @PutMapping("/{tableId}/occupancy")
-    public ResponseEntity<RestaurantTable> updateOccupancy(
-            @PathVariable Long tableId,
-            @RequestBody Map<String, Object> request) {
-
+    public ResponseEntity<RestaurantTable> updateOccupancy(@PathVariable Long tableId, @RequestBody Map<String, Object> request) {
         boolean occupied = Boolean.TRUE.equals(request.get("occupied"));
         int currentGuests = 0;
         Object guestsObj = request.get("currentGuests");
@@ -208,34 +175,5 @@ public class TableController {
         RestaurantTable updatedTable = tableRepository.save(table);
         
         return ResponseEntity.ok(updatedTable);
-    }
-
-    private Integer parseTableNumber(Object value) {
-        if (value instanceof Number number) {
-            return number.intValue();
-        }
-        if (value instanceof String text && !text.isBlank()) {
-            try {
-                return Integer.parseInt(text);
-            } catch (NumberFormatException ex) {
-                return null;
-            }
-        }
-        return null;
-    }
-
-    private String signPayload(String encodedPayload) {
-        try {
-            Mac mac = Mac.getInstance("HmacSHA256");
-            SecretKeySpec secretKeySpec = new SecretKeySpec(
-                    tableSessionSecret.getBytes(StandardCharsets.UTF_8),
-                    "HmacSHA256"
-            );
-            mac.init(secretKeySpec);
-            byte[] signature = mac.doFinal(encodedPayload.getBytes(StandardCharsets.UTF_8));
-            return Base64.getUrlEncoder().withoutPadding().encodeToString(signature);
-        } catch (Exception ex) {
-            throw new IllegalStateException("Unable to sign customer table session", ex);
-        }
     }
 }
