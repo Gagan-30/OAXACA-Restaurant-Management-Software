@@ -8,19 +8,34 @@ import uk.ac.rhul.cs2810.team28.model.user.User;
 import uk.ac.rhul.cs2810.team28.repository.table.TableRepository;
 import uk.ac.rhul.cs2810.team28.repository.user.UserRepository;
 
+import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.time.Instant;
+import java.util.Base64;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/tables")
 public class TableController {
 
+    private static final long SESSION_TTL_MILLIS = 30 * 60 * 1000;
+
     private final TableRepository tableRepository;
     private final UserRepository userRepository;
+    private final String tableSessionSecret;
 
     public TableController(TableRepository tableRepository, UserRepository userRepository) {
         this.tableRepository = tableRepository;
         this.userRepository = userRepository;
+        String configuredSecret = System.getenv("TABLE_SESSION_SECRET");
+        if (configuredSecret == null || configuredSecret.isBlank()) {
+            configuredSecret = UUID.randomUUID().toString();
+        }
+        this.tableSessionSecret = configuredSecret;
     }
 
     @GetMapping
@@ -47,6 +62,95 @@ public class TableController {
         table.setOccupied(false);
         RestaurantTable savedTable = tableRepository.save(table);
         return ResponseEntity.ok(savedTable);
+    }
+
+    @PostMapping("/session")
+    public ResponseEntity<?> createCustomerTableSession(@RequestBody Map<String, Object> request) {
+        Integer tableNumber = parseTableNumber(request.get("tableNumber"));
+        if (tableNumber == null) {
+            return ResponseEntity.badRequest().body(Map.of("error", "tableNumber is required"));
+        }
+
+        if (tableRepository.findByTableNumber(tableNumber).isEmpty()) {
+            return ResponseEntity.status(404).body(Map.of("error", "Table not found"));
+        }
+
+        long issuedAt = Instant.now().toEpochMilli();
+        long expiresAt = issuedAt + SESSION_TTL_MILLIS;
+        String nonce = UUID.randomUUID().toString();
+
+        String payload = tableNumber + ":" + expiresAt + ":" + nonce;
+        String encodedPayload = Base64.getUrlEncoder().withoutPadding()
+                .encodeToString(payload.getBytes(StandardCharsets.UTF_8));
+        String signature = signPayload(encodedPayload);
+        String token = encodedPayload + "." + signature;
+
+        return ResponseEntity.ok(Map.of(
+                "tableNumber", tableNumber,
+                "token", token,
+                "issuedAt", issuedAt,
+                "expiresAt", expiresAt
+        ));
+    }
+
+    @PostMapping("/session/validate")
+    public ResponseEntity<?> validateCustomerTableSession(@RequestBody Map<String, Object> request) {
+        Integer requestedTableNumber = parseTableNumber(request.get("tableNumber"));
+        String token = request.get("token") == null ? null : request.get("token").toString();
+
+        if (requestedTableNumber == null || token == null || token.isBlank()) {
+            return ResponseEntity.badRequest().body(Map.of("valid", false, "error", "tableNumber and token are required"));
+        }
+
+        String[] parts = token.split("\\.");
+        if (parts.length != 2) {
+            return ResponseEntity.status(401).body(Map.of("valid", false));
+        }
+
+        String encodedPayload = parts[0];
+        String providedSignature = parts[1];
+        String expectedSignature = signPayload(encodedPayload);
+
+        if (!MessageDigest.isEqual(providedSignature.getBytes(StandardCharsets.UTF_8),
+                expectedSignature.getBytes(StandardCharsets.UTF_8))) {
+            return ResponseEntity.status(401).body(Map.of("valid", false));
+        }
+
+        String decodedPayload;
+        try {
+            decodedPayload = new String(Base64.getUrlDecoder().decode(encodedPayload), StandardCharsets.UTF_8);
+        } catch (IllegalArgumentException ex) {
+            return ResponseEntity.status(401).body(Map.of("valid", false));
+        }
+
+        String[] payloadParts = decodedPayload.split(":");
+        if (payloadParts.length < 2) {
+            return ResponseEntity.status(401).body(Map.of("valid", false));
+        }
+
+        Integer tokenTableNumber;
+        long expiresAt;
+        try {
+            tokenTableNumber = Integer.parseInt(payloadParts[0]);
+            expiresAt = Long.parseLong(payloadParts[1]);
+        } catch (NumberFormatException ex) {
+            return ResponseEntity.status(401).body(Map.of("valid", false));
+        }
+
+        boolean tableExists = tableRepository.findByTableNumber(tokenTableNumber).isPresent();
+        boolean valid = tableExists
+                && tokenTableNumber.equals(requestedTableNumber)
+                && expiresAt > Instant.now().toEpochMilli();
+
+        if (!valid) {
+            return ResponseEntity.status(401).body(Map.of("valid", false));
+        }
+
+        return ResponseEntity.ok(Map.of(
+                "valid", true,
+                "tableNumber", tokenTableNumber,
+                "expiresAt", expiresAt
+        ));
     }
 
     @PutMapping("/{tableId}/assign-waiter")
@@ -104,5 +208,34 @@ public class TableController {
         RestaurantTable updatedTable = tableRepository.save(table);
         
         return ResponseEntity.ok(updatedTable);
+    }
+
+    private Integer parseTableNumber(Object value) {
+        if (value instanceof Number number) {
+            return number.intValue();
+        }
+        if (value instanceof String text && !text.isBlank()) {
+            try {
+                return Integer.parseInt(text);
+            } catch (NumberFormatException ex) {
+                return null;
+            }
+        }
+        return null;
+    }
+
+    private String signPayload(String encodedPayload) {
+        try {
+            Mac mac = Mac.getInstance("HmacSHA256");
+            SecretKeySpec secretKeySpec = new SecretKeySpec(
+                    tableSessionSecret.getBytes(StandardCharsets.UTF_8),
+                    "HmacSHA256"
+            );
+            mac.init(secretKeySpec);
+            byte[] signature = mac.doFinal(encodedPayload.getBytes(StandardCharsets.UTF_8));
+            return Base64.getUrlEncoder().withoutPadding().encodeToString(signature);
+        } catch (Exception ex) {
+            throw new IllegalStateException("Unable to sign customer table session", ex);
+        }
     }
 }
