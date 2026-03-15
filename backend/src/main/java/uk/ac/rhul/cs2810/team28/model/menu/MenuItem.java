@@ -17,6 +17,11 @@ public class MenuItem {
     private Long id;
     private String name;
     private double price;
+    @Column(name = "bulk_cost_price")
+    private Double bulkCostPrice = 0.0;
+
+    @Column(name = "quantity_per_bulk_purchase")
+    private Integer quantityPerBulkPurchase;
     private boolean available = true;
 
     @Column(name = "category")
@@ -77,6 +82,22 @@ public class MenuItem {
 
     public void setPrice(double price) {
         this.price = price;
+    }
+
+    public double getBulkCostPrice() {
+        return bulkCostPrice != null ? bulkCostPrice : 0.0;
+    }
+
+    public void setBulkCostPrice(Double bulkCostPrice) {
+        this.bulkCostPrice = bulkCostPrice != null ? bulkCostPrice : 0.0;
+    }
+
+    public Integer getQuantityPerBulkPurchase() {
+        return quantityPerBulkPurchase;
+    }
+
+    public void setQuantityPerBulkPurchase(Integer quantityPerBulkPurchase) {
+        this.quantityPerBulkPurchase = quantityPerBulkPurchase;
     }
 
     public boolean isAvailable() {

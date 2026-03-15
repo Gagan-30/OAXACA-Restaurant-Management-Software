@@ -94,6 +94,8 @@ public class MenuItemController {
                 .map(existing -> {
                     existing.setName(updatedItem.getName());
                     existing.setPrice(updatedItem.getPrice());
+                    existing.setBulkCostPrice(updatedItem.getBulkCostPrice());
+                    existing.setQuantityPerBulkPurchase(updatedItem.getQuantityPerBulkPurchase());
                     existing.setAvailable(updatedItem.isAvailable());
                     existing.setCategory(updatedItem.getCategory());
                     existing.setDisplayOrder(updatedItem.getDisplayOrder());

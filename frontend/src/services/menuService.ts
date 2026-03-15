@@ -6,6 +6,8 @@ interface BackendMenuItem {
     id: number;
     name: string;
     price: number;
+    bulkCostPrice?: number;
+    quantityPerBulkPurchase?: number;
     description?: string;
     available: boolean;
     vegetarian: boolean;
@@ -20,6 +22,8 @@ interface BackendMenuItem {
 interface BackendMenuItemCreate {
     name: string;
     price: number;
+    bulkCostPrice: number;
+    quantityPerBulkPurchase: number;
     description?: string;
     available: boolean;
     vegetarian: boolean;
@@ -42,6 +46,8 @@ const mapToFrontend = (backendItem: BackendMenuItem): MenuItem => {
         id: String(backendItem.id),
         name: backendItem.name,
         price: backendItem.price,
+        bulkCostPrice: backendItem.bulkCostPrice ?? 0,
+        quantityPerBulkPurchase: backendItem.quantityPerBulkPurchase ?? 0,
         available: backendItem.available,
         vegetarian: backendItem.vegetarian ?? false,
         category: mapBackendToFrontend(backendItem.category),
@@ -78,6 +84,8 @@ const mapBackendToFrontend = (category: string): MenuItem['category'] => {
 const mapCreateToBackend = (item: Omit<MenuItem, 'id'>): BackendMenuItemCreate => ({
     name: item.name,
     price: item.price,
+    bulkCostPrice: item.bulkCostPrice,
+    quantityPerBulkPurchase: item.quantityPerBulkPurchase,
     available: item.available,
     vegetarian: item.vegetarian ?? false,
     category: mapCategoryToBackend(item.category),

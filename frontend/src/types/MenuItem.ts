@@ -2,6 +2,8 @@ export interface MenuItem {
     id: string;
     name: string;
     price: number;
+    bulkCostPrice: number;
+    quantityPerBulkPurchase: number;
     available: boolean;
     vegetarian?: boolean;
     ingredients: string[];

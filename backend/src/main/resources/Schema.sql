@@ -30,6 +30,8 @@ CREATE TABLE menu_item (
   ingredients TEXT,
   extra_ingredients TEXT,
   price DOUBLE PRECISION NOT NULL,
+  bulk_cost_price DOUBLE PRECISION NOT NULL DEFAULT 0,
+  quantity_per_bulk_purchase INT DEFAULT 0,
   available BOOLEAN NOT NULL DEFAULT TRUE,
   quantity INT,
   calories INT,
