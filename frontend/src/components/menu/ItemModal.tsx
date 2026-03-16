@@ -32,8 +32,8 @@ const ItemModal: React.FC<Props> = ({show, onHide, onSave, item}) => {
             setIngredientsText((item.ingredients ?? []).join(', '));
             setExtraIngredientsText((item.extraIngredients ?? []).join(', '));
             setBulkCostPrice(item.bulkCostPrice !== undefined && item.bulkCostPrice !== null ? String(item.bulkCostPrice) : '');
-            setQuantityPerBulkPurchase(item.quantityPerBulkPurchase !== undefined && item.quantityPerBulkPurchase !== null
-                ? String(item.quantityPerBulkPurchase)
+            setQuantityPerBulkPurchase(item.quantityPerBulk !== undefined && item.quantityPerBulk !== null
+                ? String(item.quantityPerBulk)
                 : '');
             setPrice(String(item.price));
             setVegetarian(item.vegetarian ?? false);
@@ -85,8 +85,9 @@ const ItemModal: React.FC<Props> = ({show, onHide, onSave, item}) => {
             ingredients,
             extraIngredients,
             bulkCostPrice: parsedBulkCostPrice,
-            quantityPerBulkPurchase: parsedQuantityPerBulkPurchase,
+            quantityPerBulk: parsedQuantityPerBulkPurchase,
             price: parsedPrice,
+            sellingPrice: parsedPrice,
             category,
             vegetarian,
             available: item?.available ?? true,

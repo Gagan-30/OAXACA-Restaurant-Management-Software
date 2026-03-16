@@ -3,6 +3,7 @@ package uk.ac.rhul.cs2810.team28.model.menu;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonAlias;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 
@@ -39,16 +40,17 @@ public class MenuItem {
     
     //cost
     @Column(name = "cost_price")
-    @JsonProperty("bulkCostPrice")
-    private double costPrice;
+    @JsonAlias("bulkCostPrice")
+    @JsonProperty("costPrice")
+    private Double costPrice = 0.0;
     @Column(name = "quantity_per_bulk")
-    private int quantityPerBulk;
+    private Integer quantityPerBulk = 0;
     @Column(name = "unit_cost_price")
-    private double unitCostPrice;
+    private Double unitCostPrice = 0.0;
     @Column(name = "selling_price")
-    private double sellingPrice;
+    private Double sellingPrice = 0.0;
     @Column(name = "profit_margin")
-    private double profitMargin;
+    private Double profitMargin = 0.0;
 
     /**
      * Default constructor, creates an empty object.
@@ -199,8 +201,8 @@ public class MenuItem {
     
     
 
-    public double getCostPrice() {
-      return costPrice;
+        public double getCostPrice() {
+            return costPrice != null ? costPrice : 0.0;
     }
 
     public void setCostPrice(double costPrice) {
@@ -208,7 +210,7 @@ public class MenuItem {
     }
 
     public int getQuantityPerBulk() {
-      return quantityPerBulk;
+            return quantityPerBulk != null ? quantityPerBulk : 0;
     }
 
     public void setQuantityPerBulk(int quantityPerBulk) {
@@ -216,7 +218,7 @@ public class MenuItem {
     }
 
     public double getUnitCostPrice() {
-      return unitCostPrice;
+            return unitCostPrice != null ? unitCostPrice : 0.0;
     }
 
     public void setUnitCostPrice(double unitCostPrice) {
@@ -224,7 +226,7 @@ public class MenuItem {
     }
 
     public double getSellingPrice() {
-      return sellingPrice;
+            return sellingPrice != null ? sellingPrice : 0.0;
     }
 
     public void setSellingPrice(double sellingPrice) {
@@ -232,7 +234,7 @@ public class MenuItem {
     }
 
     public double getProfitMargin() {
-      return profitMargin;
+            return profitMargin != null ? profitMargin : 0.0;
     }
 
     public void setProfitMargin(double profitMargin) {
