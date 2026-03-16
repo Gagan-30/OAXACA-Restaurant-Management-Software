@@ -2,6 +2,7 @@ import { useState, useMemo, useEffect, useCallback } from 'react';
 import Header from '../../../components/layout/Header';
 import '../kitchen/KitchenMenuPage.css';
 import SideNav from "../../../components/layout/SideNav.tsx";
+import { Alert } from 'react-bootstrap';
 import type { KitchenOrder } from "../../../types/Order.ts";
 import OrderCard from "../../../components/menu/OrderCard.tsx";
 import OrderDetails from "../../../components/menu/OrderDetails.tsx";
@@ -12,6 +13,24 @@ const WaiterOrderPage = () => {
     const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
     const [filter, setFilter] = useState<'all' | 'urgent' | 'in-progress'>('all');
     const [orders, setOrders] = useState<KitchenOrder[]>([]);
+    const [waiterMessage, setWaiterMessage] = useState<string | null>(null);
+
+    const loadOrders = useCallback(async () => {
+        try {
+            const fetchedOrders = await getWaiterOrders();
+            setOrders(fetchedOrders);
+            setSelectedOrderId(prev => {
+                if (prev && fetchedOrders.some(order => order.id === prev)) {
+                    return prev;
+                }
+
+                const firstReadyOrder = fetchedOrders.find(order => order.status === 'Ready');
+                return firstReadyOrder?.id || fetchedOrders[0]?.id || null;
+            });
+        } catch (error) {
+            console.error('Failed to load orders:', error);
+        }
+    }, []);
 
     // WebSocket handler
     const handleOrderUpdate = useCallback((rawOrder: any) => {
@@ -25,27 +44,54 @@ const WaiterOrderPage = () => {
                 return [updatedOrder, ...prev];
             }
         });
+
+        if (updatedOrder.status === 'Ready') {
+            setSelectedOrderId(updatedOrder.id);
+        }
     }, []);
 
     const refreshOrderTimers = useCallback(() => {
         setOrders(prev => recalculateOrderTimers(prev));
     }, []);
 
-    useWebSocket(handleOrderUpdate, refreshOrderTimers);
+    const handleNotification = useCallback(() => {
+        loadOrders();
+    }, [loadOrders]);
+
+    useWebSocket(handleOrderUpdate, refreshOrderTimers, handleNotification);
 
     // Fetch orders on mount
     useEffect(() => {
         loadOrders();
-    }, []);
+    }, [loadOrders]);
 
-    const loadOrders = async () => {
-        try {
-            const fetchedOrders = await getWaiterOrders();
-            setOrders(fetchedOrders);
-        } catch (error) {
-            console.error('Failed to load orders:', error);
-        }
-    };
+    useEffect(() => {
+        const intervalId = setInterval(() => {
+            loadOrders();
+        }, 5000);
+
+        return () => clearInterval(intervalId);
+    }, [loadOrders]);
+
+    useEffect(() => {
+        const handleFocusRefresh = () => {
+            loadOrders();
+        };
+
+        const handleVisibilityChange = () => {
+            if (document.visibilityState === 'visible') {
+                loadOrders();
+            }
+        };
+
+        window.addEventListener('focus', handleFocusRefresh);
+        document.addEventListener('visibilitychange', handleVisibilityChange);
+
+        return () => {
+            window.removeEventListener('focus', handleFocusRefresh);
+            document.removeEventListener('visibilitychange', handleVisibilityChange);
+        };
+    }, [loadOrders]);
 
     const handleAcceptOrder = async (orderId: string) => {
         try {
@@ -60,6 +106,23 @@ const WaiterOrderPage = () => {
         } catch (error) {
             console.error("Failed to accept order:", error);
             alert("Failed to accept order. Please try again.");
+        }
+    };
+
+    const handleReadyToPickUp = async (orderId: string) => {
+        try {
+            await updateOrderStatus(orderId, 'Served');
+
+            setOrders(prev => prev.map(order =>
+                order.id === orderId
+                    ? { ...order, status: 'Served' }
+                    : order
+            ));
+
+            setWaiterMessage(`Order #${orderId} marked as picked up.`);
+        } catch (error) {
+            console.error('Failed to mark order as picked up:', error);
+            alert('Failed to mark order as picked up. Please try again.');
         }
     };
 
@@ -81,6 +144,12 @@ const WaiterOrderPage = () => {
         <main className="kitchen-menu-content">
             <Header title="Waiter Order Display System" subtitle="Real-time order management • Touch items to update status" />
 
+            {waiterMessage && (
+                <Alert variant="success" dismissible onClose={() => setWaiterMessage(null)}>
+                    {waiterMessage}
+                </Alert>
+            )}
+
             <div className="kitchen-filters">
                 {(['all', 'urgent', 'in-progress'] as const).map(f => (
                     <button key={f} className={`filter-btn ${filter === f ? 'active' : ''}`} onClick={() => setFilter(f)}>
@@ -100,6 +169,7 @@ const WaiterOrderPage = () => {
                         <OrderDetails
                             order={selectedOrder}
                             onAcceptOrder={handleAcceptOrder}
+                            onReadyToPickUp={handleReadyToPickUp}
                         />
                     ) : (
                         <div className="no-selection">

@@ -28,22 +28,18 @@ export const useWebSocket = (
         const client = new Client({
             webSocketFactory: () => new SockJS('http://localhost:2800/ws'),
             reconnectDelay: 5000,
-            debug: (str) => console.log('STOMP:', str), // Add debug logging
+            debug: () => {},
         });
 
         client.onConnect = () => {
-            console.log('WebSocket connected'); // Debug
             startMinuteTimer();
 
             client.subscribe('/topic/orders', (msg) => {
-                console.log('Received message:', msg.body); // Debug
                 const updatedOrder = JSON.parse(msg.body);
                 onOrderUpdate(updatedOrder);
             });
 
             client.subscribe('/user/queue/notifications', (msg) => {
-                console.log('Received notification:', msg.body); // Debug
-
                 try {
                     const notification = JSON.parse(msg.body) as Notification;
                     onNotification?.(notification);

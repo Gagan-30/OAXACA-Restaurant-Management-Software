@@ -78,9 +78,15 @@ public class KitchenOrderService {
     Order order = orderRepository.findById(orderId)
         .orElseThrow(() -> new IllegalArgumentException("Order not found: " + orderId));
 
-    if (order.getOrderStatus() != OrderStatus.IN_PROGRESS) {
+    if (order.getOrderStatus() != OrderStatus.IN_PROGRESS
+        && order.getOrderStatus() != OrderStatus.PENDING) {
       throw new IllegalArgumentException(
-          "Order must be in IN_PROGRESS state. Current state: " + order.getOrderStatus());
+          "Order must be in PENDING or IN_PROGRESS state. Current state: "
+              + order.getOrderStatus());
+    }
+
+    if (order.getOrderStatus() == OrderStatus.PENDING) {
+      order.startPreparing();
     }
 
     order.readyToServe();

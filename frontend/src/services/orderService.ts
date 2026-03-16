@@ -216,9 +216,20 @@ export const getCustomerTableNumber = (): string | null => {
 // Waiter views: Fetch both new and active orders, then merge/deduplicate
 export const getWaiterOrders = async (): Promise<KitchenOrder[]> => {
     try {
+        const cacheBuster = Date.now();
         const [newRes, activeRes] = await Promise.all([
-            authFetch(`${API_URL}?status=ACCEPT_PENDING`),
-            authFetch(API_URL)
+            authFetch(`${API_URL}?status=ACCEPT_PENDING&_=${cacheBuster}`, {
+                headers: {
+                    'Cache-Control': 'no-cache',
+                    'Pragma': 'no-cache'
+                }
+            }),
+            authFetch(`${API_URL}?_=${cacheBuster}`, {
+                headers: {
+                    'Cache-Control': 'no-cache',
+                    'Pragma': 'no-cache'
+                }
+            })
         ]);
 
         if (!newRes.ok || !activeRes.ok) throw new Error('Failed to fetch orders');
@@ -281,6 +292,8 @@ export const updateOrderStatus = async (orderId: string, status: string) => {
     const endpoints: Record<string, string> = {
         'Pending': `/waiter/accept`,
         'In Progress': `/kitchen/confirm`,
+        'Ready': `/kitchen/ready`,
+        'Served': `/waiter/deliver`,
         'Cancelled': `/kitchen/reject`
     };
 

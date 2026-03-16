@@ -5,6 +5,9 @@ interface Props {
     order: KitchenOrder;
     updateItemStatus?: (orderId: string, itemId: string, newStatus: KitchenOrderItem['status']) => void;
     onAcceptOrder?: (orderId: string) => void;
+    onNotifyWaiterReady?: (orderId: string) => void;
+    onReadyToPickUp?: (orderId: string) => void;
+    waiterNotified?: boolean;
 }
 
 const getStatusVariant = (status: string) => {
@@ -34,7 +37,14 @@ const formatTime = (iso?: string) => {
     });
 };
 
-const OrderDetails = ({ order, updateItemStatus, onAcceptOrder }: Props) => {
+const OrderDetails = ({
+    order,
+    updateItemStatus,
+    onAcceptOrder,
+    onNotifyWaiterReady,
+    onReadyToPickUp,
+    waiterNotified = false
+}: Props) => {
     const getCategoryColor = (category: string) =>
         ({'Appetizers': '#ffc107', 'Main Course': '#0d6efd', 'Side': '#6c757d', 'Beverage': '#0dcaf0', 'Dessert': '#6f42c1'})[category] || '#6c757d';
 
@@ -140,16 +150,26 @@ const OrderDetails = ({ order, updateItemStatus, onAcceptOrder }: Props) => {
                     >
                         ✅ Accept Order & Send to Kitchen
                     </Button>
-                ) : (
+                ) : onNotifyWaiterReady ? (
                     <Button
-                        variant="outline-success" size="lg" className="w-100"
-                        disabled={!order.items.every(i => i.status === 'Ready')}
+                        variant={waiterNotified ? 'success' : 'outline-success'} size="lg" className="w-100"
+                        disabled={waiterNotified || !order.items.every(i => i.status === 'Ready')}
+                        onClick={() => onNotifyWaiterReady(order.id)}
                     >
-                        {order.items.every(i => i.status === 'Ready')
+                        {waiterNotified
+                            ? '✓ Waiter Notified'
+                            : order.items.every(i => i.status === 'Ready')
                             ? '✓ All Items Ready - Notify Waiter'
                             : `${order.items.filter(i => i.status !== 'Ready').length} items remaining`}
                     </Button>
-                )}
+                ) : onReadyToPickUp && order.status === 'Ready' ? (
+                    <Button
+                        variant="warning" size="lg" className="w-100"
+                        onClick={() => onReadyToPickUp(order.id)}
+                    >
+                        🛎️ Order Ready to Pick Up
+                    </Button>
+                ) : null}
             </Card.Footer>
         </Card>
     );
