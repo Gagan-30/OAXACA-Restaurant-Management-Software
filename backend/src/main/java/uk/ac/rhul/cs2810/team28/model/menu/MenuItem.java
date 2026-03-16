@@ -34,9 +34,21 @@ public class MenuItem {
     private String extraIngredients;
     private String allergies;
     private boolean vegetarian;
-
     @Column(name = "image_url", insertable = true, updatable = true)
     private String imageUrl;
+    
+    //cost
+    @Column(name = "cost_price")
+    @JsonProperty("bulkCostPrice")
+    private double costPrice;
+    @Column(name = "quantity_per_bulk")
+    private int quantityPerBulk;
+    @Column(name = "unit_cost_price")
+    private double unitCostPrice;
+    @Column(name = "selling_price")
+    private double sellingPrice;
+    @Column(name = "profit_margin")
+    private double profitMargin;
 
     /**
      * Default constructor, creates an empty object.
@@ -183,6 +195,48 @@ public class MenuItem {
 
     public void setImageUrl(String imageUrl) {
       this.imageUrl = imageUrl;
+    }
+    
+    
+
+    public double getCostPrice() {
+      return costPrice;
+    }
+
+    public void setCostPrice(double costPrice) {
+      this.costPrice = costPrice;
+    }
+
+    public int getQuantityPerBulk() {
+      return quantityPerBulk;
+    }
+
+    public void setQuantityPerBulk(int quantityPerBulk) {
+      this.quantityPerBulk = quantityPerBulk;
+    }
+
+    public double getUnitCostPrice() {
+      return unitCostPrice;
+    }
+
+    public void setUnitCostPrice(double unitCostPrice) {
+      this.unitCostPrice = unitCostPrice;
+    }
+
+    public double getSellingPrice() {
+      return sellingPrice;
+    }
+
+    public void setSellingPrice(double sellingPrice) {
+      this.sellingPrice = sellingPrice;
+    }
+
+    public double getProfitMargin() {
+      return profitMargin;
+    }
+
+    public void setProfitMargin(double profitMargin) {
+      this.profitMargin = profitMargin;
     }
 
     /**

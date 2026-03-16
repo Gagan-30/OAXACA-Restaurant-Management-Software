@@ -11,6 +11,7 @@ import org.springframework.core.io.Resource;
 import org.springframework.http.MediaType;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.web.bind.annotation.*;
+import uk.ac.rhul.cs2810.team28.service.PricingService;
 import uk.ac.rhul.cs2810.team28.model.menu.MenuItem;
 import uk.ac.rhul.cs2810.team28.repository.menu.MenuItemRepository;
 import uk.ac.rhul.cs2810.team28.service.menu.MenuList;
@@ -26,13 +27,15 @@ public class MenuItemController {
     private MenuList menuList;
     private List<MenuItem> menuItems;
     private final SimpMessagingTemplate messagingTemplate;
+    private final PricingService pricingService;
 
     public MenuItemController(MenuItemRepository menuItemRepository, MenuList menuList,
-                              SimpMessagingTemplate messagingTemplate) {
+                              SimpMessagingTemplate messagingTemplate, PricingService pricingService) {
         this.menuItemRepository = menuItemRepository;
         this.menuList = menuList;
         this.menuItems = this.menuList.getMenuItems();
         this.messagingTemplate = messagingTemplate;
+        this.pricingService = pricingService;
     }
 
     private void broadcastMenuItem(MenuItem item) {
@@ -79,37 +82,61 @@ public class MenuItemController {
      * POST /menuitems saves menu items to the database.
      */
     @PostMapping
-    public ResponseEntity<MenuItem> addMenuItem(@RequestBody MenuItem menuItem) {
-        MenuItem savedItem = menuItemRepository.save(menuItem);
-        broadcastMenuItem(savedItem);
-        return ResponseEntity.ok(savedItem);
+    public ResponseEntity<?> addMenuItem(@RequestBody MenuItem menuItem) {
+        try {
+            double unitCost = pricingService.calculateUnitCost(menuItem.getCostPrice(), menuItem.getQuantityPerBulk());
+            menuItem.setUnitCostPrice(unitCost);
+            pricingService.validateMinimumMargin(unitCost, menuItem.getSellingPrice());
+            double margin = pricingService.calculateProfitMargin(unitCost, menuItem.getSellingPrice());
+            menuItem.setProfitMargin(margin);
+            menuItem.setPrice(menuItem.getSellingPrice());
+            MenuItem savedItem = menuItemRepository.save(menuItem);
+            broadcastMenuItem(savedItem);
+
+            return ResponseEntity.ok(savedItem);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
     }
 
     /**
      * PUT /menuitems/{id}
      */
     @PutMapping("/{id}")
-    public ResponseEntity<MenuItem> updateMenuItem(@PathVariable Long id, @RequestBody MenuItem updatedItem) {
+    public ResponseEntity<?> updateMenuItem(@PathVariable Long id, @RequestBody MenuItem updatedItem) {
         return menuItemRepository.findById(id)
-                .map(existing -> {
-                    existing.setName(updatedItem.getName());
-                    existing.setPrice(updatedItem.getPrice());
-                    existing.setBulkCostPrice(updatedItem.getBulkCostPrice());
-                    existing.setQuantityPerBulkPurchase(updatedItem.getQuantityPerBulkPurchase());
-                    existing.setAvailable(updatedItem.isAvailable());
-                    existing.setCategory(updatedItem.getCategory());
-                    existing.setDisplayOrder(updatedItem.getDisplayOrder());
-                    existing.setQuantity(updatedItem.getQuantity());
-                    existing.setIngredients(updatedItem.getIngredients());
-                    existing.setExtraIngredients(updatedItem.getExtraIngredients());
-                    existing.setAllergies(updatedItem.getAllergies());
-                    existing.setVegetarian(updatedItem.isVegetarian());
-                    existing.setCalories(updatedItem.getCalories());
-                    existing.setImageUrl(updatedItem.getImageUrl());
+                .<ResponseEntity<?>>map(existing -> {
+                    try {
+                        existing.setCostPrice(updatedItem.getCostPrice());
+                        existing.setQuantityPerBulk(updatedItem.getQuantityPerBulk());
+                        existing.setSellingPrice(existing.getSellingPrice());
 
-                    MenuItem saved = menuItemRepository.save(existing);
-                    broadcastMenuItem(saved);
-                    return ResponseEntity.ok(saved);
+                        double unitCost = pricingService.calculateUnitCost(existing.getCostPrice(), existing.getQuantityPerBulk());
+                        existing.setUnitCostPrice(unitCost);
+
+                        pricingService.validateMinimumMargin(unitCost, existing.getSellingPrice());
+                        double margin = pricingService.calculateProfitMargin(unitCost, existing.getSellingPrice());
+                        existing.setProfitMargin(margin);
+
+                        existing.setPrice(existing.getSellingPrice());
+                        existing.setName(updatedItem.getName());
+                        existing.setAvailable(updatedItem.isAvailable());
+                        existing.setCategory(updatedItem.getCategory());
+                        existing.setDisplayOrder(updatedItem.getDisplayOrder());
+                        existing.setQuantity(updatedItem.getQuantity());
+                        existing.setIngredients(updatedItem.getIngredients());
+                        existing.setExtraIngredients(updatedItem.getExtraIngredients());
+                        existing.setAllergies(updatedItem.getAllergies());
+                        existing.setVegetarian(updatedItem.isVegetarian());
+                        existing.setCalories(updatedItem.getCalories());
+                        existing.setImageUrl(updatedItem.getImageUrl());
+
+                        MenuItem saved = menuItemRepository.save(existing);
+                        broadcastMenuItem(saved);
+                        return ResponseEntity.ok(saved);
+                    } catch (IllegalArgumentException e) {
+                        return ResponseEntity.badRequest().body(e.getMessage());
+                    }
                 }).orElse(ResponseEntity.notFound().build());
     }
 
