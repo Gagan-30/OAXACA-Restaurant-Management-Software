@@ -3,7 +3,10 @@ export interface MenuItem {
     name: string;
     price: number;
     bulkCostPrice: number;
-    quantityPerBulkPurchase: number;
+    quantityPerBulk: number;
+    sellingPrice: number;
+    unitCostPrice?: number;
+    profitMargin?: number;
     available: boolean;
     vegetarian?: boolean;
     ingredients: string[];
