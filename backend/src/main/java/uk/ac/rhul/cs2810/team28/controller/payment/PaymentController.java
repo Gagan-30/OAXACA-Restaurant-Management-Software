@@ -2,12 +2,14 @@ package uk.ac.rhul.cs2810.team28.controller.payment;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import uk.ac.rhul.cs2810.team28.model.order.Order;
@@ -19,6 +21,7 @@ import uk.ac.rhul.cs2810.team28.model.payment.PaymentStatus;
 import uk.ac.rhul.cs2810.team28.model.table.RestaurantTable;
 import uk.ac.rhul.cs2810.team28.repository.order.OrderRepository;
 import uk.ac.rhul.cs2810.team28.repository.table.TableRepository;
+import uk.ac.rhul.cs2810.team28.service.payment.PaymentService;
 
 @RestController
 @RequestMapping("/api/orders")
@@ -26,10 +29,13 @@ public class PaymentController {
 
   private final TableRepository tableRepository;
   private final OrderRepository orderRepository;
+  private final PaymentService paymentService;
 
-  public PaymentController(TableRepository tableRepository, OrderRepository orderRepository) {
+  public PaymentController(TableRepository tableRepository, OrderRepository orderRepository,
+      PaymentService paymentService) {
     this.tableRepository = tableRepository;
     this.orderRepository = orderRepository;
+    this.paymentService = paymentService;
   }
 
   @GetMapping("/{tableId}/bill")
@@ -56,6 +62,35 @@ public class PaymentController {
     return ResponseEntity.ok(response);
   }
 
+  @PostMapping("/{tableId}/request-payment")
+  public ResponseEntity<Map<String, Object>> requestPayment(@PathVariable long tableId) {
+    RestaurantTable table = tableRepository.findById(tableId).orElse(null);
+    if (table == null) return ResponseEntity.notFound().build();
+
+    List<Order> ordersToUpdate = orderRepository.findByTableNumber(table.getTableNumber()).stream()
+        .filter(order -> order.getOrderStatus() != OrderStatus.CANCELLED)
+        .collect(Collectors.toList());
+
+    if (ordersToUpdate.isEmpty()) {
+      return ResponseEntity.badRequest().body(Map.of(
+          "tableId", tableId,
+          "message", "No active orders found for this table."));
+    }
+
+    ordersToUpdate.forEach(order -> {
+      order.setOrderStatus(OrderStatus.READY_TO_PAY);
+      order.setUpdatedAt(LocalDateTime.now());
+    });
+    orderRepository.saveAll(ordersToUpdate);
+
+    paymentService.notifyWaiterTableReady(tableId);
+
+    return ResponseEntity.ok(Map.of(
+        "tableId", tableId,
+        "status", OrderStatus.READY_TO_PAY.name(),
+        "message", "Payment requested and waiter notified."));
+  }
+
   private Map<String, Object> toBillItem(OrderItem item) {
     double quantity = item.getQuantity() == null ? 0 : item.getQuantity();
     double unitPrice = item.getPriceAtOrderTime() == null ? 0 : item.getPriceAtOrderTime();
@@ -80,7 +115,9 @@ public class PaymentController {
 
     boolean anyReadyToPay = orders.stream()
         .map(Order::getOrderStatus)
-        .anyMatch(status -> status == OrderStatus.SERVED || status == OrderStatus.READY);
+      .anyMatch(status -> status == OrderStatus.SERVED
+        || status == OrderStatus.READY
+        || status == OrderStatus.READY_TO_PAY);
 
     if (anyReadyToPay) return BillStatus.READY_TO_PAY;
 
