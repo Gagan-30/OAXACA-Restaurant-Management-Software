@@ -29,6 +29,10 @@ public class User {
 
 	private String role;
 	
+	@Column(name = "sales_count", nullable = false)
+	private int salesCount = 0;
+
+	
 	// Default constructor required by JPA
 	public User() {
 	}
@@ -86,4 +90,14 @@ public class User {
     public void setPassword(String password) {
       this.password = password;
     }
+    
+    public int getSalesCount() {
+    	  return salesCount;
+    }
+    
+    public void setSalesCount(int salesCount) {
+    	  this.salesCount = salesCount;
+    }
+
+
   }

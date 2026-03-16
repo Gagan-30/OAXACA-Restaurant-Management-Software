@@ -9,7 +9,8 @@ CREATE TABLE users (
   name VARCHAR(100) NOT NULL,
   username VARCHAR(100) NOT NULL UNIQUE,
   password VARCHAR(255) NOT NULL,
-  role VARCHAR(30) DEFAULT 'WAITER'
+  role VARCHAR(30) DEFAULT 'WAITER',
+  sales_count INT NOT NULL DEFAULT 0
 );
 
 CREATE TABLE restaurant_table (

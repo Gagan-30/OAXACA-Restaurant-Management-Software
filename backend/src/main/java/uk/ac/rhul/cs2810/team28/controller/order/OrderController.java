@@ -346,6 +346,38 @@ public class OrderController {
     notificationService.notifyOrderStatusChanged(saved, "Kitchen rejected order");
     return ResponseEntity.ok(saved);
   }
+  
+  /**
+   * PUT /orders/{orderId}/served
+   * Marks an order as served. When the order is served,
+   * the sales count of the user who handled the order
+   * is increased by one.
+   *
+   * @param orderId id of the order to mark as served
+   * @return updated order
+   */
+  @PutMapping("/{orderId}/served")
+  public ResponseEntity<Order> markOrderAsServed(@PathVariable Long orderId) {
+
+    Order order = orderRepository.findById(orderId).orElse(null);
+
+    if (order == null) {
+      return ResponseEntity.notFound().build();
+    }
+
+    order.served();
+
+    User user = order.getUser();
+    if (user != null) {
+      user.setSalesCount(user.getSalesCount() + 1);
+      userRepository.save(user);
+    }
+
+    Order saved = orderRepository.save(order);
+    notificationService.notifyOrderStatusChanged(saved, "Order served");
+
+    return ResponseEntity.ok(saved);
+  }
 
   /**
    * PUT /orders/{orderId}/restore
