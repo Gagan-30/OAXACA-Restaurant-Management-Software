@@ -1,5 +1,6 @@
 package uk.ac.rhul.cs2810.team28.service.payment;
 
+import java.util.Objects;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -36,7 +37,7 @@ public class PaymentService {
 			throw new IllegalArgumentException("Amount must be greater than zero");
 		}
 
-		Order order = orderRepository.findById(orderId)
+		Order order = orderRepository.findById(Objects.requireNonNull(orderId))
 				.orElseThrow(() -> new IllegalArgumentException("Order not found: " + orderId));
 
 		Payment payment = paymentRepository.findByOrderId(orderId)
@@ -83,10 +84,10 @@ public class PaymentService {
 			return;
 		}
 
-		String message = "Table " + table.getTableNumber() + " is ready for payment handling.";
+		String message = "TABLE_READY_TO_PAY: Table " + table.getTableNumber() + " requested bill/payment.";
 		notificationService.createAndDispatchNotification(
 				table.getAssignedWaiter().getId(),
 				message,
-				NotificationType.ALERT);
+				NotificationType.TABLE_READY_TO_PAY);
 	}
 }

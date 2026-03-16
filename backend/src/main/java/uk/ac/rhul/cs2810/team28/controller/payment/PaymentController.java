@@ -104,10 +104,15 @@ public class PaymentController {
     });
     orderRepository.saveAll(ordersToUpdate);
 
+    table.setPaymentRequested(true);
+    tableRepository.save(table);
+
     paymentService.notifyWaiterTableReady(tableId);
 
     return ResponseEntity.ok(Map.of(
         "tableId", tableId,
+        "event", "TABLE_READY_TO_PAY",
+        "paymentRequested", true,
         "status", OrderStatus.READY_TO_PAY.name(),
         "message", "Payment requested and waiter notified."));
   }
