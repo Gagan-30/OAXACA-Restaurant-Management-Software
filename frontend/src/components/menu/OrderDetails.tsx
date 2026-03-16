@@ -7,6 +7,10 @@ interface Props {
     onAcceptOrder?: (orderId: string) => void;
     onNotifyWaiterReady?: (orderId: string) => void;
     onReadyToPickUp?: (orderId: string) => void;
+    onMarkDelivered?: (orderId: string) => void;
+    onCompleteOrder?: (orderId: string) => void;
+    onRedoOrder?: (orderId: string) => void;
+    waiterStage?: 'ready' | 'picked-up' | 'delivered';
     waiterNotified?: boolean;
 }
 
@@ -43,6 +47,10 @@ const OrderDetails = ({
     onAcceptOrder,
     onNotifyWaiterReady,
     onReadyToPickUp,
+    onMarkDelivered,
+    onCompleteOrder,
+    onRedoOrder,
+    waiterStage,
     waiterNotified = false
 }: Props) => {
     const getCategoryColor = (category: string) =>
@@ -162,13 +170,35 @@ const OrderDetails = ({
                             ? '✓ All Items Ready - Notify Waiter'
                             : `${order.items.filter(i => i.status !== 'Ready').length} items remaining`}
                     </Button>
-                ) : onReadyToPickUp && order.status === 'Ready' ? (
+                ) : onReadyToPickUp && waiterStage === 'ready' && order.status === 'Ready' ? (
                     <Button
                         variant="warning" size="lg" className="w-100"
                         onClick={() => onReadyToPickUp(order.id)}
                     >
                         🛎️ Order Ready to Pick Up
                     </Button>
+                ) : onMarkDelivered && waiterStage === 'picked-up' ? (
+                    <Button
+                        variant="info" size="lg" className="w-100"
+                        onClick={() => onMarkDelivered(order.id)}
+                    >
+                        🚚 Mark as Delivered
+                    </Button>
+                ) : onCompleteOrder && onRedoOrder && waiterStage === 'delivered' ? (
+                    <div className="d-flex gap-2">
+                        <Button
+                            variant="success" size="lg" className="w-50"
+                            onClick={() => onCompleteOrder(order.id)}
+                        >
+                            ✅ Complete Order
+                        </Button>
+                        <Button
+                            variant="danger" size="lg" className="w-50"
+                            onClick={() => onRedoOrder(order.id)}
+                        >
+                            🔁 Redo Order
+                        </Button>
+                    </div>
                 ) : null}
             </Card.Footer>
         </Card>

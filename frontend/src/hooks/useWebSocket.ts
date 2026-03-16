@@ -26,7 +26,11 @@ export const useWebSocket = (
         };
 
         const client = new Client({
-            webSocketFactory: () => new SockJS('http://localhost:2800/ws'),
+            webSocketFactory: () => new SockJS(
+                'http://localhost:2800/ws',
+                undefined,
+                { transports: ['xhr-streaming', 'xhr-polling'] }
+            ),
             reconnectDelay: 5000,
             debug: () => {},
         });

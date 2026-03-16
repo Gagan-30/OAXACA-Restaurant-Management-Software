@@ -6,7 +6,7 @@ import { Alert } from 'react-bootstrap';
 import type { KitchenOrder } from "../../../types/Order.ts";
 import OrderCard from "../../../components/menu/OrderCard.tsx";
 import OrderDetails from "../../../components/menu/OrderDetails.tsx";
-import { getWaiterOrders, updateOrderStatus, mapSingleOrder, recalculateOrderTimers } from '../../../services/orderService';
+import { getWaiterOrders, updateOrderStatus, requestOrderRedo, mapSingleOrder, recalculateOrderTimers } from '../../../services/orderService';
 import { useWebSocket } from '../../../hooks/useWebSocket';
 
 const WaiterOrderPage = () => {
@@ -14,6 +14,8 @@ const WaiterOrderPage = () => {
     const [filter, setFilter] = useState<'all' | 'urgent' | 'in-progress'>('all');
     const [orders, setOrders] = useState<KitchenOrder[]>([]);
     const [waiterMessage, setWaiterMessage] = useState<string | null>(null);
+    const [pickedUpOrderIds, setPickedUpOrderIds] = useState<string[]>([]);
+    const [deliveredOrderIds, setDeliveredOrderIds] = useState<string[]>([]);
 
     const loadOrders = useCallback(async () => {
         try {
@@ -111,6 +113,22 @@ const WaiterOrderPage = () => {
 
     const handleReadyToPickUp = async (orderId: string) => {
         try {
+            setPickedUpOrderIds(prev => (prev.includes(orderId) ? prev : [...prev, orderId]));
+            setDeliveredOrderIds(prev => prev.filter(id => id !== orderId));
+            setWaiterMessage(`Order #${orderId} picked up by waiter.`);
+        } catch (error) {
+            console.error('Failed to mark order as picked up:', error);
+            alert('Failed to mark order as picked up. Please try again.');
+        }
+    };
+
+    const handleMarkDelivered = async (orderId: string) => {
+        setDeliveredOrderIds(prev => (prev.includes(orderId) ? prev : [...prev, orderId]));
+        setWaiterMessage(`Order #${orderId} marked as delivered.`);
+    };
+
+    const handleCompleteOrder = async (orderId: string) => {
+        try {
             await updateOrderStatus(orderId, 'Served');
 
             setOrders(prev => prev.map(order =>
@@ -119,11 +137,39 @@ const WaiterOrderPage = () => {
                     : order
             ));
 
-            setWaiterMessage(`Order #${orderId} marked as picked up.`);
+            setPickedUpOrderIds(prev => prev.filter(id => id !== orderId));
+            setDeliveredOrderIds(prev => prev.filter(id => id !== orderId));
+            setWaiterMessage(`Order #${orderId} completed successfully.`);
         } catch (error) {
-            console.error('Failed to mark order as picked up:', error);
-            alert('Failed to mark order as picked up. Please try again.');
+            console.error('Failed to complete order:', error);
+            alert('Failed to complete order. Please try again.');
         }
+    };
+
+    const handleRedoOrder = async (orderId: string) => {
+        try {
+            await requestOrderRedo(orderId);
+
+            setOrders(prev => prev.map(order =>
+                order.id === orderId
+                    ? { ...order, status: 'In Progress' }
+                    : order
+            ));
+
+            setPickedUpOrderIds(prev => prev.filter(id => id !== orderId));
+            setDeliveredOrderIds(prev => prev.filter(id => id !== orderId));
+            setWaiterMessage(`Redo requested for order #${orderId}.`);
+        } catch (error) {
+            console.error('Failed to request redo:', error);
+            alert('Failed to request redo. Please try again.');
+        }
+    };
+
+    const getWaiterStage = (order: KitchenOrder): 'ready' | 'picked-up' | 'delivered' | null => {
+        if (order.status !== 'Ready') return null;
+        if (deliveredOrderIds.includes(order.id)) return 'delivered';
+        if (pickedUpOrderIds.includes(order.id)) return 'picked-up';
+        return 'ready';
     };
 
     const sortedOrders = useMemo(() => {
@@ -170,6 +216,10 @@ const WaiterOrderPage = () => {
                             order={selectedOrder}
                             onAcceptOrder={handleAcceptOrder}
                             onReadyToPickUp={handleReadyToPickUp}
+                            onMarkDelivered={handleMarkDelivered}
+                            onCompleteOrder={handleCompleteOrder}
+                            onRedoOrder={handleRedoOrder}
+                            waiterStage={getWaiterStage(selectedOrder) || undefined}
                         />
                     ) : (
                         <div className="no-selection">

@@ -6,7 +6,7 @@ const API_URL = 'http://localhost:2800/api/orders';
 const CUSTOMER_TABLE_KEY = 'team28.customerTableNumber';
 
 
-type OrderStatus = 'ACCEPT_PENDING' | 'PENDING' | 'IN_PROGRESS' | 'READY' | 'SERVED' | 'CANCELLED';
+type OrderStatus = 'ACCEPT_PENDING' | 'PENDING' | 'IN_PROGRESS' | 'READY' | 'SERVED' | 'CANCELLED' | 'REDO_REQUESTED' | 'REDONE';
 type Category = 'STARTER' | 'MAIN_COURSE' | 'SIDE' | 'BEVERAGE' | 'DESSERT';
 type BackendOrderStatus = 'PENDING' | 'ACCEPT_PENDING' | 'IN_PROGRESS' | 'READY' | 'SERVED' | 'CANCELLED' | 'REDO_REQUESTED' | 'REDONE';
 
@@ -17,7 +17,9 @@ const statusMap: Record<OrderStatus, KitchenOrderItem['status']> = {
     'IN_PROGRESS': 'In Progress',
     'READY': 'Ready',
     'SERVED': 'Served',
-    'CANCELLED': 'Cancelled'
+    'CANCELLED': 'Cancelled',
+    'REDO_REQUESTED': 'In Progress',
+    'REDONE': 'Ready'
 };
 
 const categoryMap: Record<Category, MenuItem['category']> = {
@@ -152,6 +154,10 @@ export const mapToCustomerOrder = (rawOrder: any): CustomerOrder => {
     const rawItems = rawOrder.orderItems || [];
     const derivedStatus = deriveCustomerStatusFromItems(rawItems);
     const fallbackStatus = mapBackendOrderStatusToCustomer(rawOrder.orderStatus as BackendOrderStatus);
+    const finalStatus: CustomerOrder['status'] =
+        fallbackStatus === 'COMPLETED'
+            ? 'COMPLETED'
+            : (derivedStatus || fallbackStatus);
     const statusTimestamps: Record<string, Date> = {};
 
     if (rawOrder.createdAt) {
@@ -168,7 +174,7 @@ export const mapToCustomerOrder = (rawOrder: any): CustomerOrder => {
         id: String(rawOrder.id),
         orderNumber: rawOrder.orderNumber ? String(rawOrder.orderNumber) : String(rawOrder.id),
         tableNumber: String(rawOrder.tableNumber ?? ''),
-        status: derivedStatus || fallbackStatus,
+        status: finalStatus,
         orderedMinutesAgo: createdAt ? calculateMinutesAgo(rawOrder.createdAt) : 0,
         items: rawItems.map((item: any) => ({
             id: String(item.id),
@@ -304,6 +310,12 @@ export const updateOrderStatus = async (orderId: string, status: string) => {
     }
 
     return authFetchJson(`${API_URL}/${orderId}${suffix}`, {
+        method: 'PUT',
+    });
+};
+
+export const requestOrderRedo = async (orderId: string) => {
+    return authFetchJson(`${API_URL}/${orderId}/waiter/redo`, {
         method: 'PUT',
     });
 };
