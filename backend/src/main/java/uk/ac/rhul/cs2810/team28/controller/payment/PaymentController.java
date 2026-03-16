@@ -10,6 +10,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import uk.ac.rhul.cs2810.team28.model.order.Order;
@@ -17,6 +18,7 @@ import uk.ac.rhul.cs2810.team28.model.order.OrderItem;
 import uk.ac.rhul.cs2810.team28.model.order.OrderItemStatus;
 import uk.ac.rhul.cs2810.team28.model.order.OrderStatus;
 import uk.ac.rhul.cs2810.team28.model.payment.BillStatus;
+import uk.ac.rhul.cs2810.team28.model.payment.Payment;
 import uk.ac.rhul.cs2810.team28.model.payment.PaymentStatus;
 import uk.ac.rhul.cs2810.team28.model.table.RestaurantTable;
 import uk.ac.rhul.cs2810.team28.repository.order.OrderRepository;
@@ -91,6 +93,28 @@ public class PaymentController {
         "message", "Payment requested and waiter notified."));
   }
 
+  @PostMapping("/{orderId}/payment")
+  public ResponseEntity<Map<String, Object>> createPayment(@PathVariable long orderId, @RequestBody Map<String, Object> payload) {
+    try {
+      Object amountValue = payload == null ? null : payload.get("amount");
+      if (amountValue == null) {
+        return ResponseEntity.badRequest().body(Map.of("message", "amount is required"));
+      }
+
+      double amount = Double.parseDouble(amountValue.toString());
+      Payment payment = paymentService.createPayment(orderId, amount);
+
+      return ResponseEntity.ok(Map.of(
+          "paymentId", payment.getId(),
+          "orderId", orderId,
+          "amount", roundToTwoDecimals(payment.getAmount() == null ? 0 : payment.getAmount()),
+          "method", payment.getMethod() == null ? null : payment.getMethod().name(),
+          "status", payment.getStatus() == null ? null : payment.getStatus().name()));
+    } catch (IllegalArgumentException ex) {
+      return ResponseEntity.badRequest().body(Map.of("message", ex.getMessage()));
+    }
+  }
+
   private Map<String, Object> toBillItem(OrderItem item) {
     double quantity = item.getQuantity() == null ? 0 : item.getQuantity();
     double unitPrice = item.getPriceAtOrderTime() == null ? 0 : item.getPriceAtOrderTime();
@@ -115,9 +139,9 @@ public class PaymentController {
 
     boolean anyReadyToPay = orders.stream()
         .map(Order::getOrderStatus)
-      .anyMatch(status -> status == OrderStatus.SERVED
-        || status == OrderStatus.READY
-        || status == OrderStatus.READY_TO_PAY);
+        .anyMatch(status -> status == OrderStatus.SERVED
+         || status == OrderStatus.READY
+         || status == OrderStatus.READY_TO_PAY);
 
     if (anyReadyToPay) return BillStatus.READY_TO_PAY;
 
