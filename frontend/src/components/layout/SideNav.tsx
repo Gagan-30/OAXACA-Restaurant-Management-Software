@@ -29,6 +29,7 @@ const SideNav = () => {
   const customerItems: NavItem[] = [
     { label: 'Customers', path: '/customer' },
     { label: 'My Orders', path: '/customer/orders' },
+    { label: 'Payment', path: '/customer/payment' },
   ];
 
   const waiterItems: NavItem[] = [
@@ -44,6 +45,7 @@ const SideNav = () => {
   ];
 
   const managerItems: NavItem[] = [
+    { label: 'Menu Management', path: '/waiter' },
     { label: 'Table Management', path: '/tables' },
     { label: 'Notification History', path: '/notifications' },
     ...customerItems,
