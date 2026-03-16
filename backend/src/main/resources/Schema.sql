@@ -9,7 +9,8 @@ CREATE TABLE users (
   name VARCHAR(100) NOT NULL,
   username VARCHAR(100) NOT NULL UNIQUE,
   password VARCHAR(255) NOT NULL,
-  role VARCHAR(30) DEFAULT 'WAITER'
+  role VARCHAR(30) DEFAULT 'WAITER',
+  sales_count INT NOT NULL DEFAULT 0
 );
 
 CREATE TABLE restaurant_table (
@@ -29,6 +30,11 @@ CREATE TABLE menu_item (
   name VARCHAR(120) NOT NULL,
   ingredients TEXT,
   extra_ingredients TEXT,
+  cost_price DOUBLE PRECISION NOT NULL,
+  quanitity_per_bulk INT NOT NULL,
+  unit_cost_price DOUBLE PRECISION NOT NULL,
+  selling_price DOUBLE PRECISION NOT NULL,
+  profit_margin DOUBLE PRECISION NOT NULL,
   price DOUBLE PRECISION NOT NULL,
   available BOOLEAN NOT NULL DEFAULT TRUE,
   quantity INT,
@@ -38,6 +44,10 @@ CREATE TABLE menu_item (
   vegetarian BOOLEAN NOT NULL DEFAULT FALSE,
   image_url VARCHAR(500)
  );
+
+CREATE INDEX idx_menuitem_profit_margin ON menu_item(profit_margin);
+CREATE INDEX idx_menuitem_selling_price ON menu_item(selling_price);
+CREATE INDEX idx_menuitem_unit_cost_price ON menu_item(unit_cost_price);
 
  
 CREATE TABLE orders (

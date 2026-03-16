@@ -22,6 +22,7 @@ import uk.ac.rhul.cs2810.team28.repository.order.OrderRepository;
 import uk.ac.rhul.cs2810.team28.repository.user.UserRepository;
 import uk.ac.rhul.cs2810.team28.repository.table.TableRepository;
 import uk.ac.rhul.cs2810.team28.service.notification.NotificationService;
+import uk.ac.rhul.cs2810.team28.service.order.KitchenOrderService;
 import uk.ac.rhul.cs2810.team28.service.order.OrderService;
 
 /**
@@ -37,6 +38,7 @@ public class OrderController {
   private final TableRepository tableRepository;
   private final OrderService orderService;
   private final NotificationService notificationService;
+  private final KitchenOrderService kitchenOrderService;
 
   public OrderController(
       OrderRepository orderRepository,
@@ -44,13 +46,14 @@ public class OrderController {
       UserRepository userRepository,
       OrderService orderService,
       TableRepository tableRepository,
-      NotificationService notificationService) {
+      NotificationService notificationService, KitchenOrderService kitchenOrderService) {
     this.orderRepository = orderRepository;
     this.menuItemRepository = menuItemRepository;
     this.userRepository = userRepository;
     this.orderService = orderService;
     this.tableRepository = tableRepository;
     this.notificationService = notificationService;
+    this.kitchenOrderService = kitchenOrderService;
   }
 
   /**
@@ -315,6 +318,46 @@ public class OrderController {
     return ResponseEntity.ok(saved);
   }
 
+  /**
+   * PUT /orders/{orderId}/waiter/deliver
+   *
+   * Allows the waiter to mark an order as delivered when the customer has been served. Only orders
+   * that are READY or REDONE can be delivered.
+   *
+   * @param orderId the ID of the order being delivered
+   * @return the updated Order object or an error response
+   */
+  @PutMapping("/{orderId}/waiter/deliver")
+  public ResponseEntity<Order> markOrderDeliveredByWaiter(@PathVariable Long orderId) {
+
+    // Find the order
+    Order order = orderRepository.findById(orderId).orElse(null);
+
+    if (order == null) {
+      return ResponseEntity.notFound().build();
+    }
+
+    // Only orders that are READY can be delivered
+    if (order.getOrderStatus() != OrderStatus.READY
+        && order.getOrderStatus() != OrderStatus.REDONE) {
+      return ResponseEntity.badRequest().build();
+    }
+
+    // Mark order as served
+    order.served();
+
+    // Update timestamp
+    order.setUpdatedAt(LocalDateTime.now());
+
+    // Save order
+    Order saved = orderRepository.save(order);
+
+    // Send notification
+    notificationService.notifyOrderStatusChanged(saved, "Order delivered to customer");
+
+    return ResponseEntity.ok(saved);
+  }
+
   @PutMapping("/{orderId}/kitchen/confirm")
   public ResponseEntity<Order> confirmOrderByKitchen(@PathVariable Long orderId) {
     Order order = orderRepository.findById(orderId).orElse(null);
@@ -333,6 +376,25 @@ public class OrderController {
     return ResponseEntity.ok(saved);
   }
 
+  /**
+   * PUT /orders/{orderId}/kitchen/ready
+   *
+   * Marks an order as ready for delivery when the kitchen has finished preparing it. This also
+   * triggers the notification for the waiter.
+   *
+   * @param orderId the ID of the order to mark as ready
+   * @return the updated Order object or an error response if invalid
+   */
+  @PutMapping("/{orderId}/kitchen/ready")
+  public ResponseEntity<Order> markOrderReadyByKitchen(@PathVariable Long orderId) {
+    try {
+      Order saved = kitchenOrderService.markOrderReady(orderId);
+      return ResponseEntity.ok(saved);
+    } catch (IllegalArgumentException e) {
+      return ResponseEntity.badRequest().build();
+    }
+  }
+
   @PutMapping("/{orderId}/kitchen/reject")
   public ResponseEntity<Order> rejectOrderByKitchen(@PathVariable Long orderId) {
     Order order = orderRepository.findById(orderId).orElse(null);
@@ -344,6 +406,38 @@ public class OrderController {
     Order saved = orderRepository.save(order);
     notificationService.notifyKitchenUpdate(saved, "Kitchen rejected order.");
     notificationService.notifyOrderStatusChanged(saved, "Kitchen rejected order");
+    return ResponseEntity.ok(saved);
+  }
+  
+  /**
+   * PUT /orders/{orderId}/served
+   * Marks an order as served. When the order is served,
+   * the sales count of the user who handled the order
+   * is increased by one.
+   *
+   * @param orderId id of the order to mark as served
+   * @return updated order
+   */
+  @PutMapping("/{orderId}/served")
+  public ResponseEntity<Order> markOrderAsServed(@PathVariable Long orderId) {
+
+    Order order = orderRepository.findById(orderId).orElse(null);
+
+    if (order == null) {
+      return ResponseEntity.notFound().build();
+    }
+
+    order.served();
+
+    User user = order.getUser();
+    if (user != null) {
+      user.setSalesCount(user.getSalesCount() + 1);
+      userRepository.save(user);
+    }
+
+    Order saved = orderRepository.save(order);
+    notificationService.notifyOrderStatusChanged(saved, "Order served");
+
     return ResponseEntity.ok(saved);
   }
 
