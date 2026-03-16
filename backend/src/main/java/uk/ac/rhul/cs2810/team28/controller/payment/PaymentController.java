@@ -33,6 +33,13 @@ public class PaymentController {
   private final OrderRepository orderRepository;
   private final PaymentService paymentService;
 
+  /**
+   * Constructs the payment controller with required repositories and payment service.
+   *
+   * @param tableRepository repository for restaurant tables
+   * @param orderRepository repository for orders
+   * @param paymentService service handling payment operations
+   */
   public PaymentController(TableRepository tableRepository, OrderRepository orderRepository,
       PaymentService paymentService) {
     this.tableRepository = tableRepository;
@@ -40,6 +47,12 @@ public class PaymentController {
     this.paymentService = paymentService;
   }
 
+  /**
+   * Returns the bill for a table including all non-cancelled order items.
+   *
+   * @param tableId table identifier
+   * @return bill payload or 404 if table does not exist
+   */
   @GetMapping("/{tableId}/bill")
   public ResponseEntity<Map<String, Object>> getBill(@PathVariable long tableId) {
     RestaurantTable table = tableRepository.findById(tableId).orElse(null);
@@ -64,6 +77,12 @@ public class PaymentController {
     return ResponseEntity.ok(response);
   }
 
+  /**
+   * Marks all active orders for a table as ready to pay and notifies the assigned waiter.
+   *
+   * @param tableId table identifier
+   * @return status payload, or error if table/order state is invalid
+   */
   @PostMapping("/{tableId}/request-payment")
   public ResponseEntity<Map<String, Object>> requestPayment(@PathVariable long tableId) {
     RestaurantTable table = tableRepository.findById(tableId).orElse(null);
@@ -93,6 +112,13 @@ public class PaymentController {
         "message", "Payment requested and waiter notified."));
   }
 
+  /**
+   * Creates or updates a payment record for an order.
+   *
+   * @param orderId order identifier
+   * @param payload request body containing payment amount
+   * @return created payment payload or 400 if request is invalid
+   */
   @PostMapping("/{orderId}/payment")
   public ResponseEntity<Map<String, Object>> createPayment(@PathVariable long orderId, @RequestBody Map<String, Object> payload) {
     try {
@@ -115,6 +141,34 @@ public class PaymentController {
     }
   }
 
+  /**
+   * Confirms payment initiation for an order by moving payment status to PROCESSING.
+   *
+   * @param orderId order identifier
+   * @return updated payment payload or 400 if payment/order does not exist
+   */
+  @PostMapping("/{orderId}/payment/confirm")
+  public ResponseEntity<Map<String, Object>> confirmPayment(@PathVariable long orderId) {
+    try {
+      Payment payment = paymentService.confirmPayment(orderId);
+
+      return ResponseEntity.ok(Map.of(
+          "paymentId", payment.getId(),
+          "orderId", orderId,
+          "amount", roundToTwoDecimals(payment.getAmount() == null ? 0 : payment.getAmount()),
+          "method", payment.getMethod() == null ? null : payment.getMethod().name(),
+          "status", payment.getStatus() == null ? null : payment.getStatus().name()));
+    } catch (IllegalArgumentException ex) {
+      return ResponseEntity.badRequest().body(Map.of("message", ex.getMessage()));
+    }
+  }
+
+  /**
+   * Converts a single order item into a bill item payload with unit and line totals.
+   *
+   * @param item order item to convert
+   * @return map representation of a bill item
+   */
   private Map<String, Object> toBillItem(OrderItem item) {
     double quantity = item.getQuantity() == null ? 0 : item.getQuantity();
     double unitPrice = item.getPriceAtOrderTime() == null ? 0 : item.getPriceAtOrderTime();
@@ -129,6 +183,12 @@ public class PaymentController {
         "lineTotal", roundToTwoDecimals(lineTotal));
   }
 
+  /**
+   * Resolves the bill status for a table based on associated order and payment states.
+   *
+   * @param orders all orders associated with the table
+   * @return computed bill status
+   */
   private BillStatus resolveBillStatus(List<Order> orders) {
     if (orders.isEmpty()) return BillStatus.OPEN;
 
