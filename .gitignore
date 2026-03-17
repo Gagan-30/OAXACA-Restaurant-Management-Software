@@ -304,3 +304,4 @@ $RECYCLE.BIN/
 /.idea/
 backend/src/main/resources/application-stripe.properties
 frontend/.env.example
+frontend/.env.example
