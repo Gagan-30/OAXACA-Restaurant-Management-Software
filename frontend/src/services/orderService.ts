@@ -5,6 +5,22 @@ import { authFetch, authFetchJson } from './httpAuth';
 const API_URL = 'http://localhost:2800/api/orders';
 const CUSTOMER_TABLE_KEY = 'team28.customerTableNumber';
 
+export interface BillItem {
+    orderItemId: number;
+    menuItemId: number;
+    name: string;
+    quantity: number;
+    unitPrice: number;
+    lineTotal: number;
+}
+
+export interface BillResponse {
+    tableId: number;
+    items: BillItem[];
+    totalAmount: number;
+    status: 'OPEN' | 'READY_TO_PAY' | 'PAID' | string;
+}
+
 
 type OrderStatus = 'ACCEPT_PENDING' | 'PENDING' | 'IN_PROGRESS' | 'READY' | 'SERVED' | 'CANCELLED' | 'REDO_REQUESTED' | 'REDONE';
 type Category = 'STARTER' | 'MAIN_COURSE' | 'SIDE' | 'BEVERAGE' | 'DESSERT';
@@ -317,5 +333,20 @@ export const updateOrderStatus = async (orderId: string, status: string) => {
 export const requestOrderRedo = async (orderId: string) => {
     return authFetchJson(`${API_URL}/${orderId}/waiter/redo`, {
         method: 'PUT',
+    });
+};
+
+export const getTableBill = async (tableId: number): Promise<BillResponse> => {
+    return authFetchJson(`${API_URL}/${tableId}/bill`, {
+        requiresAuth: false,
+        redirectOnUnauthorized: false,
+    }) as Promise<BillResponse>;
+};
+
+export const requestTablePayment = async (tableId: number) => {
+    return authFetchJson(`${API_URL}/${tableId}/request-payment`, {
+        method: 'POST',
+        requiresAuth: false,
+        redirectOnUnauthorized: false,
     });
 };
