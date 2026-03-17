@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Alert, Button, Card, Form, Spinner, Table } from 'react-bootstrap';
 import Header from '../../components/layout/Header';
 import SideNav from '../../components/layout/SideNav';
-import { getCustomerTableNumber, getTableBill, requestTablePayment, type BillResponse } from '../../services/orderService';
+import { getCustomerTableNumber, getTableBill, type BillResponse } from '../../services/orderService';
 import { getTables } from '../../services/tableService';
 import './CustomerPaymentPage.css';
 
@@ -11,7 +11,6 @@ const CustomerPaymentPage = () => {
   const [tableNumber, setTableNumber] = useState<string>('');
   const [bill, setBill] = useState<BillResponse | null>(null);
   const [loadingBill, setLoadingBill] = useState(false);
-  const [requestingBill, setRequestingBill] = useState(false);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -63,27 +62,6 @@ const CustomerPaymentPage = () => {
       loadBill(parsedTableId),
       resolveTableDetails(parsedTableId),
     ]);
-  };
-
-  const handleRequestBill = async () => {
-    const parsedTableId = Number(tableId);
-    if (!parsedTableId || parsedTableId <= 0) {
-      setErrorMessage('Please enter a valid table ID.');
-      return;
-    }
-
-    try {
-      setRequestingBill(true);
-      setErrorMessage(null);
-      const response = await requestTablePayment(parsedTableId);
-      setSuccessMessage(response?.message || `Bill requested for table ${parsedTableId}. Waiter has been notified.`);
-      await loadBill(parsedTableId);
-    } catch (error) {
-      console.error('Failed to request bill:', error);
-      setErrorMessage('Failed to request bill. Please try again.');
-    } finally {
-      setRequestingBill(false);
-    }
   };
 
   const totalAmount = useMemo(
@@ -138,11 +116,7 @@ const CustomerPaymentPage = () => {
               </Form.Group>
 
               <Button variant="primary" onClick={handleFetchBill} disabled={loadingBill}>
-                {loadingBill ? 'Loading...' : 'Fetch Current Bill'}
-              </Button>
-
-              <Button variant="success" onClick={handleRequestBill} disabled={requestingBill}>
-                {requestingBill ? 'Requesting...' : 'Request Bill'}
+                {loadingBill ? 'Loading...' : 'Request Bill'}
               </Button>
             </Form>
           </Card.Body>
