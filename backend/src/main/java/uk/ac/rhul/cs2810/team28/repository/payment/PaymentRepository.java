@@ -6,4 +6,5 @@ import uk.ac.rhul.cs2810.team28.model.payment.Payment;
 
 public interface PaymentRepository extends CrudRepository<Payment, Long> {
   Optional<Payment> findByOrderId(Long orderId);
+  Optional<Payment> findByPaymentIntentId(String paymentIntentId);
 }

@@ -46,6 +46,9 @@ public class Payment {
   @Column(name = "transaction_id")
   private String transactionId;
 
+  @Column(name = "payment_intent_id")
+  private String paymentIntentId;
+
   /**
    * Default constructor.
    */
@@ -138,5 +141,13 @@ public class Payment {
 
   public void setTransactionId(String transactionId) {
     this.transactionId = transactionId;
+  }
+
+  public String getPaymentIntentId() {
+    return paymentIntentId;
+  }
+
+  public void setPaymentIntentId(String paymentIntentId) {
+    this.paymentIntentId = paymentIntentId;
   }
 }

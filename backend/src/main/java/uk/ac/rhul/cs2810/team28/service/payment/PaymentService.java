@@ -4,6 +4,8 @@ import java.util.Objects;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.stripe.model.PaymentIntent;
+
 import uk.ac.rhul.cs2810.team28.model.notification.NotificationType;
 import uk.ac.rhul.cs2810.team28.model.order.Order;
 import uk.ac.rhul.cs2810.team28.model.payment.Payment;
@@ -22,13 +24,15 @@ public class PaymentService {
 	private final OrderRepository orderRepository;
 	private final TableRepository tableRepository;
 	private final NotificationService notificationService;
+	private final StripePaymentService stripePaymentService;
 
 	public PaymentService(PaymentRepository paymentRepository,OrderRepository orderRepository,TableRepository tableRepository,
-			NotificationService notificationService) {
+			NotificationService notificationService, StripePaymentService stripePaymentService) {
 		this.paymentRepository = paymentRepository;
 		this.orderRepository = orderRepository;
 		this.tableRepository = tableRepository;
 		this.notificationService = notificationService;
+		this.stripePaymentService = stripePaymentService;
 	}
 
 	@Transactional
@@ -47,16 +51,42 @@ public class PaymentService {
 		payment.setAmount(amount);
 		payment.setMethod(PaymentMethod.STRIPE_TEST);
 		payment.setStatus(PaymentStatus.UNPAID);
+		payment.setPaymentIntentId(null);
 
-		return paymentRepository.save(payment);
+		Payment savedPayment = paymentRepository.save(payment);
+		PaymentIntent paymentIntent = stripePaymentService.createStripePaymentIntent(savedPayment);
+
+		savedPayment.setPaymentIntentId(paymentIntent.getId());
+		savedPayment.setTransactionId(paymentIntent.getClientSecret());
+		savedPayment.setStatus(PaymentStatus.PROCESSING);
+
+		return paymentRepository.save(savedPayment);
 	}
 
 	@Transactional
-	public Payment confirmPayment(Long orderId) {
+	public Payment confirmPayment(Long orderId, String paymentIntentId) {
 		Payment payment = paymentRepository.findByOrderId(orderId)
 				.orElseThrow(() -> new IllegalArgumentException("Payment not found for order: " + orderId));
 
-		payment.setStatus(PaymentStatus.PROCESSING);
+		String resolvedPaymentIntentId = paymentIntentId;
+		if (resolvedPaymentIntentId == null || resolvedPaymentIntentId.isBlank()) {
+			resolvedPaymentIntentId = payment.getPaymentIntentId();
+		}
+
+		if (resolvedPaymentIntentId == null || resolvedPaymentIntentId.isBlank()) {
+			throw new IllegalArgumentException("paymentIntentId is required");
+		}
+
+		PaymentIntent confirmedIntent = stripePaymentService.confirmStripePayment(resolvedPaymentIntentId);
+		payment.setPaymentIntentId(confirmedIntent.getId());
+		payment.setTransactionId(confirmedIntent.getClientSecret());
+
+		if ("succeeded".equalsIgnoreCase(confirmedIntent.getStatus())) {
+			payment.setStatus(PaymentStatus.PAID);
+		} else {
+			payment.setStatus(PaymentStatus.PROCESSING);
+		}
+
 		return paymentRepository.save(payment);
 	}
 

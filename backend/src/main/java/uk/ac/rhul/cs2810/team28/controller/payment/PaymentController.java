@@ -140,8 +140,12 @@ public class PaymentController {
           "orderId", orderId,
           "amount", roundToTwoDecimals(payment.getAmount() == null ? 0 : payment.getAmount()),
           "method", payment.getMethod() == null ? null : payment.getMethod().name(),
-          "status", payment.getStatus() == null ? null : payment.getStatus().name()));
+          "status", payment.getStatus() == null ? null : payment.getStatus().name(),
+          "paymentIntentId", payment.getPaymentIntentId(),
+          "clientSecret", payment.getTransactionId()));
     } catch (IllegalArgumentException ex) {
+      return ResponseEntity.badRequest().body(Map.of("message", ex.getMessage()));
+    } catch (IllegalStateException ex) {
       return ResponseEntity.badRequest().body(Map.of("message", ex.getMessage()));
     }
   }
@@ -153,17 +157,24 @@ public class PaymentController {
    * @return updated payment payload or 400 if payment/order does not exist
    */
   @PostMapping("/{orderId}/payment/confirm")
-  public ResponseEntity<Map<String, Object>> confirmPayment(@PathVariable long orderId) {
+  public ResponseEntity<Map<String, Object>> confirmPayment(
+      @PathVariable long orderId,
+      @RequestBody(required = false) Map<String, Object> payload) {
     try {
-      Payment payment = paymentService.confirmPayment(orderId);
+      String paymentIntentId = payload == null ? null : (String) payload.get("paymentIntentId");
+      Payment payment = paymentService.confirmPayment(orderId, paymentIntentId);
 
       return ResponseEntity.ok(Map.of(
           "paymentId", payment.getId(),
           "orderId", orderId,
           "amount", roundToTwoDecimals(payment.getAmount() == null ? 0 : payment.getAmount()),
           "method", payment.getMethod() == null ? null : payment.getMethod().name(),
-          "status", payment.getStatus() == null ? null : payment.getStatus().name()));
+          "status", payment.getStatus() == null ? null : payment.getStatus().name(),
+          "paymentIntentId", payment.getPaymentIntentId(),
+          "clientSecret", payment.getTransactionId()));
     } catch (IllegalArgumentException ex) {
+      return ResponseEntity.badRequest().body(Map.of("message", ex.getMessage()));
+    } catch (IllegalStateException ex) {
       return ResponseEntity.badRequest().body(Map.of("message", ex.getMessage()));
     }
   }
