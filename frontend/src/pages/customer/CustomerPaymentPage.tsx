@@ -4,12 +4,14 @@ import Header from '../../components/layout/Header';
 import SideNav from '../../components/layout/SideNav';
 import { getCustomerTableNumber, getTableBill, type BillResponse } from '../../services/orderService';
 import { getTables } from '../../services/tableService';
+import { stripeConfig } from '../../config/stripeConfig';
 import './CustomerPaymentPage.css';
 
 const CustomerPaymentPage = () => {
   const [tableNumber, setTableNumber] = useState<string>('');
   const [bill, setBill] = useState<BillResponse | null>(null);
   const [loadingBill, setLoadingBill] = useState(false);
+  const [redirectingToStripe, setRedirectingToStripe] = useState(false);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -90,6 +92,31 @@ const CustomerPaymentPage = () => {
     return Array.from(itemMap.values());
   }, [bill]);
 
+  const handlePayment = () => {
+    if (!bill || totalAmount <= 0) {
+      setErrorMessage('No payable bill found. Please request your bill first.');
+      return;
+    }
+
+    if (!stripeConfig.checkoutUrl) {
+      setErrorMessage('Stripe checkout is not configured. Please contact staff.');
+      return;
+    }
+
+    try {
+      setErrorMessage(null);
+      setRedirectingToStripe(true);
+      const checkoutUrl = new URL(stripeConfig.checkoutUrl);
+      checkoutUrl.searchParams.set('tableNumber', tableNumber || '');
+      checkoutUrl.searchParams.set('tableId', String(bill.tableId));
+      checkoutUrl.searchParams.set('amount', totalAmount.toFixed(2));
+      window.location.assign(checkoutUrl.toString());
+    } catch {
+      setRedirectingToStripe(false);
+      setErrorMessage('Invalid Stripe checkout URL configuration.');
+    }
+  };
+
   return (
     <div className="customer-payment-page">
       <SideNav />
@@ -157,8 +184,12 @@ const CustomerPaymentPage = () => {
             <div className="bill-total">Total: £{totalAmount.toFixed(2)}</div>
 
             <div className="mt-3">
-              <Button variant="outline-success" disabled>
-                Payment
+              <Button
+                variant="outline-success"
+                onClick={handlePayment}
+                disabled={loadingBill || redirectingToStripe || !bill || totalAmount <= 0}
+              >
+                {redirectingToStripe ? 'Redirecting...' : 'Payment'}
               </Button>
             </div>
           </Card.Body>
