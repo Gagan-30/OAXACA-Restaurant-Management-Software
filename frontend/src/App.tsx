@@ -8,6 +8,7 @@ import WaiterOrderPage from './pages/staff/waiter/WaiterOrderPage';
 import CustomerOrderStatusPage from './pages/customer/CustomerOrderStatusPage';
 import HomePage from './pages/customer/HomePage';
 import CustomerPaymentPage from './pages/customer/CustomerPaymentPage';
+import CustomerCheckoutPage from './pages/customer/CustomerCheckoutPage';
 import TableManagementPage from './pages/staff/tables/TableManagementPage';
 import { getStoredUser } from './services/httpAuth';
 import NotificationPage from './pages/staff/notifications/NotificationPage';
@@ -49,6 +50,7 @@ function App() {
         <Route path="/customer" element={<CustomerMenuPage />} />
         <Route path="/customer/orders" element={<CustomerOrderStatusPage />} />
         <Route path="/customer/payment" element={<CustomerPaymentPage />} />
+        <Route path="/customer/checkout" element={<CustomerCheckoutPage />} />
       </Routes>
     </Router>
   );
