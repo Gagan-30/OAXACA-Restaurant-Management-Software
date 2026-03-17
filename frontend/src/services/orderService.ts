@@ -21,6 +21,16 @@ export interface BillResponse {
     status: 'OPEN' | 'READY_TO_PAY' | 'PAID' | string;
 }
 
+export interface OrderPaymentResponse {
+    paymentId: number;
+    orderId: number;
+    amount: number;
+    method: string;
+    status: 'UNPAID' | 'PROCESSING' | 'PAID' | string;
+    paymentIntentId: string;
+    clientSecret: string;
+}
+
 
 type OrderStatus = 'ACCEPT_PENDING' | 'PENDING' | 'IN_PROGRESS' | 'READY' | 'SERVED' | 'CANCELLED' | 'REDO_REQUESTED' | 'REDONE';
 type Category = 'STARTER' | 'MAIN_COURSE' | 'SIDE' | 'BEVERAGE' | 'DESSERT';
@@ -349,4 +359,27 @@ export const requestTablePayment = async (tableId: number) => {
         requiresAuth: false,
         redirectOnUnauthorized: false,
     });
+};
+
+export const createOrderPayment = async (orderId: number, amount: number): Promise<OrderPaymentResponse> => {
+    return authFetchJson(`${API_URL}/${orderId}/payment`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ amount }),
+        requiresAuth: false,
+        redirectOnUnauthorized: false,
+    }) as Promise<OrderPaymentResponse>;
+};
+
+export const confirmOrderPayment = async (
+    orderId: number,
+    payload: { paymentIntentId?: string; paymentMethodId?: string }
+): Promise<OrderPaymentResponse> => {
+    return authFetchJson(`${API_URL}/${orderId}/payment/confirm`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+        requiresAuth: false,
+        redirectOnUnauthorized: false,
+    }) as Promise<OrderPaymentResponse>;
 };

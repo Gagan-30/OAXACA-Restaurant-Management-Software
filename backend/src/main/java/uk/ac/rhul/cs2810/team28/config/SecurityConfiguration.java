@@ -72,8 +72,12 @@ public class SecurityConfiguration {
                     // Allow customers to fetch and request table bill/payment
                     .requestMatchers(HttpMethod.GET, "/api/orders/*/bill").permitAll()
                     .requestMatchers(HttpMethod.POST, "/api/orders/*/request-payment").permitAll()
+                    .requestMatchers(HttpMethod.POST, "/api/orders/*/payment").permitAll()
+                    .requestMatchers(HttpMethod.POST, "/api/orders/*/payment/confirm").permitAll()
                     .requestMatchers(HttpMethod.GET, "/api/orders/{tableId}/bill").permitAll()
                     .requestMatchers(HttpMethod.POST, "/api/orders/{tableId}/request-payment").permitAll()
+                    .requestMatchers(HttpMethod.POST, "/api/orders/{orderId}/payment").permitAll()
+                    .requestMatchers(HttpMethod.POST, "/api/orders/{orderId}/payment/confirm").permitAll()
 
                     // Allow customers to bootstrap and validate a table session
                     .requestMatchers(HttpMethod.POST, "/api/tables/session").permitAll()
