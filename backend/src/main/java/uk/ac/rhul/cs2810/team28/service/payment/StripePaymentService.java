@@ -38,6 +38,12 @@ public class StripePaymentService {
     PaymentIntentCreateParams params = PaymentIntentCreateParams.builder()
         .setAmount(amountInMinorUnits)
         .setCurrency(stripeCurrency)
+      .setAutomaticPaymentMethods(
+        PaymentIntentCreateParams.AutomaticPaymentMethods.builder()
+          .setEnabled(true)
+          .setAllowRedirects(
+            PaymentIntentCreateParams.AutomaticPaymentMethods.AllowRedirects.NEVER)
+          .build())
         .putMetadata("orderId", String.valueOf(payment.getOrder().getId()))
         .putMetadata("paymentId", String.valueOf(payment.getId()))
         .build();
@@ -55,14 +61,21 @@ public class StripePaymentService {
    * @param paymentIntentId Stripe payment intent ID
    * @return confirmed PaymentIntent
    */
-  public PaymentIntent confirmStripePayment(String paymentIntentId) {
+  public PaymentIntent confirmStripePayment(String paymentIntentId, String paymentMethodId) {
     validateStripeEnabled();
 
     try {
       PaymentIntent intent = PaymentIntent.retrieve(paymentIntentId);
-      return intent.confirm(PaymentIntentConfirmParams.builder().build());
+      PaymentIntentConfirmParams.Builder confirmBuilder = PaymentIntentConfirmParams.builder();
+
+      if (paymentMethodId != null && !paymentMethodId.isBlank()) {
+        confirmBuilder.setPaymentMethod(paymentMethodId);
+      }
+
+      return intent.confirm(confirmBuilder.build());
     } catch (StripeException e) {
-      throw new IllegalStateException("Failed to confirm Stripe payment intent", e);
+      String message = e.getMessage() == null ? "Failed to confirm Stripe payment intent" : e.getMessage();
+      throw new IllegalStateException(message, e);
     }
   }
 

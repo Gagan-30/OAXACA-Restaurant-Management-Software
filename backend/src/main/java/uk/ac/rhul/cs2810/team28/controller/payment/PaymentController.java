@@ -161,8 +161,13 @@ public class PaymentController {
       @PathVariable long orderId,
       @RequestBody(required = false) Map<String, Object> payload) {
     try {
-      String paymentIntentId = payload == null ? null : (String) payload.get("paymentIntentId");
-      Payment payment = paymentService.confirmPayment(orderId, paymentIntentId);
+      String paymentIntentId = payload == null || payload.get("paymentIntentId") == null
+          ? null
+          : payload.get("paymentIntentId").toString();
+      String paymentMethodId = payload == null || payload.get("paymentMethodId") == null
+          ? null
+          : payload.get("paymentMethodId").toString();
+      Payment payment = paymentService.confirmPayment(orderId, paymentIntentId, paymentMethodId);
 
       return ResponseEntity.ok(Map.of(
           "paymentId", payment.getId(),

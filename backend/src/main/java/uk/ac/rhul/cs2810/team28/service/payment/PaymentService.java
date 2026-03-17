@@ -64,7 +64,7 @@ public class PaymentService {
 	}
 
 	@Transactional
-	public Payment confirmPayment(Long orderId, String paymentIntentId) {
+	public Payment confirmPayment(Long orderId, String paymentIntentId, String paymentMethodId) {
 		Payment payment = paymentRepository.findByOrderId(orderId)
 				.orElseThrow(() -> new IllegalArgumentException("Payment not found for order: " + orderId));
 
@@ -77,7 +77,7 @@ public class PaymentService {
 			throw new IllegalArgumentException("paymentIntentId is required");
 		}
 
-		PaymentIntent confirmedIntent = stripePaymentService.confirmStripePayment(resolvedPaymentIntentId);
+		PaymentIntent confirmedIntent = stripePaymentService.confirmStripePayment(resolvedPaymentIntentId, paymentMethodId);
 		payment.setPaymentIntentId(confirmedIntent.getId());
 		payment.setTransactionId(confirmedIntent.getClientSecret());
 
