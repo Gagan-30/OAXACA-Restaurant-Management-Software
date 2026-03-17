@@ -7,7 +7,6 @@ import { getTables } from '../../services/tableService';
 import './CustomerPaymentPage.css';
 
 const CustomerPaymentPage = () => {
-  const [tableId, setTableId] = useState('');
   const [tableNumber, setTableNumber] = useState<string>('');
   const [bill, setBill] = useState<BillResponse | null>(null);
   const [loadingBill, setLoadingBill] = useState(false);
@@ -30,38 +29,34 @@ const CustomerPaymentPage = () => {
       setBill(fetchedBill);
     } catch (error) {
       console.error('Failed to fetch bill:', error);
-      setErrorMessage('Failed to fetch bill. Please check your table ID and try again.');
+      setErrorMessage('Failed to fetch bill. Please try again.');
       setBill(null);
     } finally {
       setLoadingBill(false);
     }
   };
 
-  const resolveTableDetails = async (selectedTableId: number) => {
-    try {
-      const tables = await getTables();
-      const selectedTable = tables.find(table => table.id === selectedTableId);
-      if (selectedTable) {
-        setTableNumber(String(selectedTable.tableNumber));
-      } else {
-        setTableNumber('');
-      }
-    } catch {
-      setTableNumber('');
-    }
-  };
-
   const handleFetchBill = async () => {
-    const parsedTableId = Number(tableId);
-    if (!parsedTableId || parsedTableId <= 0) {
-      setErrorMessage('Please enter a valid table ID.');
+    const parsedTableNumber = Number(tableNumber);
+    if (!parsedTableNumber || parsedTableNumber <= 0) {
+      setErrorMessage('No valid table number found for your session. Please place an order first.');
       return;
     }
 
-    await Promise.all([
-      loadBill(parsedTableId),
-      resolveTableDetails(parsedTableId),
-    ]);
+    try {
+      setErrorMessage(null);
+      const tables = await getTables();
+      const selectedTable = tables.find(table => Number(table.tableNumber) === parsedTableNumber);
+
+      if (!selectedTable?.id) {
+        setErrorMessage('Unable to find your table. Please ask staff for help.');
+        return;
+      }
+
+      await loadBill(selectedTable.id);
+    } catch {
+      setErrorMessage('Unable to find your table. Please try again.');
+    }
   };
 
   const totalAmount = useMemo(
@@ -105,16 +100,6 @@ const CustomerPaymentPage = () => {
         <Card className="payment-card mb-4">
           <Card.Body>
             <Form className="payment-form" onSubmit={(event) => event.preventDefault()}>
-              <Form.Group controlId="tableIdInput">
-                <Form.Label>Table ID</Form.Label>
-                <Form.Control
-                  type="number"
-                  min={1}
-                  value={tableId}
-                  onChange={(event) => setTableId(event.target.value)}
-                />
-              </Form.Group>
-
               <Button variant="primary" onClick={handleFetchBill} disabled={loadingBill}>
                 {loadingBill ? 'Loading...' : 'Request Bill'}
               </Button>
