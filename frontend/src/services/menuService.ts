@@ -6,7 +6,6 @@ interface BackendMenuItem {
     id: number;
     name: string;
     price: number;
-    costPrice?: number;
     bulkCostPrice?: number;
     quantityPerBulk?: number;
     sellingPrice?: number;
@@ -52,7 +51,7 @@ const mapToFrontend = (backendItem: BackendMenuItem): MenuItem => {
         id: String(backendItem.id),
         name: backendItem.name,
         price: backendItem.price,
-        bulkCostPrice: backendItem.bulkCostPrice ?? backendItem.costPrice ?? 0,
+        bulkCostPrice: backendItem.bulkCostPrice ?? 0,
         quantityPerBulk: backendItem.quantityPerBulk ?? 0,
         sellingPrice: backendItem.sellingPrice ?? backendItem.price,
         unitCostPrice: backendItem.unitCostPrice,

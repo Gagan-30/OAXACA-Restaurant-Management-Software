@@ -22,6 +22,20 @@ const ItemModal: React.FC<Props> = ({show, onHide, onSave, item}) => {
     const [allergens, setAllergen] = useState<string[]>([]);
     const [calories, setCalories] = useState<number | ''>('');
     const [imageUrl, setImageUrl] = useState('');
+    const parsedBulkCostPrice = Number(bulkCostPrice);
+    const parsedQuantityPerBulkPurchase = Number(quantityPerBulkPurchase);
+    const parsedPrice = Number(price);
+
+    const unitCost = (parsedBulkCostPrice > 0 && parsedQuantityPerBulkPurchase > 0)
+        ? parsedBulkCostPrice / parsedQuantityPerBulkPurchase
+        : 0;
+
+    const profitMargin = (parsedPrice > 0 && unitCost > 0)
+        ? ((parsedPrice - unitCost) / parsedPrice) * 100
+        : 0;
+
+    const hasValidInputs = parsedBulkCostPrice > 0 && parsedQuantityPerBulkPurchase > 0 && parsedPrice > 0;
+    const isMarginValid = profitMargin >= 60;
 
 
     // Prefill fields if editing
@@ -35,7 +49,9 @@ const ItemModal: React.FC<Props> = ({show, onHide, onSave, item}) => {
             setQuantityPerBulkPurchase(item.quantityPerBulk !== undefined && item.quantityPerBulk !== null
                 ? String(item.quantityPerBulk)
                 : '');
-            setPrice(String(item.price));
+            setPrice(item.sellingPrice !== undefined && item.sellingPrice !== null
+                ? String(item.sellingPrice)
+                : String(item.price));
             setVegetarian(item.vegetarian ?? false);
             setCategory(item.category);
             setAllergen(item.allergens ?? []);
@@ -57,10 +73,7 @@ const ItemModal: React.FC<Props> = ({show, onHide, onSave, item}) => {
     }, [item, show]);
 
     const handleSave = () => {
-        const parsedBulkCostPrice = Number(bulkCostPrice);
-        const parsedQuantityPerBulkPurchase = Number(quantityPerBulkPurchase);
-        const parsedPrice = Number(price);
-
+        if (hasValidInputs && !isMarginValid) return;
         if (!name.trim() || bulkCostPrice === '' || quantityPerBulkPurchase === '' || price === '') return;
         if (Number.isNaN(parsedBulkCostPrice) || parsedBulkCostPrice <= 0) return;
         if (Number.isNaN(parsedQuantityPerBulkPurchase)
@@ -95,7 +108,7 @@ const ItemModal: React.FC<Props> = ({show, onHide, onSave, item}) => {
             calories: calories === '' ? 0 : Number(calories),
             imageUrl: imageUrl.trim() || item?.imageUrl || undefined
         };
-        onSave(dataToSave);
+        onSave(dataToSave as Omit<MenuItem, 'id'>);
         onHide();
     };
 
@@ -195,6 +208,31 @@ const ItemModal: React.FC<Props> = ({show, onHide, onSave, item}) => {
                         placeholder="e.g. 6.50"
                     />
                 </Form.Group>
+
+                <div className="bg-light p-3 rounded mb-4 border mt-2">
+                    <h6 className="fw-bold mb-3 border-bottom pb-2">Pricing Overview</h6>
+                    <ul className="list-unstyled mb-0" style={{ fontSize: '1.05rem' }}>
+                        <li className="mb-2">
+                            Unit Cost: <strong>£{unitCost.toFixed(2)}</strong>
+                        </li>
+                        <li className="mb-2">
+                            Selling Price: <strong>£{parsedPrice > 0 ? parsedPrice.toFixed(2) : '0.00'}</strong>
+                        </li>
+                        <li>
+                            Profit Margin: {' '}
+                            <strong className={isMarginValid ? 'text-success' : 'text-danger'}>
+                                {profitMargin.toFixed(0)}%
+                            </strong>
+                        </li>
+                    </ul>
+
+                    {hasValidInputs && !isMarginValid && (
+                        <div className="alert alert-danger mt-3 mb-0 py-2 small fw-bold">
+                            <i className="bi bi-exclamation-triangle-fill me-2"></i>
+                            Warning: Profit margin must be at least 60%.
+                        </div>
+                    )}
+                </div>
 
                 {/* ImageUrl */}
                 <Form.Group className="mb-3">
