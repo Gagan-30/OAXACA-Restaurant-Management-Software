@@ -130,12 +130,23 @@ public class NotificationService {
    * @param context optional additional context describing the update
    */
   public void notifyOrderStatusChanged(Order order, String context) {
-    if (order == null || order.getUser() == null || order.getUser().getId() == null)
-      return;
+    if (order == null) return;
+
+    Long recipientId = null;
+    if (order.getAssignedWaiter() != null && order.getAssignedWaiter().getId() != null) {
+      recipientId = order.getAssignedWaiter().getId();
+    } else if (order.getTable() != null && order.getTable().getAssignedWaiter() != null
+        && order.getTable().getAssignedWaiter().getId() != null) {
+      recipientId = order.getTable().getAssignedWaiter().getId();
+    } else if (order.getUser() != null && order.getUser().getId() != null) {
+      recipientId = order.getUser().getId();
+    }
+
+    if (recipientId == null) return;
 
     String suffix = (context == null || context.isBlank()) ? "" : " (" + context + ")";
     createAndDispatchNotification(
-        order.getUser().getId(),
+        recipientId,
         "Order " + order.getId() + " status changed to " + order.getOrderStatus() + suffix,
         NotificationType.ORDER_STATUS_CHANGED);
   }
@@ -147,13 +158,33 @@ public class NotificationService {
    * @param updateMessage optional custom update message
    */
   public void notifyKitchenUpdate(Order order, String updateMessage) {
-    if (order == null || order.getUser() == null || order.getUser().getId() == null)
-      return;
+    if (order == null) return;
 
     String message = updateMessage == null || updateMessage.isBlank()
         ? "Kitchen updated order " + order.getId() + "."
         : updateMessage;
-    createAndDispatchNotification(order.getUser().getId(), message, NotificationType.KITCHEN_UPDATE);
+
+    // Notify the waiter or order creator about kitchen updates
+    if (order.getUser() != null && order.getUser().getId() != null) {
+      createAndDispatchNotification(order.getUser().getId(), message, NotificationType.KITCHEN_UPDATE);
+    }
+  }
+
+  /**
+   * Sends a notification to all kitchen staff.
+   *
+   * @param order   the order related to the update
+   * @param message the message to send to kitchen staff
+   */
+  public void notifyKitchenStaff(Order order, String message) {
+    if (order == null) return;
+
+    List<User> kitchenUsers = userRepository.findByRole("KITCHEN");
+    for (User kitchenUser : kitchenUsers) {
+      if (kitchenUser.getId() != null) {
+        createAndDispatchNotification(kitchenUser.getId(), message, NotificationType.KITCHEN_UPDATE);
+      }
+    }
   }
 
   /**

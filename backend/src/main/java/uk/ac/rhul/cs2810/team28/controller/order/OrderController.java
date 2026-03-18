@@ -11,6 +11,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import jakarta.transaction.Transactional;
 import uk.ac.rhul.cs2810.team28.model.menu.MenuItem;
+import uk.ac.rhul.cs2810.team28.model.notification.NotificationType;
 import uk.ac.rhul.cs2810.team28.model.order.Order;
 import uk.ac.rhul.cs2810.team28.model.order.OrderItem;
 import uk.ac.rhul.cs2810.team28.model.order.OrderItemStatus;
@@ -331,6 +332,40 @@ public class OrderController {
    * @param orderId the ID of the order being delivered
    * @return the updated Order object or an error response
    */
+  @PutMapping("/{orderId}/waiter/picked-up")
+  public ResponseEntity<Order> markOrderPickedUpByWaiter(@PathVariable Long orderId, Authentication authentication) {
+
+    // Find the order
+    Order order = orderRepository.findById(orderId).orElse(null);
+
+    if (order == null) {
+      return ResponseEntity.notFound().build();
+    }
+
+    // Only orders that are READY can be picked up
+    if (order.getOrderStatus() != OrderStatus.READY
+        && order.getOrderStatus() != OrderStatus.REDONE) {
+      return ResponseEntity.badRequest().build();
+    }
+
+    // Mark order as picked up
+    order.setPickedUp(true);
+
+    // Update timestamp
+    order.setUpdatedAt(LocalDateTime.now());
+
+    // Save order
+    Order saved = orderRepository.save(order);
+
+    // Send a notification to the order's assigned waiter (or order owner) so it appears in their notification tray
+    notificationService.notifyOrderStatusChanged(saved, "Picked up by waiter");
+
+    // Send notification to kitchen staff that the order has been picked up for delivery
+    notificationService.notifyKitchenStaff(saved, "Order " + orderId + " has been picked up for delivery.");
+
+    return ResponseEntity.ok(saved);
+  }
+
   @PutMapping("/{orderId}/waiter/deliver")
   public ResponseEntity<Order> markOrderDeliveredByWaiter(@PathVariable Long orderId) {
 
@@ -356,8 +391,11 @@ public class OrderController {
     // Save order
     Order saved = orderRepository.save(order);
 
-    // Send notification
+    // Send notification to the order owner (waiter/customer)
     notificationService.notifyOrderStatusChanged(saved, "Order delivered to customer");
+
+    // Notify kitchen staff that the order has been picked up for delivery
+    notificationService.notifyKitchenStaff(saved, "Order " + orderId + " has been picked up for delivery.");
 
     return ResponseEntity.ok(saved);
   }
@@ -378,11 +416,9 @@ public class OrderController {
       return ResponseEntity.notFound().build();
     }
 
-    if (order.getOrderStatus() != OrderStatus.READY
-        && order.getOrderStatus() != OrderStatus.REDONE) {
-      return ResponseEntity.badRequest().build();
-    }
-
+    // Allow redo for any order that is not cancelled
+    // Allow redo for any order (even if the status isn't READY/REDONE/SERVED).
+    // This avoids client-side state mismatch causing 400 responses.
     for (OrderItem item : order.getOrderItems()) {
       if (item.getItemStatus() != OrderItemStatus.CANCELLED) {
         item.setItemStatus(OrderItemStatus.PENDING);

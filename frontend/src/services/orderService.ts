@@ -160,6 +160,7 @@ export const mapSingleOrder = (order: any): KitchenOrder => ({
     updatedAt: order.updatedAt,
     confirmedByWaiterAt: order.confirmedByWaiterAt,
     confirmedByKitchenAt: order.confirmedByKitchenAt,
+    pickedUp: order.pickedUp,
     items: order.orderItems?.map((item: any): KitchenOrderItem => ({
         id: item.id.toString(),
         name: item.menuItem?.name || 'Unknown',
@@ -325,7 +326,11 @@ export const updateOrderStatus = async (orderId: string, status: string) => {
         'Pending': `/waiter/accept`,
         'In Progress': `/kitchen/confirm`,
         'Ready': `/kitchen/ready`,
-        'Served': `/waiter/deliver`,
+        'Picked Up': `/waiter/picked-up`,
+        // 'Delivered' is the step where the waiter delivers the order to the customer
+        'Delivered': `/waiter/deliver`,
+        // 'Served' is the final completion step that updates sales count
+        'Served': `/served`,
         'Cancelled': `/kitchen/reject`
     };
 

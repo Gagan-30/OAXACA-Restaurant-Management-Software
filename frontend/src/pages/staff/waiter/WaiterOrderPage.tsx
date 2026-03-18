@@ -14,8 +14,6 @@ const WaiterOrderPage = () => {
     const [filter, setFilter] = useState<'all' | 'urgent' | 'in-progress'>('all');
     const [orders, setOrders] = useState<KitchenOrder[]>([]);
     const [waiterMessage, setWaiterMessage] = useState<string | null>(null);
-    const [pickedUpOrderIds, setPickedUpOrderIds] = useState<string[]>([]);
-    const [deliveredOrderIds, setDeliveredOrderIds] = useState<string[]>([]);
 
     const loadOrders = useCallback(async () => {
         try {
@@ -113,8 +111,8 @@ const WaiterOrderPage = () => {
 
     const handleReadyToPickUp = async (orderId: string) => {
         try {
-            setPickedUpOrderIds(prev => (prev.includes(orderId) ? prev : [...prev, orderId]));
-            setDeliveredOrderIds(prev => prev.filter(id => id !== orderId));
+            await updateOrderStatus(orderId, 'Picked Up');
+            await loadOrders();
             setWaiterMessage(`Order #${orderId} picked up by waiter.`);
         } catch (error) {
             console.error('Failed to mark order as picked up:', error);
@@ -123,22 +121,20 @@ const WaiterOrderPage = () => {
     };
 
     const handleMarkDelivered = async (orderId: string) => {
-        setDeliveredOrderIds(prev => (prev.includes(orderId) ? prev : [...prev, orderId]));
-        setWaiterMessage(`Order #${orderId} marked as delivered.`);
+        try {
+            await updateOrderStatus(orderId, 'Delivered');
+            await loadOrders();
+            setWaiterMessage(`Order #${orderId} marked as delivered.`);
+        } catch (error) {
+            console.error('Failed to mark order as delivered:', error);
+            alert('Failed to mark order as delivered. Please try again.');
+        }
     };
 
     const handleCompleteOrder = async (orderId: string) => {
         try {
             await updateOrderStatus(orderId, 'Served');
-
-            setOrders(prev => prev.map(order =>
-                order.id === orderId
-                    ? { ...order, status: 'Served' }
-                    : order
-            ));
-
-            setPickedUpOrderIds(prev => prev.filter(id => id !== orderId));
-            setDeliveredOrderIds(prev => prev.filter(id => id !== orderId));
+            await loadOrders();
             setWaiterMessage(`Order #${orderId} completed successfully.`);
         } catch (error) {
             console.error('Failed to complete order:', error);
@@ -156,8 +152,6 @@ const WaiterOrderPage = () => {
                     : order
             ));
 
-            setPickedUpOrderIds(prev => prev.filter(id => id !== orderId));
-            setDeliveredOrderIds(prev => prev.filter(id => id !== orderId));
             setWaiterMessage(`Redo requested for order #${orderId}.`);
         } catch (error) {
             console.error('Failed to request redo:', error);
@@ -166,10 +160,12 @@ const WaiterOrderPage = () => {
     };
 
     const getWaiterStage = (order: KitchenOrder): 'ready' | 'picked-up' | 'delivered' | null => {
-        if (order.status !== 'Ready') return null;
-        if (deliveredOrderIds.includes(order.id)) return 'delivered';
-        if (pickedUpOrderIds.includes(order.id)) return 'picked-up';
-        return 'ready';
+        if (order.status === 'Served') return 'delivered';
+        if (order.status === 'Ready') {
+            if (order.pickedUp) return 'picked-up';
+            return 'ready';
+        }
+        return null;
     };
 
     const sortedOrders = useMemo(() => {

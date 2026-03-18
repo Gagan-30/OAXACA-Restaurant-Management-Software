@@ -52,4 +52,5 @@ export interface KitchenOrder extends Order {
     updatedAt: string;
     confirmedByWaiterAt?: string | null;
     confirmedByKitchenAt?: string | null;
+    pickedUp?: boolean;
 }
