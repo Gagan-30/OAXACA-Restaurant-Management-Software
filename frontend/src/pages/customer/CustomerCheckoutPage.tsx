@@ -26,20 +26,20 @@ type CheckoutLocationState = {
 
 type StripePaymentFormProps = {
   tableNumber: string;
-  bill: BillResponse;
   totalAmount: number;
   onSuccess: (message: string) => void;
   onError: (message: string) => void;
   onPaymentCompleted: () => Promise<void>;
+  onPaymentSucceeded: () => void;
 };
 
 const StripePaymentForm = ({
   tableNumber,
-  bill,
   totalAmount,
   onSuccess,
   onError,
   onPaymentCompleted,
+  onPaymentSucceeded,
 }: StripePaymentFormProps) => {
   const stripe = useStripe();
   const elements = useElements();
@@ -93,7 +93,7 @@ const StripePaymentForm = ({
       });
 
       if (confirmedPayment.status === 'PAID') {
-        onSuccess(`Payment successful for table ${bill.tableId}.`);
+        onPaymentSucceeded();
       } else {
         onSuccess('Payment is being processed. Please wait a moment and refresh bill status.');
       }
@@ -292,11 +292,11 @@ const CustomerCheckoutPage = () => {
               <Elements stripe={stripePromise}>
                 <StripePaymentForm
                   tableNumber={tableNumber}
-                  bill={bill}
                   totalAmount={totalAmount}
                   onSuccess={(message) => setSuccessMessage(message)}
                   onError={(message) => setErrorMessage(message || null)}
                   onPaymentCompleted={resolveTableAndLoadBill}
+                  onPaymentSucceeded={() => navigate('/customer/payment/success')}
                 />
               </Elements>
             ) : (

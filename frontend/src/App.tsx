@@ -12,6 +12,7 @@ import CustomerCheckoutPage from './pages/customer/CustomerCheckoutPage';
 import TableManagementPage from './pages/staff/tables/TableManagementPage';
 import { getStoredUser } from './services/httpAuth';
 import NotificationPage from './pages/staff/notifications/NotificationPage';
+import CustomerPaymentSuccessPage from './pages/customer/CustomerPaymentSuccessPage';
 
 const normalizeRole = (value: unknown): string => {
   const role = String(value || '').toUpperCase();
@@ -51,6 +52,7 @@ function App() {
         <Route path="/customer/orders" element={<CustomerOrderStatusPage />} />
         <Route path="/customer/payment" element={<CustomerPaymentPage />} />
         <Route path="/customer/checkout" element={<CustomerCheckoutPage />} />
+        <Route path="/customer/payment/success" element={<CustomerPaymentSuccessPage />} />
       </Routes>
     </Router>
   );
