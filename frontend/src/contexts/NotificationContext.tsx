@@ -33,8 +33,8 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
 
 	const markAsRead = useCallback(async (id: number) => {
 		try {
-			const updated = await markNotificationRead(id);
-			setNotifications(prev => prev.map(n => n.id === id ? updated : n));
+			await markNotificationRead(id);
+			setNotifications(prev => prev.map(n => (n.id === id ? { ...n, read: true } : n)));
 		} catch (e) {
 			console.error('Failed to mark notification as read', e);
 		}
