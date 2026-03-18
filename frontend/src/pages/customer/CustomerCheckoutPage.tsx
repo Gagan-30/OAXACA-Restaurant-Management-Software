@@ -62,7 +62,7 @@ const StripePaymentForm = ({
       onError('');
 
       const customerOrders = await getCustomerOrders(tableNumber);
-      const payableOrder = customerOrders.find(order => order.status !== 'COMPLETED');
+      const payableOrder = customerOrders.find(order => order.status !== 'COMPLETED') || customerOrders[0];
 
       if (!payableOrder) {
         onError('No payable order found for this table.');

@@ -12,6 +12,7 @@ import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import java.time.LocalDateTime;
 import uk.ac.rhul.cs2810.team28.model.order.Order;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 /**
  * Payment for the restaraunt system.
  */
@@ -22,6 +23,7 @@ public class Payment {
   @GeneratedValue(strategy = GenerationType.IDENTITY)
   private Long id;
 
+  @JsonIgnore
   @OneToOne
   @JoinColumn(name = "order_id")
   private Order order;
