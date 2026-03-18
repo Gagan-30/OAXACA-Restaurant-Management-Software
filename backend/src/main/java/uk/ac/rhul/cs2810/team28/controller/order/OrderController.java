@@ -358,6 +358,41 @@ public class OrderController {
     return ResponseEntity.ok(saved);
   }
 
+  /**
+   * PUT /orders/{orderId}/waiter/redo
+   *
+   * Allows the waiter to request a redo after delivery when the customer reports an issue.
+   * Only orders in READY or REDONE can be sent back for remake.
+   *
+   * @param orderId the ID of the order to request redo for
+   * @return the updated Order object or an error response
+   */
+  @PutMapping("/{orderId}/waiter/redo")
+  public ResponseEntity<Order> requestRedoByWaiter(@PathVariable Long orderId) {
+    Order order = orderRepository.findById(orderId).orElse(null);
+    if (order == null) {
+      return ResponseEntity.notFound().build();
+    }
+
+    if (order.getOrderStatus() != OrderStatus.READY
+        && order.getOrderStatus() != OrderStatus.REDONE) {
+      return ResponseEntity.badRequest().build();
+    }
+
+    for (OrderItem item : order.getOrderItems()) {
+      if (item.getItemStatus() != OrderItemStatus.CANCELLED) {
+        item.setItemStatus(OrderItemStatus.PENDING);
+      }
+    }
+
+    order.requestRedo();
+    order.setUpdatedAt(LocalDateTime.now());
+    Order saved = orderRepository.save(order);
+    notificationService.notifyKitchenUpdate(saved, "Redo requested by waiter.");
+    notificationService.notifyOrderStatusChanged(saved, "Redo requested");
+    return ResponseEntity.ok(saved);
+  }
+
   @PutMapping("/{orderId}/kitchen/confirm")
   public ResponseEntity<Order> confirmOrderByKitchen(@PathVariable Long orderId) {
     Order order = orderRepository.findById(orderId).orElse(null);

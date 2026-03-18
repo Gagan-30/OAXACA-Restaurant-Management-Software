@@ -35,15 +35,15 @@ public class MenuItem {
     //cost
     @Column(name = "cost_price")
     @JsonProperty("bulkCostPrice")
-    private double costPrice;
+    private Double costPrice;
     @Column(name = "quantity_per_bulk")
-    private int quantityPerBulk;
+    private Integer quantityPerBulk;
     @Column(name = "unit_cost_price")
-    private double unitCostPrice;
+    private Double unitCostPrice;
     @Column(name = "selling_price")
-    private double sellingPrice;
+    private Double sellingPrice;
     @Column(name = "profit_margin")
-    private double profitMargin;
+    private Double profitMargin;
 
     /**
      * Default constructor, creates an empty object.
@@ -179,42 +179,42 @@ public class MenuItem {
     
 
     public double getCostPrice() {
-      return costPrice;
+            return costPrice == null ? 0.0 : costPrice;
     }
 
-    public void setCostPrice(double costPrice) {
+        public void setCostPrice(Double costPrice) {
       this.costPrice = costPrice;
     }
 
     public int getQuantityPerBulk() {
-      return quantityPerBulk;
+            return quantityPerBulk == null ? 0 : quantityPerBulk;
     }
 
-    public void setQuantityPerBulk(int quantityPerBulk) {
+        public void setQuantityPerBulk(Integer quantityPerBulk) {
       this.quantityPerBulk = quantityPerBulk;
     }
 
     public double getUnitCostPrice() {
-      return unitCostPrice;
+            return unitCostPrice == null ? 0.0 : unitCostPrice;
     }
 
-    public void setUnitCostPrice(double unitCostPrice) {
+        public void setUnitCostPrice(Double unitCostPrice) {
       this.unitCostPrice = unitCostPrice;
     }
 
     public double getSellingPrice() {
-      return sellingPrice;
+            return sellingPrice == null ? 0.0 : sellingPrice;
     }
 
-    public void setSellingPrice(double sellingPrice) {
+        public void setSellingPrice(Double sellingPrice) {
       this.sellingPrice = sellingPrice;
     }
 
     public double getProfitMargin() {
-      return profitMargin;
+            return profitMargin == null ? 0.0 : profitMargin;
     }
 
-    public void setProfitMargin(double profitMargin) {
+        public void setProfitMargin(Double profitMargin) {
       this.profitMargin = profitMargin;
     }
 

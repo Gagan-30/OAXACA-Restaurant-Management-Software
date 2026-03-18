@@ -29,6 +29,9 @@ public class RestaurantTable {
     
     @Column(name = "section")
     private String section; // table sections
+
+    @Column(name = "payment_requested", columnDefinition = "boolean default false")
+    private Boolean paymentRequested = false;
     
     // Constructors
     public RestaurantTable() {}
@@ -94,5 +97,13 @@ public class RestaurantTable {
     
     public void setSection(String section) {
         this.section = section;
+    }
+
+    public boolean isPaymentRequested() {
+        return paymentRequested != null && paymentRequested;
+    }
+
+    public void setPaymentRequested(Boolean paymentRequested) {
+        this.paymentRequested = paymentRequested;
     }
 }

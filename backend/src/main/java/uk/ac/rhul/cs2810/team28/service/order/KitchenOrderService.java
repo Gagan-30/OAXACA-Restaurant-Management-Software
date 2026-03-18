@@ -78,12 +78,23 @@ public class KitchenOrderService {
     Order order = orderRepository.findById(orderId)
         .orElseThrow(() -> new IllegalArgumentException("Order not found: " + orderId));
 
-    if (order.getOrderStatus() != OrderStatus.IN_PROGRESS) {
+    if (order.getOrderStatus() != OrderStatus.IN_PROGRESS
+        && order.getOrderStatus() != OrderStatus.PENDING
+        && order.getOrderStatus() != OrderStatus.REDO_REQUESTED) {
       throw new IllegalArgumentException(
-          "Order must be in IN_PROGRESS state. Current state: " + order.getOrderStatus());
+          "Order must be in PENDING, IN_PROGRESS, or REDO_REQUESTED state. Current state: "
+              + order.getOrderStatus());
     }
 
-    order.readyToServe();
+    if (order.getOrderStatus() == OrderStatus.PENDING) {
+      order.startPreparing();
+    }
+
+    if (order.getOrderStatus() == OrderStatus.REDO_REQUESTED) {
+      order.redoReadyToServe();
+    } else {
+      order.readyToServe();
+    }
     
     notificationService.notifyWaiterOrderReady(order);
 
