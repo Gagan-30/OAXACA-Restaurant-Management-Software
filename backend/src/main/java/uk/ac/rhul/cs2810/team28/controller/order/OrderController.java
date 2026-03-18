@@ -295,7 +295,11 @@ public class OrderController {
     order.setUpdatedAt(LocalDateTime.now());
 
     Order saved = orderRepository.save(order); // Saves both order and items
-    notificationService.notifyKitchenUpdate(saved, "Order item status updated.");
+
+    String itemName = orderItem.getMenuItem() != null ? orderItem.getMenuItem().getName() : "menu item";
+    String message = "Order " + orderId + " - " + itemName + " is now " + status;
+    notificationService.notifyKitchenUpdate(saved, message);
+
     return ResponseEntity.ok().build();
   }
 
