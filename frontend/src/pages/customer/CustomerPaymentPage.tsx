@@ -3,7 +3,7 @@ import { Alert, Button, Card, Form, Spinner, Table } from 'react-bootstrap';
 import { useNavigate } from 'react-router-dom';
 import Header from '../../components/layout/Header';
 import SideNav from '../../components/layout/SideNav';
-import { getCustomerTableNumber, getTableBill, type BillResponse } from '../../services/orderService';
+import { getCustomerTableNumber, getTableBill, requestTablePayment, type BillResponse } from '../../services/orderService';
 import { getTables } from '../../services/tableService';
 import './CustomerPaymentPage.css';
 
@@ -12,6 +12,7 @@ const CustomerPaymentPage = () => {
   const [tableNumber, setTableNumber] = useState<string>('');
   const [bill, setBill] = useState<BillResponse | null>(null);
   const [loadingBill, setLoadingBill] = useState(false);
+  const [requestingTerminal, setRequestingTerminal] = useState(false);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -61,6 +62,35 @@ const CustomerPaymentPage = () => {
     }
   };
 
+  const handleRequestPayTerminal = async () => {
+    const parsedTableNumber = Number(tableNumber);
+    if (!parsedTableNumber || parsedTableNumber <= 0) {
+      setErrorMessage('No valid table number found for your session.');
+      return;
+    }
+
+    try {
+      setRequestingTerminal(true);
+      setErrorMessage(null);
+      setSuccessMessage(null);
+
+      const tables = await getTables();
+      const selectedTable = tables.find(table => Number(table.tableNumber) === parsedTableNumber);
+
+      if (!selectedTable?.id) {
+        setErrorMessage('Unable to find your table. Please ask staff for help.');
+        return;
+      }
+
+      await requestTablePayment(selectedTable.id);
+      setSuccessMessage('A waiter will arrive with the payment terminal shortly.');
+    } catch {
+      setErrorMessage('Failed to request the pay terminal. Please ask staff directly.');
+    } finally {
+      setRequestingTerminal(false);
+    }
+  };
+
   const totalAmount = useMemo(
     () => bill?.totalAmount ?? 0,
     [bill]
@@ -102,9 +132,14 @@ const CustomerPaymentPage = () => {
         <Card className="payment-card mb-4">
           <Card.Body>
             <Form className="payment-form" onSubmit={(event) => event.preventDefault()}>
-              <Button variant="primary" onClick={handleFetchBill} disabled={loadingBill}>
-                {loadingBill ? 'Loading...' : 'Request Bill'}
-              </Button>
+              <div className="d-flex gap-2">
+                <Button variant="primary" onClick={handleFetchBill} disabled={loadingBill || requestingTerminal}>
+                  {loadingBill ? 'Loading...' : 'Request Bill'}
+                </Button>
+                <Button variant="outline-primary" onClick={handleRequestPayTerminal} disabled={loadingBill || requestingTerminal}>
+                  {requestingTerminal ? 'Requesting...' : 'Request for Pay Terminal'}
+                </Button>
+              </div>
             </Form>
           </Card.Body>
         </Card>
