@@ -61,6 +61,17 @@ export const useWebSocket = (
                     console.error('Failed to parse notification message:', error);
                 }
             });
+
+            // Also listen to the broadcast notification topic so all clients can show toast popups.
+            client.subscribe('/topic/notifications', (msg) => {
+                try {
+                    const notification = JSON.parse(msg.body) as Notification;
+                    onNotification?.(notification);
+                    if (addNotification) addNotification(notification);
+                } catch (error) {
+                    console.error('Failed to parse broadcast notification message:', error);
+                }
+            });
         };
 
         client.onStompError = (frame) => {

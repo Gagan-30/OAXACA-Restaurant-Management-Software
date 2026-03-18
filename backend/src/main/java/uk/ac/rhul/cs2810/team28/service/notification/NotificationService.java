@@ -83,7 +83,12 @@ public class NotificationService {
    */
   public Notification createAndDispatchNotification(Long userId, String message, NotificationType type) {
     Notification saved = createNotification(userId, message, type);
+
+    // Send to the intended user and also broadcast to all subscribers so that
+    // clients (e.g. customer UI) can show toast popups for important actions.
     messagingTemplate.convertAndSend("/user/" + userId + "/queue/notifications", saved);
+    messagingTemplate.convertAndSend("/topic/notifications", saved);
+
     return saved;
   }
 
@@ -129,19 +134,27 @@ public class NotificationService {
    * @param order   the order whose status has changed
    * @param context optional additional context describing the update
    */
-  public void notifyOrderStatusChanged(Order order, String context) {
-    if (order == null) return;
+  private Long resolveRecipientId(Order order) {
+    if (order == null) return null;
 
-    Long recipientId = null;
     if (order.getAssignedWaiter() != null && order.getAssignedWaiter().getId() != null) {
-      recipientId = order.getAssignedWaiter().getId();
-    } else if (order.getTable() != null && order.getTable().getAssignedWaiter() != null
-        && order.getTable().getAssignedWaiter().getId() != null) {
-      recipientId = order.getTable().getAssignedWaiter().getId();
-    } else if (order.getUser() != null && order.getUser().getId() != null) {
-      recipientId = order.getUser().getId();
+      return order.getAssignedWaiter().getId();
     }
 
+    if (order.getTable() != null && order.getTable().getAssignedWaiter() != null
+        && order.getTable().getAssignedWaiter().getId() != null) {
+      return order.getTable().getAssignedWaiter().getId();
+    }
+
+    if (order.getUser() != null && order.getUser().getId() != null) {
+      return order.getUser().getId();
+    }
+
+    return null;
+  }
+
+  public void notifyOrderStatusChanged(Order order, String context) {
+    Long recipientId = resolveRecipientId(order);
     if (recipientId == null) return;
 
     String suffix = (context == null || context.isBlank()) ? "" : " (" + context + ")";
@@ -149,6 +162,28 @@ public class NotificationService {
         recipientId,
         "Order " + order.getId() + " status changed to " + order.getOrderStatus() + suffix,
         NotificationType.ORDER_STATUS_CHANGED);
+  }
+
+  public void notifyOrderDelivered(Order order, String context) {
+    Long recipientId = resolveRecipientId(order);
+    if (recipientId == null) return;
+
+    String suffix = (context == null || context.isBlank()) ? "" : " (" + context + ")";
+    createAndDispatchNotification(
+        recipientId,
+        "Order " + order.getId() + " delivered" + suffix,
+        NotificationType.ORDER_DELIVERED);
+  }
+
+  public void notifyOrderRedoRequested(Order order, String context) {
+    Long recipientId = resolveRecipientId(order);
+    if (recipientId == null) return;
+
+    String suffix = (context == null || context.isBlank()) ? "" : " (" + context + ")";
+    createAndDispatchNotification(
+        recipientId,
+        "Redo requested for order " + order.getId() + suffix,
+        NotificationType.ALERT);
   }
 
   /**

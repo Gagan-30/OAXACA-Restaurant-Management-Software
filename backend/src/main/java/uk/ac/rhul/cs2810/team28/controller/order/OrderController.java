@@ -391,8 +391,8 @@ public class OrderController {
     // Save order
     Order saved = orderRepository.save(order);
 
-    // Send notification to the order owner (waiter/customer)
-    notificationService.notifyOrderStatusChanged(saved, "Order delivered to customer");
+    // Notify waiter/customer that the order has been delivered
+    notificationService.notifyOrderDelivered(saved, "Order delivered to customer");
 
     // Notify kitchen staff that the order has been picked up for delivery
     notificationService.notifyKitchenStaff(saved, "Order " + orderId + " has been picked up for delivery.");
@@ -429,7 +429,7 @@ public class OrderController {
     order.setUpdatedAt(LocalDateTime.now());
     Order saved = orderRepository.save(order);
     notificationService.notifyKitchenUpdate(saved, "Redo requested by waiter.");
-    notificationService.notifyOrderStatusChanged(saved, "Redo requested");
+    notificationService.notifyOrderRedoRequested(saved, "Redo requested");
     return ResponseEntity.ok(saved);
   }
 
@@ -511,7 +511,7 @@ public class OrderController {
     }
 
     Order saved = orderRepository.save(order);
-    notificationService.notifyOrderStatusChanged(saved, "Order served");
+    notificationService.notifyOrderDelivered(saved, "Order served");
 
     return ResponseEntity.ok(saved);
   }

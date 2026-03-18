@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import { Toast, ToastContainer } from 'react-bootstrap';
 import type { Notification } from '../types/Notification';
 import { fetchNotifications as fetchNotes, markNotificationRead, markAllNotificationsRead } from '../services/notificationService';
 import { getStoredUser } from '../services/httpAuth';
@@ -16,6 +17,7 @@ const NotificationContext = createContext<NotificationContextProps | undefined>(
 
 export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
 	const [notifications, setNotifications] = useState<Notification[]>([]);
+	const [toastQueue, setToastQueue] = useState<Notification[]>([]);
 
 	const unreadCount = notifications.filter(n => !n.read).length;
 
@@ -56,11 +58,44 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
 			}
 			return [notification, ...prev];
 		});
+
+		// Show toast popup for new notifications
+		setToastQueue(prev => {
+			if (prev.some(n => n.id === notification.id)) {
+				return prev;
+			}
+			return [notification, ...prev];
+		});
 	}, []);
 
 	useEffect(() => {
 		fetchNotifications();
 	}, [fetchNotifications]);
+
+	const removeToast = useCallback((id: number) => {
+		setToastQueue(prev => prev.filter(t => t.id !== id));
+	}, []);
+
+	const toastVariant = (notification: Notification): 'success' | 'info' | 'warning' | 'danger' => {
+		// Colour mapping based on notification type and content.
+		switch (notification.type) {
+			case 'ORDER_CREATED':
+			case 'ORDER_READY':
+			case 'ORDER_DELIVERED':
+			case 'NEW_CUSTOMER_ORDER':
+				return 'success';
+			case 'KITCHEN_UPDATE':
+				// When kitchen completes an item (ready/completed), show green.
+				if (/ready|completed|done/i.test(notification.message)) {
+					return 'success';
+				}
+				return 'info';
+			case 'ALERT':
+				return 'danger';
+			default:
+				return 'info';
+		}
+	};
 
 	return (
 		<NotificationContext.Provider
@@ -74,6 +109,24 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
 			}}
 		>
 			{children}
+
+			<ToastContainer position="top-end" className="p-3">
+				{toastQueue.map(notification => (
+					<Toast
+						key={notification.id}
+						onClose={() => removeToast(notification.id)}
+						autohide
+						delay={5000}
+						bg={toastVariant(notification)}
+					>
+						<Toast.Header>
+							<strong className="me-auto">{notification.title}</strong>
+							<small>{new Date(notification.createdAt).toLocaleTimeString()}</small>
+						</Toast.Header>
+						<Toast.Body className="text-white">{notification.message}</Toast.Body>
+					</Toast>
+				))}
+			</ToastContainer>
 		</NotificationContext.Provider>
 	);
 };
