@@ -16,7 +16,7 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
-import uk.ac.rhul.cs2810.team28.repository.UserRepository;
+import uk.ac.rhul.cs2810.team28.repository.user.UserRepository;
 
 /**
  * Configures security settings.
@@ -68,6 +68,20 @@ public class SecurityConfiguration {
 
                     // Allow customers to view their own orders by table number
                     .requestMatchers(HttpMethod.GET, "/api/orders/customer").permitAll()
+
+                    // Allow customers to fetch and request table bill/payment
+                    .requestMatchers(HttpMethod.GET, "/api/orders/*/bill").permitAll()
+                    .requestMatchers(HttpMethod.POST, "/api/orders/*/request-payment").permitAll()
+                    .requestMatchers(HttpMethod.POST, "/api/orders/*/payment").permitAll()
+                    .requestMatchers(HttpMethod.POST, "/api/orders/*/payment/confirm").permitAll()
+                    .requestMatchers(HttpMethod.GET, "/api/orders/{tableId}/bill").permitAll()
+                    .requestMatchers(HttpMethod.POST, "/api/orders/{tableId}/request-payment").permitAll()
+                    .requestMatchers(HttpMethod.POST, "/api/orders/{orderId}/payment").permitAll()
+                    .requestMatchers(HttpMethod.POST, "/api/orders/{orderId}/payment/confirm").permitAll()
+
+                    // Allow customers to bootstrap and validate a table session
+                    .requestMatchers(HttpMethod.POST, "/api/tables/session").permitAll()
+                    .requestMatchers(HttpMethod.POST, "/api/tables/session/validate").permitAll()
                     
                  // Only users with WAITER or ADMIN role can access waiter endpoints
                     .requestMatchers("/api/orders/*/waiter/**").hasAnyRole("WAITER", "ADMIN", "MANAGER")

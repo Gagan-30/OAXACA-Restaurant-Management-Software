@@ -1,0 +1,198 @@
+package uk.ac.rhul.cs2810.team28.service.notification;
+
+import java.util.List;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import uk.ac.rhul.cs2810.team28.model.notification.Notification;
+import uk.ac.rhul.cs2810.team28.model.notification.NotificationType;
+import uk.ac.rhul.cs2810.team28.model.order.Order;
+import uk.ac.rhul.cs2810.team28.model.user.User;
+import uk.ac.rhul.cs2810.team28.repository.notification.NotificationRepository;
+import uk.ac.rhul.cs2810.team28.repository.user.UserRepository;
+
+/**
+ * Service class handles sending notifications related to orders.
+ */
+@Service
+public class NotificationService {
+
+  private final NotificationRepository notificationRepository;
+  private final UserRepository userRepository;
+  private final SimpMessagingTemplate messagingTemplate;
+
+  /**
+   * Constructs a NotificationService with required dependencies.
+   *
+   * @param notificationRepository repository used for persisting notifications
+   * @param userRepository         repository used for retrieving users
+   * @param messagingTemplate      WebSocket messaging template used to send real-time notifications to clients
+   */
+  public NotificationService(
+      NotificationRepository notificationRepository,
+      UserRepository userRepository,
+      SimpMessagingTemplate messagingTemplate) {
+    this.notificationRepository = notificationRepository;
+    this.userRepository = userRepository;
+    this.messagingTemplate = messagingTemplate;
+  }
+
+  /**
+   * Sends a notification when an order is ready.
+   * 
+   * @param order the order that is ready.
+   */
+  public void notifyWaiterOrderReady(Order order) {
+    if (order == null || order.getUser() == null || order.getUser().getId() == null) return;
+    String message = "Order " + order.getId() + " is ready for delivery.";
+    createAndDispatchNotification(order.getUser().getId(), message, NotificationType.ORDER_READY);
+  }
+
+  /**
+   * Creates a new notification.
+   * 
+   * @param userId  the id of the user to be the recipient of the notification.
+   * @param message the message contained in the notification.
+   * @param type    the type of notification being sent.
+   * @return saved notification on the database.
+   */
+  public Notification createNotifcation(Long userId, String message, NotificationType type) {
+    return createNotification(userId, message, type);
+  }
+
+  /**
+   * Creates and saves a notification in the database.
+   *
+   * @param userId  the ID of the user receiving the notification
+   * @param message the notification message
+   * @param type    the type of notification
+   * @return the saved Notification entity
+   */
+  public Notification createNotification(Long userId, String message, NotificationType type) {
+    Notification notification = new Notification(userId, type, message);
+    return notificationRepository.save(notification);
+  }
+
+  /**
+   * Creates a notification, stores it in the database, and sends it in real-time via WebSocket.
+   *
+   * @param userId  the ID of the user receiving the notification
+   * @param message the notification message
+   * @param type    the notification type
+   * @return the saved notification entity
+   */
+  public Notification createAndDispatchNotification(Long userId, String message, NotificationType type) {
+    Notification saved = createNotification(userId, message, type);
+    messagingTemplate.convertAndSend("/user/" + userId + "/queue/notifications", saved);
+    return saved;
+  }
+
+  /**
+   * Sends a notification to the waiter when a new order is created.
+   *
+   * @param order the order that was created
+   */
+  public void notifyOrderCreated(Order order) {
+    if (order == null) return;
+
+    if (order.getUser() != null && order.getUser().getId() != null) {
+      createAndDispatchNotification(
+          order.getUser().getId(),
+          "Order " + order.getId() + " has been created.",
+          NotificationType.ORDER_CREATED);
+    }
+  }
+
+  /**
+   * Sends a notification to all kitchen staff when a new customer order is placed.
+   *
+   * @param order the order created by the customer
+   */
+  public void notifyNewCustomerOrder(Order order) {
+    if (order == null)
+      return;
+
+    List<User> kitchenUsers = userRepository.findByRole("KITCHEN");
+    for (User kitchenUser : kitchenUsers) {
+      if (kitchenUser.getId() != null) {
+        createAndDispatchNotification(
+            kitchenUser.getId(),
+            "New customer order " + order.getId() + " is waiting.",
+            NotificationType.NEW_CUSTOMER_ORDER);
+      }
+    }
+  }
+
+  /**
+   * Sends a notification when the status of an order changes.
+   *
+   * @param order   the order whose status has changed
+   * @param context optional additional context describing the update
+   */
+  public void notifyOrderStatusChanged(Order order, String context) {
+    if (order == null || order.getUser() == null || order.getUser().getId() == null)
+      return;
+
+    String suffix = (context == null || context.isBlank()) ? "" : " (" + context + ")";
+    createAndDispatchNotification(
+        order.getUser().getId(),
+        "Order " + order.getId() + " status changed to " + order.getOrderStatus() + suffix,
+        NotificationType.ORDER_STATUS_CHANGED);
+  }
+
+  /**
+   * Sends a notification when the kitchen updates an order.
+   *
+   * @param order         the order being updated
+   * @param updateMessage optional custom update message
+   */
+  public void notifyKitchenUpdate(Order order, String updateMessage) {
+    if (order == null || order.getUser() == null || order.getUser().getId() == null)
+      return;
+
+    String message = updateMessage == null || updateMessage.isBlank()
+        ? "Kitchen updated order " + order.getId() + "."
+        : updateMessage;
+    createAndDispatchNotification(order.getUser().getId(), message, NotificationType.KITCHEN_UPDATE);
+  }
+
+  /**
+   * Gives list of notifications for a user, sorted by newest.
+   * 
+   * @param userId the id of the relevant user.
+   * @return a list of notifications for the user.
+   */
+  public List<Notification> getNotificationsForUser(Long userId) {
+    return notificationRepository.findByUserIdOrderByCreatedAtDesc(userId);
+  }
+
+  /**
+   * Gives list of notifications for user that havent been read yet.
+   * 
+   * @param userId the id of the relevant user.
+   * @return a list of unread notifications.
+   */
+  public List<Notification> getUnreadNotifications(Long userId) {
+    return notificationRepository.findByUserIdAndReadFalse(userId);
+  }
+
+  /**
+   * Marks given notification as read.
+   * 
+   * @param notificationId the id of the notification to be marked as read.
+   */
+  @Transactional
+  public void markNotificationAsRead(Long notificationId) {
+    notificationRepository.markAsRead(notificationId);
+  }
+
+  /**
+   * Marks all notifications for a user as read.
+   * 
+   * @param userId the id of the user to set all their notifications to read.
+   */
+  @Transactional
+  public void markAllNotificationsAsRead(Long userId) {
+    notificationRepository.markAllAsRead(userId);
+  }
+}

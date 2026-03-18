@@ -3,6 +3,7 @@ package uk.ac.rhul.cs2810.team28.model;
 import static org.junit.jupiter.api.Assertions.*;
 
 import org.junit.jupiter.api.Test;
+import uk.ac.rhul.cs2810.team28.model.user.User;
 
 public class UserTest {
 

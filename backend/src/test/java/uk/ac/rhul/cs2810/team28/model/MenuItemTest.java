@@ -8,6 +8,8 @@ import java.util.Arrays;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
+import uk.ac.rhul.cs2810.team28.model.menu.MenuCategory;
+import uk.ac.rhul.cs2810.team28.model.menu.MenuItem;
 
 /**
  * Unit tests to check functionality of MenuItem class methods.

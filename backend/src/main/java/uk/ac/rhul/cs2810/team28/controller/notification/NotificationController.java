@@ -1,0 +1,82 @@
+package uk.ac.rhul.cs2810.team28.controller.notification;
+
+import java.util.List;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.*;
+import uk.ac.rhul.cs2810.team28.model.notification.Notification;
+import uk.ac.rhul.cs2810.team28.repository.user.UserRepository;
+import uk.ac.rhul.cs2810.team28.service.notification.NotificationService;
+
+@RestController
+@RequestMapping("/api/notifications")
+public class NotificationController {
+
+  private final NotificationService notificationService;
+  private final UserRepository userRepository;
+
+  public NotificationController(NotificationService notificationService,
+      UserRepository userRepository) {
+    this.notificationService = notificationService;
+    this.userRepository = userRepository;
+  }
+
+  /**
+   * GET /api/notifications Fetch all notifications for the currently logged-in user.
+   */
+  @GetMapping
+  public ResponseEntity<List<Notification>> getNotifications(Authentication auth) {
+    Long userId = getCurrentUserId(auth);
+    List<Notification> notifications = notificationService.getNotificationsForUser(userId);
+    return ResponseEntity.ok(notifications);
+  }
+
+  /**
+   * GET /api/notifications/unread Fetch only unread notifications for the currently logged-in user.
+   */
+  @GetMapping("/unread")
+  public ResponseEntity<List<Notification>> getUnreadNotifications(Authentication auth) {
+    Long userId = getCurrentUserId(auth);
+    List<Notification> notifications = notificationService.getUnreadNotifications(userId);
+    return ResponseEntity.ok(notifications);
+  }
+
+  /**
+   * POST /api/notifications/{id}/read Mark a single notification as read.
+   */
+  @PostMapping("/{id}/read")
+  public ResponseEntity<Void> markNotificationRead(@PathVariable Long id, Authentication auth) {
+    Long userId = getCurrentUserId(auth);
+
+    // ensure notification belongs to the user
+    Notification notif = notificationService.getNotificationsForUser(userId).stream()
+        .filter(n -> n.getId().equals(id)).findFirst().orElse(null);
+    if (notif == null) {
+      return ResponseEntity.notFound().build();
+    }
+
+    notificationService.markNotificationAsRead(id);
+    return ResponseEntity.ok().build();
+  }
+
+  /**
+   * POST /api/notifications/read-all Mark all notifications as read for the currently logged-in
+   * user.
+   */
+  @PostMapping("/read-all")
+  public ResponseEntity<Void> markAllNotificationsRead(Authentication auth) {
+    Long userId = getCurrentUserId(auth);
+    notificationService.markAllNotificationsAsRead(userId);
+    return ResponseEntity.ok().build();
+  }
+
+  /**
+   * Helper method to get the ID of the currently logged-in user.
+   */
+  private Long getCurrentUserId(Authentication auth) {
+    String username = auth.getName();
+    return userRepository.findByUsername(username).map(u -> u.getId())
+        .orElseThrow(() -> new RuntimeException("User not found"));
+  }
+
+}

@@ -7,10 +7,10 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
-import uk.ac.rhul.cs2810.team28.model.RestaurantTable;
-import uk.ac.rhul.cs2810.team28.model.User;
-import uk.ac.rhul.cs2810.team28.repository.UserRepository;
-import uk.ac.rhul.cs2810.team28.repository.TableRepository;
+import uk.ac.rhul.cs2810.team28.model.table.RestaurantTable;
+import uk.ac.rhul.cs2810.team28.model.user.User;
+import uk.ac.rhul.cs2810.team28.repository.user.UserRepository;
+import uk.ac.rhul.cs2810.team28.repository.table.TableRepository;
 
 @SpringBootApplication
 public class Team28Application {

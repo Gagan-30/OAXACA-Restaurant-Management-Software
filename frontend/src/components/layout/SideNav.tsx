@@ -7,6 +7,9 @@ interface NavItem {
   path: string;
 }
 
+const dedupeByPath = (items: NavItem[]): NavItem[] =>
+  items.filter((item, index, allItems) => index === allItems.findIndex((candidate) => candidate.path === item.path));
+
 const normalizeRole = (value: unknown): string => {
   const role = String(value || '').toUpperCase();
   return role.startsWith('ROLE_') ? role.slice(5) : role;
@@ -26,6 +29,7 @@ const SideNav = () => {
   const customerItems: NavItem[] = [
     { label: 'Customers', path: '/customer' },
     { label: 'My Orders', path: '/customer/orders' },
+    { label: 'Payment', path: '/customer/payment' },
   ];
 
   const waiterItems: NavItem[] = [
@@ -41,6 +45,7 @@ const SideNav = () => {
   ];
 
   const managerItems: NavItem[] = [
+    { label: 'Menu Management', path: '/waiter' },
     { label: 'Table Management', path: '/tables' },
     { label: 'Notification History', path: '/notifications' },
     ...customerItems,
@@ -52,7 +57,7 @@ const SideNav = () => {
     ...managerItems,
   ];
 
-  const items = isAdmin
+  const items = dedupeByPath(isAdmin
     ? adminItems
     : isWaiter
       ? waiterItems
@@ -60,7 +65,7 @@ const SideNav = () => {
         ? kitchenItems
         : isManager
           ? managerItems
-        : customerItems;
+        : customerItems);
 
   const isActive = (itemPath: string): boolean => {
     if (itemPath.startsWith('/customer')) {
