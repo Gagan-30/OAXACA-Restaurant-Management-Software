@@ -3,6 +3,8 @@ package uk.ac.rhul.cs2810.team28.service.order;
 import java.time.LocalDateTime;
 import java.time.Duration;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import uk.ac.rhul.cs2810.team28.model.order.Order;
 import uk.ac.rhul.cs2810.team28.model.order.OrderStatus;
@@ -14,6 +16,8 @@ import uk.ac.rhul.cs2810.team28.service.notification.NotificationService;
  */
 @Service
 public class KitchenOrderService {
+
+  private static final Logger logger = LoggerFactory.getLogger(KitchenOrderService.class);
 
   private final OrderRepository orderRepository;
   private final NotificationService notificationService;
@@ -69,7 +73,7 @@ public class KitchenOrderService {
    * @param orderId the id of the order to mark as ready
    * @return the updated Order after saving
    */
-  public Order markOrderReady(Long orderId) {
+  public Order markOrderReady(Long orderId, Long createdByUserId) {
 
     if (orderId == null) {
       throw new IllegalArgumentException("Order id cannot be null");
@@ -95,8 +99,12 @@ public class KitchenOrderService {
     } else {
       order.readyToServe();
     }
-    
-    notificationService.notifyWaiterOrderReady(order);
+
+    try {
+      notificationService.notifyWaiterOrderReady(order, createdByUserId);
+    } catch (Exception ex) {
+      logger.error("Failed to send ready notification for order {}", orderId, ex);
+    }
 
     return orderRepository.save(order);
   }

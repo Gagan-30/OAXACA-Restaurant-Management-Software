@@ -117,6 +117,13 @@ const NotificationPage = () => {
                         <div className="notification-row">
                           <div>
                             <div className="notification-title">{n.title}</div>
+                            <div className="notification-created-by">
+                                {n.createdByUsername && (
+                                    <span>
+                                        From: <strong>{n.createdByUsername}</strong>{n.createdByRole ? ` (${n.createdByRole})` : ''}
+                                    </span>
+                                )}
+                            </div>
                             <div className="notification-message">{n.message}</div>
                             <div className="notification-date">{new Date(n.createdAt).toLocaleString()}</div>
                           </div>

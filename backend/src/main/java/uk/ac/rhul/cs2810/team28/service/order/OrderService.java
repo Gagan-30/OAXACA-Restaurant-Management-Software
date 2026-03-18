@@ -33,8 +33,14 @@ public class OrderService {
 
     // Persist the order and its items
     Order savedOrder = orderRepository.save(order);
-    notificationService.notifyOrderCreated(savedOrder);
-    notificationService.notifyNewCustomerOrder(savedOrder);
+
+    Long creatorId = null;
+    if (savedOrder.getUser() != null) {
+      creatorId = savedOrder.getUser().getId();
+    }
+
+    notificationService.notifyOrderCreated(savedOrder, creatorId);
+    notificationService.notifyNewCustomerOrder(savedOrder, creatorId);
     return savedOrder;
 
   }

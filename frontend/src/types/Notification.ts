@@ -16,4 +16,6 @@ export interface Notification {
   message: string;
   createdAt: Date;
   read: boolean;
+  createdByUsername?: string;
+  createdByRole?: string;
 }
