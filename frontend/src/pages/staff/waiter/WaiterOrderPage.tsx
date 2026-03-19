@@ -7,16 +7,34 @@ import type { KitchenOrder } from "../../../types/Order.ts";
 import OrderCard from "../../../components/menu/OrderCard.tsx";
 import OrderDetails from "../../../components/menu/OrderDetails.tsx";
 import { getWaiterOrders, updateOrderStatus, requestOrderRedo, mapSingleOrder, recalculateOrderTimers } from '../../../services/orderService';
+import { getTables } from '../../../services/tableService';
+import { getStoredUser } from '../../../services/httpAuth';
 import { useWebSocket } from '../../../hooks/useWebSocket';
 
 const WaiterOrderPage = () => {
     const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
-    const [filter, setFilter] = useState<'all' | 'urgent' | 'in-progress'>('all');
+    const [filter, setFilter] = useState<'all' | 'my-tables' | 'urgent' | 'in-progress'>('my-tables');
     const [orders, setOrders] = useState<KitchenOrder[]>([]);
     const [waiterMessage, setWaiterMessage] = useState<string | null>(null);
+    const [myTableNumbers, setMyTableNumbers] = useState<string[]>([]);
+
+    const currentUser = getStoredUser()?.username || 'waiter';
+
+    const loadTables = useCallback(async () => {
+        try {
+            const allTables = await getTables();
+            const myTbls = allTables
+                .filter(t => t.assignedWaiter?.username === currentUser || !t.assignedWaiter)
+                .map(t => `T-${t.tableNumber}`);
+            setMyTableNumbers(myTbls);
+        } catch (error) {
+            console.error('Failed to load tables:', error);
+        }
+    }, [currentUser]);
 
     const loadOrders = useCallback(async () => {
         try {
+            await loadTables();
             const fetchedOrders = await getWaiterOrders();
             setOrders(fetchedOrders);
             setSelectedOrderId(prev => {
@@ -30,7 +48,7 @@ const WaiterOrderPage = () => {
         } catch (error) {
             console.error('Failed to load orders:', error);
         }
-    }, []);
+    }, [loadTables]);
 
     // WebSocket handler
     const handleOrderUpdate = useCallback((rawOrder: any) => {
@@ -170,13 +188,15 @@ const WaiterOrderPage = () => {
 
     const sortedOrders = useMemo(() => {
         let filtered = orders;
-        if (filter === 'urgent')
+        if (filter === 'my-tables')
+            filtered = orders.filter(o => myTableNumbers.includes(o.table));
+        else if (filter === 'urgent')
             filtered = orders.filter(o => o.priority >= 90 || o.orderedMinutesAgo > 30);
         else if (filter === 'in-progress')
             filtered = orders.filter(o => o.status === 'In Progress');
 
         return filtered.sort((a, b) => b.priority - a.priority);
-    }, [orders, filter]);
+    }, [orders, filter, myTableNumbers]);
 
     const selectedOrder = orders.find(o => o.id === selectedOrderId);
 
@@ -193,9 +213,9 @@ const WaiterOrderPage = () => {
             )}
 
             <div className="kitchen-filters">
-                {(['all', 'urgent', 'in-progress'] as const).map(f => (
+                {(['all', 'my-tables', 'urgent', 'in-progress'] as const).map(f => (
                     <button key={f} className={`filter-btn ${filter === f ? 'active' : ''}`} onClick={() => setFilter(f)}>
-                        {f === 'all' ? 'All Orders' : f === 'urgent' ? '⚠️ Urgent' : '🔥 In Progress'}
+                        {f === 'all' ? 'All Orders' : f === 'my-tables' ? '🍽️ My Tables' : f === 'urgent' ? '⚠️ Urgent' : '🔥 In Progress'}
                     </button>))}
             </div>
 
