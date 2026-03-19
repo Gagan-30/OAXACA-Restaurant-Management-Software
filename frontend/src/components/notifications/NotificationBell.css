@@ -2,6 +2,7 @@
   position: relative;
   display: inline-block;
 }
+
 .bell-btn {
   background: none;
   border: none;
@@ -9,42 +10,59 @@
   cursor: pointer;
   outline: none;
   padding: 0.5rem;
-  font-size: 1.5rem;
+  color: #006A4E; /* Cactus Green to match the Page Header */
+  transition: transform 0.2s ease;
 }
+
+.bell-btn:hover {
+  transform: scale(1.1); /* Fun little pop animation on hover */
+}
+
 .bell-icon {
   font-size: 1.7rem;
 }
+
 .bell-badge {
   position: absolute;
-  top: 2px;
-  right: 2px;
-  background: #dc3545;
+  top: 4px;
+  right: 4px;
+  background: #E63946; /* Fiesta Red */
   color: #fff;
   border-radius: 50%;
   padding: 0.2em 0.5em;
   font-size: 0.75rem;
-  font-weight: bold;
+  font-weight: 800;
   min-width: 1.2em;
   text-align: center;
   line-height: 1;
+  border: 2px solid #fff; /* White border makes it pop off the bell icon */
+  box-shadow: 0 2px 4px rgba(230, 57, 70, 0.4);
 }
+
 .dropdown {
   position: absolute;
   right: 0;
   margin-top: 0.5rem;
-  min-width: 250px;
+  min-width: 280px; /* Slightly wider for better reading */
   background: #fff;
-  border: 1px solid #dee2e6;
-  border-radius: 0.25rem;
-  box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.15);
+  border: 2px solid #E63946; /* Fiesta Red border */
+  border-radius: 8px; /* Softer, modern corners */
+  box-shadow: 0 8px 16px rgba(230, 57, 70, 0.15); /* Red-tinted shadow */
   z-index: 1000;
+  overflow: hidden; /* Keeps the colored header safely inside the rounded corners */
 }
+
 .dropdown-header {
-  padding: 0.5rem 1rem;
-  border-bottom: 1px solid #dee2e6;
-  font-weight: 500;
-  background: #f8f9fa;
+  padding: 0.8rem 1rem;
+  background: #E63946; /* Fiesta Red header block */
+  color: #ffffff;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border-bottom: 3px solid #FFB703; /* Thick Warm Orange divider */
+  margin: 0;
 }
+
 .notification-list {
   list-style: none;
   margin: 0;
@@ -52,24 +70,49 @@
   max-height: 300px;
   overflow-y: auto;
 }
+
 .notification {
-  padding: 0.75rem 1rem;
+  padding: 0.8rem 1rem;
   cursor: pointer;
-  transition: background 0.2s;
+  transition: all 0.2s ease;
+  border-bottom: 1px solid #f1f3f5;
+  position: relative; /* Needed for the unread indicator */
 }
+
+.notification:last-child {
+  border-bottom: none;
+}
+
+/* Unread gets a soft warm background and a green indicator bar */
 .notification.unread {
-  background: #e9ecef;
-  font-weight: 500;
+  background: #FFF9E6; /* Very light warm orange/yellow tint instead of gray */
+  font-weight: 600;
+  color: #000;
 }
+
+.notification.unread::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  width: 4px;
+  background-color: #006A4E; /* Cactus green indicator line on the left edge */
+}
+
 .notification.read {
   background: #fff;
-  color: #6c757d;
+  color: #4a4a4a;
 }
+
 .notification:hover {
-  background: #f1f3f5;
+  background: #fdf2e9; /* Slightly deeper warm tint on hover */
 }
+
 .empty {
-  padding: 1rem;
-  color: #adb5bd;
+  padding: 1.5rem 1rem;
+  color: #6c757d;
   text-align: center;
+  font-style: italic;
+  font-weight: 500;
 }
