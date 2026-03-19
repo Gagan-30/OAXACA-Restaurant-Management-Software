@@ -1,6 +1,8 @@
 package uk.ac.rhul.cs2810.team28.model.notification;
 
 import java.time.LocalDateTime;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 
 /**
@@ -15,6 +17,11 @@ public class Notification {
 
     @Column(name = "user_id")
     private Long userId;
+
+    @ManyToOne
+    @JoinColumn(name = "created_by_user_id")
+    @JsonIgnore
+    private uk.ac.rhul.cs2810.team28.model.user.User createdBy;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "type", nullable = false)
@@ -95,6 +102,24 @@ public class Notification {
 
     public void setRead(boolean read) {
         this.read = read;
+    }
+
+    public uk.ac.rhul.cs2810.team28.model.user.User getCreatedBy() {
+        return createdBy;
+    }
+
+    public void setCreatedBy(uk.ac.rhul.cs2810.team28.model.user.User createdBy) {
+        this.createdBy = createdBy;
+    }
+
+    @JsonProperty("createdByUsername")
+    public String getCreatedByUsername() {
+        return createdBy != null ? createdBy.getUsername() : null;
+    }
+
+    @JsonProperty("createdByRole")
+    public String getCreatedByRole() {
+        return createdBy != null ? createdBy.getRole() : null;
     }
 
 }

@@ -83,6 +83,9 @@ public class SecurityConfiguration {
                     .requestMatchers(HttpMethod.POST, "/api/tables/session").permitAll()
                     .requestMatchers(HttpMethod.POST, "/api/tables/session/validate").permitAll()
                     
+                    // Allow customers to trigger basic notifications manually
+                    .requestMatchers(HttpMethod.POST, "/api/notifications").permitAll()
+                    
                  // Only users with WAITER or ADMIN role can access waiter endpoints
                     .requestMatchers("/api/orders/*/waiter/**").hasAnyRole("WAITER", "ADMIN", "MANAGER")
                     

@@ -32,6 +32,31 @@ public class NotificationController {
   }
 
   /**
+   * POST /api/notifications Create a new notification.
+   */
+  @PostMapping
+  public ResponseEntity<Notification> createNotification(@RequestBody Notification param, Authentication auth) {
+    Long currentId = getCurrentUserId(auth);
+    Long recipientId = param.getUserId() != null && param.getUserId() != 0 ? param.getUserId() : currentId;
+    
+    Notification saved = notificationService.createAndDispatchNotification(recipientId, currentId, param.getMessage(), param.getType());
+
+    // If a Customer calls a Waiter contextually (recipient is Admin/0L)
+    // We must manually add it to every Waiter/Admin's history trace
+    if (recipientId == 0L) {
+        userRepository.findAll().forEach(staff -> {
+            String role = staff.getRole();
+            if (staff.getId() != null && ("WAITER".equals(role) || "ADMIN".equals(role) || "MANAGER".equals(role))) {
+                // Silently push directly to db so Waiters/Admins keep a local history log!
+                notificationService.createNotification(staff.getId(), currentId, param.getMessage(), param.getType());
+            }
+        });
+    }
+
+    return ResponseEntity.ok(saved);
+  }
+
+  /**
    * GET /api/notifications/unread Fetch only unread notifications for the currently logged-in user.
    */
   @GetMapping("/unread")
@@ -70,10 +95,10 @@ public class NotificationController {
     return ResponseEntity.ok().build();
   }
 
-  /**
-   * Helper method to get the ID of the currently logged-in user.
-   */
   private Long getCurrentUserId(Authentication auth) {
+    if (auth == null || !auth.isAuthenticated() || "anonymousUser".equals(auth.getPrincipal())) {
+      return 0L; // Map to Admin/System
+    }
     String username = auth.getName();
     return userRepository.findByUsername(username).map(u -> u.getId())
         .orElseThrow(() -> new RuntimeException("User not found"));
