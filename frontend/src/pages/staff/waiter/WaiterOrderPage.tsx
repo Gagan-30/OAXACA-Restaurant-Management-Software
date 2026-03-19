@@ -13,7 +13,7 @@ import { useWebSocket } from '../../../hooks/useWebSocket';
 
 const WaiterOrderPage = () => {
     const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
-    const [filter, setFilter] = useState<'all' | 'my-tables' | 'urgent' | 'in-progress'>('my-tables');
+    const [filter, setFilter] = useState<'all' | 'my-tables' | 'urgent' | 'in-progress' | 'unpaid'>('my-tables');
     const [orders, setOrders] = useState<KitchenOrder[]>([]);
     const [waiterMessage, setWaiterMessage] = useState<string | null>(null);
     const [myTableNumbers, setMyTableNumbers] = useState<string[]>([]);
@@ -194,7 +194,12 @@ const WaiterOrderPage = () => {
             filtered = orders.filter(o => o.priority >= 90 || o.orderedMinutesAgo > 30);
         else if (filter === 'in-progress')
             filtered = orders.filter(o => o.status === 'In Progress');
+        else if (filter === 'unpaid')
+            filtered = orders.filter(o => o.status === 'Served' && (o.paymentStatus !== 'PAID' || o.tablePaymentRequested));
 
+        if (filter === 'unpaid') {
+            return filtered.sort((a, b) => b.orderedMinutesAgo - a.orderedMinutesAgo);
+        }
         return filtered.sort((a, b) => b.priority - a.priority);
     }, [orders, filter, myTableNumbers]);
 
@@ -213,9 +218,9 @@ const WaiterOrderPage = () => {
             )}
 
             <div className="kitchen-filters">
-                {(['all', 'my-tables', 'urgent', 'in-progress'] as const).map(f => (
+                {(['all', 'my-tables', 'urgent', 'in-progress', 'unpaid'] as const).map(f => (
                     <button key={f} className={`filter-btn ${filter === f ? 'active' : ''}`} onClick={() => setFilter(f)}>
-                        {f === 'all' ? 'All Orders' : f === 'my-tables' ? '🍽️ My Tables' : f === 'urgent' ? '⚠️ Urgent' : '🔥 In Progress'}
+                        {f === 'all' ? 'All Orders' : f === 'my-tables' ? '🍽️ My Tables' : f === 'urgent' ? '⚠️ Urgent' : f === 'in-progress' ? '🔥 In Progress' : '💰 Unpaid (Served)'}
                     </button>))}
             </div>
 

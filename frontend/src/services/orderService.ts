@@ -161,6 +161,8 @@ export const mapSingleOrder = (order: any): KitchenOrder => ({
     confirmedByWaiterAt: order.confirmedByWaiterAt,
     confirmedByKitchenAt: order.confirmedByKitchenAt,
     pickedUp: order.pickedUp,
+    paymentStatus: order.payment?.status || 'UNPAID',
+    tablePaymentRequested: order.table?.paymentRequested || false,
     items: order.orderItems?.map((item: any): KitchenOrderItem => ({
         id: item.id.toString(),
         name: item.menuItem?.name || 'Unknown',
