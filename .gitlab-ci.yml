@@ -1,34 +1,18 @@
 stages:
-  - backend
-  - frontend
+  - build_and_test
 
 variables:
   MAVEN_OPTS: "-Dmaven.repo.local=.m2/repository"
 
-backend_compile:
-  stage: backend
+backend_pipeline:
+  stage: build_and_test
   image: maven:3.9.9-eclipse-temurin-17
   cache:
     key: "maven-${CI_COMMIT_REF_SLUG}"
     paths:
       - .m2/repository
   script:
-    - echo "[Backend] Compile source (no tests)"
-    - cd backend
-    - mvn --batch-mode clean compile -DskipTests
-  rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-    - if: '$CI_COMMIT_BRANCH'
-
-backend_test:
-  stage: backend
-  image: maven:3.9.9-eclipse-temurin-17
-  cache:
-    key: "maven-${CI_COMMIT_REF_SLUG}"
-    paths:
-      - .m2/repository
-  script:
-    - echo "[Backend] Run unit/integration tests"
+    - echo "[Backend] Compile and run tests"
     - cd backend
     - mvn --batch-mode test
   artifacts:
@@ -41,30 +25,15 @@ backend_test:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
     - if: '$CI_COMMIT_BRANCH'
 
-frontend_install:
-  stage: frontend
+frontend_pipeline:
+  stage: build_and_test
   image: node:20
   cache:
     key: "npm-${CI_COMMIT_REF_SLUG}"
     paths:
       - frontend/.npm/
   script:
-    - echo "[Frontend] Install dependencies"
-    - cd frontend
-    - npm ci --cache .npm --prefer-offline
-  rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-    - if: '$CI_COMMIT_BRANCH'
-
-frontend_build:
-  stage: frontend
-  image: node:20
-  cache:
-    key: "npm-${CI_COMMIT_REF_SLUG}"
-    paths:
-      - frontend/.npm/
-  script:
-    - echo "[Frontend] Build + type-check"
+    - echo "[Frontend] Install dependencies and build"
     - cd frontend
     - npm ci --cache .npm --prefer-offline
     - npm run build
