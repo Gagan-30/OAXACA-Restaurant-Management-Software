@@ -58,6 +58,25 @@ const NotificationPage = () => {
     return match ? `Order ${match[1]}` : 'Other';
   };
 
+  const getNotificationTypeClass = (type: Notification['type']): string => {
+    switch (type) {
+      case 'ORDER_CREATED':
+      case 'ORDER_READY':
+      case 'ORDER_DELIVERED':
+        return 'notification-type-success';
+      case 'NEW_CUSTOMER_ORDER':
+        return 'notification-type-info';
+      case 'KITCHEN_UPDATE':
+        return 'notification-type-warning';
+      case 'ALERT':
+      case 'ASSISTANCE_REQUIRED':
+        return 'notification-type-danger';
+      case 'ORDER_STATUS_CHANGED':
+      default:
+        return 'notification-type-secondary';
+    }
+  };
+
   const groupedNotifications = notifications.reduce<Record<string, Notification[]>>((acc, n) => {
     const key = extractOrderKey(n);
     if (!acc[key]) acc[key] = [];
@@ -113,7 +132,7 @@ const NotificationPage = () => {
 
                   <ul className="notification-history-list">
                     {display.map(n => (
-                      <li key={n.id} className={n.read ? 'notification read' : 'notification unread'}>
+                      <li key={n.id} className={`${n.read ? 'notification read' : 'notification unread'} ${getNotificationTypeClass(n.type)}`}>
                         <div className="notification-row">
                           <div>
                             <div className="notification-title">{n.title}</div>

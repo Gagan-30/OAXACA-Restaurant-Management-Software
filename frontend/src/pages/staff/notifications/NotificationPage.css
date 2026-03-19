@@ -49,6 +49,24 @@
     background: #fff;
     color: #6c757d;
 }
+
+/* Colored indicator bar by notification type */
+.notification.notification-type-success {
+    border-left: 8px solid #198754;
+}
+.notification.notification-type-info {
+    border-left: 8px solid #0d6efd;
+}
+.notification.notification-type-warning {
+    border-left: 8px solid #ffc107;
+}
+.notification.notification-type-danger {
+    border-left: 8px solid #dc3545;
+}
+.notification.notification-type-secondary {
+    border-left: 8px solid #6c757d;
+}
+
 .mark-read-btn {
     background: #0d6efd;
     color: #fff;
