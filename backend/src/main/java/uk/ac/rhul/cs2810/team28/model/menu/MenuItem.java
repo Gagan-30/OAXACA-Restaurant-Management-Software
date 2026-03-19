@@ -3,6 +3,7 @@ package uk.ac.rhul.cs2810.team28.model.menu;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonAlias;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 
@@ -17,6 +18,11 @@ public class MenuItem {
     private Long id;
     private String name;
     private double price;
+    @Column(name = "bulk_cost_price")
+    private Double bulkCostPrice = 0.0;
+
+    @Column(name = "quantity_per_bulk_purchase")
+    private Integer quantityPerBulkPurchase;
     private boolean available = true;
 
     @Column(name = "category")
@@ -34,16 +40,17 @@ public class MenuItem {
     
     //cost
     @Column(name = "cost_price")
-    @JsonProperty("bulkCostPrice")
-    private Double costPrice;
+    @JsonAlias("bulkCostPrice")
+    @JsonProperty("costPrice")
+    private Double costPrice = 0.0;
     @Column(name = "quantity_per_bulk")
-    private Integer quantityPerBulk;
+    private Integer quantityPerBulk = 0;
     @Column(name = "unit_cost_price")
-    private Double unitCostPrice;
+    private Double unitCostPrice = 0.0;
     @Column(name = "selling_price")
-    private Double sellingPrice;
+    private Double sellingPrice = 0.0;
     @Column(name = "profit_margin")
-    private Double profitMargin;
+    private Double profitMargin = 0.0;
 
     /**
      * Default constructor, creates an empty object.
@@ -89,6 +96,22 @@ public class MenuItem {
 
     public void setPrice(double price) {
         this.price = price;
+    }
+
+    public double getBulkCostPrice() {
+        return bulkCostPrice != null ? bulkCostPrice : 0.0;
+    }
+
+    public void setBulkCostPrice(Double bulkCostPrice) {
+        this.bulkCostPrice = bulkCostPrice != null ? bulkCostPrice : 0.0;
+    }
+
+    public Integer getQuantityPerBulkPurchase() {
+        return quantityPerBulkPurchase;
+    }
+
+    public void setQuantityPerBulkPurchase(Integer quantityPerBulkPurchase) {
+        this.quantityPerBulkPurchase = quantityPerBulkPurchase;
     }
 
     public boolean isAvailable() {
@@ -178,43 +201,43 @@ public class MenuItem {
     
     
 
-    public double getCostPrice() {
-            return costPrice == null ? 0.0 : costPrice;
+        public double getCostPrice() {
+            return costPrice != null ? costPrice : 0.0;
     }
 
-        public void setCostPrice(Double costPrice) {
+    public void setCostPrice(double costPrice) {
       this.costPrice = costPrice;
     }
 
     public int getQuantityPerBulk() {
-            return quantityPerBulk == null ? 0 : quantityPerBulk;
+            return quantityPerBulk != null ? quantityPerBulk : 0;
     }
 
-        public void setQuantityPerBulk(Integer quantityPerBulk) {
+    public void setQuantityPerBulk(int quantityPerBulk) {
       this.quantityPerBulk = quantityPerBulk;
     }
 
     public double getUnitCostPrice() {
-            return unitCostPrice == null ? 0.0 : unitCostPrice;
+            return unitCostPrice != null ? unitCostPrice : 0.0;
     }
 
-        public void setUnitCostPrice(Double unitCostPrice) {
+    public void setUnitCostPrice(double unitCostPrice) {
       this.unitCostPrice = unitCostPrice;
     }
 
     public double getSellingPrice() {
-            return sellingPrice == null ? 0.0 : sellingPrice;
+            return sellingPrice != null ? sellingPrice : 0.0;
     }
 
-        public void setSellingPrice(Double sellingPrice) {
+    public void setSellingPrice(double sellingPrice) {
       this.sellingPrice = sellingPrice;
     }
 
     public double getProfitMargin() {
-            return profitMargin == null ? 0.0 : profitMargin;
+            return profitMargin != null ? profitMargin : 0.0;
     }
 
-        public void setProfitMargin(Double profitMargin) {
+    public void setProfitMargin(double profitMargin) {
       this.profitMargin = profitMargin;
     }
 

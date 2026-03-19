@@ -6,6 +6,11 @@ interface BackendMenuItem {
     id: number;
     name: string;
     price: number;
+    bulkCostPrice?: number;
+    quantityPerBulk?: number;
+    sellingPrice?: number;
+    unitCostPrice?: number;
+    profitMargin?: number;
     description?: string;
     available: boolean;
     vegetarian: boolean;
@@ -20,6 +25,10 @@ interface BackendMenuItem {
 interface BackendMenuItemCreate {
     name: string;
     price: number;
+    bulkCostPrice: number;
+    costPrice: number;
+    quantityPerBulk: number;
+    sellingPrice: number;
     description?: string;
     available: boolean;
     vegetarian: boolean;
@@ -42,6 +51,11 @@ const mapToFrontend = (backendItem: BackendMenuItem): MenuItem => {
         id: String(backendItem.id),
         name: backendItem.name,
         price: backendItem.price,
+        bulkCostPrice: backendItem.bulkCostPrice ?? 0,
+        quantityPerBulk: backendItem.quantityPerBulk ?? 0,
+        sellingPrice: backendItem.sellingPrice ?? backendItem.price,
+        unitCostPrice: backendItem.unitCostPrice,
+        profitMargin: backendItem.profitMargin,
         available: backendItem.available,
         vegetarian: backendItem.vegetarian ?? false,
         category: mapBackendToFrontend(backendItem.category),
@@ -78,6 +92,10 @@ const mapBackendToFrontend = (category: string): MenuItem['category'] => {
 const mapCreateToBackend = (item: Omit<MenuItem, 'id'>): BackendMenuItemCreate => ({
     name: item.name,
     price: item.price,
+    bulkCostPrice: item.bulkCostPrice,
+    costPrice: item.bulkCostPrice,
+    quantityPerBulk: item.quantityPerBulk ?? 0,
+    sellingPrice: item.sellingPrice ?? item.price,
     available: item.available,
     vegetarian: item.vegetarian ?? false,
     category: mapCategoryToBackend(item.category),
@@ -114,7 +132,10 @@ export async function addMenuItem(item: Omit<MenuItem, 'id'>): Promise<MenuItem>
         body: JSON.stringify(payload),
     });
 
-    if (!response.ok) throw new Error(`Failed to add menu item: ${response.status}`);
+    if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(errorText || `Failed to add menu item: ${response.status}`);
+    }
 
     const saved: BackendMenuItem = await response.json();
     return mapToFrontend(saved);
@@ -129,7 +150,10 @@ export const updateMenuItem = async (id: string, item: MenuItem): Promise<MenuIt
         body: JSON.stringify(payload)
     });
 
-    if (!response.ok) throw new Error('Failed to update menu item');
+    if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(errorText || `Failed to update menu item: ${response.status}`);
+    }
 
     const updated: BackendMenuItem = await response.json();
     return mapToFrontend(updated);
