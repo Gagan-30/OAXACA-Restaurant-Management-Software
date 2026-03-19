@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Alert, Button, Card, Form, Spinner, Table } from 'react-bootstrap';
+import { Button, Card, Form, Spinner, Table, Toast, ToastContainer } from 'react-bootstrap';
 import { useNavigate } from 'react-router-dom';
 import Header from '../../components/layout/Header';
 import SideNav from '../../components/layout/SideNav';
@@ -57,6 +57,7 @@ const CustomerPaymentPage = () => {
       }
 
       await loadBill(selectedTable.id);
+      setSuccessMessage('Bill requested successfully.');
     } catch {
       setErrorMessage('Unable to find your table. Please try again.');
     }
@@ -144,8 +145,20 @@ const CustomerPaymentPage = () => {
           </Card.Body>
         </Card>
 
-        {successMessage && <Alert variant="success" className="mb-4">{successMessage}</Alert>}
-        {errorMessage && <Alert variant="danger" className="mb-4">{errorMessage}</Alert>}
+        <ToastContainer position="top-center" className="p-3" style={{ zIndex: 1060 }}>
+          <Toast onClose={() => setErrorMessage(null)} show={!!errorMessage} delay={5000} autohide bg="danger">
+            <Toast.Header>
+              <strong className="me-auto text-danger">Error</strong>
+            </Toast.Header>
+            <Toast.Body className="text-white">{errorMessage}</Toast.Body>
+          </Toast>
+          <Toast onClose={() => setSuccessMessage(null)} show={!!successMessage} delay={5000} autohide bg="success">
+            <Toast.Header>
+              <strong className="me-auto text-success">Success</strong>
+            </Toast.Header>
+            <Toast.Body className="text-white">{successMessage}</Toast.Body>
+          </Toast>
+        </ToastContainer>
 
         <Card className="payment-card">
           <Card.Body>
