@@ -7,7 +7,7 @@ const HomePage = () => {
     return (
         <div className="home-page">
             <div className="home-card shadow-sm">
-                <h1 className="home-title">Welcome to Team 28 Restaurant</h1>
+                <h1 className="home-title">Welcome to Oaxaca</h1>
                 <p className="home-subtitle">Choose how you want to continue</p>
 
                 <div className="home-actions">

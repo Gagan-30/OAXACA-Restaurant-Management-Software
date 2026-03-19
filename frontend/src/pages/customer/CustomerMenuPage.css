@@ -1,25 +1,149 @@
-/*  Create side panel separation and drop to page height*/
+/* --- CUSTOMER MENU PAGE MAIN LAYOUT --- */
 .customer-menu-page {
     display: flex;
     min-height: 100vh;
     font-family: Arial, sans-serif;
-    background-color: #f8f9fa;
+    background-color: #FFC857; /* Warm Orange background */
 }
 
-/* Create border for main page */
 .customer-menu-content {
     position: relative;
     flex: 1;
     padding: 2rem;
-    background-color: #fff; /* white panel for menu content */
-    box-shadow: 0 0 10px rgba(0, 0, 0, 0.05);
-    border-radius: 8px;
+    background-color: #ffffff;
+    border: 3px solid #E63946; /* Fiesta Red */
+    box-shadow: 0 12px 24px rgba(230, 57, 70, 0.15);
+    border-radius: 16px;
     margin: 1rem;
 }
 
 .customer-menu-content .dietary-filter {
     padding: 0.75rem 1rem;
-    border: 1px solid #dee2e6;
-    border-radius: 0.5rem;
-    background-color: #f8f9fa;
+    border: 2px solid #FFB703;
+    border-radius: 8px;
+    background-color: #FFF9E6;
+    font-weight: 600;
+    color: #4a4a4a;
+}
+
+/* --- ORDER SUMMARY (OFFCANVAS BASKET) --- */
+
+/* The main slide-out panel */
+.offcanvas.offcanvas-end {
+    background-color: #E63946; /* Fiesta Red background to match SideNav */
+    color: #ffffff; /* White text */
+    border-left: 4px solid #FFB703; /* Thick Warm Orange border on the edge */
+    box-shadow: -8px 0 24px rgba(230, 57, 70, 0.4); /* Red glow shadow */
+}
+
+/* The Header */
+.offcanvas-header {
+    border-bottom: 3px solid #FFB703; /* Warm Orange divider */
+    padding-bottom: 1rem;
+}
+
+.offcanvas-title {
+    color: #ffffff;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-size: 1.5rem;
+}
+
+/* Make the X close button white instead of black */
+.offcanvas-header .btn-close {
+    filter: invert(1) grayscale(100%) brightness(200%);
+}
+
+/* Individual Item Rows in the Basket */
+.offcanvas-body .list-group-item {
+    background-color: transparent;
+    color: #ffffff;
+    border-bottom: 5px dashed #FFB703; /* Thick 5px dashed orange divider */
+    padding: 1.2rem 0;
+}
+
+.offcanvas-body .list-group-item:last-child {
+    border-bottom: none;
+}
+
+/* Override the Bootstrap muted text to be readable on Red */
+.offcanvas-body .text-muted {
+    color: #ffecd2 !important; /* Soft warm white instead of dark gray */
+    opacity: 0.9;
+}
+
+/* Item Names */
+.offcanvas-body .fw-bold {
+    color: #ffffff;
+    font-size: 1.1rem;
+    letter-spacing: 0.5px;
+}
+
+/* The plus/minus Quantity Buttons */
+.offcanvas-body .btn-outline-secondary {
+    color: #ffffff;
+    border-color: #FFB703;
+    background-color: transparent;
+    font-weight: 800;
+    transition: all 0.2s ease;
+}
+
+.offcanvas-body .btn-outline-secondary:hover:not(:disabled) {
+    background-color: #FFB703;
+    color: #E63946; /* Text turns red on hover */
+}
+
+/* The middle quantity number */
+.offcanvas-body .btn-outline-secondary:disabled {
+    color: #ffffff !important;
+    background-color: rgba(0, 0, 0, 0.1) !important;
+    border-color: #FFB703 !important;
+}
+
+/* The Red 'X' Delete Button */
+.offcanvas-body .btn-outline-danger {
+    color: #FFC857; /* Orange icon */
+    border-color: transparent;
+}
+
+.offcanvas-body .btn-outline-danger:hover {
+    background-color: rgba(255, 183, 3, 0.2);
+    color: #ffffff;
+}
+
+/* The Grand Total Footer */
+.offcanvas-body .border-top {
+    border-top: 3px solid #FFB703 !important; /* Thicker orange top border */
+    margin-top: auto; /* Pushes it to the bottom */
+    padding-top: 1.5rem !important;
+}
+
+.offcanvas-body h4 {
+    font-weight: 800;
+}
+
+/* The actual total price number */
+.offcanvas-body h4.text-primary {
+    color: #FFC857 !important; /* Warm Orange total instead of blue */
+    font-size: 1.8rem;
+}
+
+/* The Checkout Button */
+.offcanvas-body .btn-success {
+    background-color: #006A4E; /* Cactus Green */
+    border-color: #006A4E;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 12px;
+    border-radius: 8px;
+    transition: all 0.2s ease;
+    box-shadow: 0 4px 12px rgba(0, 106, 78, 0.3);
+}
+
+.offcanvas-body .btn-success:hover {
+    background-color: #004d38; /* Darker green hover */
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0, 106, 78, 0.4);
 }

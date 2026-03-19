@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Alert, Button, Card, Form, Spinner, Table } from 'react-bootstrap';
+import { Button, Card, Form, Spinner, Table, Toast, ToastContainer } from 'react-bootstrap';
 import { useNavigate } from 'react-router-dom';
 import Header from '../../components/layout/Header';
 import SideNav from '../../components/layout/SideNav';
-import { getCustomerTableNumber, getTableBill, requestTablePayment, type BillResponse } from '../../services/orderService';
+import { getCustomerTableNumber, getTableBill, type BillResponse } from '../../services/orderService';
+import { createNotification } from '../../services/notificationService';
 import { getTables } from '../../services/tableService';
 import './CustomerPaymentPage.css';
 
@@ -57,6 +58,21 @@ const CustomerPaymentPage = () => {
       }
 
       await loadBill(selectedTable.id);
+      setSuccessMessage('Bill requested successfully.');
+      // Persist the request directly to backend
+      try {
+        await createNotification({
+          id: 0,
+          userId: 0,
+          title: 'Bill Requested',
+          type: 'ASSISTANCE_REQUIRED',
+          message: `Bill for table ${selectedTable.tableNumber} requested.`,
+          createdAt: new Date(),
+          read: false,
+        });
+      } catch (e) {
+        console.error(e);
+      }
     } catch {
       setErrorMessage('Unable to find your table. Please try again.');
     }
@@ -82,7 +98,20 @@ const CustomerPaymentPage = () => {
         return;
       }
 
-      await requestTablePayment(selectedTable.id);
+      // It should just send an alert notification to the waiter and be saved in notification history
+      try {
+        await createNotification({
+          id: 0,
+          userId: 0,
+          title: 'Pay Terminal Requested',
+          type: 'ASSISTANCE_REQUIRED',
+          message: `Pay terminal for table ${selectedTable.tableNumber} requested.`,
+          createdAt: new Date(),
+          read: false,
+        });
+      } catch (e) {
+        console.error(e);
+      }
       setSuccessMessage('A waiter will arrive with the payment terminal shortly.');
     } catch {
       setErrorMessage('Failed to request the pay terminal. Please ask staff directly.');
@@ -127,7 +156,7 @@ const CustomerPaymentPage = () => {
       <SideNav />
 
       <main className="customer-payment-content">
-        <Header title="Payment" subtitle="View your bill and request payment" />
+        <Header title="Payment" subtitle="View your bill and request payment" showCallWaiter />
 
         <Card className="payment-card mb-4">
           <Card.Body>
@@ -144,8 +173,20 @@ const CustomerPaymentPage = () => {
           </Card.Body>
         </Card>
 
-        {successMessage && <Alert variant="success" className="mb-4">{successMessage}</Alert>}
-        {errorMessage && <Alert variant="danger" className="mb-4">{errorMessage}</Alert>}
+        <ToastContainer position="top-center" className="p-3" style={{ zIndex: 1060 }}>
+          <Toast onClose={() => setErrorMessage(null)} show={!!errorMessage} delay={5000} autohide bg="danger">
+            <Toast.Header>
+              <strong className="me-auto text-danger">Error</strong>
+            </Toast.Header>
+            <Toast.Body className="text-white">{errorMessage}</Toast.Body>
+          </Toast>
+          <Toast onClose={() => setSuccessMessage(null)} show={!!successMessage} delay={5000} autohide bg="success">
+            <Toast.Header>
+              <strong className="me-auto text-success">Success</strong>
+            </Toast.Header>
+            <Toast.Body className="text-white">{successMessage}</Toast.Body>
+          </Toast>
+        </ToastContainer>
 
         <Card className="payment-card">
           <Card.Body>

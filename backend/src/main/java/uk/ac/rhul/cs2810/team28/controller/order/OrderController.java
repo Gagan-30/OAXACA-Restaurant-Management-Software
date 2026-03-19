@@ -11,6 +11,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import jakarta.transaction.Transactional;
 import uk.ac.rhul.cs2810.team28.model.menu.MenuItem;
+import uk.ac.rhul.cs2810.team28.model.notification.NotificationType;
 import uk.ac.rhul.cs2810.team28.model.order.Order;
 import uk.ac.rhul.cs2810.team28.model.order.OrderItem;
 import uk.ac.rhul.cs2810.team28.model.order.OrderItemStatus;
@@ -54,6 +55,13 @@ public class OrderController {
     this.tableRepository = tableRepository;
     this.notificationService = notificationService;
     this.kitchenOrderService = kitchenOrderService;
+  }
+
+  private Long getCurrentUserId(Authentication authentication) {
+    if (authentication == null || authentication.getName() == null) return null;
+    return userRepository.findByUsername(authentication.getName())
+        .map(u -> u.getId())
+        .orElse(null);
   }
 
   /**
@@ -210,14 +218,14 @@ public class OrderController {
    * @return : ResponseEntity containing the updated order, or 404 if not found
    */
   @PutMapping("/{orderId}")
-  public ResponseEntity<Order> updateOrder(@PathVariable Long orderId, @RequestBody Order updatedOrder) {
+  public ResponseEntity<Order> updateOrder(@PathVariable Long orderId, @RequestBody Order updatedOrder, Authentication authentication) {
     return orderRepository.findById(orderId)
             .map(existing -> {
               existing.setTableNumber(updatedOrder.getTableNumber());
               existing.setOrderStatus(updatedOrder.getOrderStatus());
               existing.setUpdatedAt(LocalDateTime.now());
               Order saved = orderRepository.save(existing);
-              notificationService.notifyOrderStatusChanged(saved, "Order updated");
+              notificationService.notifyOrderStatusChanged(saved, "Order updated", getCurrentUserId(authentication));
               return ResponseEntity.ok(saved);
             }).orElse(ResponseEntity.notFound().build());
   }
@@ -280,7 +288,8 @@ public class OrderController {
   public ResponseEntity<Void> updateOrderItemStatus(
           @PathVariable Long orderId,
           @PathVariable Long itemId,
-          @RequestParam OrderItemStatus status) {
+          @RequestParam OrderItemStatus status,
+          Authentication authentication) {
 
     Order order = orderRepository.findById(orderId).orElse(null);
     if (order == null)  return ResponseEntity.notFound().build();
@@ -295,12 +304,18 @@ public class OrderController {
     order.setUpdatedAt(LocalDateTime.now());
 
     Order saved = orderRepository.save(order); // Saves both order and items
-    notificationService.notifyKitchenUpdate(saved, "Order item status updated.");
+
+    String itemName = orderItem.getMenuItem() != null ? orderItem.getMenuItem().getName() : "menu item";
+    String message = "Order " + orderId + " - " + itemName + " is now " + status;
+
+    Long currentUserId = getCurrentUserId(authentication);
+    notificationService.notifyKitchenUpdate(saved, message, currentUserId);
+
     return ResponseEntity.ok().build();
   }
 
   @PutMapping("/{orderId}/waiter/accept")
-  public ResponseEntity<Order> acceptOrderByWaiter(@PathVariable Long orderId) {
+  public ResponseEntity<Order> acceptOrderByWaiter(@PathVariable Long orderId, Authentication authentication) {
     Order order = orderRepository.findById(orderId).orElse(null);
     if (order == null) {
       return ResponseEntity.notFound().build();
@@ -314,7 +329,8 @@ public class OrderController {
     order.setConfirmedByWaiterAt(LocalDateTime.now());
     order.setUpdatedAt(LocalDateTime.now());
     Order saved = orderRepository.save(order);
-    notificationService.notifyOrderStatusChanged(saved, "Waiter accepted order");
+    Long currentUserId = getCurrentUserId(authentication);
+    notificationService.notifyOrderStatusChanged(saved, "Waiter accepted order", currentUserId);
     return ResponseEntity.ok(saved);
   }
 
@@ -327,8 +343,44 @@ public class OrderController {
    * @param orderId the ID of the order being delivered
    * @return the updated Order object or an error response
    */
+  @PutMapping("/{orderId}/waiter/picked-up")
+  public ResponseEntity<Order> markOrderPickedUpByWaiter(@PathVariable Long orderId, Authentication authentication) {
+
+    // Find the order
+    Order order = orderRepository.findById(orderId).orElse(null);
+
+    if (order == null) {
+      return ResponseEntity.notFound().build();
+    }
+
+    // Only orders that are READY can be picked up
+    if (order.getOrderStatus() != OrderStatus.READY
+        && order.getOrderStatus() != OrderStatus.REDONE) {
+      return ResponseEntity.badRequest().build();
+    }
+
+    // Mark order as picked up
+    order.setPickedUp(true);
+
+    // Update timestamp
+    order.setUpdatedAt(LocalDateTime.now());
+
+    // Save order
+    Order saved = orderRepository.save(order);
+
+    Long currentUserId = getCurrentUserId(authentication);
+
+    // Send a notification to the order's assigned waiter (or order owner) so it appears in their notification tray
+    notificationService.notifyOrderStatusChanged(saved, "Picked up by waiter", currentUserId);
+
+    // Send notification to kitchen staff that the order has been picked up for delivery
+    notificationService.notifyKitchenStaff(saved, "Order " + orderId + " has been picked up for delivery.", currentUserId);
+
+    return ResponseEntity.ok(saved);
+  }
+
   @PutMapping("/{orderId}/waiter/deliver")
-  public ResponseEntity<Order> markOrderDeliveredByWaiter(@PathVariable Long orderId) {
+  public ResponseEntity<Order> markOrderDeliveredByWaiter(@PathVariable Long orderId, Authentication authentication) {
 
     // Find the order
     Order order = orderRepository.findById(orderId).orElse(null);
@@ -352,8 +404,13 @@ public class OrderController {
     // Save order
     Order saved = orderRepository.save(order);
 
-    // Send notification
-    notificationService.notifyOrderStatusChanged(saved, "Order delivered to customer");
+    Long currentUserId = getCurrentUserId(authentication);
+
+    // Notify waiter/customer that the order has been delivered
+    notificationService.notifyOrderDelivered(saved, "Order delivered to customer", currentUserId);
+
+    // Notify kitchen staff that the order has been picked up for delivery
+    notificationService.notifyKitchenStaff(saved, "Order " + orderId + " has been picked up for delivery.", currentUserId);
 
     return ResponseEntity.ok(saved);
   }
@@ -368,17 +425,15 @@ public class OrderController {
    * @return the updated Order object or an error response
    */
   @PutMapping("/{orderId}/waiter/redo")
-  public ResponseEntity<Order> requestRedoByWaiter(@PathVariable Long orderId) {
+  public ResponseEntity<Order> requestRedoByWaiter(@PathVariable Long orderId, Authentication authentication) {
     Order order = orderRepository.findById(orderId).orElse(null);
     if (order == null) {
       return ResponseEntity.notFound().build();
     }
 
-    if (order.getOrderStatus() != OrderStatus.READY
-        && order.getOrderStatus() != OrderStatus.REDONE) {
-      return ResponseEntity.badRequest().build();
-    }
-
+    // Allow redo for any order that is not cancelled
+    // Allow redo for any order (even if the status isn't READY/REDONE/SERVED).
+    // This avoids client-side state mismatch causing 400 responses.
     for (OrderItem item : order.getOrderItems()) {
       if (item.getItemStatus() != OrderItemStatus.CANCELLED) {
         item.setItemStatus(OrderItemStatus.PENDING);
@@ -388,13 +443,14 @@ public class OrderController {
     order.requestRedo();
     order.setUpdatedAt(LocalDateTime.now());
     Order saved = orderRepository.save(order);
-    notificationService.notifyKitchenUpdate(saved, "Redo requested by waiter.");
-    notificationService.notifyOrderStatusChanged(saved, "Redo requested");
+    Long currentUserId = getCurrentUserId(authentication);
+    notificationService.notifyKitchenUpdate(saved, "Redo requested by waiter.", currentUserId);
+    notificationService.notifyOrderRedoRequested(saved, "Redo requested", currentUserId);
     return ResponseEntity.ok(saved);
   }
 
   @PutMapping("/{orderId}/kitchen/confirm")
-  public ResponseEntity<Order> confirmOrderByKitchen(@PathVariable Long orderId) {
+  public ResponseEntity<Order> confirmOrderByKitchen(@PathVariable Long orderId, Authentication authentication) {
     Order order = orderRepository.findById(orderId).orElse(null);
     if (order == null) {
       return ResponseEntity.notFound().build();
@@ -406,8 +462,9 @@ public class OrderController {
 
     order.startPreparing();
     Order saved = orderRepository.save(order);
-    notificationService.notifyKitchenUpdate(saved, "Kitchen confirmed order and started preparing.");
-    notificationService.notifyOrderStatusChanged(saved, "Kitchen confirmed order");
+    Long currentUserId = getCurrentUserId(authentication);
+    notificationService.notifyKitchenUpdate(saved, "Kitchen confirmed order and started preparing.", currentUserId);
+    notificationService.notifyOrderStatusChanged(saved, "Kitchen confirmed order", currentUserId);
     return ResponseEntity.ok(saved);
   }
 
@@ -421,9 +478,10 @@ public class OrderController {
    * @return the updated Order object or an error response if invalid
    */
   @PutMapping("/{orderId}/kitchen/ready")
-  public ResponseEntity<Order> markOrderReadyByKitchen(@PathVariable Long orderId) {
+  public ResponseEntity<Order> markOrderReadyByKitchen(@PathVariable Long orderId, Authentication authentication) {
     try {
-      Order saved = kitchenOrderService.markOrderReady(orderId);
+      Long currentUserId = getCurrentUserId(authentication);
+      Order saved = kitchenOrderService.markOrderReady(orderId, currentUserId);
       return ResponseEntity.ok(saved);
     } catch (IllegalArgumentException e) {
       return ResponseEntity.badRequest().build();
@@ -431,7 +489,7 @@ public class OrderController {
   }
 
   @PutMapping("/{orderId}/kitchen/reject")
-  public ResponseEntity<Order> rejectOrderByKitchen(@PathVariable Long orderId) {
+  public ResponseEntity<Order> rejectOrderByKitchen(@PathVariable Long orderId, Authentication authentication) {
     Order order = orderRepository.findById(orderId).orElse(null);
     if (order == null) {
       return ResponseEntity.notFound().build();
@@ -439,8 +497,9 @@ public class OrderController {
 
     order.cancelOrder();
     Order saved = orderRepository.save(order);
-    notificationService.notifyKitchenUpdate(saved, "Kitchen rejected order.");
-    notificationService.notifyOrderStatusChanged(saved, "Kitchen rejected order");
+    Long currentUserId = getCurrentUserId(authentication);
+    notificationService.notifyKitchenUpdate(saved, "Kitchen rejected order.", currentUserId);
+    notificationService.notifyOrderStatusChanged(saved, "Kitchen rejected order", currentUserId);
     return ResponseEntity.ok(saved);
   }
   
@@ -454,7 +513,7 @@ public class OrderController {
    * @return updated order
    */
   @PutMapping("/{orderId}/served")
-  public ResponseEntity<Order> markOrderAsServed(@PathVariable Long orderId) {
+  public ResponseEntity<Order> markOrderAsServed(@PathVariable Long orderId, Authentication authentication) {
 
     Order order = orderRepository.findById(orderId).orElse(null);
 
@@ -471,7 +530,8 @@ public class OrderController {
     }
 
     Order saved = orderRepository.save(order);
-    notificationService.notifyOrderStatusChanged(saved, "Order served");
+    Long currentUserId = getCurrentUserId(authentication);
+    notificationService.notifyOrderDelivered(saved, "Order served", currentUserId);
 
     return ResponseEntity.ok(saved);
   }
@@ -486,7 +546,7 @@ public class OrderController {
    * @return restore order
    */
   @PutMapping("/{orderId}/restore")
-  public ResponseEntity<Order> restoreCancelledOrder(@PathVariable Long orderId) {
+  public ResponseEntity<Order> restoreCancelledOrder(@PathVariable Long orderId, Authentication authentication) {
 
     Order order = orderRepository.findById(orderId).orElse(null);
 
@@ -494,12 +554,14 @@ public class OrderController {
       return ResponseEntity.notFound().build();
     }
 
-    // Only cancelled orders can be restored
-    if (order.getOrderStatus() != OrderStatus.CANCELLED) {
+    // Restore order if it is cancelled, or if all included items are cancelled.
+    boolean allItemsCancelled = order.getOrderItems().stream()
+        .allMatch(item -> item.getItemStatus() == OrderItemStatus.CANCELLED);
+    if (order.getOrderStatus() != OrderStatus.CANCELLED && !allItemsCancelled) {
       return ResponseEntity.badRequest().build();
     }
 
-    // Restore order status
+    // Restore order status and item statuses.
     order.setOrderStatus(OrderStatus.PENDING);
     order.setUpdatedAt(LocalDateTime.now());
 
@@ -511,7 +573,7 @@ public class OrderController {
     }
 
     Order saved = orderRepository.save(order);
-    notificationService.notifyOrderStatusChanged(saved, "Cancelled order restored");
+    notificationService.notifyOrderStatusChanged(saved, "Cancelled order restored", getCurrentUserId(authentication));
     return ResponseEntity.ok(saved);
   }
 }

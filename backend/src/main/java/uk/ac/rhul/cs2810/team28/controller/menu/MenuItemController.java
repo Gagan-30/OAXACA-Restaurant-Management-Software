@@ -84,6 +84,7 @@ public class MenuItemController {
     @PostMapping
     public ResponseEntity<?> addMenuItem(@RequestBody MenuItem menuItem) {
         try {
+            pricingService.validatePricingInputs(menuItem.getCostPrice(), menuItem.getQuantityPerBulk(), menuItem.getSellingPrice());
             double unitCost = pricingService.calculateUnitCost(menuItem.getCostPrice(), menuItem.getQuantityPerBulk());
             menuItem.setUnitCostPrice(unitCost);
             pricingService.validateMinimumMargin(unitCost, menuItem.getSellingPrice());
@@ -107,6 +108,7 @@ public class MenuItemController {
         return menuItemRepository.findById(id)
                 .<ResponseEntity<?>>map(existing -> {
                     try {
+                        pricingService.validatePricingInputs(updatedItem.getCostPrice(), updatedItem.getQuantityPerBulk(), updatedItem.getSellingPrice());
                         existing.setCostPrice(updatedItem.getCostPrice());
                         existing.setQuantityPerBulk(updatedItem.getQuantityPerBulk());
                         existing.setSellingPrice(existing.getSellingPrice());

@@ -29,7 +29,7 @@ public class User {
 
 	private String role;
 	
-	@Column(name = "sales_count", columnDefinition = "integer default 0")
+	@Column(name = "sales_count")
 	private Integer salesCount = 0;
 
 	
@@ -92,10 +92,10 @@ public class User {
     }
     
 	public int getSalesCount() {
-	  return salesCount == null ? 0 : salesCount;
+	  	  return salesCount != null ? salesCount : 0;
     }
     
-	public void setSalesCount(Integer salesCount) {
+    public void setSalesCount(int salesCount) {
     	  this.salesCount = salesCount;
     }
 

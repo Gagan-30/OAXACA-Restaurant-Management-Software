@@ -1,17 +1,23 @@
 .page-header {
-    margin: 0 0 1.5rem 0; /* space below the header */
-    border-bottom: 2px solid #e0e0e0; /* subtle underline for separation */
+    margin: 0 0 1.5rem 0;
+    border-bottom: 3px solid #E63946; /* Thicker Red underline instead of gray */
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 0.5rem;
 }
 
 .page-header h1 {
-    color: #000000;
-    font-weight: 700;
+    color: #006A4E; /* Deep Cactus Green for high contrast on orange */
+    font-weight: 800; /* Made slightly bolder */
     font-size: 1.8rem;
     margin: 0;
+    text-transform: uppercase; /* Gives it a more stylized, restaurant-menu feel */
 }
 
 .page-header p {
-    color: #000000;
+    color: #4a4a4a; /* Kept dark gray/brown for readability */
     font-size: 0.9rem;
-    margin: 0.5rem 0 0 0; /* small spacing under title */
+    margin: 0.5rem 0 0 0;
+    font-weight: 500;
 }

@@ -1,19 +1,18 @@
-/* Create side panel separation and drop to page height */
 .profile-page-container {
     display: flex;
     min-height: 100vh;
     font-family: Arial, sans-serif;
-    background-color: #f8f9fa;
+    background-color: #FFC857; /* Warm Orange */
 }
 
-/* Create border for main page */
 .profile-page-content {
     position: relative;
     flex: 1;
     padding: 2rem;
-    background-color: #fff; /* white panel for content */
-    box-shadow: 0 0 10px rgba(0, 0, 0, 0.05);
-    border-radius: 8px;
+    background-color: #ffffff;
+    border: 3px solid #E63946; /* Fiesta Red */
+    border-radius: 16px;
+    box-shadow: 0 12px 24px rgba(230, 57, 70, 0.15);
     margin: 1rem;
-    overflow-y: auto; /* allows scrolling if content gets too long */
+    overflow-y: auto;
 }

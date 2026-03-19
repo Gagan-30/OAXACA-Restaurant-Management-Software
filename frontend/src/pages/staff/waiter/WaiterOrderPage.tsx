@@ -7,18 +7,34 @@ import type { KitchenOrder } from "../../../types/Order.ts";
 import OrderCard from "../../../components/menu/OrderCard.tsx";
 import OrderDetails from "../../../components/menu/OrderDetails.tsx";
 import { getWaiterOrders, updateOrderStatus, requestOrderRedo, mapSingleOrder, recalculateOrderTimers } from '../../../services/orderService';
+import { getTables } from '../../../services/tableService';
+import { getStoredUser } from '../../../services/httpAuth';
 import { useWebSocket } from '../../../hooks/useWebSocket';
 
 const WaiterOrderPage = () => {
     const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
-    const [filter, setFilter] = useState<'all' | 'urgent' | 'in-progress'>('all');
+    const [filter, setFilter] = useState<'all' | 'my-tables' | 'urgent' | 'in-progress' | 'unpaid' | 'completed' | 'cancelled'>('my-tables');
     const [orders, setOrders] = useState<KitchenOrder[]>([]);
     const [waiterMessage, setWaiterMessage] = useState<string | null>(null);
-    const [pickedUpOrderIds, setPickedUpOrderIds] = useState<string[]>([]);
-    const [deliveredOrderIds, setDeliveredOrderIds] = useState<string[]>([]);
+    const [myTableNumbers, setMyTableNumbers] = useState<string[]>([]);
+
+    const currentUser = getStoredUser()?.username || 'waiter';
+
+    const loadTables = useCallback(async () => {
+        try {
+            const allTables = await getTables();
+            const myTbls = allTables
+                .filter(t => t.assignedWaiter?.username === currentUser || !t.assignedWaiter)
+                .map(t => `T-${t.tableNumber}`);
+            setMyTableNumbers(myTbls);
+        } catch (error) {
+            console.error('Failed to load tables:', error);
+        }
+    }, [currentUser]);
 
     const loadOrders = useCallback(async () => {
         try {
+            await loadTables();
             const fetchedOrders = await getWaiterOrders();
             setOrders(fetchedOrders);
             setSelectedOrderId(prev => {
@@ -32,7 +48,7 @@ const WaiterOrderPage = () => {
         } catch (error) {
             console.error('Failed to load orders:', error);
         }
-    }, []);
+    }, [loadTables]);
 
     // WebSocket handler
     const handleOrderUpdate = useCallback((rawOrder: any) => {
@@ -113,8 +129,8 @@ const WaiterOrderPage = () => {
 
     const handleReadyToPickUp = async (orderId: string) => {
         try {
-            setPickedUpOrderIds(prev => (prev.includes(orderId) ? prev : [...prev, orderId]));
-            setDeliveredOrderIds(prev => prev.filter(id => id !== orderId));
+            await updateOrderStatus(orderId, 'Picked Up');
+            await loadOrders();
             setWaiterMessage(`Order #${orderId} picked up by waiter.`);
         } catch (error) {
             console.error('Failed to mark order as picked up:', error);
@@ -123,22 +139,20 @@ const WaiterOrderPage = () => {
     };
 
     const handleMarkDelivered = async (orderId: string) => {
-        setDeliveredOrderIds(prev => (prev.includes(orderId) ? prev : [...prev, orderId]));
-        setWaiterMessage(`Order #${orderId} marked as delivered.`);
+        try {
+            await updateOrderStatus(orderId, 'Delivered');
+            await loadOrders();
+            setWaiterMessage(`Order #${orderId} marked as delivered.`);
+        } catch (error) {
+            console.error('Failed to mark order as delivered:', error);
+            alert('Failed to mark order as delivered. Please try again.');
+        }
     };
 
     const handleCompleteOrder = async (orderId: string) => {
         try {
             await updateOrderStatus(orderId, 'Served');
-
-            setOrders(prev => prev.map(order =>
-                order.id === orderId
-                    ? { ...order, status: 'Served' }
-                    : order
-            ));
-
-            setPickedUpOrderIds(prev => prev.filter(id => id !== orderId));
-            setDeliveredOrderIds(prev => prev.filter(id => id !== orderId));
+            await loadOrders();
             setWaiterMessage(`Order #${orderId} completed successfully.`);
         } catch (error) {
             console.error('Failed to complete order:', error);
@@ -156,8 +170,6 @@ const WaiterOrderPage = () => {
                     : order
             ));
 
-            setPickedUpOrderIds(prev => prev.filter(id => id !== orderId));
-            setDeliveredOrderIds(prev => prev.filter(id => id !== orderId));
             setWaiterMessage(`Redo requested for order #${orderId}.`);
         } catch (error) {
             console.error('Failed to request redo:', error);
@@ -166,21 +178,38 @@ const WaiterOrderPage = () => {
     };
 
     const getWaiterStage = (order: KitchenOrder): 'ready' | 'picked-up' | 'delivered' | null => {
-        if (order.status !== 'Ready') return null;
-        if (deliveredOrderIds.includes(order.id)) return 'delivered';
-        if (pickedUpOrderIds.includes(order.id)) return 'picked-up';
-        return 'ready';
+        if (order.status === 'Served') return 'delivered';
+        if (order.status === 'Ready') {
+            if (order.pickedUp) return 'picked-up';
+            return 'ready';
+        }
+        return null;
     };
 
     const sortedOrders = useMemo(() => {
         let filtered = orders;
-        if (filter === 'urgent')
-            filtered = orders.filter(o => o.priority >= 90 || o.orderedMinutesAgo > 30);
-        else if (filter === 'in-progress')
-            filtered = orders.filter(o => o.status === 'In Progress');
 
+        if (filter === 'all') {
+            filtered = orders.filter(o => o.status !== 'Served' && o.status !== 'Cancelled');
+        } else if (filter === 'my-tables') {
+            filtered = orders.filter(o => myTableNumbers.includes(o.table) && o.status !== 'Served' && o.status !== 'Cancelled');
+        } else if (filter === 'urgent') {
+            filtered = orders.filter(o => (o.status !== 'Served' && o.status !== 'Cancelled') && (o.priority >= 90 || o.orderedMinutesAgo > 30));
+        } else if (filter === 'in-progress') {
+            filtered = orders.filter(o => o.status === 'In Progress');
+        } else if (filter === 'unpaid') {
+            filtered = orders.filter(o => o.status === 'Served' && (o.paymentStatus !== 'PAID' || o.tablePaymentRequested));
+        } else if (filter === 'completed') {
+            filtered = orders.filter(o => o.status === 'Served');
+        } else if (filter === 'cancelled') {
+            filtered = orders.filter(o => o.status === 'Cancelled');
+        }
+
+        if (filter === 'completed' || filter === 'cancelled' || filter === 'unpaid') {
+            return filtered.sort((a, b) => b.orderedMinutesAgo - a.orderedMinutesAgo);
+        }
         return filtered.sort((a, b) => b.priority - a.priority);
-    }, [orders, filter]);
+    }, [orders, filter, myTableNumbers]);
 
     const selectedOrder = orders.find(o => o.id === selectedOrderId);
 
@@ -197,9 +226,9 @@ const WaiterOrderPage = () => {
             )}
 
             <div className="kitchen-filters">
-                {(['all', 'urgent', 'in-progress'] as const).map(f => (
+                {(['all', 'my-tables', 'urgent', 'in-progress', 'unpaid', 'completed', 'cancelled'] as const).map(f => (
                     <button key={f} className={`filter-btn ${filter === f ? 'active' : ''}`} onClick={() => setFilter(f)}>
-                        {f === 'all' ? 'All Orders' : f === 'urgent' ? '⚠️ Urgent' : '🔥 In Progress'}
+                        {f === 'all' ? 'All Active' : f === 'my-tables' ? '🍽️ My Tables' : f === 'urgent' ? '⚠️ Urgent' : f === 'in-progress' ? '🔥 In Progress' : f === 'unpaid' ? '💰 Unpaid (Served)' : f === 'completed' ? '✅ Completed' : '❌ Cancelled'}
                     </button>))}
             </div>
 

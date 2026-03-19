@@ -170,6 +170,7 @@ const CustomerOrderStatusPage = () => {
                 <Header 
                     title="My Orders" 
                     subtitle="Track your orders in real-time"
+                    showCallWaiter
                 />
 
                 {/* Auto-refresh toggle */}

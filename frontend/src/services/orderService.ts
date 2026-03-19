@@ -160,6 +160,9 @@ export const mapSingleOrder = (order: any): KitchenOrder => ({
     updatedAt: order.updatedAt,
     confirmedByWaiterAt: order.confirmedByWaiterAt,
     confirmedByKitchenAt: order.confirmedByKitchenAt,
+    pickedUp: order.pickedUp,
+    paymentStatus: order.payment?.status || 'UNPAID',
+    tablePaymentRequested: order.table?.paymentRequested || false,
     items: order.orderItems?.map((item: any): KitchenOrderItem => ({
         id: item.id.toString(),
         name: item.menuItem?.name || 'Unknown',
@@ -278,12 +281,10 @@ export const getWaiterOrders = async (): Promise<KitchenOrder[]> => {
     }
 };
 
-// Kitchen views: Fetch all orders and filter to active ones (Pending, In Progress, Ready)
+// Kitchen views: Fetch all orders
 export const getKitchenOrders = async (): Promise<KitchenOrder[]> => {
     const data = await authFetchJson(API_URL);
-    const activeStatuses = ['Pending', 'In Progress', 'Ready'];
-
-    return mapOrders(data).filter(o => activeStatuses.includes(o.status));
+    return mapOrders(data);
 };
 
 export const getCustomerOrders = async (tableNumber?: string | null): Promise<CustomerOrder[]> => {
@@ -325,7 +326,11 @@ export const updateOrderStatus = async (orderId: string, status: string) => {
         'Pending': `/waiter/accept`,
         'In Progress': `/kitchen/confirm`,
         'Ready': `/kitchen/ready`,
-        'Served': `/waiter/deliver`,
+        'Picked Up': `/waiter/picked-up`,
+        // 'Delivered' is the step where the waiter delivers the order to the customer
+        'Delivered': `/waiter/deliver`,
+        // 'Served' is the final completion step that updates sales count
+        'Served': `/served`,
         'Cancelled': `/kitchen/reject`
     };
 
@@ -336,6 +341,12 @@ export const updateOrderStatus = async (orderId: string, status: string) => {
     }
 
     return authFetchJson(`${API_URL}/${orderId}${suffix}`, {
+        method: 'PUT',
+    });
+};
+
+export const restoreOrder = async (orderId: string) => {
+    return authFetchJson(`${API_URL}/${orderId}/restore`, {
         method: 'PUT',
     });
 };

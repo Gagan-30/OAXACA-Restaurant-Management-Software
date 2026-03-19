@@ -14,12 +14,28 @@ const ItemModal: React.FC<Props> = ({show, onHide, onSave, item}) => {
     const [name, setName] = useState('');
     const [ingredientsText, setIngredientsText] = useState('');
     const [extraIngredientsText, setExtraIngredientsText] = useState('');
-    const [price, setPrice] = useState<number>(0);
+    const [bulkCostPrice, setBulkCostPrice] = useState('');
+    const [quantityPerBulkPurchase, setQuantityPerBulkPurchase] = useState('');
+    const [price, setPrice] = useState('');
     const [vegetarian, setVegetarian] = useState(false);
     const [category, setCategory] = useState<MenuItem['category']>('Appetizers');
     const [allergens, setAllergen] = useState<string[]>([]);
     const [calories, setCalories] = useState<number | ''>('');
     const [imageUrl, setImageUrl] = useState('');
+    const parsedBulkCostPrice = Number(bulkCostPrice);
+    const parsedQuantityPerBulkPurchase = Number(quantityPerBulkPurchase);
+    const parsedPrice = Number(price);
+
+    const unitCost = (parsedBulkCostPrice > 0 && parsedQuantityPerBulkPurchase > 0)
+        ? parsedBulkCostPrice / parsedQuantityPerBulkPurchase
+        : 0;
+
+    const profitMargin = (parsedPrice > 0 && unitCost > 0)
+        ? ((parsedPrice - unitCost) / parsedPrice) * 100
+        : 0;
+
+    const hasValidInputs = parsedBulkCostPrice > 0 && parsedQuantityPerBulkPurchase > 0 && parsedPrice > 0;
+    const isMarginValid = profitMargin >= 60;
 
 
     // Prefill fields if editing
@@ -29,7 +45,13 @@ const ItemModal: React.FC<Props> = ({show, onHide, onSave, item}) => {
             setName(item.name);
             setIngredientsText((item.ingredients ?? []).join(', '));
             setExtraIngredientsText((item.extraIngredients ?? []).join(', '));
-            setPrice(item.price);
+            setBulkCostPrice(item.bulkCostPrice !== undefined && item.bulkCostPrice !== null ? String(item.bulkCostPrice) : '');
+            setQuantityPerBulkPurchase(item.quantityPerBulk !== undefined && item.quantityPerBulk !== null
+                ? String(item.quantityPerBulk)
+                : '');
+            setPrice(item.sellingPrice !== undefined && item.sellingPrice !== null
+                ? String(item.sellingPrice)
+                : String(item.price));
             setVegetarian(item.vegetarian ?? false);
             setCategory(item.category);
             setAllergen(item.allergens ?? []);
@@ -39,7 +61,9 @@ const ItemModal: React.FC<Props> = ({show, onHide, onSave, item}) => {
             setName('');
             setIngredientsText('');
             setExtraIngredientsText('');
-            setPrice(0);
+            setBulkCostPrice('');
+            setQuantityPerBulkPurchase('');
+            setPrice('');
             setVegetarian(false);
             setCategory('Appetizers');
             setAllergen([]);
@@ -49,7 +73,15 @@ const ItemModal: React.FC<Props> = ({show, onHide, onSave, item}) => {
     }, [item, show]);
 
     const handleSave = () => {
-        if (!name.trim() || price <= 0) return;
+        if (hasValidInputs && !isMarginValid) return;
+        if (!name.trim() || bulkCostPrice === '' || quantityPerBulkPurchase === '' || price === '') return;
+        if (Number.isNaN(parsedBulkCostPrice) || parsedBulkCostPrice <= 0) return;
+        if (Number.isNaN(parsedQuantityPerBulkPurchase)
+            || !Number.isInteger(parsedQuantityPerBulkPurchase)
+            || parsedQuantityPerBulkPurchase <= 0) {
+            return;
+        }
+        if (Number.isNaN(parsedPrice) || parsedPrice <= 0) return;
 
         const ingredients = ingredientsText
             .split(',')
@@ -65,7 +97,10 @@ const ItemModal: React.FC<Props> = ({show, onHide, onSave, item}) => {
             name: name.trim(),
             ingredients,
             extraIngredients,
-            price,
+            bulkCostPrice: parsedBulkCostPrice,
+            quantityPerBulk: parsedQuantityPerBulkPurchase,
+            price: parsedPrice,
+            sellingPrice: parsedPrice,
             category,
             vegetarian,
             available: item?.available ?? true,
@@ -73,9 +108,7 @@ const ItemModal: React.FC<Props> = ({show, onHide, onSave, item}) => {
             calories: calories === '' ? 0 : Number(calories),
             imageUrl: imageUrl.trim() || item?.imageUrl || undefined
         };
-        // log to check if item saved correctly
-        console.log('Saving menu item with data:', dataToSave); 
-        onSave(dataToSave);
+        onSave(dataToSave as Omit<MenuItem, 'id'>);
         onHide();
     };
 
@@ -139,16 +172,67 @@ const ItemModal: React.FC<Props> = ({show, onHide, onSave, item}) => {
                     />
                 </Form.Group>
 
-                {/* Price */}
                 <Form.Group className="mb-3">
-                    <Form.Label>Price (£)</Form.Label>
+                    <Form.Label>Bulk Cost Price (£)</Form.Label>
                     <Form.Control
                         type="number"
                         step="0.01"
-                        value={price}
-                        onChange={(e) => setPrice(Number(e.target.value))}
+                        min="0"
+                        value={bulkCostPrice}
+                        onChange={(e) => setBulkCostPrice(e.target.value)}
+                        placeholder="e.g. 50"
                     />
                 </Form.Group>
+
+                <Form.Group className="mb-3">
+                    <Form.Label>Quantity per Bulk Purchase</Form.Label>
+                    <Form.Control
+                        type="number"
+                        step="1"
+                        min="1"
+                        value={quantityPerBulkPurchase}
+                        onChange={(e) => setQuantityPerBulkPurchase(e.target.value)}
+                        placeholder="e.g. 20"
+                    />
+                </Form.Group>
+
+                {/* Selling Price */}
+                <Form.Group className="mb-3">
+                    <Form.Label>Selling Price (£)</Form.Label>
+                    <Form.Control
+                        type="number"
+                        step="0.01"
+                        min="0"
+                        value={price}
+                        onChange={(e) => setPrice(e.target.value)}
+                        placeholder="e.g. 6.50"
+                    />
+                </Form.Group>
+
+                <div className="bg-light p-3 rounded mb-4 border mt-2">
+                    <h6 className="fw-bold mb-3 border-bottom pb-2">Pricing Overview</h6>
+                    <ul className="list-unstyled mb-0" style={{ fontSize: '1.05rem' }}>
+                        <li className="mb-2">
+                            Unit Cost: <strong>£{unitCost.toFixed(2)}</strong>
+                        </li>
+                        <li className="mb-2">
+                            Selling Price: <strong>£{parsedPrice > 0 ? parsedPrice.toFixed(2) : '0.00'}</strong>
+                        </li>
+                        <li>
+                            Profit Margin: {' '}
+                            <strong className={isMarginValid ? 'text-success' : 'text-danger'}>
+                                {profitMargin.toFixed(0)}%
+                            </strong>
+                        </li>
+                    </ul>
+
+                    {hasValidInputs && !isMarginValid && (
+                        <div className="alert alert-danger mt-3 mb-0 py-2 small fw-bold">
+                            <i className="bi bi-exclamation-triangle-fill me-2"></i>
+                            Warning: Profit margin must be at least 60%.
+                        </div>
+                    )}
+                </div>
 
                 {/* ImageUrl */}
                 <Form.Group className="mb-3">

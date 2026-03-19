@@ -61,7 +61,7 @@ public class SecurityConfiguration {
             .requestMatchers(HttpMethod.POST, "/api/auth/logout").permitAll()
 
                     // Allow anyone to view menu items
-                    .requestMatchers(HttpMethod.GET, "/menuitems/**").permitAll()
+                    .requestMatchers(HttpMethod.GET, "/menuitems", "/menuitems/**").permitAll()
                     
                     // Allow anyone to create an order
                     .requestMatchers(HttpMethod.POST, "/api/orders").permitAll()
@@ -83,6 +83,9 @@ public class SecurityConfiguration {
                     .requestMatchers(HttpMethod.POST, "/api/tables/session").permitAll()
                     .requestMatchers(HttpMethod.POST, "/api/tables/session/validate").permitAll()
                     
+                    // Allow customers to trigger basic notifications manually
+                    .requestMatchers(HttpMethod.POST, "/api/notifications").permitAll()
+                    
                  // Only users with WAITER or ADMIN role can access waiter endpoints
                     .requestMatchers("/api/orders/*/waiter/**").hasAnyRole("WAITER", "ADMIN", "MANAGER")
                     
@@ -94,9 +97,9 @@ public class SecurityConfiguration {
                     .requestMatchers(HttpMethod.DELETE, "/api/orders/**").authenticated()
                     
                  // Must be logged in to modify menu items
-                    .requestMatchers(HttpMethod.POST, "/menuitems/**").authenticated()
-                    .requestMatchers(HttpMethod.PUT, "/menuitems/**").authenticated()
-                    .requestMatchers(HttpMethod.DELETE, "/menuitems/**").authenticated()
+                    .requestMatchers(HttpMethod.POST, "/menuitems", "/menuitems/**").authenticated()
+                    .requestMatchers(HttpMethod.PUT, "/menuitems", "/menuitems/**").authenticated()
+                    .requestMatchers(HttpMethod.DELETE, "/menuitems", "/menuitems/**").authenticated()
 
                  // Only user with ADMIN role can access admin management endpoints
                     .requestMatchers("/api/admin/**").hasRole("ADMIN")

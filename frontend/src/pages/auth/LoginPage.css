@@ -1,49 +1,93 @@
+/* Main Page Wrapper */
 .main-dashboard-page {
     min-height: 100vh;
     padding: 2rem 1rem;
     display: flex;
     justify-content: center;
-    align-items: flex-start;
-    background: #f8f9fa;
+    align-items: center; /* Changed to center to float the login box perfectly in the middle */
+    background: #FFC857; /* Warm Orange background to match the main theme */
 }
 
+/* The Login Box */
 .auth-card {
-    background: #fff;
-    border-radius: 12px;
-    padding: 1.5rem;
+    background: #ffffff;
+    border: 3px solid #E63946; /* Fiesta Red thick border */
+    border-radius: 16px; /* Softer, friendlier corners */
+    padding: 2.5rem 2rem;
     width: 100%;
-    max-width: 520px;
+    max-width: 480px; /* Slightly narrower looks cleaner for auth pages */
+    box-shadow: 0 12px 24px rgba(230, 57, 70, 0.2); /* Red-tinted glowing shadow */
 }
 
+/* Auth Switcher (Login vs Sign Up tabs) */
 .auth-switch {
     display: flex;
     gap: 0.5rem;
-    margin-bottom: 1rem;
+    margin-bottom: 1.5rem;
+    background: #FFF9E6; /* Very light warm tint behind the toggles */
+    padding: 0.5rem;
+    border-radius: 8px;
 }
 
+/* Title */
 .auth-title {
-    margin-bottom: 1rem;
-    font-size: 1.5rem;
+    margin-bottom: 1.5rem;
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: #006A4E; /* Cactus Green for high contrast */
+    text-transform: uppercase;
+    text-align: center;
+    letter-spacing: 1px;
+    border-bottom: 3px dashed #FFB703; /* Fun dashed orange divider */
+    padding-bottom: 1rem;
 }
 
+/* Form Layout */
 .auth-form {
     display: flex;
     flex-direction: column;
-    gap: 0.9rem;
+    gap: 1.2rem; /* Slightly more breathing room between inputs */
 }
 
+/* Main Submit Button */
 .auth-submit-btn {
-    margin-top: 0.4rem;
+    margin-top: 1rem;
+    background-color: #E63946; /* Fiesta Red */
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 1.1rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: all 0.2s ease;
 }
 
+.auth-submit-btn:hover {
+    background-color: #D90429; /* Darker red hover */
+    transform: translateY(-2px); /* Lift effect */
+    box-shadow: 0 4px 12px rgba(217, 4, 41, 0.3);
+}
+
+.auth-submit-btn:active {
+    transform: translateY(1px);
+}
+
+/* Dashboard Preview / Logged In State */
 .dashboard-preview {
-    margin-top: 1rem;
-    padding-top: 1rem;
-    border-top: 1px solid #dee2e6;
+    margin-top: 1.5rem;
+    padding-top: 1.5rem;
+    border-top: 3px dashed #FFB703; /* Match the title divider */
+    text-align: center;
 }
 
 .dashboard-user-info {
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
+    color: #4a4a4a; /* Warm dark gray */
+    font-weight: 500;
+    font-size: 1.05rem;
 }

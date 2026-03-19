@@ -37,6 +37,8 @@ CREATE TABLE menu_item (
   selling_price DOUBLE PRECISION NOT NULL,
   profit_margin DOUBLE PRECISION NOT NULL,
   price DOUBLE PRECISION NOT NULL,
+  bulk_cost_price DOUBLE PRECISION NOT NULL DEFAULT 0,
+  quantity_per_bulk_purchase INT DEFAULT 0,
   available BOOLEAN NOT NULL DEFAULT TRUE,
   quantity INT,
   calories INT,
