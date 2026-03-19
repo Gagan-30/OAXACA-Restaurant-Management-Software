@@ -26,7 +26,7 @@ public class AdminUserController {
         List<UserDTO> users = new ArrayList<>();
 
         for (User user : UserRepository.findAll()) {
-            users.add(new UserDTO(user.getId(), user.getName(), user.getUsername(), user.getRole()));
+            users.add(new UserDTO(user.getId(), user.getName(), user.getUsername(), user.getRole(), user.getSalesCount()));
         }
 
         return ResponseEntity.ok(users);
@@ -59,12 +59,14 @@ public class AdminUserController {
         public String name;
         public String username;
         public String role;
+        public int salesCount;
 
-        public UserDTO(Long id, String name, String username, String role) {
+        public UserDTO(Long id, String name, String username, String role, int salesCount) {
             this.id = id;
             this.name = name;
             this.username = username;
             this.role = role;
+            this.salesCount = salesCount;
         }
     }
 
