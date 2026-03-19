@@ -8,7 +8,6 @@ import uk.ac.rhul.cs2810.team28.model.user.User;
 import uk.ac.rhul.cs2810.team28.repository.table.TableRepository;
 import uk.ac.rhul.cs2810.team28.repository.user.UserRepository;
 import uk.ac.rhul.cs2810.team28.service.table.TableSessionService;
-import uk.ac.rhul.cs2810.team28.service.notification.NotificationService;
 
 import java.util.List;
 import java.util.Map;
@@ -23,7 +22,6 @@ public class TableController {
     private final TableRepository tableRepository;
     private final UserRepository userRepository;
     private final TableSessionService tableSessionService;
-    private final NotificationService notificationService;
 
     /**
      * Creates a new table controller.
@@ -32,12 +30,10 @@ public class TableController {
      * @param userRepository repository for waiter lookup
      * @param tableSessionService service for table session token operations
      */
-    public TableController(TableRepository tableRepository,UserRepository userRepository,
-            TableSessionService tableSessionService,NotificationService notificationService) {
-    	this.tableRepository = tableRepository;
-    	this.userRepository = userRepository;
-    	this.tableSessionService = tableSessionService;
-    	this.notificationService = notificationService;
+    public TableController(TableRepository tableRepository, UserRepository userRepository, TableSessionService tableSessionService) {
+        this.tableRepository = tableRepository;
+        this.userRepository = userRepository;
+        this.tableSessionService = tableSessionService;
     }
 
     /**
@@ -129,11 +125,7 @@ public class TableController {
         
         table.setAssignedWaiter(waiter);
         RestaurantTable updatedTable = tableRepository.save(table);
-        notificationService.notifyTableStatusChanged(
-        	    updatedTable.getTableNumber(),
-        	    "Waiter assigned to table " + updatedTable.getTableNumber()
-        );
-
+        
         return ResponseEntity.ok(updatedTable);
     }
 
@@ -150,11 +142,6 @@ public class TableController {
         
         table.setAssignedWaiter(null);
         RestaurantTable updatedTable = tableRepository.save(table);
-        
-        notificationService.notifyTableStatusChanged(
-        	    updatedTable.getTableNumber(),
-        	    "Waiter unassigned from table " + updatedTable.getTableNumber()
-        );
         
         return ResponseEntity.ok(updatedTable);
     }
@@ -186,11 +173,6 @@ public class TableController {
         table.setOccupied(occupied);
         table.setCurrentGuests(currentGuests);
         RestaurantTable updatedTable = tableRepository.save(table);
-        
-        notificationService.notifyTableStatusChanged(
-        	    updatedTable.getTableNumber(),
-        	    "Table " + updatedTable.getTableNumber() + " updated"
-        );
         
         return ResponseEntity.ok(updatedTable);
     }

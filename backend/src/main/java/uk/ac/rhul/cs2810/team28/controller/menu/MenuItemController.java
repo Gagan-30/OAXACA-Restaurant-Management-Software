@@ -15,7 +15,6 @@ import uk.ac.rhul.cs2810.team28.service.PricingService;
 import uk.ac.rhul.cs2810.team28.model.menu.MenuItem;
 import uk.ac.rhul.cs2810.team28.repository.menu.MenuItemRepository;
 import uk.ac.rhul.cs2810.team28.service.menu.MenuList;
-import uk.ac.rhul.cs2810.team28.service.notification.NotificationService;
 
 /**
  * Rest controller for a Menu Item.
@@ -29,19 +28,15 @@ public class MenuItemController {
     private List<MenuItem> menuItems;
     private final SimpMessagingTemplate messagingTemplate;
     private final PricingService pricingService;
-    private final NotificationService notificationService;
 
-    
-    public MenuItemController(MenuItemRepository menuItemRepository,MenuList menuList,SimpMessagingTemplate messagingTemplate,
-            PricingService pricingService,NotificationService notificationService) {
-    	this.menuItemRepository = menuItemRepository;
-    	this.menuList = menuList;
-    	this.menuItems = this.menuList.getMenuItems();
-    	this.messagingTemplate = messagingTemplate;
-    	this.pricingService = pricingService;
-    	this.notificationService = notificationService;
+    public MenuItemController(MenuItemRepository menuItemRepository, MenuList menuList,
+                              SimpMessagingTemplate messagingTemplate, PricingService pricingService) {
+        this.menuItemRepository = menuItemRepository;
+        this.menuList = menuList;
+        this.menuItems = this.menuList.getMenuItems();
+        this.messagingTemplate = messagingTemplate;
+        this.pricingService = pricingService;
     }
-
 
     private void broadcastMenuItem(MenuItem item) {
         messagingTemplate.convertAndSend("/topic/menuitems", item);
@@ -98,10 +93,6 @@ public class MenuItemController {
             menuItem.setPrice(menuItem.getSellingPrice());
             MenuItem savedItem = menuItemRepository.save(menuItem);
             broadcastMenuItem(savedItem);
-            
-            notificationService.notifyStockLevelUpdated(
-            	    "New item added: " + savedItem.getName()
-            );
 
             return ResponseEntity.ok(savedItem);
         } catch (IllegalArgumentException e) {
@@ -144,11 +135,6 @@ public class MenuItemController {
 
                         MenuItem saved = menuItemRepository.save(existing);
                         broadcastMenuItem(saved);
-                        
-                        notificationService.notifyStockLevelUpdated(
-                        	    "Item updated: " + saved.getName()
-                        );
-                        
                         return ResponseEntity.ok(saved);
                     } catch (IllegalArgumentException e) {
                         return ResponseEntity.badRequest().body(e.getMessage());
@@ -166,11 +152,6 @@ public class MenuItemController {
         }
         menuItemRepository.deleteById(id);
         messagingTemplate.convertAndSend("/topic/menuitems/deleted", id);
-        
-        notificationService.notifyStockLevelUpdated(
-        	    "Item deleted with ID: " + id
-        );
-        
         return ResponseEntity.noContent().build();
     }
 }
