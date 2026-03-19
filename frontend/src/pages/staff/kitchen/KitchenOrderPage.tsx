@@ -38,7 +38,7 @@ const deriveOrderStatusFromItems = (
 
 const KitchenOrderPage = () => {
     const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
-    const [filter, setFilter] = useState<'all' | 'urgent' | 'in-progress'>('all');
+    const [filter, setFilter] = useState<'active' | 'completed' | 'cancelled' | 'urgent' | 'in-progress'>('active');
     const [orders, setOrders] = useState<KitchenOrder[]>([]);
     const [notifyMessage, setNotifyMessage] = useState<string | null>(null);
     const [notifiedOrderIds, setNotifiedOrderIds] = useState<string[]>([]);
@@ -153,10 +153,20 @@ const KitchenOrderPage = () => {
 
     const sortedOrders = useMemo(() => {
         let filtered = orders;
-        if (filter === 'urgent')
-            filtered = orders.filter(o => o.priority >= 90 || o.orderedMinutesAgo > 30);
+        if (filter === 'active')
+            filtered = orders.filter(o => ['Pending', 'In Progress', 'Ready'].includes(o.status));
+        else if (filter === 'urgent')
+            filtered = orders.filter(o => (['Pending', 'In Progress'].includes(o.status)) && (o.priority >= 90 || o.orderedMinutesAgo > 30));
         else if (filter === 'in-progress')
             filtered = orders.filter(o => o.status === 'In Progress');
+        else if (filter === 'completed')
+            filtered = orders.filter(o => ['Served', 'Redone'].includes(o.status));
+        else if (filter === 'cancelled')
+            filtered = orders.filter(o => o.status === 'Cancelled');
+
+        if (filter === 'completed' || filter === 'cancelled') {
+            return filtered.sort((a, b) => b.orderedMinutesAgo - a.orderedMinutesAgo); // Most recent completed first? wait no, largest minutesAgo is oldest.
+        }
 
         return filtered.sort((a, b) => b.priority - a.priority);
     }, [orders, filter]);
@@ -176,9 +186,9 @@ const KitchenOrderPage = () => {
             )}
 
             <div className="kitchen-filters">
-                {(['all', 'urgent', 'in-progress'] as const).map(f => (
+                {(['active', 'completed', 'cancelled', 'urgent', 'in-progress'] as const).map(f => (
                     <button key={f} className={`filter-btn ${filter === f ? 'active' : ''}`} onClick={() => setFilter(f)}>
-                        {f === 'all' ? 'All Orders' : f === 'urgent' ? '⚠️ Urgent' : '🔥 In Progress'}
+                        {f === 'active' ? 'Active Orders' : f === 'completed' ? '✅ Completed' : f === 'cancelled' ? '❌ Cancelled' : f === 'urgent' ? '⚠️ Urgent' : '🔥 In Progress'}
                     </button>))}
             </div>
 

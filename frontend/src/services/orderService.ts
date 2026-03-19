@@ -281,12 +281,10 @@ export const getWaiterOrders = async (): Promise<KitchenOrder[]> => {
     }
 };
 
-// Kitchen views: Fetch all orders and filter to active ones (Pending, In Progress, Ready)
+// Kitchen views: Fetch all orders
 export const getKitchenOrders = async (): Promise<KitchenOrder[]> => {
     const data = await authFetchJson(API_URL);
-    const activeStatuses = ['Pending', 'In Progress', 'Ready'];
-
-    return mapOrders(data).filter(o => activeStatuses.includes(o.status));
+    return mapOrders(data);
 };
 
 export const getCustomerOrders = async (tableNumber?: string | null): Promise<CustomerOrder[]> => {

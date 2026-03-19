@@ -13,7 +13,7 @@ import { useWebSocket } from '../../../hooks/useWebSocket';
 
 const WaiterOrderPage = () => {
     const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
-    const [filter, setFilter] = useState<'all' | 'my-tables' | 'urgent' | 'in-progress' | 'unpaid'>('my-tables');
+    const [filter, setFilter] = useState<'all' | 'my-tables' | 'urgent' | 'in-progress' | 'unpaid' | 'completed' | 'cancelled'>('my-tables');
     const [orders, setOrders] = useState<KitchenOrder[]>([]);
     const [waiterMessage, setWaiterMessage] = useState<string | null>(null);
     const [myTableNumbers, setMyTableNumbers] = useState<string[]>([]);
@@ -188,16 +188,24 @@ const WaiterOrderPage = () => {
 
     const sortedOrders = useMemo(() => {
         let filtered = orders;
-        if (filter === 'my-tables')
-            filtered = orders.filter(o => myTableNumbers.includes(o.table));
-        else if (filter === 'urgent')
-            filtered = orders.filter(o => o.priority >= 90 || o.orderedMinutesAgo > 30);
-        else if (filter === 'in-progress')
-            filtered = orders.filter(o => o.status === 'In Progress');
-        else if (filter === 'unpaid')
-            filtered = orders.filter(o => o.status === 'Served' && (o.paymentStatus !== 'PAID' || o.tablePaymentRequested));
 
-        if (filter === 'unpaid') {
+        if (filter === 'all') {
+            filtered = orders.filter(o => o.status !== 'Served' && o.status !== 'Cancelled');
+        } else if (filter === 'my-tables') {
+            filtered = orders.filter(o => myTableNumbers.includes(o.table) && o.status !== 'Served' && o.status !== 'Cancelled');
+        } else if (filter === 'urgent') {
+            filtered = orders.filter(o => (o.status !== 'Served' && o.status !== 'Cancelled') && (o.priority >= 90 || o.orderedMinutesAgo > 30));
+        } else if (filter === 'in-progress') {
+            filtered = orders.filter(o => o.status === 'In Progress');
+        } else if (filter === 'unpaid') {
+            filtered = orders.filter(o => o.status === 'Served' && (o.paymentStatus !== 'PAID' || o.tablePaymentRequested));
+        } else if (filter === 'completed') {
+            filtered = orders.filter(o => o.status === 'Served');
+        } else if (filter === 'cancelled') {
+            filtered = orders.filter(o => o.status === 'Cancelled');
+        }
+
+        if (filter === 'completed' || filter === 'cancelled' || filter === 'unpaid') {
             return filtered.sort((a, b) => b.orderedMinutesAgo - a.orderedMinutesAgo);
         }
         return filtered.sort((a, b) => b.priority - a.priority);
@@ -218,9 +226,9 @@ const WaiterOrderPage = () => {
             )}
 
             <div className="kitchen-filters">
-                {(['all', 'my-tables', 'urgent', 'in-progress', 'unpaid'] as const).map(f => (
+                {(['all', 'my-tables', 'urgent', 'in-progress', 'unpaid', 'completed', 'cancelled'] as const).map(f => (
                     <button key={f} className={`filter-btn ${filter === f ? 'active' : ''}`} onClick={() => setFilter(f)}>
-                        {f === 'all' ? 'All Orders' : f === 'my-tables' ? '🍽️ My Tables' : f === 'urgent' ? '⚠️ Urgent' : f === 'in-progress' ? '🔥 In Progress' : '💰 Unpaid (Served)'}
+                        {f === 'all' ? 'All Active' : f === 'my-tables' ? '🍽️ My Tables' : f === 'urgent' ? '⚠️ Urgent' : f === 'in-progress' ? '🔥 In Progress' : f === 'unpaid' ? '💰 Unpaid (Served)' : f === 'completed' ? '✅ Completed' : '❌ Cancelled'}
                     </button>))}
             </div>
 
