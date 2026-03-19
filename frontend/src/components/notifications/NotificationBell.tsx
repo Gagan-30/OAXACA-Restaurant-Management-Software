@@ -8,11 +8,14 @@ export interface Notification {
 }
 
 interface NotificationBellProps {
-  notifications: Notification[];
+  notifications?: Notification[];
   onNotificationClick?: (notification: Notification) => void;
+  onClickAction?: () => void;
+  titleOverride?: string;
+  iconOverride?: string;
 }
 
-const NotificationBell: React.FC<NotificationBellProps> = ({ notifications, onNotificationClick }) => {
+const NotificationBell: React.FC<NotificationBellProps> = ({ notifications = [], onNotificationClick, onClickAction, titleOverride, iconOverride }) => {
   const [open, setOpen] = useState(false);
   const bellRef = useRef<HTMLDivElement>(null);
 
@@ -34,13 +37,21 @@ const NotificationBell: React.FC<NotificationBellProps> = ({ notifications, onNo
     };
   }, [open]);
 
+  const handleBellClick = () => {
+    if (onClickAction) {
+      onClickAction();
+      return;
+    }
+    setOpen(!open);
+  };
+
   return (
     <div className="notification-bell" ref={bellRef}>
-      <button className="bell-btn" onClick={() => setOpen(!open)} aria-label="Notifications">
-        <span className="bell-icon" role="img" aria-label="bell">🔔</span>
-        {unreadCount > 0 && <span className="badge">{unreadCount}</span>}
+      <button className="bell-btn" onClick={handleBellClick} aria-label="Notifications" title={titleOverride}>
+        <span className="bell-icon" role="img" aria-label="bell">{iconOverride || '🔔'}</span>
+        {unreadCount > 0 && !onClickAction && <span className="bell-badge">{unreadCount}</span>}
       </button>
-      {open && (
+      {open && !onClickAction && (
         <div className="dropdown">
           <div className="dropdown-header">Notifications</div>
           <ul className="notification-list">

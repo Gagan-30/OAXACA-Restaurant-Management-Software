@@ -96,6 +96,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
 				}
 				return 'info';
 			case 'ALERT':
+			case 'ASSISTANCE_REQUIRED':
 				return 'danger';
 			default:
 				return 'info';

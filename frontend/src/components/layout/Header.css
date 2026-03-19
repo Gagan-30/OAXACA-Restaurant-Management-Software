@@ -1,6 +1,9 @@
 .page-header {
     margin: 0 0 1.5rem 0; /* space below the header */
     border-bottom: 2px solid #e0e0e0; /* subtle underline for separation */
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
 }
 
 .page-header h1 {

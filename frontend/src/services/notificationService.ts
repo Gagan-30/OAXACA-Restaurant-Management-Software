@@ -55,6 +55,8 @@ export async function createNotification(notification: Notification): Promise<vo
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(notification),
+    requiresAuth: false,
+    redirectOnUnauthorized: false,
   });
 
   if (!response.ok) {

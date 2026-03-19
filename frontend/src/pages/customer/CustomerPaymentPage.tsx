@@ -65,7 +65,7 @@ const CustomerPaymentPage = () => {
           id: 0,
           userId: 0,
           title: 'Bill Requested',
-          type: 'ORDER_CREATED',
+          type: 'ASSISTANCE_REQUIRED',
           message: `Bill for table ${selectedTable.tableNumber} requested.`,
           createdAt: new Date(),
           read: false,
@@ -104,7 +104,7 @@ const CustomerPaymentPage = () => {
           id: 0,
           userId: 0,
           title: 'Pay Terminal Requested',
-          type: 'ORDER_STATUS_CHANGED',
+          type: 'ASSISTANCE_REQUIRED',
           message: `Pay terminal for table ${selectedTable.tableNumber} requested.`,
           createdAt: new Date(),
           read: false,
@@ -156,7 +156,7 @@ const CustomerPaymentPage = () => {
       <SideNav />
 
       <main className="customer-payment-content">
-        <Header title="Payment" subtitle="View your bill and request payment" />
+        <Header title="Payment" subtitle="View your bill and request payment" showCallWaiter />
 
         <Card className="payment-card mb-4">
           <Card.Body>

@@ -223,6 +223,7 @@ const CustomerMenuPage = () => {
                 <Header
                     title="Menu"
                     subtitle="Please inform staff of any allergies"
+                    showCallWaiter
                 />
 
                 <Button
