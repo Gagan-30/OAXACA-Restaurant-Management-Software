@@ -10,6 +10,7 @@ interface Props {
     onMarkDelivered?: (orderId: string) => void;
     onCompleteOrder?: (orderId: string) => void;
     onRedoOrder?: (orderId: string) => void;
+    onRestoreOrder?: (orderId: string) => void;
     waiterStage?: 'ready' | 'picked-up' | 'delivered';
     waiterNotified?: boolean;
 }
@@ -50,11 +51,17 @@ const OrderDetails = ({
     onMarkDelivered,
     onCompleteOrder,
     onRedoOrder,
+    onRestoreOrder,
     waiterStage,
     waiterNotified = false
 }: Props) => {
     const getCategoryColor = (category: string) =>
         ({'Appetizers': '#ffc107', 'Main Course': '#0d6efd', 'Side': '#6c757d', 'Beverage': '#0dcaf0', 'Dessert': '#6f42c1'})[category] || '#6c757d';
+
+    // Treat cancelled items as completed for remaining-item calculations.
+    const nonCancelledItems = order.items.filter(i => i.status !== 'Cancelled');
+    const remainingItemCount = nonCancelledItems.filter(i => i.status !== 'Ready').length;
+    const allItemsCancelled = order.items.length > 0 && order.items.every(i => i.status === 'Cancelled');
 
     return (
         <Card className="detail-card">
@@ -158,17 +165,24 @@ const OrderDetails = ({
                     >
                         ✅ Accept Order & Send to Kitchen
                     </Button>
+                ) : allItemsCancelled && onRestoreOrder ? (
+                    <Button
+                        variant="outline-danger" size="lg" className="w-100"
+                        onClick={() => onRestoreOrder(order.id)}
+                    >
+                        🔄 Re-open order
+                    </Button>
                 ) : onNotifyWaiterReady ? (
                     <Button
                         variant={waiterNotified ? 'success' : 'outline-success'} size="lg" className="w-100"
-                        disabled={waiterNotified || !order.items.every(i => i.status === 'Ready')}
+                        disabled={waiterNotified || remainingItemCount > 0}
                         onClick={() => onNotifyWaiterReady(order.id)}
                     >
                         {waiterNotified
                             ? '✓ Waiter Notified'
-                            : order.items.every(i => i.status === 'Ready')
+                            : remainingItemCount === 0
                             ? '✓ All Items Ready - Notify Waiter'
-                            : `${order.items.filter(i => i.status !== 'Ready').length} items remaining`}
+                            : `${remainingItemCount} items remaining`}
                     </Button>
                 ) : onReadyToPickUp && waiterStage === 'ready' && order.status === 'Ready' ? (
                     <Button

@@ -10,6 +10,7 @@ import {
     getKitchenOrders,
     updateItemStatusInBackend,
     updateOrderStatus,
+    restoreOrder,
     mapSingleOrder,
     recalculateOrderTimers
 } from '../../../services/orderService';
@@ -139,6 +140,17 @@ const KitchenOrderPage = () => {
         }
     };
 
+    const handleRestoreOrder = async (orderId: string) => {
+        try {
+            const restoredOrder = await restoreOrder(orderId);
+            setOrders(prev => prev.map(o => (o.id === orderId ? mapSingleOrder(restoredOrder) : o)));
+            setNotifyMessage(`Order #${orderId} has been restored.`);
+        } catch (error) {
+            console.error('Failed to restore order', error);
+            alert('Failed to restore order. Please try again.');
+        }
+    };
+
     const sortedOrders = useMemo(() => {
         let filtered = orders;
         if (filter === 'urgent')
@@ -184,6 +196,7 @@ const KitchenOrderPage = () => {
                             order={selectedOrder}
                             updateItemStatus={updateItemStatus}
                             onNotifyWaiterReady={handleNotifyWaiterReady}
+                            onRestoreOrder={handleRestoreOrder}
                             waiterNotified={notifiedOrderIds.includes(selectedOrder.id)}
                         />
                     ) : (

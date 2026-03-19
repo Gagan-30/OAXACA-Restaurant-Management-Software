@@ -345,6 +345,12 @@ export const updateOrderStatus = async (orderId: string, status: string) => {
     });
 };
 
+export const restoreOrder = async (orderId: string) => {
+    return authFetchJson(`${API_URL}/${orderId}/restore`, {
+        method: 'PUT',
+    });
+};
+
 export const requestOrderRedo = async (orderId: string) => {
     return authFetchJson(`${API_URL}/${orderId}/waiter/redo`, {
         method: 'PUT',

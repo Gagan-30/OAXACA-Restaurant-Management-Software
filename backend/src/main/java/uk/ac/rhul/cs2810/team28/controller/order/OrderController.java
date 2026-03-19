@@ -554,12 +554,14 @@ public class OrderController {
       return ResponseEntity.notFound().build();
     }
 
-    // Only cancelled orders can be restored
-    if (order.getOrderStatus() != OrderStatus.CANCELLED) {
+    // Restore order if it is cancelled, or if all included items are cancelled.
+    boolean allItemsCancelled = order.getOrderItems().stream()
+        .allMatch(item -> item.getItemStatus() == OrderItemStatus.CANCELLED);
+    if (order.getOrderStatus() != OrderStatus.CANCELLED && !allItemsCancelled) {
       return ResponseEntity.badRequest().build();
     }
 
-    // Restore order status
+    // Restore order status and item statuses.
     order.setOrderStatus(OrderStatus.PENDING);
     order.setUpdatedAt(LocalDateTime.now());
 

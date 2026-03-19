@@ -89,6 +89,10 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
 				if (/ready|completed|done/i.test(notification.message)) {
 					return 'success';
 				}
+				// When an item is cancelled, show red.
+				if (/cancel(led)?/i.test(notification.message)) {
+					return 'danger';
+				}
 				return 'info';
 			case 'ALERT':
 				return 'danger';
