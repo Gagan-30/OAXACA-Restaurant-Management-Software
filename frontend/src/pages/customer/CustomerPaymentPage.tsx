@@ -3,7 +3,7 @@ import { Button, Card, Form, Spinner, Table, Toast, ToastContainer } from 'react
 import { useNavigate } from 'react-router-dom';
 import Header from '../../components/layout/Header';
 import SideNav from '../../components/layout/SideNav';
-import { getCustomerTableNumber, getTableBill, requestTablePayment, type BillResponse } from '../../services/orderService';
+import { getCustomerTableNumber, getTableBill, type BillResponse } from '../../services/orderService';
 import { createNotification } from '../../services/notificationService';
 import { getTables } from '../../services/tableService';
 import './CustomerPaymentPage.css';
@@ -98,7 +98,20 @@ const CustomerPaymentPage = () => {
         return;
       }
 
-      await requestTablePayment(selectedTable.id);
+      // It should just send an alert notification to the waiter and be saved in notification history
+      try {
+        await createNotification({
+          id: 0,
+          userId: 0,
+          title: 'Pay Terminal Requested',
+          type: 'ORDER_STATUS_CHANGED',
+          message: `Pay terminal for table ${selectedTable.tableNumber} requested.`,
+          createdAt: new Date(),
+          read: false,
+        });
+      } catch (e) {
+        console.error(e);
+      }
       setSuccessMessage('A waiter will arrive with the payment terminal shortly.');
     } catch {
       setErrorMessage('Failed to request the pay terminal. Please ask staff directly.');
