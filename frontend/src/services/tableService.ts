@@ -3,12 +3,18 @@ import type { RestaurantTable } from '../types/Table';
 const BASE_URL = 'http://localhost:2800/api/tables';
 
 export const getTables = async (): Promise<RestaurantTable[]> => {
-  const data = await authFetchJson(BASE_URL);
+  const data = await authFetchJson(BASE_URL, {
+    requiresAuth: false,
+    redirectOnUnauthorized: false,
+  });
   return data as RestaurantTable[];
 };
 
 export const getAvailableTables = async (): Promise<RestaurantTable[]> => {
-  const data = await authFetchJson(`${BASE_URL}/available`);
+  const data = await authFetchJson(`${BASE_URL}/available`, {
+    requiresAuth: false,
+    redirectOnUnauthorized: false,
+  });
   return data as RestaurantTable[];
 };
 

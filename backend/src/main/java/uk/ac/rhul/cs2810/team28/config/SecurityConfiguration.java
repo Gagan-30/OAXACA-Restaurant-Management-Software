@@ -79,6 +79,9 @@ public class SecurityConfiguration {
                     .requestMatchers(HttpMethod.POST, "/api/orders/{orderId}/payment").permitAll()
                     .requestMatchers(HttpMethod.POST, "/api/orders/{orderId}/payment/confirm").permitAll()
 
+                    // Allow customers to retrieve public table lists safely
+                    .requestMatchers(HttpMethod.GET, "/api/tables", "/api/tables/**").permitAll()
+
                     // Allow customers to bootstrap and validate a table session
                     .requestMatchers(HttpMethod.POST, "/api/tables/session").permitAll()
                     .requestMatchers(HttpMethod.POST, "/api/tables/session/validate").permitAll()
