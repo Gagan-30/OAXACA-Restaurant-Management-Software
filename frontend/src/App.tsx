@@ -7,9 +7,12 @@ import KitchenOrderPage from './pages/staff/kitchen/KitchenOrderPage';
 import WaiterOrderPage from './pages/staff/waiter/WaiterOrderPage';
 import CustomerOrderStatusPage from './pages/customer/CustomerOrderStatusPage';
 import HomePage from './pages/customer/HomePage';
+import CustomerPaymentPage from './pages/customer/CustomerPaymentPage';
+import CustomerCheckoutPage from './pages/customer/CustomerCheckoutPage';
 import TableManagementPage from './pages/staff/tables/TableManagementPage';
 import { getStoredUser } from './services/httpAuth';
 import NotificationPage from './pages/staff/notifications/NotificationPage';
+import CustomerPaymentSuccessPage from './pages/customer/CustomerPaymentSuccessPage';
 
 const normalizeRole = (value: unknown): string => {
   const role = String(value || '').toUpperCase();
@@ -47,6 +50,9 @@ function App() {
         {/* Customer */}
         <Route path="/customer" element={<CustomerMenuPage />} />
         <Route path="/customer/orders" element={<CustomerOrderStatusPage />} />
+        <Route path="/customer/payment" element={<CustomerPaymentPage />} />
+        <Route path="/customer/checkout" element={<CustomerCheckoutPage />} />
+        <Route path="/customer/payment/success" element={<CustomerPaymentSuccessPage />} />
       </Routes>
     </Router>
   );

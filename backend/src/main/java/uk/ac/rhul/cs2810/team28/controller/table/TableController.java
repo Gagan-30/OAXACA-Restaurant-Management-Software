@@ -7,32 +7,61 @@ import uk.ac.rhul.cs2810.team28.model.table.RestaurantTable;
 import uk.ac.rhul.cs2810.team28.model.user.User;
 import uk.ac.rhul.cs2810.team28.repository.table.TableRepository;
 import uk.ac.rhul.cs2810.team28.repository.user.UserRepository;
+import uk.ac.rhul.cs2810.team28.service.table.TableSessionService;
 
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Exposes table management and customer table-session endpoints.
+ */
 @RestController
 @RequestMapping("/api/tables")
 public class TableController {
 
     private final TableRepository tableRepository;
     private final UserRepository userRepository;
+    private final TableSessionService tableSessionService;
 
-    public TableController(TableRepository tableRepository, UserRepository userRepository) {
+    /**
+     * Creates a new table controller.
+     *
+     * @param tableRepository repository for table operations
+     * @param userRepository repository for waiter lookup
+     * @param tableSessionService service for table session token operations
+     */
+    public TableController(TableRepository tableRepository, UserRepository userRepository, TableSessionService tableSessionService) {
         this.tableRepository = tableRepository;
         this.userRepository = userRepository;
+        this.tableSessionService = tableSessionService;
     }
 
+    /**
+     * Retrieves all tables.
+     *
+     * @return list of tables
+     */
     @GetMapping
     public List<RestaurantTable> getAllTables() {
         return (List<RestaurantTable>) tableRepository.findAll();
     }
 
+    /**
+     * Retrieves all tables without an assigned waiter.
+     *
+     * @return list of available tables
+     */
     @GetMapping("/available")
     public List<RestaurantTable> getAvailableTables() {
         return tableRepository.findByAssignedWaiterIsNull();
     }
 
+    /**
+     * Retrieves all tables assigned to a specific waiter.
+     *
+     * @param waiterId waiter identifier
+     * @return list of waiter-assigned tables
+     */
     @GetMapping("/waiter/{waiterId}")
     public List<RestaurantTable> getTablesByWaiter(@PathVariable Long waiterId) {
         User waiter = userRepository.findById(waiterId)
@@ -40,6 +69,12 @@ public class TableController {
         return tableRepository.findByAssignedWaiter(waiter);
     }
 
+    /**
+     * Creates a new table.
+     *
+     * @param table table details
+     * @return the created table
+     */
     @PostMapping
     @PreAuthorize("hasRole('MANAGER')")
     public ResponseEntity<RestaurantTable> createTable(@RequestBody RestaurantTable table) {
@@ -49,11 +84,37 @@ public class TableController {
         return ResponseEntity.ok(savedTable);
     }
 
+    /**
+     * Creates a customer table session token.
+     *
+     * @param request request containing table number
+     * @return session token payload or validation error
+     */
+    @PostMapping("/session")
+    public ResponseEntity<?> createCustomerTableSession(@RequestBody Map<String, Object> request) {
+        return tableSessionService.createSession(request);
+    }
+
+    /**
+     * Validates a customer table session token.
+     *
+     * @param request request containing table number and token
+     * @return validation result
+     */
+    @PostMapping("/session/validate")
+    public ResponseEntity<?> validateCustomerTableSession(@RequestBody Map<String, Object> request) {
+        return tableSessionService.validateSession(request);
+    }
+
+    /**
+     * Assigns a waiter to a table.
+     *
+     * @param tableId table identifier
+     * @param request request containing waiterId
+     * @return updated table
+     */
     @PutMapping("/{tableId}/assign-waiter")
-    public ResponseEntity<RestaurantTable> assignWaiter(
-            @PathVariable Long tableId,
-            @RequestBody Map<String, Long> request) {
-        
+    public ResponseEntity<RestaurantTable> assignWaiter(@PathVariable Long tableId, @RequestBody Map<String, Long> request) {
         Long waiterId = request.get("waiterId");
         
         RestaurantTable table = tableRepository.findById(tableId)
@@ -68,6 +129,12 @@ public class TableController {
         return ResponseEntity.ok(updatedTable);
     }
 
+    /**
+     * Removes waiter assignment from a table.
+     *
+     * @param tableId table identifier
+     * @return updated table
+     */
     @PutMapping("/{tableId}/unassign-waiter")
     public ResponseEntity<RestaurantTable> unassignWaiter(@PathVariable Long tableId) {
         RestaurantTable table = tableRepository.findById(tableId)
@@ -79,11 +146,15 @@ public class TableController {
         return ResponseEntity.ok(updatedTable);
     }
 
+    /**
+     * Updates occupancy and current guest count for a table.
+     *
+     * @param tableId table identifier
+     * @param request request containing occupancy fields
+     * @return updated table
+     */
     @PutMapping("/{tableId}/occupancy")
-    public ResponseEntity<RestaurantTable> updateOccupancy(
-            @PathVariable Long tableId,
-            @RequestBody Map<String, Object> request) {
-
+    public ResponseEntity<RestaurantTable> updateOccupancy(@PathVariable Long tableId, @RequestBody Map<String, Object> request) {
         boolean occupied = Boolean.TRUE.equals(request.get("occupied"));
         int currentGuests = 0;
         Object guestsObj = request.get("currentGuests");

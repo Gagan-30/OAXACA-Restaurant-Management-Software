@@ -18,6 +18,7 @@ CREATE TABLE restaurant_table (
   table_number INT NOT NULL UNIQUE,
   assigned_waiter_id INT,
   is_table_occupied BOOLEAN NOT NULL DEFAULT FALSE,
+  payment_requested BOOLEAN NOT NULL DEFAULT FALSE,
   current_guests INT NOT NULL DEFAULT 0,
   capacity INT,
   section VARCHAR(100),
