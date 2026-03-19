@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { Toast, ToastContainer } from 'react-bootstrap';
 import type { Notification } from '../types/Notification';
-import { createNotification, fetchNotifications as fetchNotes, markNotificationRead, markAllNotificationsRead } from '../services/notificationService';
+import { fetchNotifications as fetchNotes, markNotificationRead, markAllNotificationsRead } from '../services/notificationService';
 import { getStoredUser } from '../services/httpAuth';
 
 interface NotificationContextProps {
@@ -10,7 +10,7 @@ interface NotificationContextProps {
 	fetchNotifications: () => Promise<void>;
 	markAsRead: (id: number) => Promise<void>;
 	markAllAsRead: () => Promise<void>;
-	addNotification: (notification: Notification) => Promise<void>;
+	addNotification: (notification: Notification) => void;
 }
 
 const NotificationContext = createContext<NotificationContextProps | undefined>(undefined);
@@ -51,7 +51,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
 		}
 	}, []);
 
-	const addNotification = useCallback(async (notification: Notification) => {
+	const addNotification = useCallback((notification: Notification) => {
 		// Update local state first
 		setNotifications(prev => {
 			if (prev.some(n => n.id === notification.id)) {
@@ -67,13 +67,6 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
 			}
 			return [notification, ...prev];
 		});
-
-		// Persist to backend
-		try {
-			await createNotification(notification);
-		} catch (e) {
-			console.error('Failed to persist notification', e);
-		}
 	}, []);
 
 	useEffect(() => {
@@ -94,7 +87,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
 				return 'success';
 			case 'KITCHEN_UPDATE':
 				// When kitchen completes an item (ready/completed), show green.
-				if (/ready|completed|done/i.test(notification.message)) {
+				if (/READY|ready|completed|done/i.test(notification.message)) {
 					return 'success';
 				}
 				// When an item is cancelled, show red.

@@ -95,6 +95,7 @@ public class PaymentService {
 
 			if ("succeeded".equalsIgnoreCase(confirmedIntent.getStatus())) {
 				payment.setStatus(PaymentStatus.PAID);
+				notifyPaymentSuccess(payment);
 			} else {
 				payment.setStatus(PaymentStatus.PROCESSING);
 			}
@@ -104,6 +105,7 @@ public class PaymentService {
 				payment.setPaymentIntentId(resolvedPaymentIntentId);
 				payment.setTransactionId("mock_secret_" + System.currentTimeMillis());
 				payment.setStatus(PaymentStatus.PAID);
+				notifyPaymentSuccess(payment);
 			} else {
 				throw e; // Bubble up real Stripe API errors
 			}
@@ -141,5 +143,30 @@ public class PaymentService {
 				table.getAssignedWaiter().getId(),
 				message,
 				NotificationType.TABLE_READY_TO_PAY);
+	}
+
+	private void notifyPaymentSuccess(Payment payment) {
+		Order order = payment.getOrder();
+		if (order == null) return;
+		
+		String message = String.format("Payment of £%.2f for order %d has been fully accepted.", payment.getAmount(), order.getId());
+
+		// Notify the customer
+		if (order.getUser() != null && order.getUser().getId() != null) {
+			notificationService.createAndDispatchNotification(
+					order.getUser().getId(),
+					message,
+					NotificationType.ORDER_STATUS_CHANGED);
+		}
+
+		// Notify the assigned waiter
+		if (order.getTable() != null
+				&& order.getTable().getAssignedWaiter() != null
+				&& order.getTable().getAssignedWaiter().getId() != null) {
+			notificationService.createAndDispatchNotification(
+					order.getTable().getAssignedWaiter().getId(),
+					message,
+					NotificationType.ORDER_STATUS_CHANGED);
+		}
 	}
 }

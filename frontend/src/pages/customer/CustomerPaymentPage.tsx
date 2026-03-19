@@ -4,12 +4,11 @@ import { useNavigate } from 'react-router-dom';
 import Header from '../../components/layout/Header';
 import SideNav from '../../components/layout/SideNav';
 import { getCustomerTableNumber, getTableBill, requestTablePayment, type BillResponse } from '../../services/orderService';
-import { useNotification } from '../../contexts/NotificationContext';
+import { createNotification } from '../../services/notificationService';
 import { getTables } from '../../services/tableService';
 import './CustomerPaymentPage.css';
 
 const CustomerPaymentPage = () => {
-  const { addNotification } = useNotification();
   const navigate = useNavigate();
   const [tableNumber, setTableNumber] = useState<string>('');
   const [bill, setBill] = useState<BillResponse | null>(null);
@@ -60,16 +59,20 @@ const CustomerPaymentPage = () => {
 
       await loadBill(selectedTable.id);
       setSuccessMessage('Bill requested successfully.');
-      // Add a notification to the global history
-      addNotification({
-        id: Date.now(),
-        userId: 0,
-        title: 'Bill Requested',
-        type: 'ORDER_CREATED',
-        message: `Bill for table ${selectedTable.tableNumber} requested.`,
-        createdAt: new Date(),
-        read: false,
-      });
+      // Persist the request directly to backend
+      try {
+        await createNotification({
+          id: 0,
+          userId: 0,
+          title: 'Bill Requested',
+          type: 'ORDER_CREATED',
+          message: `Bill for table ${selectedTable.tableNumber} requested.`,
+          createdAt: new Date(),
+          read: false,
+        });
+      } catch (e) {
+        console.error(e);
+      }
     } catch {
       setErrorMessage('Unable to find your table. Please try again.');
     }
