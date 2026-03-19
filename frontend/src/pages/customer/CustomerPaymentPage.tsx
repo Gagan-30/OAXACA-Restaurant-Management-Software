@@ -31,10 +31,12 @@ const CustomerPaymentPage = () => {
       setSuccessMessage(null);
       const fetchedBill = await getTableBill(selectedTableId);
       setBill(fetchedBill);
+      return fetchedBill;
     } catch (error) {
       console.error('Failed to fetch bill:', error);
       setErrorMessage('Failed to fetch bill. Please try again.');
       setBill(null);
+      return null;
     } finally {
       setLoadingBill(false);
     }
@@ -57,7 +59,13 @@ const CustomerPaymentPage = () => {
         return;
       }
 
-      await loadBill(selectedTable.id);
+      const fetchedBill = await loadBill(selectedTable.id);
+      
+      if (fetchedBill && fetchedBill.status === 'OPEN') {
+        setErrorMessage('Your order is not fully completed yet.');
+        return;
+      }
+
       setSuccessMessage('Bill requested successfully.');
       // Persist the request directly to backend
       try {
@@ -95,6 +103,13 @@ const CustomerPaymentPage = () => {
 
       if (!selectedTable?.id) {
         setErrorMessage('Unable to find your table. Please ask staff for help.');
+        return;
+      }
+
+      const fetchedBill = await loadBill(selectedTable.id);
+
+      if (fetchedBill && fetchedBill.status === 'OPEN') {
+        setErrorMessage('Your order is not fully completed yet.');
         return;
       }
 
