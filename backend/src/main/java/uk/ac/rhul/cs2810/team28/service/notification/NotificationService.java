@@ -10,6 +10,7 @@ import uk.ac.rhul.cs2810.team28.model.order.Order;
 import uk.ac.rhul.cs2810.team28.model.user.User;
 import uk.ac.rhul.cs2810.team28.repository.notification.NotificationRepository;
 import uk.ac.rhul.cs2810.team28.repository.user.UserRepository;
+import uk.ac.rhul.cs2810.team28.dto.ManagerDashboardEvent;
 
 /**
  * Service class handles sending notifications related to orders.
@@ -119,6 +120,13 @@ public class NotificationService {
           createdByUserId,
           "Order " + order.getId() + " has been created.",
           NotificationType.ORDER_CREATED);
+      
+      sendManagerDashboardEvent(
+    		    "ORDER_STATUS_UPDATED",
+    		    "Order " + order.getId() + " created",
+    		    order.getId(),
+    		    order.getTableNumber()
+    		  );
     }
   }
 
@@ -139,6 +147,13 @@ public class NotificationService {
             createdByUserId,
             "New customer order " + order.getId() + " is waiting.",
             NotificationType.NEW_CUSTOMER_ORDER);
+        
+        sendManagerDashboardEvent(
+        	    "ORDER_STATUS_UPDATED",
+        	    "New order " + order.getId(),
+        	    order.getId(),
+        	    order.getTableNumber()
+        	);
       }
     }
   }
@@ -178,6 +193,13 @@ public class NotificationService {
         createdByUserId,
         "Order " + order.getId() + " status changed to " + order.getOrderStatus() + suffix,
         NotificationType.ORDER_STATUS_CHANGED);
+    
+    sendManagerDashboardEvent(
+    	    "ORDER_STATUS_UPDATED",
+    	    "Order " + order.getId() + " status changed to " + order.getOrderStatus(),
+    	    order.getId(),
+    	    order.getTableNumber()
+    	);
   }
 
   public void notifyOrderDelivered(Order order, String context, Long createdByUserId) {
@@ -190,6 +212,13 @@ public class NotificationService {
         createdByUserId,
         "Order " + order.getId() + " delivered" + suffix,
         NotificationType.ORDER_DELIVERED);
+    
+    sendManagerDashboardEvent(
+    	    "ORDER_STATUS_UPDATED",
+    	    "Order " + order.getId() + " delivered",
+    	    order.getId(),
+    	    order.getTableNumber()
+    	);
   }
 
   public void notifyOrderRedoRequested(Order order, String context, Long createdByUserId) {
@@ -221,6 +250,13 @@ public class NotificationService {
     if (order.getUser() != null && order.getUser().getId() != null) {
       createAndDispatchNotification(order.getUser().getId(), createdByUserId, message, NotificationType.KITCHEN_UPDATE);
     }
+    
+    sendManagerDashboardEvent(
+    	    "ORDER_STATUS_UPDATED",
+    	    message,
+    	    order.getId(),
+    	    order.getTableNumber()
+    );
   }
 
   /**
@@ -238,6 +274,13 @@ public class NotificationService {
         createAndDispatchNotification(kitchenUser.getId(), createdByUserId, message, NotificationType.KITCHEN_UPDATE);
       }
     }
+    
+    sendManagerDashboardEvent(
+    	    "ORDER_STATUS_UPDATED",
+    	    message,
+    	    order.getId(),
+    	    order.getTableNumber()
+    );
   }
 
   /**
@@ -279,4 +322,30 @@ public class NotificationService {
   public void markAllNotificationsAsRead(Long userId) {
     notificationRepository.markAllAsRead(userId);
   }
+  
+  private void sendManagerDashboardEvent(String eventType, String message, Long orderId, Integer tableNumber) {
+	    ManagerDashboardEvent event =
+	        new ManagerDashboardEvent(eventType, message, orderId, tableNumber);
+
+	    messagingTemplate.convertAndSend("/topic/manager-dashboard", event);
+  }
+
+  public void notifyTableStatusChanged(Integer tableNumber, String message) {
+	    sendManagerDashboardEvent(
+	        "TABLE_STATUS_CHANGED",
+	        message,
+	        null,
+	        tableNumber
+	    );
+  }
+
+  public void notifyStockLevelUpdated(String message) {
+	    sendManagerDashboardEvent(
+	        "STOCK_LEVEL_UPDATED",
+	        message,
+	        null,
+	        null
+	    );
+  }
+
 }
