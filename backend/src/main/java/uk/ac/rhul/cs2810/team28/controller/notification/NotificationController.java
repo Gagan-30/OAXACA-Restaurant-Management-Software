@@ -32,6 +32,17 @@ public class NotificationController {
   }
 
   /**
+   * POST /api/notifications Create a new notification.
+   */
+  @PostMapping
+  public ResponseEntity<Notification> createNotification(@RequestBody Notification param, Authentication auth) {
+    Long currentId = getCurrentUserId(auth);
+    Long recipientId = param.getUserId() != null && param.getUserId() != 0 ? param.getUserId() : currentId;
+    Notification saved = notificationService.createAndDispatchNotification(recipientId, currentId, param.getMessage(), param.getType());
+    return ResponseEntity.ok(saved);
+  }
+
+  /**
    * GET /api/notifications/unread Fetch only unread notifications for the currently logged-in user.
    */
   @GetMapping("/unread")

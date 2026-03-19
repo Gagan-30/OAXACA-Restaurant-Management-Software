@@ -46,3 +46,18 @@ export async function markAllNotificationsRead(): Promise<void> {
     throw new Error(`Failed to mark all notifications as read: ${response.status}`);
   }
 }
+
+/**
+ * Persist a new notification to the backend.
+ */
+export async function createNotification(notification: Notification): Promise<void> {
+  const response = await authFetch(`${API_URL}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(notification),
+  });
+
+  if (!response.ok) {
+    throw new Error(`Failed to create notification: ${response.status}`);
+  }
+}
