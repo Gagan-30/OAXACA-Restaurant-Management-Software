@@ -8,6 +8,8 @@ import {
 	unassignWaiterFromTable,
 	updateTableOccupancy,
 } from '../../../services/tableService';
+import { createNotification } from '../../../services/notificationService';
+import { useNotification } from '../../../contexts/NotificationContext';
 import type { RestaurantTable } from '../../../types/Table';
 import './TableManagementPage.css';
 
@@ -33,6 +35,7 @@ const TableManagementPage = () => {
 	const [tables, setTables] = useState<TableData[]>([]);
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState<string | null>(null);
+	const { addNotification } = useNotification();
 
 	const loadTables = async () => {
 		setLoading(true);
@@ -103,6 +106,25 @@ const TableManagementPage = () => {
 			await loadTables();
 		} catch {
 			setError('Failed to save guest count.');
+		}
+	};
+
+	const requestAssistance = async (tableNumber: number) => {
+		setError(null);
+		const notificationPayload = {
+			id: 0,
+			userId: 0,
+			title: `Assistance Required - Table ${tableNumber}`,
+			type: 'ASSISTANCE_REQUIRED' as const,
+			message: `${currentWaiter} requested assistance at Table ${tableNumber}.`,
+			createdAt: new Date(),
+			read: false,
+		};
+		try {
+			await createNotification(notificationPayload);
+			addNotification({ ...notificationPayload, id: Date.now() });
+		} catch {
+			setError('Failed to send assistance alert.');
 		}
 	};
 
@@ -194,6 +216,15 @@ const TableManagementPage = () => {
 											Taken
 										</button>
 									)}
+
+									<button
+										type="button"
+										className="btn btn-danger btn-sm"
+										onClick={() => requestAssistance(table.tableNumber)}
+										title="Notify team members that assistance is needed at this table"
+									>
+										Help Alert
+									</button>
 								</div>
 							</article>
 						);
