@@ -85,6 +85,47 @@ public class TableController {
     }
 
     /**
+     * Updates an existing table (e.g., capacity, table number).
+     *
+     * @param id table identifier
+     * @param updatedTable the updated table data
+     * @return updated table
+     */
+    @PutMapping("/{id}")
+    @PreAuthorize("hasRole('MANAGER')")
+    public ResponseEntity<RestaurantTable> updateTable(@PathVariable Long id, @RequestBody RestaurantTable updatedTable) {
+        RestaurantTable table = tableRepository.findById(id)
+            .orElseThrow(() -> new IllegalArgumentException("Table not found"));
+        
+        if (updatedTable.getTableNumber() != null) {
+            table.setTableNumber(updatedTable.getTableNumber());
+        }
+        if (updatedTable.getCapacity() != null) {
+            table.setCapacity(updatedTable.getCapacity());
+        }
+        if (updatedTable.getSection() != null) {
+            table.setSection(updatedTable.getSection());
+        }
+        
+        return ResponseEntity.ok(tableRepository.save(table));
+    }
+
+    /**
+     * Deletes a table.
+     *
+     * @param id table identifier
+     */
+    @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('MANAGER')")
+    public ResponseEntity<Void> deleteTable(@PathVariable Long id) {
+        if (!tableRepository.existsById(id)) {
+            return ResponseEntity.notFound().build();
+        }
+        tableRepository.deleteById(id);
+        return ResponseEntity.ok().build();
+    }
+
+    /**
      * Creates a customer table session token.
      *
      * @param request request containing table number
