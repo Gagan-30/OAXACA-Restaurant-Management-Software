@@ -76,7 +76,7 @@ public class TableController {
      * @return the created table
      */
     @PostMapping
-    @PreAuthorize("hasRole('MANAGER')")
+    @PreAuthorize("hasRole('MANAGER') or hasRole('ADMIN')")
     public ResponseEntity<RestaurantTable> createTable(@RequestBody RestaurantTable table) {
         table.setCurrentGuests(0);
         table.setOccupied(false);
@@ -92,7 +92,7 @@ public class TableController {
      * @return updated table
      */
     @PutMapping("/{id}")
-    @PreAuthorize("hasRole('MANAGER')")
+    @PreAuthorize("hasRole('MANAGER') or hasRole('ADMIN')")
     public ResponseEntity<RestaurantTable> updateTable(@PathVariable Long id, @RequestBody RestaurantTable updatedTable) {
         RestaurantTable table = tableRepository.findById(id)
             .orElseThrow(() -> new IllegalArgumentException("Table not found"));
@@ -116,7 +116,7 @@ public class TableController {
      * @param id table identifier
      */
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('MANAGER')")
+    @PreAuthorize("hasRole('MANAGER') or hasRole('ADMIN')")
     public ResponseEntity<Void> deleteTable(@PathVariable Long id) {
         if (!tableRepository.existsById(id)) {
             return ResponseEntity.notFound().build();
