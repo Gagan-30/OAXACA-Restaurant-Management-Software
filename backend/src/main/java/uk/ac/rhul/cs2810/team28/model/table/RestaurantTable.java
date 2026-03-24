@@ -43,6 +43,17 @@ public class RestaurantTable {
     @Column(name = "last_updated")
     private LocalDateTime lastUpdated;
     
+    // New enum TableStatus inside RestaurantTable for efficiency
+    public enum TableStatus {
+        AVAILABLE,
+        OCCUPIED,
+        ORDERING,
+        WAITING_FOR_FOOD,
+        READY_TO_PAY,
+        CLEANING,
+        RESERVED
+    }
+
     // Constructors
     public RestaurantTable() {
         this.lastUpdated = LocalDateTime.now();
@@ -177,16 +188,5 @@ public class RestaurantTable {
         }
         
         this.lastUpdated = LocalDateTime.now();
-    }
-    
-    // New enum TableStatus inside RestaurantTable for efficiency
-    public enum TableStatus {
-        AVAILABLE,
-        OCCUPIED,
-        ORDERING,
-        WAITING_FOR_FOOD,
-        READY_TO_PAY,
-        CLEANING,
-        RESERVED
     }
 }
