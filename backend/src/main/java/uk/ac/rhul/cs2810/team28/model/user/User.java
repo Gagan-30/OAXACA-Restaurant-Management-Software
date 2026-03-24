@@ -29,7 +29,7 @@ public class User {
 
 	private String role;
 	
-	@Column(name = "sales_count", nullable = false)
+	@Column(name = "sales_count", nullable = false, columnDefinition = "integer default 0")
 	private int salesCount = 0;
 
 	

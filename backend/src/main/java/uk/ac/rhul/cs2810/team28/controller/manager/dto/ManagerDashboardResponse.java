@@ -87,7 +87,7 @@ public class ManagerDashboardResponse {
             
             this.totalTables = tables != null ? tables.size() : 0;
             this.occupiedTables = (int) (tables != null ? tables.stream()
-                    .filter(t -> t.getStatus() != RestaurantTable.TableStatus.AVAILABLE)
+                    .filter(t -> !"AVAILABLE".equals(t.getStatus()))
                     .count() : 0);
             this.availableTables = this.totalTables - this.occupiedTables;
             this.activeOrders = orders != null ? orders.size() : 0;

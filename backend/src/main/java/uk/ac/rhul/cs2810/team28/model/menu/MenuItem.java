@@ -35,15 +35,15 @@ public class MenuItem {
     //cost
     @Column(name = "cost_price")
     @JsonProperty("bulkCostPrice")
-    private double costPrice;
+    private Double costPrice;
     @Column(name = "quantity_per_bulk")
-    private int quantityPerBulk;
+    private Integer quantityPerBulk;
     @Column(name = "unit_cost_price")
-    private double unitCostPrice;
+    private Double unitCostPrice;
     @Column(name = "selling_price")
-    private double sellingPrice;
+    private Double sellingPrice;
     @Column(name = "profit_margin")
-    private double profitMargin;
+    private Double profitMargin;
 
     /**
      * Default constructor, creates an empty object.
@@ -178,43 +178,43 @@ public class MenuItem {
     
     
 
-    public double getCostPrice() {
+    public Double getCostPrice() {
       return costPrice;
     }
 
-    public void setCostPrice(double costPrice) {
+    public void setCostPrice(Double costPrice) {
       this.costPrice = costPrice;
     }
 
-    public int getQuantityPerBulk() {
+    public Integer getQuantityPerBulk() {
       return quantityPerBulk;
     }
 
-    public void setQuantityPerBulk(int quantityPerBulk) {
+    public void setQuantityPerBulk(Integer quantityPerBulk) {
       this.quantityPerBulk = quantityPerBulk;
     }
 
-    public double getUnitCostPrice() {
+    public Double getUnitCostPrice() {
       return unitCostPrice;
     }
 
-    public void setUnitCostPrice(double unitCostPrice) {
+    public void setUnitCostPrice(Double unitCostPrice) {
       this.unitCostPrice = unitCostPrice;
     }
 
-    public double getSellingPrice() {
+    public Double getSellingPrice() {
       return sellingPrice;
     }
 
-    public void setSellingPrice(double sellingPrice) {
+    public void setSellingPrice(Double sellingPrice) {
       this.sellingPrice = sellingPrice;
     }
 
-    public double getProfitMargin() {
+    public Double getProfitMargin() {
       return profitMargin;
     }
 
-    public void setProfitMargin(double profitMargin) {
+    public void setProfitMargin(Double profitMargin) {
       this.profitMargin = profitMargin;
     }
 

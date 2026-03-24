@@ -1,5 +1,6 @@
 package uk.ac.rhul.cs2810.team28.repository.inventory;
 
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import uk.ac.rhul.cs2810.team28.model.inventory.InventoryItem;
 
