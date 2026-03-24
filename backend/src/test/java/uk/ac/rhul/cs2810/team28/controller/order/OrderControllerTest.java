@@ -3,6 +3,7 @@ package uk.ac.rhul.cs2810.team28.controller.order;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import org.springframework.security.core.Authentication;
 
 import java.util.Optional;
 
@@ -61,38 +62,43 @@ public class OrderControllerTest {
 	   */
 	  @Test
 	  void markOrderAsServed_incrementsSalesCount() {
-	    Long orderId = 1L;
+	      Long orderId = 1L;
 
-	    User user = new User();
-	    user.setSalesCount(2);
+	      Authentication authentication = mock(Authentication.class);
 
-	    Order order = new Order();
-	    order.setUser(user);
-	    order.setOrderStatus(OrderStatus.READY);
+	      User user = new User();
+	      user.setSalesCount(2);
 
-	    when(orderRepository.findById(orderId)).thenReturn(Optional.of(order));
-	    when(orderRepository.save(order)).thenReturn(order);
-	    when(userRepository.save(user)).thenReturn(user);
+	      Order order = new Order();
+	      order.setUser(user);
+	      order.setOrderStatus(OrderStatus.READY);
 
-	    ResponseEntity<Order> response = orderController.markOrderAsServed(orderId);
+	      when(orderRepository.findById(orderId)).thenReturn(Optional.of(order));
+	      when(orderRepository.save(order)).thenReturn(order);
+	      when(userRepository.save(user)).thenReturn(user);
 
-	    assertEquals(200, response.getStatusCode().value());
-	    assertEquals(OrderStatus.SERVED, response.getBody().getOrderStatus());
-	    assertEquals(3, user.getSalesCount());
+	      ResponseEntity<Order> response =
+	          orderController.markOrderAsServed(orderId, authentication);
+
+	      assertEquals(200, response.getStatusCode().value());
+	      assertEquals(OrderStatus.SERVED, response.getBody().getOrderStatus());
+	      assertEquals(3, user.getSalesCount());
 	  }
-
 	  /**
 	   * Tests that markOrderAsServed returns 404 when order does not exist.
 	   */
 	  @Test
 	  void markOrderAsServed_orderNotFound_returnsNotFound() {
-	    Long orderId = 2L;
+	      Long orderId = 2L;
 
-	    when(orderRepository.findById(orderId)).thenReturn(Optional.empty());
+	      Authentication authentication = mock(Authentication.class);
 
-	    ResponseEntity<Order> response = orderController.markOrderAsServed(orderId);
+	      when(orderRepository.findById(orderId)).thenReturn(Optional.empty());
 
-	    assertEquals(404, response.getStatusCode().value());
+	      ResponseEntity<Order> response =
+	          orderController.markOrderAsServed(orderId, authentication);
+
+	      assertEquals(404, response.getStatusCode().value());
 	  }
-
 }
+
