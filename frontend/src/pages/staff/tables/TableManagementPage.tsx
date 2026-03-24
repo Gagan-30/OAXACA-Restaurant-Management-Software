@@ -7,7 +7,12 @@ import {
 	getTables,
 	unassignWaiterFromTable,
 	updateTableOccupancy,
+	createTable,
+	updateTable,
+	deleteTable,
 } from '../../../services/tableService';
+import { createNotification } from '../../../services/notificationService';
+import { useNotification } from '../../../contexts/NotificationContext';
 import type { RestaurantTable } from '../../../types/Table';
 import './TableManagementPage.css';
 
@@ -30,9 +35,12 @@ const mapBackendTable = (table: RestaurantTable): TableData => ({
 const TableManagementPage = () => {
 	const currentWaiter = getStoredUser()?.username || 'waiter';
 	const currentWaiterId = Number(getStoredUser()?.staffId);
+	const userRole = getStoredUser()?.role;
+	const isManager = userRole === 'MANAGER' || userRole === 'ADMIN';
 	const [tables, setTables] = useState<TableData[]>([]);
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState<string | null>(null);
+	const { addNotification } = useNotification();
 
 	const loadTables = async () => {
 		setLoading(true);
@@ -106,6 +114,61 @@ const TableManagementPage = () => {
 		}
 	};
 
+	const requestAssistance = async (tableNumber: number) => {
+		setError(null);
+		const notificationPayload = {
+			id: 0,
+			userId: 0,
+			title: `Assistance Required - Table ${tableNumber}`,
+			type: 'ASSISTANCE_REQUIRED' as const,
+			message: `${currentWaiter} requested assistance at Table ${tableNumber}.`,
+			createdAt: new Date(),
+			read: false,
+		};
+		try {
+			await createNotification(notificationPayload);
+			addNotification({ ...notificationPayload, id: Date.now() });
+		} catch {
+			setError('Failed to send assistance alert.');
+		}
+	};
+
+	const handleAddTable = async () => {
+		const tableNumber = parseInt(window.prompt('Enter new table number:') || '0', 10);
+		const capacity = parseInt(window.prompt('Enter table capacity:') || '0', 10);
+		if (tableNumber > 0 && capacity > 0) {
+			try {
+				await createTable({ tableNumber, capacity, section: 'Main' });
+				await loadTables();
+			} catch (e) {
+				setError('Failed to create table. It might already exist.');
+			}
+		}
+	};
+
+	const handleEditCapacity = async (tableId: number, currentCap: number) => {
+		const newCap = parseInt(window.prompt('Enter new capacity:', currentCap.toString()) || '0', 10);
+		if (newCap > 0 && newCap !== currentCap) {
+			try {
+				await updateTable(tableId, { capacity: newCap });
+				await loadTables();
+			} catch (e) {
+				setError('Failed to update capacity.');
+			}
+		}
+	};
+
+	const handleDeleteTable = async (tableId: number) => {
+		if (window.confirm('Are you sure you want to delete this table?')) {
+			try {
+				await deleteTable(tableId);
+				await loadTables();
+			} catch (e) {
+				setError('Failed to delete table.');
+			}
+		}
+	};
+
 	const myTablesCount = useMemo(
 		() => tables.filter((table) => table.assignedWaiter === currentWaiter).length,
 		[tables, currentWaiter]
@@ -124,9 +187,15 @@ const TableManagementPage = () => {
 				<div className="table-management-summary">
 					<div>
 						<strong>Current waiter:</strong> {currentWaiter}
+						{isManager && <span className="badge bg-danger ms-2">Manager Access</span>}
 					</div>
-					<div>
-						<strong>My assigned tables:</strong> {myTablesCount}
+					<div className="d-flex align-items-center gap-3">
+						<span><strong>My assigned tables:</strong> {myTablesCount}</span>
+						{isManager && (
+							<button className="btn btn-sm btn-success" onClick={handleAddTable}>
+								+ Add Table
+							</button>
+						)}
 					</div>
 				</div>
 
@@ -193,6 +262,34 @@ const TableManagementPage = () => {
 										<button type="button" className="btn btn-outline-secondary btn-sm" disabled>
 											Taken
 										</button>
+									)}
+
+									<button
+										type="button"
+										className="btn btn-danger btn-sm"
+										onClick={() => requestAssistance(table.tableNumber)}
+										title="Notify team members that assistance is needed at this table"
+									>
+										Help Alert
+									</button>
+
+									{isManager && (
+										<>
+											<button
+												type="button"
+												className="btn btn-warning btn-sm ms-2"
+												onClick={() => handleEditCapacity(table.id, table.capacity)}
+											>
+												Edit Capacity
+											</button>
+											<button
+												type="button"
+												className="btn btn-danger btn-sm ms-2"
+												onClick={() => handleDeleteTable(table.id)}
+											>
+												Delete Table
+											</button>
+										</>
 									)}
 								</div>
 							</article>

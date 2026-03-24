@@ -76,12 +76,53 @@ public class TableController {
      * @return the created table
      */
     @PostMapping
-    @PreAuthorize("hasRole('MANAGER')")
+    @PreAuthorize("hasRole('MANAGER') or hasRole('ADMIN')")
     public ResponseEntity<RestaurantTable> createTable(@RequestBody RestaurantTable table) {
         table.setCurrentGuests(0);
         table.setOccupied(false);
         RestaurantTable savedTable = tableRepository.save(table);
         return ResponseEntity.ok(savedTable);
+    }
+
+    /**
+     * Updates an existing table (e.g., capacity, table number).
+     *
+     * @param id table identifier
+     * @param updatedTable the updated table data
+     * @return updated table
+     */
+    @PutMapping("/{id}")
+    @PreAuthorize("hasRole('MANAGER') or hasRole('ADMIN')")
+    public ResponseEntity<RestaurantTable> updateTable(@PathVariable Long id, @RequestBody RestaurantTable updatedTable) {
+        RestaurantTable table = tableRepository.findById(id)
+            .orElseThrow(() -> new IllegalArgumentException("Table not found"));
+        
+        if (updatedTable.getTableNumber() != null) {
+            table.setTableNumber(updatedTable.getTableNumber());
+        }
+        if (updatedTable.getCapacity() != null) {
+            table.setCapacity(updatedTable.getCapacity());
+        }
+        if (updatedTable.getSection() != null) {
+            table.setSection(updatedTable.getSection());
+        }
+        
+        return ResponseEntity.ok(tableRepository.save(table));
+    }
+
+    /**
+     * Deletes a table.
+     *
+     * @param id table identifier
+     */
+    @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('MANAGER') or hasRole('ADMIN')")
+    public ResponseEntity<Void> deleteTable(@PathVariable Long id) {
+        if (!tableRepository.existsById(id)) {
+            return ResponseEntity.notFound().build();
+        }
+        tableRepository.deleteById(id);
+        return ResponseEntity.ok().build();
     }
 
     /**
