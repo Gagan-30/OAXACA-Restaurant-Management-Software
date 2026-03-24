@@ -14,6 +14,7 @@ import uk.ac.rhul.cs2810.team28.model.order.OrderItem;
 import uk.ac.rhul.cs2810.team28.repository.order.OrderRepository;
 import uk.ac.rhul.cs2810.team28.service.notification.NotificationService;
 import uk.ac.rhul.cs2810.team28.service.order.OrderService;
+import uk.ac.rhul.cs2810.team28.service.order.OrderValidationService;
 
 /**
  * Basic unit tests for OrderService.
@@ -23,12 +24,15 @@ public class OrderServiceTest {
 	private OrderRepository orderRepository;
 	private NotificationService notificationService;
 	private OrderService orderService;
+    private OrderValidationService orderValidationService;
 
 	  @BeforeEach
 	  void setUp() {
 	    orderRepository = mock(OrderRepository.class);
 	    notificationService = mock(NotificationService.class);
-	    orderService = new OrderService(orderRepository, notificationService);
+        orderValidationService = mock(OrderValidationService.class);
+        orderService =
+            new OrderService(orderRepository, notificationService, orderValidationService);
 	  }
 
 	  /**
