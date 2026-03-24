@@ -357,6 +357,17 @@ export const requestOrderRedo = async (orderId: string) => {
     });
 };
 
+export const addItemsToExistingOrder = async (
+    orderId: string,
+    items: { menuItemId: number; quantity: number; specialInstructions?: string }[]
+) => {
+    return authFetchJson(`${API_URL}/${orderId}/items`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ items }),
+    });
+};
+
 export const getTableBill = async (tableId: number): Promise<BillResponse> => {
     return authFetchJson(`${API_URL}/${tableId}/bill`, {
         requiresAuth: false,
