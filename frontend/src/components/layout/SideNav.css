@@ -1,34 +1,37 @@
-/* Sidebar container */
+/* Sleek Sidebar container */
 .side-nav {
-    width: 220px;
-    background-color: #E63946; /* Main Fiesta Red */
-    color: white;
+    width: 250px;
+    background-color: var(--bg-surface);
+    color: var(--text-main);
     display: flex;
     flex-direction: column;
-    padding: 1rem;
-    min-height: 100vh;
+    padding: 1.5rem 1.2rem;
     position: sticky;
     top: 0;
     height: 100vh;
     overflow-y: auto;
-    box-shadow: 4px 0 10px rgba(0,0,0,0.1); /* Adds depth separating it from the orange body */
+    border-right: 1px solid var(--border-color);
+    box-shadow: var(--shadow-lg);
+    z-index: 1000;
 }
 
 /* Header */
 .side-nav-header h2 {
-    margin: 0 0 0.5rem 0;
-    font-size: 1.3rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 1px;
+    margin: 0 0 1rem 0;
+    font-size: 1.4rem;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
 }
 
 .side-nav-header hr {
     border: 0;
-    height: 3px;
-    background-color: #FFB703; /* Warm Orange divider */
-    margin: 0.5rem 0 1rem 0;
-    border-radius: 2px;
+    height: 1px;
+    background-color: var(--border-color);
+    margin: 0 0 1.5rem 0;
 }
 
 /* Main menu */
@@ -40,48 +43,50 @@
 }
 
 .side-nav-menu li {
-    padding: 0.8rem 0 0.8rem 1rem;
+    padding: 0.8rem 1.2rem;
     cursor: pointer;
-    border-radius: 6px; /* Slightly rounder for a friendlier UI */
+    border-radius: 8px;
     position: relative;
-    transition: all 0.2s ease;
+    transition: all 0.3s ease;
     font-weight: 500;
-    margin-bottom: 0.2rem;
+    font-size: 0.95rem;
+    margin-bottom: 0.4rem;
+    color: var(--text-muted);
 }
 
 .side-nav-menu li.active {
-    background-color: #006A4E; /* Cactus Green for active item */
-    color: #ffffff;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+    background-color: rgba(99, 102, 241, 0.1);
+    color: var(--accent-primary);
+    font-weight: 600;
 }
 
-/* Orange line on the left of active item */
 .side-nav-menu li.active::before {
     content: '';
     position: absolute;
-    left: 0;
-    top: 0;
-    bottom: 0;
-    width: 5px;
-    background-color: #FFB703; /* Warm Orange indicator */
-    border-radius: 4px 0 0 4px;
+    left: -1.2rem;
+    top: 50%;
+    transform: translateY(-50%);
+    height: 60%;
+    width: 4px;
+    background-color: var(--accent-primary);
+    border-radius: 0 4px 4px 0;
+    box-shadow: 0 0 10px var(--accent-primary);
 }
 
-.side-nav-menu li:hover {
-    background-color: #D90429; /* Darker Red hover */
-    transform: translateX(4px); /* Nice little slide animation on hover */
-}
-
-/* Divider above footer */
-.side-nav-footer-divider {
-    border: 0;
-    height: 3px;
-    background-color: #FFB703; /* Warm Orange divider */
-    margin: 1rem 0 0 0;
-    border-radius: 2px;
+.side-nav-menu li:hover:not(.active) {
+    background-color: var(--bg-surface-hover);
+    color: var(--text-main);
+    transform: translateX(4px);
 }
 
 /* Footer menu */
+.side-nav-footer-divider {
+    border: 0;
+    height: 1px;
+    background-color: var(--border-color);
+    margin: 1.5rem 0 1rem 0;
+}
+
 .side-nav-footer {
     list-style: none;
     padding: 0;
@@ -89,15 +94,17 @@
 }
 
 .side-nav-footer li {
-    padding: 0.8rem 0 0.8rem 1rem;
+    padding: 0.8rem 1.2rem;
     cursor: pointer;
-    border-radius: 6px;
-    transition: all 0.2s ease;
+    border-radius: 8px;
+    transition: all 0.3s ease;
     font-weight: 500;
-    margin-top: 0.5rem;
+    font-size: 0.95rem;
+    color: var(--text-muted);
 }
 
 .side-nav-footer li:hover {
-    background-color: #D90429; /* Darker Red hover */
+    background-color: var(--bg-surface-hover);
+    color: var(--text-main);
     transform: translateX(4px);
 }

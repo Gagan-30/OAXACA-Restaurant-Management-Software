@@ -4,71 +4,70 @@
     padding: 2rem 1rem;
     display: flex;
     justify-content: center;
-    align-items: center; /* Changed to center to float the login box perfectly in the middle */
-    background: #FFC857; /* Warm Orange background to match the main theme */
+    align-items: center;
+    background-color: var(--bg-base);
+    font-family: 'Inter', sans-serif;
 }
 
 /* The Login Box */
 .auth-card {
-    background: #ffffff;
-    border: 3px solid #E63946; /* Fiesta Red thick border */
-    border-radius: 16px; /* Softer, friendlier corners */
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
     padding: 2.5rem 2rem;
     width: 100%;
-    max-width: 480px; /* Slightly narrower looks cleaner for auth pages */
-    box-shadow: 0 12px 24px rgba(230, 57, 70, 0.2); /* Red-tinted glowing shadow */
+    max-width: 440px;
+    box-shadow: var(--shadow-lg);
 }
 
 /* Auth Switcher (Login vs Sign Up tabs) */
 .auth-switch {
     display: flex;
     gap: 0.5rem;
-    margin-bottom: 1.5rem;
-    background: #FFF9E6; /* Very light warm tint behind the toggles */
+    margin-bottom: 2rem;
+    background-color: rgba(0, 0, 0, 0.05);
     padding: 0.5rem;
-    border-radius: 8px;
+    border-radius: 12px;
 }
 
 /* Title */
 .auth-title {
-    margin-bottom: 1.5rem;
+    margin-bottom: 2rem;
     font-size: 1.8rem;
     font-weight: 800;
-    color: #006A4E; /* Cactus Green for high contrast */
-    text-transform: uppercase;
+    color: var(--text-main);
     text-align: center;
-    letter-spacing: 1px;
-    border-bottom: 3px dashed #FFB703; /* Fun dashed orange divider */
+    letter-spacing: -0.5px;
     padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border-color);
 }
 
 /* Form Layout */
 .auth-form {
     display: flex;
     flex-direction: column;
-    gap: 1.2rem; /* Slightly more breathing room between inputs */
+    gap: 1.5rem;
 }
 
 /* Main Submit Button */
 .auth-submit-btn {
     margin-top: 1rem;
-    background-color: #E63946; /* Fiesta Red */
+    background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
     color: #ffffff;
     border: none;
-    border-radius: 8px;
-    padding: 12px;
+    border-radius: 12px;
+    padding: 14px;
     font-size: 1.1rem;
     font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 1px;
+    letter-spacing: 0.5px;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
 }
 
 .auth-submit-btn:hover {
-    background-color: #D90429; /* Darker red hover */
-    transform: translateY(-2px); /* Lift effect */
-    box-shadow: 0 4px 12px rgba(217, 4, 41, 0.3);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4);
 }
 
 .auth-submit-btn:active {
@@ -79,7 +78,7 @@
 .dashboard-preview {
     margin-top: 1.5rem;
     padding-top: 1.5rem;
-    border-top: 3px dashed #FFB703; /* Match the title divider */
+    border-top: 1px solid var(--border-color);
     text-align: center;
 }
 
@@ -87,7 +86,7 @@
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
-    color: #4a4a4a; /* Warm dark gray */
+    color: var(--text-muted);
     font-weight: 500;
     font-size: 1.05rem;
 }

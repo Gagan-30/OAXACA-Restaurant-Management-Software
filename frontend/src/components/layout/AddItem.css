@@ -1,25 +1,27 @@
 .add-item-btn {
     position: absolute;
     top: 2.5rem;
-    right: 3.5rem;
+    right: 3rem;
 
-    background-color: #E63946; /* Fiesta Red */
+    background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
     color: #ffffff;
 
     border: none;
-    border-radius: 6px;
-    padding: 10px 16px;
+    border-radius: 8px;
+    padding: 12px 20px;
 
     font-size: 14px;
     font-weight: 600;
+    letter-spacing: 0.5px;
 
     cursor: pointer;
-    transition: background-color 0.2s ease, box-shadow 0.2s ease;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
 }
 
 .add-item-btn:hover {
-    background-color: #D90429; /* Darker Red on hover */
-    box-shadow: 0 4px 8px rgba(217, 4, 41, 0.3); /* Red shadow */
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(99, 102, 241, 0.4);
 }
 
 .add-item-btn:active {
