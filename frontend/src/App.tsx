@@ -8,6 +8,7 @@ import WaiterOrderPage from './pages/staff/waiter/WaiterOrderPage';
 import CustomerOrderStatusPage from './pages/customer/CustomerOrderStatusPage';
 import HomePage from './pages/customer/HomePage';
 import TableManagementPage from './pages/staff/tables/TableManagementPage';
+import ManagerDashboardPage from './pages/staff/manager/ManagerDashboardPage';
 import { getStoredUser } from './services/httpAuth';
 import NotificationPage from './pages/staff/notifications/NotificationPage';
 
@@ -43,6 +44,9 @@ function App() {
 
         {/* Profile */}
         <Route path="/profile" element={<ProfilePage />} />
+
+        {/* Manager */}
+        <Route path="/manager/dashboard" element={<ManagerDashboardPage />} />
 
         {/* Customer */}
         <Route path="/customer" element={<CustomerMenuPage />} />

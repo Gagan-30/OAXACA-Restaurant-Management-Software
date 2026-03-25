@@ -44,6 +44,7 @@ const SideNav = () => {
   ];
 
   const managerItems: NavItem[] = [
+    { label: 'Manager Dashboard', path: '/manager/dashboard' },
     { label: 'Table Management', path: '/tables' },
     { label: 'Notification History', path: '/notifications' },
     ...customerItems,
