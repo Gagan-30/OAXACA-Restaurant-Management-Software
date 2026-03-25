@@ -5,6 +5,7 @@ import type { Notification } from '../types/Notification';
 
 export const useWebSocket = (
     onOrderUpdate: (order: any) => void,
+    onDashboardUpdate?: (dashboard: any) => void,
     onMinuteTick?: () => void,
     onNotification?: (notification: Notification) => void
 ) => {
@@ -40,6 +41,18 @@ export const useWebSocket = (
                 const updatedOrder = JSON.parse(msg.body);
                 onOrderUpdate(updatedOrder);
             });
+
+            if (onDashboardUpdate) {
+                client.subscribe('/topic/manager-dashboard', (msg) => {
+                    console.log('Received dashboard update:', msg.body); // Debug
+                    try {
+                        const dashboardData = JSON.parse(msg.body);
+                        onDashboardUpdate(dashboardData);
+                    } catch (error) {
+                        console.error('Failed to parse dashboard update:', error);
+                    }
+                });
+            }
 
             client.subscribe('/user/queue/notifications', (msg) => {
                 console.log('Received notification:', msg.body); // Debug

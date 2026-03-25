@@ -1,8 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import './ManagerDashboardPage.css';
 import SideNav from '../../../components/layout/SideNav';
 import TableStatusGrid from '../../../components/staff/manager/TableStatusGrid';
 import type { TableStatus } from '../../../components/staff/manager/TableStatusGrid';
+import { useWebSocket } from '../../../hooks/useWebSocket';
+import { getTables } from '../../../services/tableService';
 
 const tabs = [
   'Table Overview',
@@ -13,21 +15,90 @@ const tabs = [
 
 const ManagerDashboardPage = () => {
   const [activeTab, setActiveTab] = useState(tabs[0]);
+  const [tableStatuses, setTableStatuses] = useState<TableStatus[]>([]);
+  const [loadingTables, setLoadingTables] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  const sampleTables: TableStatus[] = [
-    { id: 1, name: 'Table 1', state: 'Available', guests: 0 },
-    { id: 2, name: 'Table 2', state: 'Ordering', guests: 3 },
-    { id: 3, name: 'Table 3', state: 'Waiting for Food', guests: 4 },
-    { id: 4, name: 'Table 4', state: 'Ready to Pay', guests: 2 },
-    { id: 5, name: 'Table 5', state: 'Service Request', guests: 5 },
-    { id: 6, name: 'Table 6', state: 'Available', guests: 0 },
-    { id: 7, name: 'Table 7', state: 'Ordering', guests: 2 },
-  ];
+  const extractTableState = (status?: string): TableStatus['state'] => {
+    const normalized = status?.toUpperCase();
+    switch (normalized) {
+      case 'AVAILABLE': return 'Available';
+      case 'ORDERING': return 'Ordering';
+      case 'WAITING_FOR_FOOD': return 'Waiting for Food';
+      case 'READY_TO_PAY': return 'Ready to Pay';
+      case 'SERVICE_REQUEST': return 'Service Request';
+      case 'OCCUPIED': return 'Occupied';
+      case 'CLEANING': return 'Cleaning';
+      case 'RESERVED': return 'Reserved';
+      default: return 'Available';
+    }
+  };
+
+  const mapDashboardPayloadToTableStatus = (dashboard: any): TableStatus[] => {
+    const serviceTableIds = new Set<number>((dashboard?.serviceRequests ?? [])
+      .filter((sr: any) => sr?.status && sr?.status !== 'RESOLVED')
+      .map((sr: any) => Number(sr?.tableId || sr?.tableID || 0)));
+
+    return (dashboard?.tables ?? []).map((table: any) => {
+      const tableId = Number(table?.tableNumber || table?.tableNumber || table?.id || 0);
+      const tableState = serviceTableIds.has(tableId)
+        ? 'Service Request'
+        : extractTableState(table?.status || table?.tableStatus || 'AVAILABLE');
+
+      return {
+        id: Number(table?.id ?? tableId),
+        name: `Table ${tableId}`,
+        state: tableState,
+        guests: Number(table?.currentGuests ?? 0),
+      };
+    });
+  };
+
+  const loadTables = async () => {
+    try {
+      setLoadingTables(true);
+      const tables = await getTables();
+      const mappedTables = tables.map((table) => ({
+        id: table.id,
+        name: `Table ${table.tableNumber}`,
+        state: extractTableState((table as any).tableStatus || (table as any).status || 'AVAILABLE'),
+        guests: table.currentGuests ?? 0,
+      }));
+
+      setTableStatuses(mappedTables);
+      setError(null);
+    } catch (err) {
+      console.error('Error loading tables:', err);
+      setError('Failed to load table data.');
+    } finally {
+      setLoadingTables(false);
+    }
+  };
+
+  const handleDashboardUpdate = (dashboardData: any) => {
+    if (!dashboardData) return;
+    try {
+      const incomingTables = mapDashboardPayloadToTableStatus(dashboardData);
+      setTableStatuses(incomingTables);
+      setError(null);
+    } catch (err) {
+      console.error('Failed to map dashboard data:', err);
+    }
+  };
+
+  useEffect(() => {
+    loadTables();
+  }, []);
+
+  useWebSocket(() => {}, handleDashboardUpdate); // orders updates unused here
 
   const renderContent = () => {
     switch (activeTab) {
       case 'Table Overview':
-        return <TableStatusGrid tables={sampleTables} />;
+        if (loadingTables) return <p>Loading table statuses...</p>;
+        if (error) return <p className="error-text">{error}</p>;
+        if (tableStatuses.length === 0) return <p>No tables found.</p>;
+        return <TableStatusGrid tables={tableStatuses} />;
       case 'Order Status':
         return <p>Order status panel content will appear here (real-time data in progress).</p>;
       case 'Service Requests':

@@ -1,6 +1,14 @@
 import './TableStatusGrid.css';
 
-export type TableState = 'Available' | 'Ordering' | 'Waiting for Food' | 'Ready to Pay' | 'Service Request';
+export type TableState =
+  | 'Available'
+  | 'Ordering'
+  | 'Waiting for Food'
+  | 'Ready to Pay'
+  | 'Service Request'
+  | 'Occupied'
+  | 'Cleaning'
+  | 'Reserved';
 
 export interface TableStatus {
   id: number;
@@ -19,6 +27,9 @@ const STATE_COLOR: Record<TableState, string> = {
   'Waiting for Food': 'waiting-food',
   'Ready to Pay': 'ready-to-pay',
   'Service Request': 'service-request',
+  Occupied: 'ordering',
+  Cleaning: 'available',
+  Reserved: 'waiting-food',
 };
 
 const TableStatusGrid = ({ tables }: TableStatusGridProps) => (
