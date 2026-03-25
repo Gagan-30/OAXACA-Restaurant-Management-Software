@@ -8,8 +8,18 @@ import {
 	unassignWaiterFromTable,
 	updateTableOccupancy,
 } from '../../../services/tableService';
-import type { RestaurantTable } from '../../../types/Table';
+import { useWebSocket } from '../../../hooks/useWebSocket';
 import './TableManagementPage.css';
+
+export type TableState =
+  | 'Available'
+  | 'Ordering'
+  | 'Waiting for Food'
+  | 'Ready to Pay'
+  | 'Service Request'
+  | 'Occupied'
+  | 'Cleaning'
+  | 'Reserved';
 
 type TableData = {
 	id: number;
@@ -17,14 +27,53 @@ type TableData = {
 	capacity: number;
 	seatedGuests: number;
 	assignedWaiter?: string;
+	state: TableState;
 };
 
-const mapBackendTable = (table: RestaurantTable): TableData => ({
+const extractTableState = (status?: string): TableState => {
+	const normalized = status?.toUpperCase();
+	switch (normalized) {
+		case 'AVAILABLE': return 'Available';
+		case 'ORDERING': return 'Ordering';
+		case 'WAITING_FOR_FOOD': return 'Waiting for Food';
+		case 'READY_TO_PAY': return 'Ready to Pay';
+		case 'SERVICE_REQUEST': return 'Service Request';
+		case 'OCCUPIED': return 'Occupied';
+		case 'CLEANING': return 'Cleaning';
+		case 'RESERVED': return 'Reserved';
+		default: return 'Available';
+	}
+};
+
+const STATE_COLOR: Record<TableState, string> = {
+	Available: 'bg-success text-white',
+	Ordering: 'bg-warning text-dark',
+	'Waiting for Food': 'text-white',
+	'Ready to Pay': 'bg-primary text-white',
+	'Service Request': 'bg-danger text-white',
+	Occupied: 'bg-secondary text-white',
+	Cleaning: 'bg-success text-white',
+	Reserved: 'bg-warning text-dark',
+};
+
+const STATE_STYLE: Record<TableState, React.CSSProperties> = {
+    Available: {},
+    Ordering: {},
+    'Waiting for Food': { backgroundColor: '#fd7e14' }, // Orange
+    'Ready to Pay': {},
+    'Service Request': {},
+    Occupied: {},
+    Cleaning: {},
+    Reserved: {}
+};
+
+const mapBackendTable = (table: any): TableData => ({
 	id: table.id,
 	tableNumber: table.tableNumber,
 	capacity: table.capacity ?? 0,
 	seatedGuests: table.currentGuests ?? 0,
-	assignedWaiter: table.assignedWaiter?.username || table.assignedWaiter?.name,
+	assignedWaiter: table.assignedWaiter?.username || table.assignedWaiter?.name || table.assignedWaiterName,
+	state: extractTableState(table.tableStatus || table.status || 'AVAILABLE')
 });
 
 const TableManagementPage = () => {
@@ -50,6 +99,33 @@ const TableManagementPage = () => {
 	useEffect(() => {
 		loadTables();
 	}, []);
+
+	useWebSocket(() => {}, (dashboardData: any) => {
+		if (!dashboardData) return;
+		try {
+			const serviceTableIds = new Set<number>((dashboardData.serviceRequests ?? [])
+				.filter((sr: any) => sr?.status && sr?.status !== 'RESOLVED')
+				.map((sr: any) => Number(sr?.tableId || sr?.tableID || 0)));
+
+			const incomingTables = (dashboardData.tables ?? []).map((table: any) => {
+				const mapped = mapBackendTable(table);
+				if (serviceTableIds.has(mapped.tableNumber)) {
+					mapped.state = 'Service Request';
+				}
+				return mapped;
+			});
+
+			if (incomingTables.length > 0) {
+				setTables(() => {
+					// We replace with incoming tables
+					const newTables = [...incomingTables];
+					return newTables;
+				});
+			}
+		} catch (error) {
+			console.error("Dashboard update failed", error);
+		}
+	});
 
 	const assignToMe = async (tableId: number) => {
 		if (!currentWaiterId || Number.isNaN(currentWaiterId)) {
@@ -144,7 +220,12 @@ const TableManagementPage = () => {
 								key={table.id}
 								className={`table-card ${isMine ? 'mine' : ''} ${isTakenByOther ? 'taken' : ''}`}
 							>
-								<div className="table-number">Table {table.tableNumber}</div>
+								<div className="table-number d-flex justify-content-between align-items-center mb-2">
+									<span>Table {table.tableNumber}</span>
+									<span className={`badge ${STATE_COLOR[table.state]}`} style={STATE_STYLE[table.state]}>
+										{table.state}
+									</span>
+								</div>
 								<div className="table-info">
 									<span>{table.seatedGuests} guests</span>
 									<span>Capacity {table.capacity}</span>

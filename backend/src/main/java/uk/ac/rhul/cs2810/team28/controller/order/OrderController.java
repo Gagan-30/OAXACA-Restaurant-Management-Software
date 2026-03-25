@@ -56,6 +56,17 @@ public class OrderController {
     this.kitchenOrderService = kitchenOrderService;
   }
 
+  private Order saveOrderAndUpdateTable(Order order) {
+      Order saved = orderRepository.save(order);
+      if (saved.getTableNumber() != null) {
+          tableRepository.findByTableNumber(saved.getTableNumber()).ifPresent(table -> {
+              table.updateStatusFromOrder(saved);
+              tableRepository.save(table);
+          });
+      }
+      return saved;
+  }
+
   /**
    * GET /orders
    * <p>
@@ -196,7 +207,7 @@ public class OrderController {
     }
 
     Order savedOrder = orderService.calculateTotalOrderPrice(order);
-    savedOrder = orderRepository.save(savedOrder);
+    savedOrder = saveOrderAndUpdateTable(savedOrder);
     return ResponseEntity.status(HttpStatus.CREATED).body(savedOrder);
   }
 
@@ -216,7 +227,7 @@ public class OrderController {
               existing.setTableNumber(updatedOrder.getTableNumber());
               existing.setOrderStatus(updatedOrder.getOrderStatus());
               existing.setUpdatedAt(LocalDateTime.now());
-              Order saved = orderRepository.save(existing);
+              Order saved = saveOrderAndUpdateTable(existing);
               notificationService.notifyOrderStatusChanged(saved, "Order updated");
               return ResponseEntity.ok(saved);
             }).orElse(ResponseEntity.notFound().build());
@@ -294,7 +305,7 @@ public class OrderController {
     orderItem.setItemStatus(status);
     order.setUpdatedAt(LocalDateTime.now());
 
-    Order saved = orderRepository.save(order); // Saves both order and items
+    Order saved = saveOrderAndUpdateTable(order); // Saves both order and items
     notificationService.notifyKitchenUpdate(saved, "Order item status updated.");
     return ResponseEntity.ok().build();
   }
@@ -313,7 +324,7 @@ public class OrderController {
     order.setOrderStatus(OrderStatus.PENDING);
     order.setConfirmedByWaiterAt(LocalDateTime.now());
     order.setUpdatedAt(LocalDateTime.now());
-    Order saved = orderRepository.save(order);
+    Order saved = saveOrderAndUpdateTable(order);
     notificationService.notifyOrderStatusChanged(saved, "Waiter accepted order");
     return ResponseEntity.ok(saved);
   }
@@ -350,7 +361,7 @@ public class OrderController {
     order.setUpdatedAt(LocalDateTime.now());
 
     // Save order
-    Order saved = orderRepository.save(order);
+    Order saved = saveOrderAndUpdateTable(order);
 
     // Send notification
     notificationService.notifyOrderStatusChanged(saved, "Order delivered to customer");
@@ -370,7 +381,7 @@ public class OrderController {
     }
 
     order.startPreparing();
-    Order saved = orderRepository.save(order);
+    Order saved = saveOrderAndUpdateTable(order);
     notificationService.notifyKitchenUpdate(saved, "Kitchen confirmed order and started preparing.");
     notificationService.notifyOrderStatusChanged(saved, "Kitchen confirmed order");
     return ResponseEntity.ok(saved);
@@ -389,6 +400,7 @@ public class OrderController {
   public ResponseEntity<Order> markOrderReadyByKitchen(@PathVariable Long orderId) {
     try {
       Order saved = kitchenOrderService.markOrderReady(orderId);
+      saved = saveOrderAndUpdateTable(saved);
       return ResponseEntity.ok(saved);
     } catch (IllegalArgumentException e) {
       return ResponseEntity.badRequest().build();
@@ -403,7 +415,7 @@ public class OrderController {
     }
 
     order.cancelOrder();
-    Order saved = orderRepository.save(order);
+    Order saved = saveOrderAndUpdateTable(order);
     notificationService.notifyKitchenUpdate(saved, "Kitchen rejected order.");
     notificationService.notifyOrderStatusChanged(saved, "Kitchen rejected order");
     return ResponseEntity.ok(saved);
@@ -435,7 +447,7 @@ public class OrderController {
       userRepository.save(user);
     }
 
-    Order saved = orderRepository.save(order);
+    Order saved = saveOrderAndUpdateTable(order);
     notificationService.notifyOrderStatusChanged(saved, "Order served");
 
     return ResponseEntity.ok(saved);
@@ -475,7 +487,7 @@ public class OrderController {
       }
     }
 
-    Order saved = orderRepository.save(order);
+    Order saved = saveOrderAndUpdateTable(order);
     notificationService.notifyOrderStatusChanged(saved, "Cancelled order restored");
     return ResponseEntity.ok(saved);
   }
