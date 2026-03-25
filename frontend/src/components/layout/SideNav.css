@@ -1,7 +1,7 @@
 /* Sidebar container */
 .side-nav {
     width: 220px;
-    background-color: #343a40;
+    background-color: #E63946; /* Main Fiesta Red */
     color: white;
     display: flex;
     flex-direction: column;
@@ -11,58 +11,24 @@
     top: 0;
     height: 100vh;
     overflow-y: auto;
-    transition: width 0.2s ease;
-}
-
-.side-nav.collapsed {
-    width: 72px;
-}
-
-.side-nav.collapsed .side-nav-header h2,
-.side-nav.collapsed .side-nav-menu li .side-nav-item-label,
-.side-nav.collapsed .side-nav-footer li .side-nav-item-label {
-    display: none;
-}
-
-.side-nav.collapsed .side-nav-header hr,
-.side-nav.collapsed .side-nav-footer-divider {
-    display: none;
+    box-shadow: 4px 0 10px rgba(0,0,0,0.1); /* Adds depth separating it from the orange body */
 }
 
 /* Header */
-.side-nav-header-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-}
-
 .side-nav-header h2 {
     margin: 0 0 0.5rem 0;
-    font-size: 1.2rem;
-}
-
-.side-nav-toggle {
-    background: #495057;
-    border: none;
-    color: #fff;
-    border-radius: 4px;
-    width: 28px;
-    height: 28px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-}
-
-.side-nav-toggle:hover {
-    background: #6c757d;
+    font-size: 1.3rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
 }
 
 .side-nav-header hr {
     border: 0;
-    height: 2px;
-    background-color: #6c757d;
+    height: 3px;
+    background-color: #FFB703; /* Warm Orange divider */
     margin: 0.5rem 0 1rem 0;
+    border-radius: 2px;
 }
 
 /* Main menu */
@@ -70,66 +36,49 @@
     list-style: none;
     padding: 0;
     margin: 0;
-    flex-grow: 1; /* pushes footer to bottom */
+    flex-grow: 1;
 }
 
 .side-nav-menu li {
     padding: 0.8rem 0 0.8rem 1rem;
     cursor: pointer;
-    border-radius: 4px;
-    position: relative; /* applies white line to each item */
-    transition: background-color 0.2s ease;
+    border-radius: 6px; /* Slightly rounder for a friendlier UI */
+    position: relative;
+    transition: all 0.2s ease;
+    font-weight: 500;
+    margin-bottom: 0.2rem;
 }
 
 .side-nav-menu li.active {
-    background-color: #1a46cb; /* subtle background for active item */
+    background-color: #006A4E; /* Cactus Green for active item */
+    color: #ffffff;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.15);
 }
 
-/* White line on the left of active item */
+/* Orange line on the left of active item */
 .side-nav-menu li.active::before {
     content: '';
     position: absolute;
     left: 0;
     top: 0;
     bottom: 0;
-    width: 4px; /* thickness of the line */
-    background-color: #ffffff; /* white line */
-    border-radius: 2px 0 0 2px;
+    width: 5px;
+    background-color: #FFB703; /* Warm Orange indicator */
+    border-radius: 4px 0 0 4px;
 }
 
 .side-nav-menu li:hover {
-    background-color: #495057;
-}
-
-.side-nav-item-icon {
-    margin-right: 10px;
-}
-
-.side-nav.collapsed .side-nav-item-icon {
-    margin-right: 0;
-}
-
-.side-nav.collapsed .side-nav-item-label {
-    display: none;
-}
-
-.side-nav-menu li,
-.side-nav-footer li {
-    display: flex;
-    align-items: center;
-}
-
-.side-nav.collapsed .side-nav-menu li,
-.side-nav.collapsed .side-nav-footer li {
-    justify-content: center;
+    background-color: #D90429; /* Darker Red hover */
+    transform: translateX(4px); /* Nice little slide animation on hover */
 }
 
 /* Divider above footer */
 .side-nav-footer-divider {
     border: 0;
-    height: 2px;
-    background-color: #6c757d;
+    height: 3px;
+    background-color: #FFB703; /* Warm Orange divider */
     margin: 1rem 0 0 0;
+    border-radius: 2px;
 }
 
 /* Footer menu */
@@ -140,12 +89,15 @@
 }
 
 .side-nav-footer li {
-    padding: 0.8rem 0 0.8rem 1rem; /* align with main menu */
+    padding: 0.8rem 0 0.8rem 1rem;
     cursor: pointer;
-    border-radius: 4px;
-    transition: background-color 0.2s ease;
+    border-radius: 6px;
+    transition: all 0.2s ease;
+    font-weight: 500;
+    margin-top: 0.5rem;
 }
 
 .side-nav-footer li:hover {
-    background-color: #495057;
+    background-color: #D90429; /* Darker Red hover */
+    transform: translateX(4px);
 }

@@ -3,7 +3,7 @@
     top: 2.5rem;
     right: 3.5rem;
 
-    background-color: #0d6efd;
+    background-color: #E63946; /* Fiesta Red */
     color: #ffffff;
 
     border: none;
@@ -18,8 +18,8 @@
 }
 
 .add-item-btn:hover {
-    background-color: #0b5ed7;
-    box-shadow: 0 4px 8px rgba(13, 110, 253, 0.25);
+    background-color: #D90429; /* Darker Red on hover */
+    box-shadow: 0 4px 8px rgba(217, 4, 41, 0.3); /* Red shadow */
 }
 
 .add-item-btn:active {

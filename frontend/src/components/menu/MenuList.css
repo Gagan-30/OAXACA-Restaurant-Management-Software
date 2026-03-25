@@ -2,42 +2,43 @@
 .menu-list {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-    gap: 1rem;
+    gap: 1.5rem; /* Increased gap slightly for better breathing room on orange bg */
     max-width: 100%;
 }
 
 /* Card container */
 .menu-item-card {
-    background-color: #fff;
-    border-radius: 8px;
-    box-shadow: 0 0 6px rgba(0, 0, 0, 0.1);
+    background-color: #ffffff; /* Crisp white to make food images pop */
+    border: 2px solid #E63946; /* Fiesta Red border framing the card */
+    border-radius: 12px; /* Slightly rounder for a modern, friendly feel */
+    box-shadow: 0 4px 10px rgba(230, 57, 70, 0.15); /* Subtle red-tinted shadow */
     display: flex;
     flex-direction: column;
-    position: relative; /* needed for pseudo-element */
-    overflow: hidden; /* keep the pseudo-element inside rounded corners */
+    position: relative;
+    overflow: hidden;
     transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .menu-item-card:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    transform: translateY(-4px); /* Bigger lift on hover */
+    box-shadow: 0 8px 16px rgba(230, 57, 70, 0.25); /* Stronger red shadow on hover */
 }
 
 .menu-item-image-wrapper {
     width: 100%;
     height: 200px;
     overflow: hidden;
-    background-color: #6c757d;
+    background-color: #f8f9fa;
     position: relative;
+    border-bottom: 4px solid #FFB703; /* Warm Orange thick line under the image */
 }
 
 .menu-item-image {
     width: 100%;
     height: 100%;
-    object-fit: fill;
+    object-fit: cover; /* Changed to cover so images don't stretch weirdly */
     display: block;
 }
-
 
 /* Left status bar */
 .menu-item-card::before {
@@ -47,46 +48,56 @@
     left: 0;
     width: 6px;
     height: 100%;
+    z-index: 2; /* Ensures it sits above the image */
 }
 
+/* Use Cactus Green for Available */
 .menu-item-card.available::before {
-    background-color: #28a745; /* green */
+    background-color: #006A4E;
 }
 
+/* Use Dark Gray for Unavailable (Using red here would confuse the eye since the border is red) */
 .menu-item-card.unavailable::before {
-    background-color: #dc3545; /* red */
+    background-color: #6c757d;
 }
 
 /* Card body padding */
 .menu-card-body {
-    padding: 1rem;
+    padding: 1.2rem;
 }
 
 /* Top row: Name + badge and price */
 .menu-card-body .d-flex.align-items-center.gap-3 h5 {
-    font-size: 1.1rem;
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: #E63946; /* Fiesta Red for the item titles */
     margin: 0;
+    text-transform: capitalize;
 }
 
 .status-label {
     font-size: 0.75rem;
-    font-weight: 600;
-    padding: 0.25em 0.5em;
+    font-weight: 700;
+    padding: 0.3em 0.6em;
     text-transform: uppercase;
+    border-radius: 4px;
 }
 
-/* Category badge */
+/* Category badge - changing Bootstrap default info to Cactus Green */
 .menu-card-body > .badge.bg-info {
     margin-top: 0.5rem;
     font-size: 0.75rem;
-    font-weight: 500;
+    font-weight: 600;
+    background-color: #006A4E !important; /* Forces green badge */
+    color: white;
 }
 
 /* Description text */
 .menu-card-body p {
     margin-top: 0.5rem;
     font-size: 0.9rem;
-    color: #6c757d;
+    color: #4a4a4a; /* Darker, warmer gray for better readability */
+    line-height: 1.4;
 }
 
 /* Allergens */
@@ -96,14 +107,16 @@
 
 .menu-card-body > div.mt-2.d-flex.flex-wrap.gap-1 .badge {
     font-size: 0.7rem;
-    padding: 0.25em 0.4em;
+    padding: 0.3em 0.5em;
+    background-color: #FFB703 !important; /* Orange badges for allergens */
+    color: #000 !important;
 }
 
 /* Divider between description/allergens and actions */
 .menu-card-divider {
-    margin: 0.8rem 0;
+    margin: 1rem 0;
     border: 0;
-    border-top: 1px solid;
+    border-top: 2px dashed #FFB703; /* Fun dashed orange divider */
 }
 
 /* Actions row */
@@ -114,6 +127,8 @@
 /* Adjust switch label font */
 .menu-card-body .form-check-label {
     font-size: 0.85rem;
+    font-weight: 600;
+    color: #006A4E; /* Green text for the toggle switch */
 }
 
 /* Limit to 3 cards per row */
