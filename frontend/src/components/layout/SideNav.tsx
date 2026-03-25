@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { getStoredUser, logoutUser } from '../../services/httpAuth';
 import './SideNav.css';
@@ -5,6 +6,7 @@ import './SideNav.css';
 interface NavItem {
   label: string;
   path: string;
+  icon?: string;
 }
 
 const dedupeByPath = (items: NavItem[]): NavItem[] =>
@@ -16,6 +18,14 @@ const normalizeRole = (value: unknown): string => {
 };
 
 const SideNav = () => {
+  const [collapsed, setCollapsed] = useState(() => {
+    try {
+      const stored = window.localStorage.getItem('sideNavCollapsed');
+      return stored === 'true';
+    } catch {
+      return false;
+    }
+  });
   const nav = useNavigate();
   const location = useLocation();
   const user = getStoredUser();
@@ -27,26 +37,26 @@ const SideNav = () => {
   const isCustomerOnly = !isWaiter && !isKitchen && !isManager && !isAdmin;
 
   const customerItems: NavItem[] = [
-    { label: 'Customers', path: '/customer' },
-    { label: 'My Orders', path: '/customer/orders' },
+    { label: 'Customers', path: '/customer', icon: '👥' },
+    { label: 'My Orders', path: '/customer/orders', icon: '🧾' },
   ];
 
   const waiterItems: NavItem[] = [
-    { label: 'Menu Management', path: '/waiter' },
-    { label: 'Waiter Orders', path: '/orders' },
-    { label: 'Table Management', path: '/tables' },
-    { label: 'Notification History', path: '/notifications' },
+    { label: 'Menu Management', path: '/waiter', icon: '📋' },
+    { label: 'Waiter Orders', path: '/orders', icon: '🍽️' },
+    { label: 'Table Management', path: '/tables', icon: '🪑' },
+    { label: 'Notification History', path: '/notifications', icon: '🔔' },
     ...customerItems,
   ];
 
   const kitchenItems: NavItem[] = [
-    { label: 'Kitchen Orders', path: '/kitchen' },
+    { label: 'Kitchen Orders', path: '/kitchen', icon: '👩‍🍳' },
   ];
 
   const managerItems: NavItem[] = [
-    { label: 'Manager Dashboard', path: '/manager/dashboard' },
-    { label: 'Table Management', path: '/tables' },
-    { label: 'Notification History', path: '/notifications' },
+    { label: 'Manager Dashboard', path: '/manager/dashboard', icon: '📊' },
+    { label: 'Table Management', path: '/tables', icon: '🪑' },
+    { label: 'Notification History', path: '/notifications', icon: '🔔' },
     ...customerItems,
   ];
 
@@ -84,9 +94,27 @@ const SideNav = () => {
   };
 
   return (
-    <nav className="side-nav">
+    <nav className={`side-nav ${collapsed ? 'collapsed' : ''}`}>
       <div className="side-nav-header">
-        <h2>{isCustomerOnly ? 'Customer Menu' : 'Management Menu'}</h2>
+        <div className="side-nav-header-top">
+          <h2>{isCustomerOnly ? 'Customer Menu' : 'Management Menu'}</h2>
+          <button
+            type="button"
+            className="side-nav-toggle"
+            onClick={() => {
+              const next = !collapsed;
+              setCollapsed(next);
+              try {
+                window.localStorage.setItem('sideNavCollapsed', String(next));
+              } catch {
+                // ignore in environments where localStorage is unavailable
+              }
+            }}
+            aria-label={collapsed ? 'Expand side navigation' : 'Collapse side navigation'}
+          >
+            {collapsed ? '»' : '«'}
+          </button>
+        </div>
         <hr />
       </div>
 
@@ -97,7 +125,8 @@ const SideNav = () => {
             className={isActive(item.path) ? 'active' : ''}
             onClick={() => nav(item.path)}
           >
-            {item.label}
+            <span className="side-nav-item-icon">{item.icon || '•'}</span>
+            <span className="side-nav-item-label">{item.label}</span>
           </li>
         ))}
       </ul>
@@ -106,8 +135,16 @@ const SideNav = () => {
         <hr className="side-nav-footer-divider" />
 
         <ul className="side-nav-footer">
-          {!isCustomerOnly && <li onClick={() => nav('/profile')}>Profile</li>}
-          <li onClick={handleLogout}>Logout</li>
+          {!isCustomerOnly && (
+            <li onClick={() => nav('/profile')}>
+              <span className="side-nav-item-icon">👤</span>
+              <span className="side-nav-item-label">Profile</span>
+            </li>
+          )}
+          <li onClick={handleLogout}>
+            <span className="side-nav-item-icon">🚪</span>
+            <span className="side-nav-item-label">Logout</span>
+          </li>
         </ul>
       </>
     </nav>

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import './ManagerDashboardPage.css';
+import SideNav from '../../../components/layout/SideNav';
 
 const tabs = [
   'Table Overview',
@@ -28,10 +29,13 @@ const ManagerDashboardPage = () => {
 
   return (
     <div className="manager-dashboard-page">
-      <h1>Manager Dashboard</h1>
-      <p>Monitor tables, order status, service requests and inventory in real time.</p>
+      <SideNav />
 
-      <div className="dashboard-tabs">
+      <main className="manager-dashboard-content">
+        <h1>Manager Dashboard</h1>
+        <p>Monitor tables, order status, service requests and inventory in real time.</p>
+
+        <div className="dashboard-tabs">
         {tabs.map((tab) => (
           <button
             key={tab}
@@ -48,6 +52,7 @@ const ManagerDashboardPage = () => {
         <h2>{activeTab}</h2>
         {renderContent()}
       </section>
+    </main>
     </div>
   );
 };
