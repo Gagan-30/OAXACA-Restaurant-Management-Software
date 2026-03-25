@@ -50,9 +50,6 @@ public class Order {
   @Column(name = "confirmed_by_waiter_at")
   private LocalDateTime confirmedByWaiterAt;
 
-  @Column(name = "picked_up")
-  private Boolean pickedUp = false;
-
   @Column(name = "confirmed_by_kitchen_at")
   private LocalDateTime confirmedByKitchenAt;
 
@@ -177,14 +174,6 @@ public class Order {
 
   public List<OrderItem> getOrderItems() {
     return orderItems;
-  }
-
-  public Boolean getPickedUp() {
-    return pickedUp;
-  }
-
-  public void setPickedUp(Boolean pickedUp) {
-    this.pickedUp = pickedUp;
   }
 
   public Double getTotalPrice() {

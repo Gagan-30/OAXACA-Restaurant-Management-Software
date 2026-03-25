@@ -2,18 +2,10 @@ import { useState, useMemo, useEffect, useCallback } from 'react';
 import Header from '../../../components/layout/Header';
 import './KitchenMenuPage.css';
 import SideNav from "../../../components/layout/SideNav.tsx";
-import { Alert } from 'react-bootstrap';
 import type { KitchenOrder, KitchenOrderItem } from "../../../types/Order.ts";
 import OrderCard from "../../../components/menu/OrderCard.tsx";
 import OrderDetails from "../../../components/menu/OrderDetails.tsx";
-import {
-    getKitchenOrders,
-    updateItemStatusInBackend,
-    updateOrderStatus,
-    restoreOrder,
-    mapSingleOrder,
-    recalculateOrderTimers
-} from '../../../services/orderService';
+import { getKitchenOrders, updateItemStatusInBackend, mapSingleOrder, recalculateOrderTimers } from '../../../services/orderService';
 import { useWebSocket } from '../../../hooks/useWebSocket';
 
 const deriveOrderStatusFromItems = (
@@ -38,18 +30,12 @@ const deriveOrderStatusFromItems = (
 
 const KitchenOrderPage = () => {
     const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
-    const [filter, setFilter] = useState<'active' | 'completed' | 'cancelled' | 'urgent' | 'in-progress'>('active');
+    const [filter, setFilter] = useState<'all' | 'urgent' | 'in-progress'>('all');
     const [orders, setOrders] = useState<KitchenOrder[]>([]);
-    const [notifyMessage, setNotifyMessage] = useState<string | null>(null);
-    const [notifiedOrderIds, setNotifiedOrderIds] = useState<string[]>([]);
 
     // WebSocket handler - must be defined before useWebSocket
     const handleOrderUpdate = useCallback((rawOrder: any) => {
         const updatedOrder = mapSingleOrder(rawOrder); // Map backend format to frontend
-
-        if (updatedOrder.status !== 'Ready') {
-            setNotifiedOrderIds(prev => prev.filter(id => id !== updatedOrder.id));
-        }
 
         setOrders(prev => {
             const exists = prev.find(o => o.id === updatedOrder.id);
@@ -99,10 +85,6 @@ const KitchenOrderPage = () => {
 
                     const updatedStatus = deriveOrderStatusFromItems(order.status, updatedItems);
 
-                    if (updatedStatus !== 'Ready') {
-                        setNotifiedOrderIds(prev => prev.filter(id => id !== orderId));
-                    }
-
                     return { ...order, status: updatedStatus, items: updatedItems };
                 })
             );
@@ -111,62 +93,12 @@ const KitchenOrderPage = () => {
         }
     };
 
-    const handleNotifyWaiterReady = async (orderId: string) => {
-        try {
-            const order = orders.find(o => o.id === orderId);
-            if (!order) {
-                throw new Error('Order not found');
-            }
-
-            if (order.status === 'Served' || order.status === 'Cancelled' || order.status === 'Accept Pending') {
-                alert('Order is not in a valid state to notify waiter yet.');
-                return;
-            }
-
-            await updateOrderStatus(orderId, 'Ready');
-
-            setOrders(prev =>
-                prev.map(order =>
-                    order.id === orderId
-                        ? { ...order, status: 'Ready' }
-                        : order
-                )
-            );
-            setNotifiedOrderIds(prev => (prev.includes(orderId) ? prev : [...prev, orderId]));
-            setNotifyMessage(`Waiter notified for order #${orderId}.`);
-        } catch (error) {
-            console.error('Failed to notify waiter that order is ready', error);
-            alert('Failed to notify waiter. Please try again.');
-        }
-    };
-
-    const handleRestoreOrder = async (orderId: string) => {
-        try {
-            const restoredOrder = await restoreOrder(orderId);
-            setOrders(prev => prev.map(o => (o.id === orderId ? mapSingleOrder(restoredOrder) : o)));
-            setNotifyMessage(`Order #${orderId} has been restored.`);
-        } catch (error) {
-            console.error('Failed to restore order', error);
-            alert('Failed to restore order. Please try again.');
-        }
-    };
-
     const sortedOrders = useMemo(() => {
         let filtered = orders;
-        if (filter === 'active')
-            filtered = orders.filter(o => ['Pending', 'In Progress', 'Ready'].includes(o.status));
-        else if (filter === 'urgent')
-            filtered = orders.filter(o => (['Pending', 'In Progress'].includes(o.status)) && (o.priority >= 90 || o.orderedMinutesAgo > 30));
+        if (filter === 'urgent')
+            filtered = orders.filter(o => o.priority >= 90 || o.orderedMinutesAgo > 30);
         else if (filter === 'in-progress')
             filtered = orders.filter(o => o.status === 'In Progress');
-        else if (filter === 'completed')
-            filtered = orders.filter(o => ['Served', 'Redone'].includes(o.status));
-        else if (filter === 'cancelled')
-            filtered = orders.filter(o => o.status === 'Cancelled');
-
-        if (filter === 'completed' || filter === 'cancelled') {
-            return filtered.sort((a, b) => b.orderedMinutesAgo - a.orderedMinutesAgo); // Most recent completed first? wait no, largest minutesAgo is oldest.
-        }
 
         return filtered.sort((a, b) => b.priority - a.priority);
     }, [orders, filter]);
@@ -179,16 +111,10 @@ const KitchenOrderPage = () => {
         <main className="kitchen-menu-content">
             <Header title="Kitchen Display System" subtitle="Real-time order management • Touch items to update status" />
 
-            {notifyMessage && (
-                <Alert variant="success" dismissible onClose={() => setNotifyMessage(null)}>
-                    {notifyMessage}
-                </Alert>
-            )}
-
             <div className="kitchen-filters">
-                {(['active', 'completed', 'cancelled', 'urgent', 'in-progress'] as const).map(f => (
+                {(['all', 'urgent', 'in-progress'] as const).map(f => (
                     <button key={f} className={`filter-btn ${filter === f ? 'active' : ''}`} onClick={() => setFilter(f)}>
-                        {f === 'active' ? 'Active Orders' : f === 'completed' ? '✅ Completed' : f === 'cancelled' ? '❌ Cancelled' : f === 'urgent' ? '⚠️ Urgent' : '🔥 In Progress'}
+                        {f === 'all' ? 'All Orders' : f === 'urgent' ? '⚠️ Urgent' : '🔥 In Progress'}
                     </button>))}
             </div>
 
@@ -201,15 +127,7 @@ const KitchenOrderPage = () => {
                 </div>
 
                 <div className="detail-column">
-                    {selectedOrder ? (
-                        <OrderDetails
-                            order={selectedOrder}
-                            updateItemStatus={updateItemStatus}
-                            onNotifyWaiterReady={handleNotifyWaiterReady}
-                            onRestoreOrder={handleRestoreOrder}
-                            waiterNotified={notifiedOrderIds.includes(selectedOrder.id)}
-                        />
-                    ) : (
+                    {selectedOrder ? (<OrderDetails order={selectedOrder} updateItemStatus={updateItemStatus}/>) : (
                         <div className="no-selection">
                             <h4>Select an order to view details</h4>
                         </div>)}

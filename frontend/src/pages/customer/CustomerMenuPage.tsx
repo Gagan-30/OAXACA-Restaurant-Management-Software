@@ -7,7 +7,6 @@ import type {MenuItem} from '../../types/MenuItem';
 import DietaryFilter, { type DietaryFilterState } from '../../components/menu/DietaryFilter';
 import './CustomerMenuPage.css';
 import SideNav from "../../components/layout/SideNav.tsx";
-import { useWebSocket } from '../../hooks/useWebSocket';
 import { Button, Badge, Offcanvas, ListGroup, ButtonGroup, Toast, ToastContainer, Modal, Form, FormGroup, FormLabel } from 'react-bootstrap';
 
 type BasketItem = MenuItem & {
@@ -46,11 +45,6 @@ const CustomerMenuPage = () => {
     const [tableNumber, setTableNumber] = useState('');
     const [isPlacingOrder, setIsPlacingOrder] = useState(false);
     const [showSuccess, setShowSuccess] = useState(false);
-
-    // Ensure customer receives real-time notifications (e.g. order status updates)
-    useWebSocket(() => {
-        // no-op; we only want to receive notifications via the global NotificationContext
-    });
 
     const hasActiveFilters = Object.values(filters).some(Boolean);
 
@@ -223,7 +217,6 @@ const CustomerMenuPage = () => {
                 <Header
                     title="Menu"
                     subtitle="Please inform staff of any allergies"
-                    showCallWaiter
                 />
 
                 <Button

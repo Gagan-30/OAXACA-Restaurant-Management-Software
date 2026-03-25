@@ -15,6 +15,4 @@ public interface OrderRepository extends CrudRepository<Order, Long> {
   // this is filter the orders with enum values stored in order status.
   List<Order> findByOrderStatus(OrderStatus orderStatus);
 
-  List<Order> findByTableNumber(Integer tableNumber);
-
 }

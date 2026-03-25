@@ -10,7 +10,6 @@ import uk.ac.rhul.cs2810.team28.model.order.Order;
 import uk.ac.rhul.cs2810.team28.model.user.User;
 import uk.ac.rhul.cs2810.team28.repository.notification.NotificationRepository;
 import uk.ac.rhul.cs2810.team28.repository.user.UserRepository;
-import uk.ac.rhul.cs2810.team28.dto.ManagerDashboardEvent;
 
 /**
  * Service class handles sending notifications related to orders.
@@ -43,10 +42,10 @@ public class NotificationService {
    * 
    * @param order the order that is ready.
    */
-  public void notifyWaiterOrderReady(Order order, Long createdByUserId) {
+  public void notifyWaiterOrderReady(Order order) {
     if (order == null || order.getUser() == null || order.getUser().getId() == null) return;
     String message = "Order " + order.getId() + " is ready for delivery.";
-    createAndDispatchNotification(order.getUser().getId(), createdByUserId, message, NotificationType.ORDER_READY);
+    createAndDispatchNotification(order.getUser().getId(), message, NotificationType.ORDER_READY);
   }
 
   /**
@@ -69,18 +68,9 @@ public class NotificationService {
    * @param type    the type of notification
    * @return the saved Notification entity
    */
-  public Notification createNotification(Long userId, Long createdByUserId, String message, NotificationType type) {
-    Notification notification = new Notification(userId, type, message);
-
-    if (createdByUserId != null) {
-      userRepository.findById(createdByUserId).ifPresent(notification::setCreatedBy);
-    }
-
-    return notificationRepository.save(notification);
-  }
-
   public Notification createNotification(Long userId, String message, NotificationType type) {
-    return createNotification(userId, null, message, type);
+    Notification notification = new Notification(userId, type, message);
+    return notificationRepository.save(notification);
   }
 
   /**
@@ -91,19 +81,10 @@ public class NotificationService {
    * @param type    the notification type
    * @return the saved notification entity
    */
-  public Notification createAndDispatchNotification(Long userId, Long createdByUserId, String message, NotificationType type) {
-    Notification saved = createNotification(userId, createdByUserId, message, type);
-
-    // Send to the intended user and also broadcast to all subscribers so that
-    // clients (e.g. customer UI) can show toast popups for important actions.
-    messagingTemplate.convertAndSend("/user/" + userId + "/queue/notifications", saved);
-    messagingTemplate.convertAndSend("/topic/notifications", saved);
-
-    return saved;
-  }
-
   public Notification createAndDispatchNotification(Long userId, String message, NotificationType type) {
-    return createAndDispatchNotification(userId, null, message, type);
+    Notification saved = createNotification(userId, message, type);
+    messagingTemplate.convertAndSend("/user/" + userId + "/queue/notifications", saved);
+    return saved;
   }
 
   /**
@@ -111,22 +92,14 @@ public class NotificationService {
    *
    * @param order the order that was created
    */
-  public void notifyOrderCreated(Order order, Long createdByUserId) {
+  public void notifyOrderCreated(Order order) {
     if (order == null) return;
 
     if (order.getUser() != null && order.getUser().getId() != null) {
       createAndDispatchNotification(
           order.getUser().getId(),
-          createdByUserId,
           "Order " + order.getId() + " has been created.",
           NotificationType.ORDER_CREATED);
-      
-      sendManagerDashboardEvent(
-    		    "ORDER_STATUS_UPDATED",
-    		    "Order " + order.getId() + " created",
-    		    order.getId(),
-    		    order.getTableNumber()
-    		  );
     }
   }
 
@@ -135,7 +108,7 @@ public class NotificationService {
    *
    * @param order the order created by the customer
    */
-  public void notifyNewCustomerOrder(Order order, Long createdByUserId) {
+  public void notifyNewCustomerOrder(Order order) {
     if (order == null)
       return;
 
@@ -144,16 +117,8 @@ public class NotificationService {
       if (kitchenUser.getId() != null) {
         createAndDispatchNotification(
             kitchenUser.getId(),
-            createdByUserId,
             "New customer order " + order.getId() + " is waiting.",
             NotificationType.NEW_CUSTOMER_ORDER);
-        
-        sendManagerDashboardEvent(
-        	    "ORDER_STATUS_UPDATED",
-        	    "New order " + order.getId(),
-        	    order.getId(),
-        	    order.getTableNumber()
-        	);
       }
     }
   }
@@ -164,73 +129,15 @@ public class NotificationService {
    * @param order   the order whose status has changed
    * @param context optional additional context describing the update
    */
-  private Long resolveRecipientId(Order order) {
-    if (order == null) return null;
-
-    if (order.getAssignedWaiter() != null && order.getAssignedWaiter().getId() != null) {
-      return order.getAssignedWaiter().getId();
-    }
-
-    if (order.getTable() != null && order.getTable().getAssignedWaiter() != null
-        && order.getTable().getAssignedWaiter().getId() != null) {
-      return order.getTable().getAssignedWaiter().getId();
-    }
-
-    if (order.getUser() != null && order.getUser().getId() != null) {
-      return order.getUser().getId();
-    }
-
-    return null;
-  }
-
-  public void notifyOrderStatusChanged(Order order, String context, Long createdByUserId) {
-    Long recipientId = resolveRecipientId(order);
-    if (recipientId == null) return;
+  public void notifyOrderStatusChanged(Order order, String context) {
+    if (order == null || order.getUser() == null || order.getUser().getId() == null)
+      return;
 
     String suffix = (context == null || context.isBlank()) ? "" : " (" + context + ")";
     createAndDispatchNotification(
-        recipientId,
-        createdByUserId,
+        order.getUser().getId(),
         "Order " + order.getId() + " status changed to " + order.getOrderStatus() + suffix,
         NotificationType.ORDER_STATUS_CHANGED);
-    
-    sendManagerDashboardEvent(
-    	    "ORDER_STATUS_UPDATED",
-    	    "Order " + order.getId() + " status changed to " + order.getOrderStatus(),
-    	    order.getId(),
-    	    order.getTableNumber()
-    	);
-  }
-
-  public void notifyOrderDelivered(Order order, String context, Long createdByUserId) {
-    Long recipientId = resolveRecipientId(order);
-    if (recipientId == null) return;
-
-    String suffix = (context == null || context.isBlank()) ? "" : " (" + context + ")";
-    createAndDispatchNotification(
-        recipientId,
-        createdByUserId,
-        "Order " + order.getId() + " delivered" + suffix,
-        NotificationType.ORDER_DELIVERED);
-    
-    sendManagerDashboardEvent(
-    	    "ORDER_STATUS_UPDATED",
-    	    "Order " + order.getId() + " delivered",
-    	    order.getId(),
-    	    order.getTableNumber()
-    	);
-  }
-
-  public void notifyOrderRedoRequested(Order order, String context, Long createdByUserId) {
-    Long recipientId = resolveRecipientId(order);
-    if (recipientId == null) return;
-
-    String suffix = (context == null || context.isBlank()) ? "" : " (" + context + ")";
-    createAndDispatchNotification(
-        recipientId,
-        createdByUserId,
-        "Redo requested for order " + order.getId() + suffix,
-        NotificationType.ALERT);
   }
 
   /**
@@ -239,48 +146,14 @@ public class NotificationService {
    * @param order         the order being updated
    * @param updateMessage optional custom update message
    */
-  public void notifyKitchenUpdate(Order order, String updateMessage, Long createdByUserId) {
-    if (order == null) return;
+  public void notifyKitchenUpdate(Order order, String updateMessage) {
+    if (order == null || order.getUser() == null || order.getUser().getId() == null)
+      return;
 
     String message = updateMessage == null || updateMessage.isBlank()
         ? "Kitchen updated order " + order.getId() + "."
         : updateMessage;
-
-    // Notify the waiter or order creator about kitchen updates
-    if (order.getUser() != null && order.getUser().getId() != null) {
-      createAndDispatchNotification(order.getUser().getId(), createdByUserId, message, NotificationType.KITCHEN_UPDATE);
-    }
-    
-    sendManagerDashboardEvent(
-    	    "ORDER_STATUS_UPDATED",
-    	    message,
-    	    order.getId(),
-    	    order.getTableNumber()
-    );
-  }
-
-  /**
-   * Sends a notification to all kitchen staff.
-   *
-   * @param order   the order related to the update
-   * @param message the message to send to kitchen staff
-   */
-  public void notifyKitchenStaff(Order order, String message, Long createdByUserId) {
-    if (order == null) return;
-
-    List<User> kitchenUsers = userRepository.findByRole("KITCHEN");
-    for (User kitchenUser : kitchenUsers) {
-      if (kitchenUser.getId() != null) {
-        createAndDispatchNotification(kitchenUser.getId(), createdByUserId, message, NotificationType.KITCHEN_UPDATE);
-      }
-    }
-    
-    sendManagerDashboardEvent(
-    	    "ORDER_STATUS_UPDATED",
-    	    message,
-    	    order.getId(),
-    	    order.getTableNumber()
-    );
+    createAndDispatchNotification(order.getUser().getId(), message, NotificationType.KITCHEN_UPDATE);
   }
 
   /**
@@ -322,30 +195,4 @@ public class NotificationService {
   public void markAllNotificationsAsRead(Long userId) {
     notificationRepository.markAllAsRead(userId);
   }
-  
-  private void sendManagerDashboardEvent(String eventType, String message, Long orderId, Integer tableNumber) {
-	    ManagerDashboardEvent event =
-	        new ManagerDashboardEvent(eventType, message, orderId, tableNumber);
-
-	    messagingTemplate.convertAndSend("/topic/manager-dashboard", event);
-  }
-
-  public void notifyTableStatusChanged(Integer tableNumber, String message) {
-	    sendManagerDashboardEvent(
-	        "TABLE_STATUS_CHANGED",
-	        message,
-	        null,
-	        tableNumber
-	    );
-  }
-
-  public void notifyStockLevelUpdated(String message) {
-	    sendManagerDashboardEvent(
-	        "STOCK_LEVEL_UPDATED",
-	        message,
-	        null,
-	        null
-	    );
-  }
-
 }

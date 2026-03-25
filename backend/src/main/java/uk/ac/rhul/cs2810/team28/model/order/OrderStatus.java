@@ -5,7 +5,6 @@ public enum OrderStatus {
     PENDING,
     IN_PROGRESS,
     READY,
-    READY_TO_PAY,
     SERVED,
     CANCELLED,
     REDO_REQUESTED,

@@ -61,33 +61,13 @@ public class SecurityConfiguration {
             .requestMatchers(HttpMethod.POST, "/api/auth/logout").permitAll()
 
                     // Allow anyone to view menu items
-                    .requestMatchers(HttpMethod.GET, "/menuitems", "/menuitems/**").permitAll()
+                    .requestMatchers(HttpMethod.GET, "/menuitems/**").permitAll()
                     
                     // Allow anyone to create an order
                     .requestMatchers(HttpMethod.POST, "/api/orders").permitAll()
 
                     // Allow customers to view their own orders by table number
                     .requestMatchers(HttpMethod.GET, "/api/orders/customer").permitAll()
-
-                    // Allow customers to fetch and request table bill/payment
-                    .requestMatchers(HttpMethod.GET, "/api/orders/*/bill").permitAll()
-                    .requestMatchers(HttpMethod.POST, "/api/orders/*/request-payment").permitAll()
-                    .requestMatchers(HttpMethod.POST, "/api/orders/*/payment").permitAll()
-                    .requestMatchers(HttpMethod.POST, "/api/orders/*/payment/confirm").permitAll()
-                    .requestMatchers(HttpMethod.GET, "/api/orders/{tableId}/bill").permitAll()
-                    .requestMatchers(HttpMethod.POST, "/api/orders/{tableId}/request-payment").permitAll()
-                    .requestMatchers(HttpMethod.POST, "/api/orders/{orderId}/payment").permitAll()
-                    .requestMatchers(HttpMethod.POST, "/api/orders/{orderId}/payment/confirm").permitAll()
-
-                    // Allow customers to retrieve public table lists safely
-                    .requestMatchers(HttpMethod.GET, "/api/tables", "/api/tables/**").permitAll()
-
-                    // Allow customers to bootstrap and validate a table session
-                    .requestMatchers(HttpMethod.POST, "/api/tables/session").permitAll()
-                    .requestMatchers(HttpMethod.POST, "/api/tables/session/validate").permitAll()
-                    
-                    // Allow customers to trigger basic notifications manually
-                    .requestMatchers(HttpMethod.POST, "/api/notifications").permitAll()
                     
                  // Only users with WAITER or ADMIN role can access waiter endpoints
                     .requestMatchers("/api/orders/*/waiter/**").hasAnyRole("WAITER", "ADMIN", "MANAGER")
@@ -100,9 +80,9 @@ public class SecurityConfiguration {
                     .requestMatchers(HttpMethod.DELETE, "/api/orders/**").authenticated()
                     
                  // Must be logged in to modify menu items
-                    .requestMatchers(HttpMethod.POST, "/menuitems", "/menuitems/**").authenticated()
-                    .requestMatchers(HttpMethod.PUT, "/menuitems", "/menuitems/**").authenticated()
-                    .requestMatchers(HttpMethod.DELETE, "/menuitems", "/menuitems/**").authenticated()
+                    .requestMatchers(HttpMethod.POST, "/menuitems/**").authenticated()
+                    .requestMatchers(HttpMethod.PUT, "/menuitems/**").authenticated()
+                    .requestMatchers(HttpMethod.DELETE, "/menuitems/**").authenticated()
 
                  // Only user with ADMIN role can access admin management endpoints
                     .requestMatchers("/api/admin/**").hasRole("ADMIN")

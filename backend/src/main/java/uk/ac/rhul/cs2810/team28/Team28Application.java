@@ -7,12 +7,15 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
+import org.springframework.scheduling.annotation.EnableScheduling;
+
 import uk.ac.rhul.cs2810.team28.model.table.RestaurantTable;
 import uk.ac.rhul.cs2810.team28.model.user.User;
 import uk.ac.rhul.cs2810.team28.repository.user.UserRepository;
 import uk.ac.rhul.cs2810.team28.repository.table.TableRepository;
 
 @SpringBootApplication
+@EnableScheduling
 public class Team28Application {
 
 	public static void main(String[] args) {

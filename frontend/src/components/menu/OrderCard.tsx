@@ -18,7 +18,7 @@ const OrderCard = ({ order, selected, onSelect }: Props) => {
     return (
         <Card className={`kitchen-order-card ${selected ? 'selected' : ''} 
             ${order.priority >= 90 ? 'urgent' : ''}`} onClick={() => onSelect(order.id)}>
-            <div className={`order-stripe bg-${getUrgencyColor(order.orderedMinutesAgo)}`} />
+            <div className="order-stripe" style={{ backgroundColor: getUrgencyColor(order.orderedMinutesAgo) }} />
             <Card.Body className="p-3">
                 <div className="order-main-row">
                     <div className="order-info">

@@ -3,8 +3,6 @@ package uk.ac.rhul.cs2810.team28.service.order;
 import java.time.LocalDateTime;
 import java.time.Duration;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import uk.ac.rhul.cs2810.team28.model.order.Order;
 import uk.ac.rhul.cs2810.team28.model.order.OrderStatus;
@@ -16,8 +14,6 @@ import uk.ac.rhul.cs2810.team28.service.notification.NotificationService;
  */
 @Service
 public class KitchenOrderService {
-
-  private static final Logger logger = LoggerFactory.getLogger(KitchenOrderService.class);
 
   private final OrderRepository orderRepository;
   private final NotificationService notificationService;
@@ -73,7 +69,7 @@ public class KitchenOrderService {
    * @param orderId the id of the order to mark as ready
    * @return the updated Order after saving
    */
-  public Order markOrderReady(Long orderId, Long createdByUserId) {
+  public Order markOrderReady(Long orderId) {
 
     if (orderId == null) {
       throw new IllegalArgumentException("Order id cannot be null");
@@ -82,29 +78,14 @@ public class KitchenOrderService {
     Order order = orderRepository.findById(orderId)
         .orElseThrow(() -> new IllegalArgumentException("Order not found: " + orderId));
 
-    if (order.getOrderStatus() != OrderStatus.IN_PROGRESS
-        && order.getOrderStatus() != OrderStatus.PENDING
-        && order.getOrderStatus() != OrderStatus.REDO_REQUESTED) {
+    if (order.getOrderStatus() != OrderStatus.IN_PROGRESS) {
       throw new IllegalArgumentException(
-          "Order must be in PENDING, IN_PROGRESS, or REDO_REQUESTED state. Current state: "
-              + order.getOrderStatus());
+          "Order must be in IN_PROGRESS state. Current state: " + order.getOrderStatus());
     }
 
-    if (order.getOrderStatus() == OrderStatus.PENDING) {
-      order.startPreparing();
-    }
-
-    if (order.getOrderStatus() == OrderStatus.REDO_REQUESTED) {
-      order.redoReadyToServe();
-    } else {
-      order.readyToServe();
-    }
-
-    try {
-      notificationService.notifyWaiterOrderReady(order, createdByUserId);
-    } catch (Exception ex) {
-      logger.error("Failed to send ready notification for order {}", orderId, ex);
-    }
+    order.readyToServe();
+    
+    notificationService.notifyWaiterOrderReady(order);
 
     return orderRepository.save(order);
   }

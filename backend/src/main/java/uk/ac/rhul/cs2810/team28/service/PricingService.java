@@ -4,22 +4,7 @@ import org.springframework.stereotype.Service;
 
 @Service
 public class PricingService {
-
-  /**
-   * Validates raw input values before any calculations occur.
-   */
-  public void validatePricingInputs(double costPrice, int quantityPerBulk, double sellingPrice) {
-    if (costPrice <= 0) {
-      throw new IllegalArgumentException("Bulk cost price must be greater than zero.");
-    }
-    if (quantityPerBulk <= 0) {
-      throw new IllegalArgumentException("Quantity per bulk must be greater than zero.");
-    }
-    if (sellingPrice <= 0) {
-      throw new IllegalArgumentException("Selling price must be greater than zero.");
-    }
-  }
-
+  
   /**
    * Calculates the cost of manufacture per unit.
    * 
@@ -52,6 +37,5 @@ public class PricingService {
         throw new IllegalArgumentException("Profit margin must be at least 60%");
       }
   }
-
 }
 

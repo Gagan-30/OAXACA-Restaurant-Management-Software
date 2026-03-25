@@ -5,34 +5,8 @@ import { authFetch, authFetchJson } from './httpAuth';
 const API_URL = 'http://localhost:2800/api/orders';
 const CUSTOMER_TABLE_KEY = 'team28.customerTableNumber';
 
-export interface BillItem {
-    orderItemId: number;
-    menuItemId: number;
-    name: string;
-    quantity: number;
-    unitPrice: number;
-    lineTotal: number;
-}
 
-export interface BillResponse {
-    tableId: number;
-    items: BillItem[];
-    totalAmount: number;
-    status: 'OPEN' | 'READY_TO_PAY' | 'PAID' | string;
-}
-
-export interface OrderPaymentResponse {
-    paymentId: number;
-    orderId: number;
-    amount: number;
-    method: string;
-    status: 'UNPAID' | 'PROCESSING' | 'PAID' | string;
-    paymentIntentId: string;
-    clientSecret: string;
-}
-
-
-type OrderStatus = 'ACCEPT_PENDING' | 'PENDING' | 'IN_PROGRESS' | 'READY' | 'SERVED' | 'CANCELLED' | 'REDO_REQUESTED' | 'REDONE';
+type OrderStatus = 'ACCEPT_PENDING' | 'PENDING' | 'IN_PROGRESS' | 'READY' | 'SERVED' | 'CANCELLED';
 type Category = 'STARTER' | 'MAIN_COURSE' | 'SIDE' | 'BEVERAGE' | 'DESSERT';
 type BackendOrderStatus = 'PENDING' | 'ACCEPT_PENDING' | 'IN_PROGRESS' | 'READY' | 'SERVED' | 'CANCELLED' | 'REDO_REQUESTED' | 'REDONE';
 
@@ -43,9 +17,7 @@ const statusMap: Record<OrderStatus, KitchenOrderItem['status']> = {
     'IN_PROGRESS': 'In Progress',
     'READY': 'Ready',
     'SERVED': 'Served',
-    'CANCELLED': 'Cancelled',
-    'REDO_REQUESTED': 'In Progress',
-    'REDONE': 'Ready'
+    'CANCELLED': 'Cancelled'
 };
 
 const categoryMap: Record<Category, MenuItem['category']> = {
@@ -160,9 +132,6 @@ export const mapSingleOrder = (order: any): KitchenOrder => ({
     updatedAt: order.updatedAt,
     confirmedByWaiterAt: order.confirmedByWaiterAt,
     confirmedByKitchenAt: order.confirmedByKitchenAt,
-    pickedUp: order.pickedUp,
-    paymentStatus: order.payment?.status || 'UNPAID',
-    tablePaymentRequested: order.table?.paymentRequested || false,
     items: order.orderItems?.map((item: any): KitchenOrderItem => ({
         id: item.id.toString(),
         name: item.menuItem?.name || 'Unknown',
@@ -183,10 +152,6 @@ export const mapToCustomerOrder = (rawOrder: any): CustomerOrder => {
     const rawItems = rawOrder.orderItems || [];
     const derivedStatus = deriveCustomerStatusFromItems(rawItems);
     const fallbackStatus = mapBackendOrderStatusToCustomer(rawOrder.orderStatus as BackendOrderStatus);
-    const finalStatus: CustomerOrder['status'] =
-        fallbackStatus === 'COMPLETED'
-            ? 'COMPLETED'
-            : (derivedStatus || fallbackStatus);
     const statusTimestamps: Record<string, Date> = {};
 
     if (rawOrder.createdAt) {
@@ -203,7 +168,7 @@ export const mapToCustomerOrder = (rawOrder: any): CustomerOrder => {
         id: String(rawOrder.id),
         orderNumber: rawOrder.orderNumber ? String(rawOrder.orderNumber) : String(rawOrder.id),
         tableNumber: String(rawOrder.tableNumber ?? ''),
-        status: finalStatus,
+        status: derivedStatus || fallbackStatus,
         orderedMinutesAgo: createdAt ? calculateMinutesAgo(rawOrder.createdAt) : 0,
         items: rawItems.map((item: any) => ({
             id: String(item.id),
@@ -251,20 +216,9 @@ export const getCustomerTableNumber = (): string | null => {
 // Waiter views: Fetch both new and active orders, then merge/deduplicate
 export const getWaiterOrders = async (): Promise<KitchenOrder[]> => {
     try {
-        const cacheBuster = Date.now();
         const [newRes, activeRes] = await Promise.all([
-            authFetch(`${API_URL}?status=ACCEPT_PENDING&_=${cacheBuster}`, {
-                headers: {
-                    'Cache-Control': 'no-cache',
-                    'Pragma': 'no-cache'
-                }
-            }),
-            authFetch(`${API_URL}?_=${cacheBuster}`, {
-                headers: {
-                    'Cache-Control': 'no-cache',
-                    'Pragma': 'no-cache'
-                }
-            })
+            authFetch(`${API_URL}?status=ACCEPT_PENDING`),
+            authFetch(API_URL)
         ]);
 
         if (!newRes.ok || !activeRes.ok) throw new Error('Failed to fetch orders');
@@ -281,10 +235,12 @@ export const getWaiterOrders = async (): Promise<KitchenOrder[]> => {
     }
 };
 
-// Kitchen views: Fetch all orders
+// Kitchen views: Fetch all orders and filter to active ones (Pending, In Progress, Ready)
 export const getKitchenOrders = async (): Promise<KitchenOrder[]> => {
     const data = await authFetchJson(API_URL);
-    return mapOrders(data);
+    const activeStatuses = ['Pending', 'In Progress', 'Ready'];
+
+    return mapOrders(data).filter(o => activeStatuses.includes(o.status));
 };
 
 export const getCustomerOrders = async (tableNumber?: string | null): Promise<CustomerOrder[]> => {
@@ -325,12 +281,6 @@ export const updateOrderStatus = async (orderId: string, status: string) => {
     const endpoints: Record<string, string> = {
         'Pending': `/waiter/accept`,
         'In Progress': `/kitchen/confirm`,
-        'Ready': `/kitchen/ready`,
-        'Picked Up': `/waiter/picked-up`,
-        // 'Delivered' is the step where the waiter delivers the order to the customer
-        'Delivered': `/waiter/deliver`,
-        // 'Served' is the final completion step that updates sales count
-        'Served': `/served`,
         'Cancelled': `/kitchen/reject`
     };
 
@@ -343,65 +293,4 @@ export const updateOrderStatus = async (orderId: string, status: string) => {
     return authFetchJson(`${API_URL}/${orderId}${suffix}`, {
         method: 'PUT',
     });
-};
-
-export const restoreOrder = async (orderId: string) => {
-    return authFetchJson(`${API_URL}/${orderId}/restore`, {
-        method: 'PUT',
-    });
-};
-
-export const requestOrderRedo = async (orderId: string) => {
-    return authFetchJson(`${API_URL}/${orderId}/waiter/redo`, {
-        method: 'PUT',
-    });
-};
-
-export const addItemsToExistingOrder = async (
-    orderId: string,
-    items: { menuItemId: number; quantity: number; specialInstructions?: string }[]
-) => {
-    return authFetchJson(`${API_URL}/${orderId}/items`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ items }),
-    });
-};
-
-export const getTableBill = async (tableId: number): Promise<BillResponse> => {
-    return authFetchJson(`${API_URL}/${tableId}/bill`, {
-        requiresAuth: false,
-        redirectOnUnauthorized: false,
-    }) as Promise<BillResponse>;
-};
-
-export const requestTablePayment = async (tableId: number) => {
-    return authFetchJson(`${API_URL}/${tableId}/request-payment`, {
-        method: 'POST',
-        requiresAuth: false,
-        redirectOnUnauthorized: false,
-    });
-};
-
-export const createOrderPayment = async (orderId: number, amount: number): Promise<OrderPaymentResponse> => {
-    return authFetchJson(`${API_URL}/${orderId}/payment`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ amount }),
-        requiresAuth: false,
-        redirectOnUnauthorized: false,
-    }) as Promise<OrderPaymentResponse>;
-};
-
-export const confirmOrderPayment = async (
-    orderId: number,
-    payload: { paymentIntentId?: string; paymentMethodId?: string }
-): Promise<OrderPaymentResponse> => {
-    return authFetchJson(`${API_URL}/${orderId}/payment/confirm`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-        requiresAuth: false,
-        redirectOnUnauthorized: false,
-    }) as Promise<OrderPaymentResponse>;
 };

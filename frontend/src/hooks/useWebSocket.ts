@@ -2,21 +2,13 @@ import { useEffect } from 'react';
 import { Client } from '@stomp/stompjs';
 import SockJS from 'sockjs-client';
 import type { Notification } from '../types/Notification';
-import { useNotification } from '../contexts/NotificationContext';
 
 export const useWebSocket = (
     onOrderUpdate: (order: any) => void,
+    onDashboardUpdate?: (dashboard: any) => void,
     onMinuteTick?: () => void,
     onNotification?: (notification: Notification) => void
 ) => {
-    let addNotification: ((notification: Notification) => void) | undefined;
-    try {
-        const context = useNotification();
-        addNotification = context.addNotification;
-    } catch {
-        // ignore
-    }
-
     useEffect(() => {
         let minuteTimer: ReturnType<typeof setInterval> | null = null;
 
@@ -35,41 +27,41 @@ export const useWebSocket = (
         };
 
         const client = new Client({
-            webSocketFactory: () => new SockJS(
-                'http://localhost:2800/ws',
-                undefined,
-                { transports: ['xhr-streaming', 'xhr-polling'] }
-            ),
+            webSocketFactory: () => new SockJS('http://localhost:2800/ws'),
             reconnectDelay: 5000,
-            debug: () => {},
+            debug: (str) => console.log('STOMP:', str), // Add debug logging
         });
 
         client.onConnect = () => {
+            console.log('WebSocket connected'); // Debug
             startMinuteTimer();
 
             client.subscribe('/topic/orders', (msg) => {
+                console.log('Received message:', msg.body); // Debug
                 const updatedOrder = JSON.parse(msg.body);
                 onOrderUpdate(updatedOrder);
             });
 
+            if (onDashboardUpdate) {
+                client.subscribe('/topic/manager-dashboard', (msg) => {
+                    console.log('Received dashboard update:', msg.body); // Debug
+                    try {
+                        const dashboardData = JSON.parse(msg.body);
+                        onDashboardUpdate(dashboardData);
+                    } catch (error) {
+                        console.error('Failed to parse dashboard update:', error);
+                    }
+                });
+            }
+
             client.subscribe('/user/queue/notifications', (msg) => {
+                console.log('Received notification:', msg.body); // Debug
+
                 try {
                     const notification = JSON.parse(msg.body) as Notification;
                     onNotification?.(notification);
-                    if (addNotification) addNotification(notification);
                 } catch (error) {
                     console.error('Failed to parse notification message:', error);
-                }
-            });
-
-            // Also listen to the broadcast notification topic so all clients can show toast popups.
-            client.subscribe('/topic/notifications', (msg) => {
-                try {
-                    const notification = JSON.parse(msg.body) as Notification;
-                    onNotification?.(notification);
-                    if (addNotification) addNotification(notification);
-                } catch (error) {
-                    console.error('Failed to parse broadcast notification message:', error);
                 }
             });
         };
@@ -88,5 +80,5 @@ export const useWebSocket = (
             stopMinuteTimer();
             client.deactivate();
         };
-    }, [onOrderUpdate, onMinuteTick, onNotification, addNotification]);
+    }, [onOrderUpdate, onMinuteTick, onNotification]);
 };

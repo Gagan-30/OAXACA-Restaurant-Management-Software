@@ -7,65 +7,32 @@ import uk.ac.rhul.cs2810.team28.model.table.RestaurantTable;
 import uk.ac.rhul.cs2810.team28.model.user.User;
 import uk.ac.rhul.cs2810.team28.repository.table.TableRepository;
 import uk.ac.rhul.cs2810.team28.repository.user.UserRepository;
-import uk.ac.rhul.cs2810.team28.service.table.TableSessionService;
-import uk.ac.rhul.cs2810.team28.service.notification.NotificationService;
 
 import java.util.List;
 import java.util.Map;
 
-/**
- * Exposes table management and customer table-session endpoints.
- */
 @RestController
 @RequestMapping("/api/tables")
 public class TableController {
 
     private final TableRepository tableRepository;
     private final UserRepository userRepository;
-    private final TableSessionService tableSessionService;
-    private final NotificationService notificationService;
 
-    /**
-     * Creates a new table controller.
-     *
-     * @param tableRepository repository for table operations
-     * @param userRepository repository for waiter lookup
-     * @param tableSessionService service for table session token operations
-     */
-    public TableController(TableRepository tableRepository,UserRepository userRepository,
-            TableSessionService tableSessionService,NotificationService notificationService) {
-    	this.tableRepository = tableRepository;
-    	this.userRepository = userRepository;
-    	this.tableSessionService = tableSessionService;
-    	this.notificationService = notificationService;
+    public TableController(TableRepository tableRepository, UserRepository userRepository) {
+        this.tableRepository = tableRepository;
+        this.userRepository = userRepository;
     }
 
-    /**
-     * Retrieves all tables.
-     *
-     * @return list of tables
-     */
     @GetMapping
     public List<RestaurantTable> getAllTables() {
         return (List<RestaurantTable>) tableRepository.findAll();
     }
 
-    /**
-     * Retrieves all tables without an assigned waiter.
-     *
-     * @return list of available tables
-     */
     @GetMapping("/available")
     public List<RestaurantTable> getAvailableTables() {
         return tableRepository.findByAssignedWaiterIsNull();
     }
 
-    /**
-     * Retrieves all tables assigned to a specific waiter.
-     *
-     * @param waiterId waiter identifier
-     * @return list of waiter-assigned tables
-     */
     @GetMapping("/waiter/{waiterId}")
     public List<RestaurantTable> getTablesByWaiter(@PathVariable Long waiterId) {
         User waiter = userRepository.findById(waiterId)
@@ -73,14 +40,8 @@ public class TableController {
         return tableRepository.findByAssignedWaiter(waiter);
     }
 
-    /**
-     * Creates a new table.
-     *
-     * @param table table details
-     * @return the created table
-     */
     @PostMapping
-    @PreAuthorize("hasRole('MANAGER') or hasRole('ADMIN')")
+    @PreAuthorize("hasRole('MANAGER')")
     public ResponseEntity<RestaurantTable> createTable(@RequestBody RestaurantTable table) {
         table.setCurrentGuests(0);
         table.setOccupied(false);
@@ -88,78 +49,11 @@ public class TableController {
         return ResponseEntity.ok(savedTable);
     }
 
-    /**
-     * Updates an existing table (e.g., capacity, table number).
-     *
-     * @param id table identifier
-     * @param updatedTable the updated table data
-     * @return updated table
-     */
-    @PutMapping("/{id}")
-    @PreAuthorize("hasRole('MANAGER') or hasRole('ADMIN')")
-    public ResponseEntity<RestaurantTable> updateTable(@PathVariable Long id, @RequestBody RestaurantTable updatedTable) {
-        RestaurantTable table = tableRepository.findById(id)
-            .orElseThrow(() -> new IllegalArgumentException("Table not found"));
-        
-        if (updatedTable.getTableNumber() != null) {
-            table.setTableNumber(updatedTable.getTableNumber());
-        }
-        if (updatedTable.getCapacity() != null) {
-            table.setCapacity(updatedTable.getCapacity());
-        }
-        if (updatedTable.getSection() != null) {
-            table.setSection(updatedTable.getSection());
-        }
-        
-        return ResponseEntity.ok(tableRepository.save(table));
-    }
-
-    /**
-     * Deletes a table.
-     *
-     * @param id table identifier
-     */
-    @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('MANAGER') or hasRole('ADMIN')")
-    public ResponseEntity<Void> deleteTable(@PathVariable Long id) {
-        if (!tableRepository.existsById(id)) {
-            return ResponseEntity.notFound().build();
-        }
-        tableRepository.deleteById(id);
-        return ResponseEntity.ok().build();
-    }
-
-    /**
-     * Creates a customer table session token.
-     *
-     * @param request request containing table number
-     * @return session token payload or validation error
-     */
-    @PostMapping("/session")
-    public ResponseEntity<?> createCustomerTableSession(@RequestBody Map<String, Object> request) {
-        return tableSessionService.createSession(request);
-    }
-
-    /**
-     * Validates a customer table session token.
-     *
-     * @param request request containing table number and token
-     * @return validation result
-     */
-    @PostMapping("/session/validate")
-    public ResponseEntity<?> validateCustomerTableSession(@RequestBody Map<String, Object> request) {
-        return tableSessionService.validateSession(request);
-    }
-
-    /**
-     * Assigns a waiter to a table.
-     *
-     * @param tableId table identifier
-     * @param request request containing waiterId
-     * @return updated table
-     */
     @PutMapping("/{tableId}/assign-waiter")
-    public ResponseEntity<RestaurantTable> assignWaiter(@PathVariable Long tableId, @RequestBody Map<String, Long> request) {
+    public ResponseEntity<RestaurantTable> assignWaiter(
+            @PathVariable Long tableId,
+            @RequestBody Map<String, Long> request) {
+        
         Long waiterId = request.get("waiterId");
         
         RestaurantTable table = tableRepository.findById(tableId)
@@ -170,20 +64,10 @@ public class TableController {
         
         table.setAssignedWaiter(waiter);
         RestaurantTable updatedTable = tableRepository.save(table);
-        notificationService.notifyTableStatusChanged(
-        	    updatedTable.getTableNumber(),
-        	    "Waiter assigned to table " + updatedTable.getTableNumber()
-        );
-
+        
         return ResponseEntity.ok(updatedTable);
     }
 
-    /**
-     * Removes waiter assignment from a table.
-     *
-     * @param tableId table identifier
-     * @return updated table
-     */
     @PutMapping("/{tableId}/unassign-waiter")
     public ResponseEntity<RestaurantTable> unassignWaiter(@PathVariable Long tableId) {
         RestaurantTable table = tableRepository.findById(tableId)
@@ -192,23 +76,14 @@ public class TableController {
         table.setAssignedWaiter(null);
         RestaurantTable updatedTable = tableRepository.save(table);
         
-        notificationService.notifyTableStatusChanged(
-        	    updatedTable.getTableNumber(),
-        	    "Waiter unassigned from table " + updatedTable.getTableNumber()
-        );
-        
         return ResponseEntity.ok(updatedTable);
     }
 
-    /**
-     * Updates occupancy and current guest count for a table.
-     *
-     * @param tableId table identifier
-     * @param request request containing occupancy fields
-     * @return updated table
-     */
     @PutMapping("/{tableId}/occupancy")
-    public ResponseEntity<RestaurantTable> updateOccupancy(@PathVariable Long tableId, @RequestBody Map<String, Object> request) {
+    public ResponseEntity<RestaurantTable> updateOccupancy(
+            @PathVariable Long tableId,
+            @RequestBody Map<String, Object> request) {
+
         boolean occupied = Boolean.TRUE.equals(request.get("occupied"));
         int currentGuests = 0;
         Object guestsObj = request.get("currentGuests");
@@ -227,11 +102,6 @@ public class TableController {
         table.setOccupied(occupied);
         table.setCurrentGuests(currentGuests);
         RestaurantTable updatedTable = tableRepository.save(table);
-        
-        notificationService.notifyTableStatusChanged(
-        	    updatedTable.getTableNumber(),
-        	    "Table " + updatedTable.getTableNumber() + " updated"
-        );
         
         return ResponseEntity.ok(updatedTable);
     }
