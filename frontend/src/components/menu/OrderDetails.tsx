@@ -1,5 +1,8 @@
-import { Card, Badge, Button } from "react-bootstrap";
+import { Card, Badge, Button, Form } from "react-bootstrap";
+import { useEffect, useState } from "react";
 import type { KitchenOrder, KitchenOrderItem } from "../../types/Order";
+import { getMenuItems } from "../../services/menuService";
+import { addItemsToExistingOrder } from "../../services/orderService";
 
 interface Props {
     order: KitchenOrder;
@@ -11,6 +14,7 @@ interface Props {
     onCompleteOrder?: (orderId: string) => void;
     onRedoOrder?: (orderId: string) => void;
     onRestoreOrder?: (orderId: string) => void;
+    onOrderUpdated?: () => void;
     waiterStage?: 'ready' | 'picked-up' | 'delivered';
     waiterNotified?: boolean;
 }
@@ -52,11 +56,65 @@ const OrderDetails = ({
     onCompleteOrder,
     onRedoOrder,
     onRestoreOrder,
+    onOrderUpdated,
     waiterStage,
     waiterNotified = false
 }: Props) => {
     const getCategoryColor = (category: string) =>
         ({'Appetizers': '#ffc107', 'Main Course': '#0d6efd', 'Side': '#6c757d', 'Beverage': '#0dcaf0', 'Dessert': '#6f42c1'})[category] || '#6c757d';
+
+    const [showAddItemForm, setShowAddItemForm] = useState(false);
+    const [menuItems, setMenuItems] = useState<any[]>([]);
+    const [selectedMenuItemId, setSelectedMenuItemId] = useState('');
+    const [quantity, setQuantity] = useState(1);
+    const [specialInstructions, setSpecialInstructions] = useState('');
+    const [addingItem, setAddingItem] = useState(false);
+        useEffect(() => {
+        const loadMenuItems = async () => {
+            try {
+                const data = await getMenuItems();
+                setMenuItems(data || []);
+            } catch (error) {
+                console.error('Failed to load menu items:', error);
+            }
+        };
+
+        loadMenuItems();
+    }, []);
+
+        const handleAddItem = async () => {
+        if (!selectedMenuItemId || quantity <= 0) {
+            alert('Please select a menu item and enter a valid quantity.');
+            return;
+        }
+
+        try {
+            setAddingItem(true);
+
+            await addItemsToExistingOrder(order.id, [
+                {
+                    menuItemId: Number(selectedMenuItemId),
+                    quantity,
+                    specialInstructions
+                }
+            ]);
+
+            setSelectedMenuItemId('');
+            setQuantity(1);
+            setSpecialInstructions('');
+            setShowAddItemForm(false);
+
+            if (onOrderUpdated) {
+                onOrderUpdated();
+            }
+        } catch (error) {
+            console.error('Failed to add item:', error);
+            alert('Failed to add item to order.');
+        } finally {
+            setAddingItem(false);
+        }
+    };
+
 
     // Treat cancelled items as completed for remaining-item calculations.
     const nonCancelledItems = order.items.filter(i => i.status !== 'Cancelled');
@@ -158,6 +216,65 @@ const OrderDetails = ({
             </Card.Body>
 
             <Card.Footer className="detail-footer">
+                                {(order.status === 'Accept Pending' || order.status === 'Pending') && (
+                    <div className="mb-3">
+                        <Button
+                            variant="primary"
+                            className="w-100 mb-2"
+                            onClick={() => setShowAddItemForm(prev => !prev)}
+                        >
+                            {showAddItemForm ? 'Cancel Add Item' : 'Add Item'}
+                        </Button>
+
+                        {showAddItemForm && (
+                            <div className="p-3 border rounded bg-light">
+                                <Form.Group className="mb-2">
+                                    <Form.Label>Menu Item</Form.Label>
+                                    <Form.Select
+                                        value={selectedMenuItemId}
+                                        onChange={(e) => setSelectedMenuItemId(e.target.value)}
+                                    >
+                                        <option value="">Select an item</option>
+                                        {menuItems.map((item: any) => (
+                                            <option key={item.id} value={item.id}>
+                                                {item.name} - £{item.price}
+                                            </option>
+                                        ))}
+                                    </Form.Select>
+                                </Form.Group>
+
+                                <Form.Group className="mb-2">
+                                    <Form.Label>Quantity</Form.Label>
+                                    <Form.Control
+                                        type="number"
+                                        min="1"
+                                        value={quantity}
+                                        onChange={(e) => setQuantity(Number(e.target.value))}
+                                    />
+                                </Form.Group>
+
+                                <Form.Group className="mb-3">
+                                    <Form.Label>Special Instructions</Form.Label>
+                                    <Form.Control
+                                        type="text"
+                                        placeholder="Optional"
+                                        value={specialInstructions}
+                                        onChange={(e) => setSpecialInstructions(e.target.value)}
+                                    />
+                                </Form.Group>
+
+                                <Button
+                                    variant="success"
+                                    className="w-100"
+                                    onClick={handleAddItem}
+                                    disabled={addingItem}
+                                >
+                                    {addingItem ? 'Adding...' : 'Confirm Add Item'}
+                                </Button>
+                            </div>
+                        )}
+                    </div>
+                )}
                 {order.status === 'Accept Pending' ? (
                     <Button
                         variant="success" size="lg" className="w-100"

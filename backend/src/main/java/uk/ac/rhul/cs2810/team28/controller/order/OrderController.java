@@ -576,4 +576,35 @@ public class OrderController {
     notificationService.notifyOrderStatusChanged(saved, "Cancelled order restored", getCurrentUserId(authentication));
     return ResponseEntity.ok(saved);
   }
+
+
+  /**
+   * PUT /orders/{orderId}/items
+   *
+   * Allows a waiter to add new items to an existing order.
+   *
+   *
+   * @param orderId the id of the order
+   * @param requestBody request containing items to add
+   * @return updated order
+   */
+  @PutMapping("/{orderId}/items")
+  public ResponseEntity<Order> addItemsToExistingOrder(@PathVariable Long orderId,
+      @RequestBody Map<String, Object> requestBody, Authentication authentication) {
+
+    try {
+      List<Map<String, Object>> items = (List<Map<String, Object>>) requestBody.get("items");
+
+      if (items == null || items.isEmpty()) {
+        return ResponseEntity.badRequest().build();
+      }
+
+      Order updatedOrder = orderService.addItemsToExistingOrder(orderId, items);
+
+      return ResponseEntity.ok(updatedOrder);
+
+    } catch (Exception e) {
+      return ResponseEntity.badRequest().build();
+    }
+  }
 }

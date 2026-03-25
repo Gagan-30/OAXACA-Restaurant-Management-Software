@@ -248,6 +248,7 @@ const WaiterOrderPage = () => {
                             onMarkDelivered={handleMarkDelivered}
                             onCompleteOrder={handleCompleteOrder}
                             onRedoOrder={handleRedoOrder}
+                            onOrderUpdated={loadOrders}
                             waiterStage={getWaiterStage(selectedOrder) || undefined}
                         />
                     ) : (
