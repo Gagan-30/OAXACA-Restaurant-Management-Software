@@ -4,11 +4,14 @@ import SideNav from '../../../components/layout/SideNav';
 import TableStatusGrid from './TableStatusGrid';
 import type { TableStatus } from './TableStatusGrid';
 import { useWebSocket } from '../../../hooks/useWebSocket';
-import { getTables, createTable, updateTable, deleteTable } from '../../../services/tableService';
+import { createTable, updateTable, deleteTable } from '../../../services/tableService';
 
 import OrderStatusList from '../admin/OrderStatusList';
 import ServiceRequestList from '../admin/ServiceRequestList';
 import AdminUserTable from '../admin/AdminUserTable';
+import InventoryAlertList from './InventoryAlertList';
+import type { LowStockItem } from './InventoryAlertList';
+import { getDashboardData } from '../../../services/managerService';
 
 const tabs = [
     'Table Overview',
@@ -21,6 +24,7 @@ const tabs = [
 const ManagerDashboardPage = () => {
     const [activeTab, setActiveTab] = useState(tabs[0]);
     const [tableStatuses, setTableStatuses] = useState<TableStatus[]>([]);
+    const [lowStockItems, setLowStockItems] = useState<LowStockItem[]>([]);
     const [loadingTables, setLoadingTables] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
@@ -66,28 +70,25 @@ const ManagerDashboardPage = () => {
         });
     };
 
-    // Initial load of table statuses
-    const loadTables = async () => {
+    // Initial load of dashboard data
+    const loadDashboard = async () => {
         try {
             setLoadingTables(true);
-            const tables = await getTables();
+            const data = await getDashboardData();
             const timestamp = new Date().toLocaleTimeString();
-            const mappedTables: TableStatus[] = tables.map((table) => ({
-                id: table.id,
-                name: `Table ${table.tableNumber}`,
-                state: extractTableState((table as any).tableStatus || (table as any).status || 'AVAILABLE'),
-                guests: table.currentGuests ?? 0,
-                capacity: table.capacity ?? 0,
-                assignedWaiter: table.assignedWaiter?.username || table.assignedWaiter?.name,
-                lastUpdated: timestamp
-            }));
-
+            
+            // Map tables
+            const mappedTables = mapDashboardPayloadToTableStatus(data);
             setTableStatuses(mappedTables);
+            
+            // Map inventory items
+            setLowStockItems(data.lowStockItems || []);
+            
             setLastUpdated(timestamp);
             setError(null);
         } catch (err) {
-            console.error('Error loading tables:', err);
-            setError('Failed to load table data.');
+            console.error('Error loading dashboard:', err);
+            setError('Failed to load dashboard data.');
         } finally {
             setLoadingTables(false);
         }
@@ -99,6 +100,7 @@ const ManagerDashboardPage = () => {
         try {
             const incomingTables = mapDashboardPayloadToTableStatus(dashboardData);
             setTableStatuses(incomingTables);
+            setLowStockItems(dashboardData.lowStockItems || []);
             setLastUpdated(new Date().toLocaleTimeString());
             setError(null);
         } catch (err) {
@@ -107,7 +109,7 @@ const ManagerDashboardPage = () => {
     };
 
     useEffect(() => {
-        loadTables();
+        loadDashboard();
     }, []);
 
     useWebSocket(() => { }, handleDashboardUpdate); // orders updates unused here
@@ -117,7 +119,7 @@ const ManagerDashboardPage = () => {
         if (newCap > 0 && newCap !== currentCap) {
             try {
                 await updateTable(tableId, { capacity: newCap });
-                await loadTables();
+                await loadDashboard();
             } catch (e) {
                 setError('Failed to update capacity.');
             }
@@ -130,7 +132,7 @@ const ManagerDashboardPage = () => {
         if (tableNumber > 0 && capacity > 0) {
             try {
                 await createTable({ tableNumber, capacity, section: 'Main' });
-                await loadTables();
+                await loadDashboard();
             } catch (e) {
                 setError('Failed to create table. It might already exist.');
             }
@@ -141,7 +143,7 @@ const ManagerDashboardPage = () => {
         if (window.confirm('Are you sure you want to delete this table?')) {
             try {
                 await deleteTable(tableId);
-                await loadTables();
+                await loadDashboard();
             } catch (e) {
                 setError('Failed to delete table.');
             }
@@ -163,7 +165,7 @@ const ManagerDashboardPage = () => {
                 return (
                     <TableStatusGrid 
                         tables={tableStatuses} 
-                        onRefresh={loadTables} 
+                        onRefresh={loadDashboard} 
                         onCreate={handleAddTable}
                         onEdit={handleEditCapacity}
                         onDelete={handleDeleteTable}
@@ -176,7 +178,7 @@ const ManagerDashboardPage = () => {
             case 'Staff Management':
                 return <AdminUserTable />;
             case 'Inventory Alerts':
-                return <p>Inventory alerts panel content will appear here (real-time alerts in progress).</p>;
+                return <InventoryAlertList items={lowStockItems} onRefresh={loadDashboard} />;
             default:
                 return <p>Select a tab.</p>;
         }

@@ -5,6 +5,8 @@ export interface MenuItem {
     bulkCostPrice: number;
     quantityPerBulk: number;
     sellingPrice: number;
+    quantity: number;
+    lowStockThreshold?: number;
     unitCostPrice?: number;
     profitMargin?: number;
     available: boolean;

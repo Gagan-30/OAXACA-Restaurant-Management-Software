@@ -1,6 +1,6 @@
-import React, {useState, useEffect} from 'react';
-import {Modal, Button, Form} from 'react-bootstrap';
-import type {MenuItem} from '../../types/MenuItem';
+import React, { useState, useEffect } from 'react';
+import { Modal, Button, Form } from 'react-bootstrap';
+import type { MenuItem } from '../../types/MenuItem';
 
 interface Props {
     show: boolean;
@@ -10,7 +10,7 @@ interface Props {
 }
 
 const Allergen_List = ['Gluten', 'Dairy', 'Nuts', 'Fish', 'Eggs', 'Soy'] as const;
-const ItemModal: React.FC<Props> = ({show, onHide, onSave, item}) => {
+const ItemModal: React.FC<Props> = ({ show, onHide, onSave, item }) => {
     const [name, setName] = useState('');
     const [ingredientsText, setIngredientsText] = useState('');
     const [extraIngredientsText, setExtraIngredientsText] = useState('');
@@ -22,6 +22,8 @@ const ItemModal: React.FC<Props> = ({show, onHide, onSave, item}) => {
     const [allergens, setAllergen] = useState<string[]>([]);
     const [calories, setCalories] = useState<number | ''>('');
     const [imageUrl, setImageUrl] = useState('');
+    const [quantity, setQuantity] = useState<number | ''>('');
+    const [lowStockThreshold, setLowStockThreshold] = useState<number | ''>('');
     const parsedBulkCostPrice = Number(bulkCostPrice);
     const parsedQuantityPerBulkPurchase = Number(quantityPerBulkPurchase);
     const parsedPrice = Number(price);
@@ -57,6 +59,8 @@ const ItemModal: React.FC<Props> = ({show, onHide, onSave, item}) => {
             setAllergen(item.allergens ?? []);
             setCalories(item.calories ?? '');
             setImageUrl(item.imageUrl || '');
+            setQuantity(item.quantity ?? '');
+            setLowStockThreshold(item.lowStockThreshold ?? '');
         } else {
             setName('');
             setIngredientsText('');
@@ -69,6 +73,8 @@ const ItemModal: React.FC<Props> = ({show, onHide, onSave, item}) => {
             setAllergen([]);
             setCalories('');
             setImageUrl('');
+            setQuantity('');
+            setLowStockThreshold('');
         }
     }, [item, show]);
 
@@ -106,6 +112,8 @@ const ItemModal: React.FC<Props> = ({show, onHide, onSave, item}) => {
             available: item?.available ?? true,
             allergens,
             calories: calories === '' ? 0 : Number(calories),
+            quantity: quantity === '' ? 0 : Number(quantity),
+            lowStockThreshold: lowStockThreshold === '' ? 10 : Number(lowStockThreshold),
             imageUrl: imageUrl.trim() || item?.imageUrl || undefined
         };
         onSave(dataToSave as Omit<MenuItem, 'id'>);
@@ -243,14 +251,29 @@ const ItemModal: React.FC<Props> = ({show, onHide, onSave, item}) => {
                         onChange={(e) => setImageUrl(e.target.value)}
                     />
                 </Form.Group>
-
-                <Form.Group className="flex-fill">
+                <Form.Group className="mb-3">
                     <Form.Label>Calories (kcal)</Form.Label>
                     <Form.Control
                         type="number"
                         placeholder="e.g. 450"
                         value={calories}
                         onChange={(e) => setCalories(e.target.value === '' ? '' : Number(e.target.value))}
+                    />
+                </Form.Group>
+
+                <Form.Group className="mb-3">
+                    <Form.Label>Quantity in Stock</Form.Label>
+                    <Form.Control
+                        type="number" placeholder="e.g. 50" value={quantity}
+                        onChange={(e) => setQuantity(e.target.value === '' ? '' : Number(e.target.value))}
+                    />
+                </Form.Group>
+
+                <Form.Group className="mb-3">
+                    <Form.Label>Low Stock Threshold</Form.Label>
+                    <Form.Control
+                        type="number" placeholder="e.g. 10" value={lowStockThreshold}
+                        onChange={(e) => setLowStockThreshold(e.target.value === '' ? '' : Number(e.target.value))}
                     />
                 </Form.Group>
 
