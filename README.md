@@ -19,6 +19,10 @@ Run Backend:
 mvn spring-boot:run
 ```
 
+```
+mvn compile test checkstyle:check spotbugs:check verify site
+```
+
 ---
 Access Database using website link:
 

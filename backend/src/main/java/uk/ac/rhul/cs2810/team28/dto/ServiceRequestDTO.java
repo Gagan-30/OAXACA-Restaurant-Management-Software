@@ -1,4 +1,4 @@
-package uk.ac.rhul.cs2810.team28.controller.manager.dto;
+package uk.ac.rhul.cs2810.team28.dto;
 
 import uk.ac.rhul.cs2810.team28.model.servicerequest.ServiceRequest;
 import uk.ac.rhul.cs2810.team28.model.servicerequest.ServiceRequestStatus;
