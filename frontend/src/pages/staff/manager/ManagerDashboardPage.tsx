@@ -4,7 +4,7 @@ import SideNav from '../../../components/layout/SideNav';
 import TableStatusGrid from './TableStatusGrid';
 import type { TableStatus } from './TableStatusGrid';
 import { useWebSocket } from '../../../hooks/useWebSocket';
-import { getTables } from '../../../services/tableService';
+import { getTables, createTable, updateTable, deleteTable } from '../../../services/tableService';
 
 const tabs = [
     'Table Overview',
@@ -54,6 +54,8 @@ const ManagerDashboardPage = () => {
                 name: `Table ${tableId}`,
                 state: tableState,
                 guests: Number(table?.currentGuests ?? 0),
+                capacity: Number(table?.capacity ?? 0),
+                assignedWaiter: table?.assignedWaiter?.username || table?.assignedWaiter?.name,
                 lastUpdated: timestamp
             };
         });
@@ -70,6 +72,8 @@ const ManagerDashboardPage = () => {
                 name: `Table ${table.tableNumber}`,
                 state: extractTableState((table as any).tableStatus || (table as any).status || 'AVAILABLE'),
                 guests: table.currentGuests ?? 0,
+                capacity: table.capacity ?? 0,
+                assignedWaiter: table.assignedWaiter?.username || table.assignedWaiter?.name,
                 lastUpdated: timestamp
             }));
 
@@ -103,14 +107,63 @@ const ManagerDashboardPage = () => {
 
     useWebSocket(() => { }, handleDashboardUpdate); // orders updates unused here
 
+    const handleEditCapacity = async (tableId: number, currentCap: number) => {
+        const newCap = parseInt(window.prompt('Enter new capacity:', currentCap.toString()) || '0', 10);
+        if (newCap > 0 && newCap !== currentCap) {
+            try {
+                await updateTable(tableId, { capacity: newCap });
+                await loadTables();
+            } catch (e) {
+                setError('Failed to update capacity.');
+            }
+        }
+    };
+
+    const handleAddTable = async () => {
+        const tableNumber = parseInt(window.prompt('Enter new table number:') || '0', 10);
+        const capacity = parseInt(window.prompt('Enter table capacity:') || '0', 10);
+        if (tableNumber > 0 && capacity > 0) {
+            try {
+                await createTable({ tableNumber, capacity, section: 'Main' });
+                await loadTables();
+            } catch (e) {
+                setError('Failed to create table. It might already exist.');
+            }
+        }
+    };
+
+    const handleDeleteTable = async (tableId: number) => {
+        if (window.confirm('Are you sure you want to delete this table?')) {
+            try {
+                await deleteTable(tableId);
+                await loadTables();
+            } catch (e) {
+                setError('Failed to delete table.');
+            }
+        }
+    };
+
     // Render content based on active tab
     const renderContent = () => {
         switch (activeTab) {
             case 'Table Overview':
                 if (loadingTables) return <p>Loading table statuses...</p>;
                 if (error) return <p className="error-text">{error}</p>;
-                if (tableStatuses.length === 0) return <p>No tables found.</p>;
-                return <TableStatusGrid tables={tableStatuses} onRefresh={loadTables} />;
+                if (tableStatuses.length === 0) return (
+                    <div className="text-center p-5">
+                        <p>No tables found.</p>
+                        <button className="btn btn-success" onClick={handleAddTable}>+ Add First Table</button>
+                    </div>
+                );
+                return (
+                    <TableStatusGrid 
+                        tables={tableStatuses} 
+                        onRefresh={loadTables} 
+                        onCreate={handleAddTable}
+                        onEdit={handleEditCapacity}
+                        onDelete={handleDeleteTable}
+                    />
+                );
             case 'Order Status':
                 return <p>Order status panel content will appear here (real-time data in progress).</p>;
             case 'Service Requests':

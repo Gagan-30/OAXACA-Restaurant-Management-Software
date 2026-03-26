@@ -1,9 +1,9 @@
 :root {
     --status-available: #2ecc71;
     --status-ordering: #f1c40f;
-    --status-waiting: #e67e22;
-    --status-ready: #3498db;
-    --status-service: #e74c3c;
+    --status-waiting-food: #e67e22;
+    --status-ready-to-pay: #3498db;
+    --status-service-request: #e74c3c;
     --status-occupied: #9b59b6;
     --status-cleaning: #95a5a6;
     --status-reserved: #34495e;
@@ -170,8 +170,17 @@
     padding-top: 15px;
     border-top: 1px dashed #eee;
     display: flex;
-    justify-content: space-between;
-    align-items: center;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.card-actions {
+    display: flex;
+    margin-top: 10px;
+}
+
+.card-actions button {
+    font-weight: 700;
 }
 
 /* Status Specific Styles */
@@ -181,15 +190,15 @@
 .table-card.ordering::before { background: var(--status-ordering); }
 .table-card.ordering .table-status-badge { background: var(--status-ordering); }
 
-.table-card.waiting-food::before { background: var(--status-waiting); }
-.table-card.waiting-food .table-status-badge { background: var(--status-waiting); }
+.table-card.waiting-food::before { background: var(--status-waiting-food); }
+.table-card.waiting-food .table-status-badge { background: var(--status-waiting-food); }
 
-.table-card.ready-to-pay::before { background: var(--status-ready); }
-.table-card.ready-to-pay .table-status-badge { background: var(--status-ready); }
+.table-card.ready-to-pay::before { background: var(--status-ready-to-pay); }
+.table-card.ready-to-pay .table-status-badge { background: var(--status-ready-to-pay); }
 
-.table-card.service-request::before { background: var(--status-service); }
+.table-card.service-request::before { background: var(--status-service-request); }
 .table-card.service-request .table-status-badge { 
-    background: var(--status-service);
+    background: var(--status-service-request);
     animation: pulse 2s infinite;
 }
 

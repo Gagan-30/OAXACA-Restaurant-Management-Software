@@ -69,7 +69,19 @@ const TableManagementPage = () => {
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState<string | null>(null);
 	const [searchTerm, setSearchTerm] = useState('');
+	const [lastUpdated, setLastUpdated] = useState<string>('');
 	const { addNotification } = useNotification();
+
+    const STATUS_COLORS: Record<TableState, string> = {
+        Available: '#2ecc71',
+        Ordering: '#f1c40f',
+        'Waiting for Food': '#e67e22',
+        'Ready to Pay': '#3498db',
+        'Service Request': '#e74c3c',
+        Occupied: '#f1c40f',
+        Cleaning: '#2ecc71',
+        Reserved: '#e67e22',
+    };
 
 	const loadTables = async () => {
 		setLoading(true);
@@ -77,6 +89,7 @@ const TableManagementPage = () => {
 		try {
 			const backendTables = await getTables();
 			setTables(backendTables.map(mapBackendTable));
+            setLastUpdated(new Date().toLocaleTimeString());
 		} catch {
 			setError('Failed to load tables.');
 		} finally {
@@ -100,6 +113,7 @@ const TableManagementPage = () => {
 				return base;
 			});
 			setTables(updatedTables);
+            setLastUpdated(new Date().toLocaleTimeString());
 		} catch (err) {
 			console.error('Failed to update tables from websocket:', err);
 		}
@@ -248,31 +262,51 @@ const TableManagementPage = () => {
 				/>
 
 				<div className="table-management-summary">
-					<div className="d-flex align-items-center gap-4">
-						<div>
-							<strong>Current waiter:</strong> {currentWaiter}
-							{isManager && <span className="badge bg-danger ms-2">Manager Access</span>}
+					<div className="d-flex flex-column gap-3 w-100">
+						<div className="d-flex justify-content-between align-items-center">
+							<div className="d-flex align-items-center gap-4">
+								<div>
+									<strong>Current waiter:</strong> {currentWaiter}
+									{isManager && <span className="badge bg-danger ms-2">Manager Access</span>}
+								</div>
+								<div className="search-bar">
+									<input
+										type="text"
+										className="form-control form-control-sm"
+										placeholder="Filter tables..."
+										value={searchTerm}
+										onChange={(e) => setSearchTerm(e.target.value)}
+									/>
+								</div>
+							</div>
+							{lastUpdated && (
+								<div className="last-updated-badge">
+									Last Refreshed: {lastUpdated}
+								</div>
+							)}
 						</div>
-						<div className="search-bar">
-							<input
-								type="text"
-								className="form-control form-control-sm"
-								placeholder="Filter tables..."
-								value={searchTerm}
-								onChange={(e) => setSearchTerm(e.target.value)}
-							/>
+						
+						<div className="d-flex justify-content-between align-items-center">
+							<div className="status-legend d-flex gap-3">
+								{Object.entries(STATUS_COLORS).slice(0, 5).map(([state, color]) => (
+									<div key={state} className="legend-item d-flex align-items-center gap-1">
+										<div className="legend-dot" style={{ backgroundColor: color, width: '10px', height: '10px', borderRadius: '50%' }} />
+										<small style={{ fontSize: '0.75rem' }}>{state}</small>
+									</div>
+								))}
+							</div>
+							<div className="d-flex align-items-center gap-3">
+								<span><strong>My assigned tables:</strong> {myTablesCount}</span>
+								<button className="btn btn-sm btn-outline-primary" onClick={loadTables}>
+									Refresh
+								</button>
+								{isManager && (
+									<button className="btn btn-sm btn-success" onClick={handleAddTable}>
+										+ Add Table
+									</button>
+								)}
+							</div>
 						</div>
-					</div>
-					<div className="d-flex align-items-center gap-3">
-						<span><strong>My assigned tables:</strong> {myTablesCount}</span>
-						<button className="btn btn-sm btn-outline-primary" onClick={loadTables}>
-							Refresh
-						</button>
-						{isManager && (
-							<button className="btn btn-sm btn-success" onClick={handleAddTable}>
-								+ Add Table
-							</button>
-						)}
 					</div>
 				</div>
 
