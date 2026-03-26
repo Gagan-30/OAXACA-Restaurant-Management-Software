@@ -1,7 +1,12 @@
 .manager-dashboard-page {
+    display: flex;
+    min-height: 100vh;
+}
+
+.manager-dashboard-content {
+    flex: 1;
     padding: 24px;
-    max-width: 1000px;
-    margin: 0 auto;
+    background: #f8f9fa;
 }
 
 .dashboard-tabs {
