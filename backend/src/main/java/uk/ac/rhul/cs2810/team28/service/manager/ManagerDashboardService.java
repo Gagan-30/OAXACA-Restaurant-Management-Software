@@ -127,7 +127,7 @@ public class ManagerDashboardService {
      * Broadcasts dashboard updates periodically (every 5 seconds).
      */
     @org.springframework.transaction.annotation.Transactional
-    @org.springframework.scheduling.annotation.Scheduled(fixedDelay = 5000)
+    @org.springframework.scheduling.annotation.Scheduled(fixedDelay = 1000)
     public void scheduledBroadcast() {
         broadcastDashboardUpdate("POLL");
     }

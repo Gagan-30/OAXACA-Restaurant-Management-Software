@@ -88,8 +88,58 @@
   text-transform: uppercase;
 }
 
-.table-actions {
-  margin-top: auto;
+.table-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.table-status-pill {
+  font-size: 0.75rem;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 20px;
+  text-transform: uppercase;
+  color: white;
+  background: #ccc;
+}
+
+/* Status Colors */
+.table-card.status-available { border-color: #2ecc71; }
+.table-status-pill.available { background-color: #2ecc71; }
+
+.table-card.status-ordering, .table-card.status-occupied { border-color: #f1c40f; }
+.table-status-pill.ordering, .table-status-pill.occupied { background-color: #f1c40f; }
+
+.table-card.status-waiting-for-food { border-color: #e67e22; }
+.table-status-pill.waiting-for-food { background-color: #e67e22; }
+
+.table-card.status-ready-to-pay { border-color: #3498db; }
+.table-status-pill.ready-to-pay { background-color: #3498db; }
+
+.table-card.status-service-request { border-color: #e74c3c; }
+.table-status-pill.service-request { 
+  background-color: #e74c3c;
+  animation: pulse-badge 2s infinite;
+}
+
+@keyframes pulse-badge {
+  0% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.05); opacity: 0.8; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+
+.search-bar input {
+  border-radius: 6px;
+  border: 1px solid #ddd;
+  padding: 4px 12px;
+}
+
+.manager-extras {
+  margin-top: 5px;
+  border-top: 1px dashed #ddd;
+  padding-top: 8px;
 }
 
 @media (max-width: 1100px) {
@@ -100,6 +150,6 @@
 }
 @media (max-width: 640px) {
   .table-management-content { margin: 0.5rem; padding: 1rem; }
-  .table-management-summary { flex-direction: column; }
+  .table-management-summary { flex-direction: column; gap: 0.5rem; }
   .table-grid { grid-template-columns: 1fr; }
 }

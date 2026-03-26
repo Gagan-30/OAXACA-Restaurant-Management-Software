@@ -1,3 +1,4 @@
+import React from 'react';
 import './TableStatusGrid.css';
 
 export type TableState =
@@ -22,7 +23,6 @@ interface TableStatusGridProps {
     onRefresh?: () => Promise<void>;
 }
 
-// Map backend status to our TableState
 const STATE_COLOR: Record<TableState, string> = {
     Available: 'available',
     Ordering: 'ordering',
@@ -34,28 +34,62 @@ const STATE_COLOR: Record<TableState, string> = {
     Reserved: 'waiting-food',
 };
 
-// Map backend status to our TableState
-const TableStatusGrid: React.FC<TableStatusGridProps> = ({ tables, onRefresh }) => (
-    <div className="table-status-grid">
-        <div className="table-status-toolbar">
-            {onRefresh && (
-                <button type="button" onClick={onRefresh}>
-                    Refresh tables
-                </button>
-            )}
-        </div>
-        {tables.map((table) => (
-            <div key={table.id} className={`table-card ${STATE_COLOR[table.state]}`}>
-                <div className="table-card-header">
-                    <span>{table.name}</span>
-                    <span className="table-card-state">{table.state}</span>
+const TableStatusGrid: React.FC<TableStatusGridProps> = ({ tables, onRefresh }) => {
+    const [searchTerm, setSearchTerm] = React.useState('');
+
+    const filteredTables = tables.filter(t => 
+        t.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
+        t.state.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+
+    return (
+        <div className="table-status-container">
+            <div className="table-grid-header">
+                <div className="table-legend">
+                    {Object.keys(STATE_COLOR).slice(0, 5).map(state => (
+                        <div key={state} className="legend-item">
+                            <div className={`legend-dot ${STATE_COLOR[state as TableState]}`} 
+                                 style={{ backgroundColor: `var(--status-${STATE_COLOR[state as TableState]})` }} />
+                            <span>{state}</span>
+                        </div>
+                    ))}
                 </div>
-                <div className="table-card-body">
-                    <span>Guests: {table.guests}</span>
+                <div className="status-grid-controls">
+                    <input 
+                        type="text" 
+                        placeholder="Search tables..." 
+                        className="table-search-input"
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                    />
+                    {onRefresh && (
+                        <button className="btn btn-outline-primary btn-sm" onClick={onRefresh}>
+                            Refresh
+                        </button>
+                    )}
                 </div>
             </div>
-        ))}
-    </div>
-);
+
+            <div className="table-status-grid">
+                {filteredTables.map((table) => (
+                    <div key={table.id} className={`table-card ${STATE_COLOR[table.state]}`}>
+                        <div className="table-card-header">
+                            <span className="table-number">{table.name}</span>
+                            <span className="table-status-badge">{table.state}</span>
+                        </div>
+                        <div className="table-card-body">
+                            <div className="table-info-item">
+                                <strong>Guests:</strong> {table.guests}
+                            </div>
+                        </div>
+                        <div className="table-card-footer">
+                            <small className="text-muted">ID: {table.id}</small>
+                        </div>
+                    </div>
+                ))}
+            </div>
+        </div>
+    );
+};
 
 export default TableStatusGrid;

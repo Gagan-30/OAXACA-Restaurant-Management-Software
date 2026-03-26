@@ -86,7 +86,7 @@ const WaiterOrderPage = () => {
     useEffect(() => {
         const intervalId = setInterval(() => {
             loadOrders();
-        }, 5000);
+        }, 1000);
 
         return () => clearInterval(intervalId);
     }, [loadOrders]);
