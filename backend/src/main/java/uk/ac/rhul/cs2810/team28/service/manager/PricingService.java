@@ -1,4 +1,4 @@
-package uk.ac.rhul.cs2810.team28.service;
+package uk.ac.rhul.cs2810.team28.service.manager;
 
 import org.springframework.stereotype.Service;
 

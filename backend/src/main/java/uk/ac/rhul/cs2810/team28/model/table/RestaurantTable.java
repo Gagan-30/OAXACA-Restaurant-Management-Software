@@ -1,7 +1,9 @@
 package uk.ac.rhul.cs2810.team28.model.table;
 
 import jakarta.persistence.*;
+import uk.ac.rhul.cs2810.team28.model.order.Order;
 import uk.ac.rhul.cs2810.team28.model.user.User;
+import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "restaurant_table")
@@ -30,9 +32,19 @@ public class RestaurantTable {
     @Column(name = "section")
     private String section; // table sections
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "table_status")
+    private TableStatus tableStatus = TableStatus.AVAILABLE;
+
     @Column(name = "payment_requested", columnDefinition = "boolean default false")
     private Boolean paymentRequested = false;
     
+    @Column(name = "current_order_id")
+    private Long currentOrderId;
+
+    @Column(name = "last_updated")
+    private LocalDateTime lastUpdated;
+
     // Constructors
     public RestaurantTable() {}
     
@@ -40,6 +52,8 @@ public class RestaurantTable {
         this.tableNumber = tableNumber;
         this.capacity = capacity;
         this.section = section;
+        this.tableStatus = TableStatus.AVAILABLE;
+        this.lastUpdated = LocalDateTime.now();
     }
     
     // Getters and setters
@@ -105,5 +119,66 @@ public class RestaurantTable {
 
     public void setPaymentRequested(Boolean paymentRequested) {
         this.paymentRequested = paymentRequested;
+    }
+    public TableStatus getTableStatus() {
+        return tableStatus;
+    }
+
+    public void setTableStatus(TableStatus tableStatus) {
+        this.tableStatus = tableStatus;
+    }
+
+    public Long getCurrentOrderId() {
+        return currentOrderId;
+    }
+
+    public void setCurrentOrderId(Long currentOrderId) {
+        this.currentOrderId = currentOrderId;
+    }
+
+    public LocalDateTime getLastUpdated() {
+        return lastUpdated;
+    }
+
+    public void setLastUpdated(LocalDateTime lastUpdated) {
+        this.lastUpdated = lastUpdated;
+    }
+
+    public void updateStatusFromOrder(Order order) {
+        if (order == null) {
+            this.tableStatus = TableStatus.AVAILABLE;
+            this.currentOrderId = null;
+            this.occupied = false;
+            this.lastUpdated = LocalDateTime.now();
+            return;
+        }
+
+        this.currentOrderId = order.getId();
+        this.occupied = true;
+
+        switch (order.getOrderStatus()) {
+            case ACCEPT_PENDING:
+            case PENDING:
+                this.tableStatus = TableStatus.ORDERING;
+                break;
+            case IN_PROGRESS:
+                this.tableStatus = TableStatus.WAITING_FOR_FOOD;
+                break;
+            case READY:
+            case REDONE:
+                this.tableStatus = TableStatus.WAITING_FOR_FOOD;
+                break;
+            case SERVED:
+                this.tableStatus = TableStatus.READY_TO_PAY;
+                break;
+            case CANCELLED:
+            case REDO_REQUESTED:
+                this.tableStatus = TableStatus.OCCUPIED;
+                break;
+            default:
+                this.tableStatus = TableStatus.OCCUPIED;
+        }
+
+        this.lastUpdated = LocalDateTime.now();
     }
 }

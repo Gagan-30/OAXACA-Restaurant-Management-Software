@@ -204,8 +204,25 @@ public class OrderController {
     }
 
     Order savedOrder = orderService.calculateTotalOrderPrice(order);
-    savedOrder = orderRepository.save(savedOrder);
+    savedOrder = saveOrderAndUpdateTable(savedOrder);
     return ResponseEntity.status(HttpStatus.CREATED).body(savedOrder);
+  }
+
+  /**
+   * Saves an order and updates the corresponding table status.
+   *
+   * @param order the order to save
+   * @return the saved order
+   */
+  private Order saveOrderAndUpdateTable(Order order) {
+    Order saved = orderRepository.save(order);
+    if (saved.getTableNumber() != null) {
+      tableRepository.findByTableNumber(saved.getTableNumber()).ifPresent(table -> {
+        table.updateStatusFromOrder(saved);
+        tableRepository.save(table);
+      });
+    }
+    return saved;
   }
 
   /**
@@ -224,7 +241,7 @@ public class OrderController {
               existing.setTableNumber(updatedOrder.getTableNumber());
               existing.setOrderStatus(updatedOrder.getOrderStatus());
               existing.setUpdatedAt(LocalDateTime.now());
-              Order saved = orderRepository.save(existing);
+              Order saved = saveOrderAndUpdateTable(existing);
               notificationService.notifyOrderStatusChanged(saved, "Order updated", getCurrentUserId(authentication));
               return ResponseEntity.ok(saved);
             }).orElse(ResponseEntity.notFound().build());
