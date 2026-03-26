@@ -34,7 +34,7 @@ public class ManagerController {
     private final OrderRepository orderRepository;
     private final ServiceRequestRepository serviceRequestRepository;
     private final InventoryRepository inventoryRepository;
-    // private final MenuItemRepository menuItemRepository;
+    private final MenuItemRepository menuItemRepository;
 
     /**
      * Constructs new managerDashboardController with their repositories.
@@ -46,7 +46,7 @@ public class ManagerController {
         this.orderRepository = orderRepository;
         this.serviceRequestRepository = serviceRequestRepository;
         this.inventoryRepository = inventoryRepository;
-        // this.menuItemRepository = menuItemRepository;
+        this.menuItemRepository = menuItemRepository;
     }
 
     /**
@@ -85,7 +85,15 @@ public class ManagerController {
     }
 
     private List<LowStockItemDTO> getLowStockItems() {
-        return StreamSupport.stream(inventoryRepository.findAll().spliterator(), false)
+        List<LowStockItemDTO> lowStock = StreamSupport.stream(inventoryRepository.findAll().spliterator(), false)
                 .filter(InventoryItem::isLowStock).map(LowStockItemDTO::new).collect(Collectors.toList());
+        
+        // Also check MenuItems
+        List<LowStockItemDTO> lowMenu = StreamSupport.stream(menuItemRepository.findAll().spliterator(), false)
+                .filter(item -> item.getQuantity() != null && item.getQuantity() <= item.getLowStockThreshold())
+                .map(LowStockItemDTO::new).collect(Collectors.toList());
+        
+        lowStock.addAll(lowMenu);
+        return lowStock;
     }
 }

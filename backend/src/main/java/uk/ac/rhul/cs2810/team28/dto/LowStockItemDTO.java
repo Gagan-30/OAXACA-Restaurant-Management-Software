@@ -1,6 +1,7 @@
 package uk.ac.rhul.cs2810.team28.dto;
 
 import uk.ac.rhul.cs2810.team28.model.inventory.InventoryItem;
+import uk.ac.rhul.cs2810.team28.model.menu.MenuItem;
 
 public class LowStockItemDTO {
 
@@ -31,6 +32,16 @@ public class LowStockItemDTO {
         if (item.getLowStockThreshold() != null && item.getLowStockThreshold() > 0) {
             this.percentageOfThreshold = (int) ((double) item.getStockLevel() / item.getLowStockThreshold() * 100);
         }
+    }
+
+    public LowStockItemDTO(MenuItem item) {
+        this.id = item.getId();
+        this.name = item.getName();
+        this.stockLevel = item.getQuantity() != null ? item.getQuantity() : 0;
+        this.lowStockThreshold = item.getLowStockThreshold() != null ? item.getLowStockThreshold() : 10;
+        this.unit = "units"; // for menu items
+        this.category = item.getCategory() != null ? item.getCategory().name() : "MENU";
+        this.percentageOfThreshold = (int) ((double) this.stockLevel / this.lowStockThreshold * 100);
     }
 
     // Getters and setters

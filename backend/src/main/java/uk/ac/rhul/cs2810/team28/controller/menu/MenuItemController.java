@@ -136,6 +136,7 @@ public class MenuItemController {
                         existing.setCategory(updatedItem.getCategory());
                         existing.setDisplayOrder(updatedItem.getDisplayOrder());
                         existing.setQuantity(updatedItem.getQuantity());
+                        existing.setLowStockThreshold(updatedItem.getLowStockThreshold());
                         existing.setIngredients(updatedItem.getIngredients());
                         existing.setExtraIngredients(updatedItem.getExtraIngredients());
                         existing.setAllergies(updatedItem.getAllergies());

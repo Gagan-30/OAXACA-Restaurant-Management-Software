@@ -30,7 +30,9 @@ public class MenuItem {
     private MenuCategory category; // Starter,main or dessert
 
     private Integer displayOrder;
-    private Integer quantity;
+    private Integer quantity = 0;
+    @Column(name = "low_stock_threshold")
+    private Integer lowStockThreshold = 10;
     private String ingredients;
     private String extraIngredients;
     private String allergies;
@@ -144,6 +146,14 @@ public class MenuItem {
 
     public void setQuantity(Integer quantity) {
         this.quantity = quantity;
+    }
+
+    public Integer getLowStockThreshold() {
+        return lowStockThreshold != null ? lowStockThreshold : 10;
+    }
+
+    public void setLowStockThreshold(Integer lowStockThreshold) {
+        this.lowStockThreshold = lowStockThreshold;
     }
 
     public String getIngredients() {
