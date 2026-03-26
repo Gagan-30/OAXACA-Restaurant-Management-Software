@@ -16,6 +16,7 @@ const ServiceRequestList = () => {
     return () => clearInterval(interval);
   }, []);
 
+  // Load requests from the server
   const loadRequests = async () => {
     setLoading(false); // Don't show spinner every poll
     try {
@@ -34,6 +35,7 @@ const ServiceRequestList = () => {
     }
   };
 
+  // Handle resolving a request
   const handleResolve = async (id: number) => {
     try {
       await markNotificationRead(id);
@@ -57,10 +59,12 @@ const ServiceRequestList = () => {
           <div key={request.id} className="request-card pulse-red">
             <div className="request-main-info">
               <span className="request-type-pill">{request.type.replace(/_/g, ' ')}</span>
-              <div className="request-message">{request.message}</div>
+              <div className="request-message" style={{ fontSize: '1.2rem' }}>
+                {request.title || 'Table Request'}
+              </div>
+              <div className="text-muted small mb-2">{request.message}</div>
               <div className="request-meta">
                 <span>🕒 {new Date(request.createdAt).toLocaleTimeString()}</span>
-                <span>📅 {new Date(request.createdAt).toLocaleDateString()}</span>
               </div>
             </div>
 
