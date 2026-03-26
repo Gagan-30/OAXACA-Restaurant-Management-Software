@@ -42,17 +42,25 @@ public class OrderValidationService {
             throw new IllegalArgumentException("Menu item not found: " + menuItemId);
         }
 
-        // Using inInStock method from MenuItem.
+        // Using isInStock method which checks 'available' flag and quantity > 0
         if (!item.isInStock()) {
-            throw new IllegalArgumentException("Menu item is out of stock or unavailable: " + menuItemId);
+            throw new IllegalArgumentException("Menu item is out of stock: " + item.getName());
         }
 
         return item;
     }
     
     // Method that validates both quantity and menu item.
-    public MenuItem validateOrderItem(Long menuItemId, int quantity) {
-        validateQuantity(quantity);
-        return validateMenuItem(menuItemId);
+    public MenuItem validateOrderItem(Long menuItemId, int requestedQuantity) {
+        validateQuantity(requestedQuantity);
+        MenuItem item = validateMenuItem(menuItemId);
+        
+        // If it's a menu item with tracked quantity, check if enough is available
+        if (item.getQuantity() != null && item.getQuantity() < requestedQuantity) {
+            throw new IllegalArgumentException("Not enough stock for " + item.getName() + 
+                ". Available: " + item.getQuantity() + ", Requested: " + requestedQuantity);
+        }
+        
+        return item;
     }
 }

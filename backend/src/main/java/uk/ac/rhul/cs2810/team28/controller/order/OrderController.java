@@ -11,7 +11,6 @@ import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import jakarta.transaction.Transactional;
 import uk.ac.rhul.cs2810.team28.model.menu.MenuItem;
-import uk.ac.rhul.cs2810.team28.model.notification.NotificationType;
 import uk.ac.rhul.cs2810.team28.model.order.Order;
 import uk.ac.rhul.cs2810.team28.model.order.OrderItem;
 import uk.ac.rhul.cs2810.team28.model.order.OrderItemStatus;
@@ -199,6 +198,15 @@ public class OrderController {
       orderItem.setPriceAtOrderTime(menuItem.getPrice());
       orderItem.setSpecialInstructions((String) item.getOrDefault("specialInstructions", null));
       orderItem.setItemStatus(OrderItemStatus.PENDING);
+
+      // Decrement source menu item quantity
+      if (menuItem.getQuantity() != null) {
+          int newQuantity = Math.max(0, menuItem.getQuantity() - quantity);
+          menuItem.setQuantity(newQuantity);
+          
+          // If quantity becomes 0, we could mark as unavailable, but let's just update quantity for now
+          menuItemRepository.save(menuItem);
+      }
 
       order.addOrderItem(orderItem);
     }

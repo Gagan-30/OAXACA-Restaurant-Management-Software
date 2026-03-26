@@ -67,7 +67,8 @@ export async function authFetch(url: string, options: AuthFetchOptions = {}): Pr
 export async function authFetchJson(url: string, options: AuthFetchOptions = {}) {
   const response = await authFetch(url, options);
   if (!response.ok) {
-    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+    const errorText = await response.text().catch(() => '');
+    throw new Error(errorText || `HTTP ${response.status}: ${response.statusText}`);
   }
   return response.json();
 }
