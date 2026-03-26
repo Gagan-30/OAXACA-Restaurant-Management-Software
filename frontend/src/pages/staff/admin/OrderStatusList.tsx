@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Card, Spinner } from "react-bootstrap";
+import "./OrderStatusList.css";
 import type { KitchenOrder } from "../../../types/Order";
 import { getWaiterOrders } from "../../../services/orderService";
 
@@ -9,10 +9,12 @@ const OrderStatusList = () => {
 
   useEffect(() => {
     loadOrders();
+    const interval = setInterval(loadOrders, 5000);
+    return () => clearInterval(interval);
   }, []);
 
   const loadOrders = async () => {
-    setLoading(true);
+    setLoading(false);
     try {
       const data = await getWaiterOrders();
       setOrders(data);
@@ -23,39 +25,39 @@ const OrderStatusList = () => {
     }
   };
 
-  return (
-    <Card className="border-0 shadow-sm mt-4">
-      <Card.Body>
-        <h5 className="mb-3">Order Monitoring</h5>
+  const getStatusClass = (status: string) => {
+    const normalized = status.toLowerCase().replace(/\s+/g, '-');
+    return `status-${normalized}`;
+  };
 
-        {loading ? (
-          <div className="d-flex justify-content-center py-4">
-            <Spinner animation="border" variant="primary" />
-          </div>
+  return (
+    <div className="orders-monitor-container">
+        {loading && orders.length === 0 ? (
+          <p className="text-center p-5">Loading orders...</p>
         ) : orders.length === 0 ? (
-          <p className="text-muted mb-0">No active orders</p>
+            <div className="text-center p-5 bg-light rounded-4 border">
+                <p className="text-muted mb-0">No active orders being monitored.</p>
+            </div>
         ) : (
-          <div>
+          <div className="d-flex flex-column gap-3">
             {orders.map((order) => (
-              <div
-                key={order.id}
-                className="d-flex justify-content-between align-items-center border-bottom py-3"
-              >
-                <div>
-                  <div className="fw-bold">{order.table}</div>
+              <div key={order.id} className="order-monitor-item">
+                <div className="order-table-name">
+                  Table {order.table}
                 </div>
 
-                <div>{order.status}</div>
+                <div className={`order-status-tag ${getStatusClass(order.status)}`}>
+                  {order.status}
+                </div>
 
-                <div className="text-muted">
-                  {order.orderedMinutesAgo} mins ago
+                <div className="order-time-ago">
+                  🕒 {order.orderedMinutesAgo} mins ago
                 </div>
               </div>
             ))}
           </div>
         )}
-      </Card.Body>
-    </Card>
+    </div>
   );
 };
 

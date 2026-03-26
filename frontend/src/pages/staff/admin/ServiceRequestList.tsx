@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import "./ServiceRequestList.css";
 import {
   fetchNotifications,
   markNotificationRead
@@ -11,10 +12,12 @@ const ServiceRequestList = () => {
 
   useEffect(() => {
     loadRequests();
+    const interval = setInterval(loadRequests, 1000);
+    return () => clearInterval(interval);
   }, []);
 
   const loadRequests = async () => {
-    setLoading(true);
+    setLoading(false); // Don't show spinner every poll
     try {
       const data = await fetchNotifications();
 
@@ -34,50 +37,36 @@ const ServiceRequestList = () => {
   const handleResolve = async (id: number) => {
     try {
       await markNotificationRead(id);
-
       setRequests(requests.filter((request) => request.id !== id));
     } catch (error) {
       console.error("Failed to resolve service request:", error);
-      alert("Failed to mark request as resolved.");
     }
   };
 
   return (
-    <div style={{ marginBottom: "30px" }}>
-      <h2>Service Requests</h2>
-
-      {loading ? (
-        <p>Loading requests...</p>
+    <div className="service-requests-container">
+      {loading && requests.length === 0 ? (
+        <p className="text-center p-5">Loading pending requests...</p>
       ) : requests.length === 0 ? (
-        <p>No pending requests</p>
+        <div className="text-center p-5 bg-light rounded-4 border">
+          <h4 className="text-muted mb-0">No pending service requests</h4>
+          <p className="text-muted small mt-2">All customers are currently satisfied.</p>
+        </div>
       ) : (
         requests.map((request) => (
-          <div
-            key={request.id}
-            style={{
-              border: "1px solid #ccc",
-              borderRadius: "8px",
-              padding: "10px",
-              marginBottom: "10px"
-            }}
-          >
-            <p><strong>Message:</strong> {request.message}</p>
-            <p><strong>Type:</strong> {request.type}</p>
-            <p>
-              <strong>Created:</strong>{" "}
-              {new Date(request.createdAt).toLocaleString()}
-            </p>
+          <div key={request.id} className="request-card pulse-red">
+            <div className="request-main-info">
+              <span className="request-type-pill">{request.type.replace(/_/g, ' ')}</span>
+              <div className="request-message">{request.message}</div>
+              <div className="request-meta">
+                <span>🕒 {new Date(request.createdAt).toLocaleTimeString()}</span>
+                <span>📅 {new Date(request.createdAt).toLocaleDateString()}</span>
+              </div>
+            </div>
 
             <button
               onClick={() => handleResolve(request.id)}
-              style={{
-                padding: "6px 12px",
-                borderRadius: "6px",
-                border: "none",
-                backgroundColor: "#198754",
-                color: "white",
-                cursor: "pointer"
-              }}
+              className="request-action-btn"
             >
               Mark Resolved
             </button>
