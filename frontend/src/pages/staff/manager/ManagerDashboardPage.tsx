@@ -6,10 +6,15 @@ import type { TableStatus } from './TableStatusGrid';
 import { useWebSocket } from '../../../hooks/useWebSocket';
 import { getTables, createTable, updateTable, deleteTable } from '../../../services/tableService';
 
+import OrderStatusList from '../admin/OrderStatusList';
+import ServiceRequestList from '../admin/ServiceRequestList';
+import AdminUserTable from '../admin/AdminUserTable';
+
 const tabs = [
     'Table Overview',
     'Order Status',
     'Service Requests',
+    'Staff Management',
     'Inventory Alerts',
 ];
 
@@ -165,9 +170,11 @@ const ManagerDashboardPage = () => {
                     />
                 );
             case 'Order Status':
-                return <p>Order status panel content will appear here (real-time data in progress).</p>;
+                return <OrderStatusList />;
             case 'Service Requests':
-                return <p>Service requests panel content will appear here (real-time updates in progress).</p>;
+                return <ServiceRequestList />;
+            case 'Staff Management':
+                return <AdminUserTable />;
             case 'Inventory Alerts':
                 return <p>Inventory alerts panel content will appear here (real-time alerts in progress).</p>;
             default:
