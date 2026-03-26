@@ -1,18 +1,27 @@
 package uk.ac.rhul.cs2810.team28.controller.order;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
-import org.springframework.security.core.Authentication;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.*;
 
-import java.util.Optional;
-
+import java.util.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-
+import org.springframework.security.core.Authentication;
+import org.springframework.test.util.ReflectionTestUtils;
+import uk.ac.rhul.cs2810.team28.model.menu.MenuItem;
 import uk.ac.rhul.cs2810.team28.model.order.Order;
+import uk.ac.rhul.cs2810.team28.model.order.OrderItem;
+import uk.ac.rhul.cs2810.team28.model.order.OrderItemStatus;
 import uk.ac.rhul.cs2810.team28.model.order.OrderStatus;
+import uk.ac.rhul.cs2810.team28.model.table.RestaurantTable;
 import uk.ac.rhul.cs2810.team28.model.user.User;
 import uk.ac.rhul.cs2810.team28.repository.menu.MenuItemRepository;
 import uk.ac.rhul.cs2810.team28.repository.order.OrderRepository;
@@ -22,83 +31,594 @@ import uk.ac.rhul.cs2810.team28.service.notification.NotificationService;
 import uk.ac.rhul.cs2810.team28.service.order.KitchenOrderService;
 import uk.ac.rhul.cs2810.team28.service.order.OrderService;
 
-/**
- * Basic unit tests for OrderController.
- */
-public class OrderControllerTest {
-	
-	 private OrderRepository orderRepository;
-	  private MenuItemRepository menuItemRepository;
-	  private UserRepository userRepository;
-	  private TableRepository tableRepository;
-	  private OrderService orderService;
-	  private NotificationService notificationService;
-	  private KitchenOrderService kitchenOrderService;
-	  private OrderController orderController;
+@ExtendWith(MockitoExtension.class)
+class OrderControllerTest {
 
-	  @BeforeEach
-	  void setUp() {
-	    orderRepository = mock(OrderRepository.class);
-	    menuItemRepository = mock(MenuItemRepository.class);
-	    userRepository = mock(UserRepository.class);
-	    tableRepository = mock(TableRepository.class);
-	    orderService = mock(OrderService.class);
-	    notificationService = mock(NotificationService.class);
-	    kitchenOrderService = mock(KitchenOrderService.class);
+	@Mock private OrderRepository orderRepository;
+	@Mock private MenuItemRepository menuItemRepository;
+	@Mock private UserRepository userRepository;
+	@Mock private TableRepository tableRepository;
+	@Mock private OrderService orderService;
+	@Mock private NotificationService notificationService;
+	@Mock private KitchenOrderService kitchenOrderService;
+	@Mock private Authentication authentication;
 
-	    orderController = new OrderController(
-	        orderRepository,
-	        menuItemRepository,
-	        userRepository,
-	        orderService,
-	        tableRepository,
-	        notificationService,
-	        kitchenOrderService
-	    );
-	  }
+	@InjectMocks
+	private OrderController orderController;
 
-	  /**
-	   * Tests that serving an order increments the user's sales count.
-	   */
-	  @Test
-	  void markOrderAsServed_incrementsSalesCount() {
-	      Long orderId = 1L;
+	private Order testOrder;
+	private User testUser;
+	private MenuItem testMenuItem;
+	private OrderItem testOrderItem;
+	private RestaurantTable testTable;
 
-	      Authentication authentication = mock(Authentication.class);
+	@BeforeEach
+	void setUp() {
+		testUser = new User();
+		ReflectionTestUtils.setField(testUser, "id", 1L); // Safely inject ID
+		testUser.setUsername("testuser");
+		testUser.setSalesCount(0);
 
-	      User user = new User();
-	      user.setSalesCount(2);
+		testTable = new RestaurantTable();
+		testTable.setTableNumber(5);
 
-	      Order order = new Order();
-	      order.setUser(user);
-	      order.setOrderStatus(OrderStatus.READY);
+		testOrder = new Order();
+		ReflectionTestUtils.setField(testOrder, "id", 100L); // Safely inject ID
+		testOrder.setTableNumber(5);
+		testOrder.setOrderStatus(OrderStatus.PENDING);
+		testOrder.setUser(testUser);
 
-	      when(orderRepository.findById(orderId)).thenReturn(Optional.of(order));
-	      when(orderRepository.save(order)).thenReturn(order);
-	      when(userRepository.save(user)).thenReturn(user);
+		testMenuItem = new MenuItem();
+		ReflectionTestUtils.setField(testMenuItem, "id", 10L); // Safely inject ID
+		testMenuItem.setPrice(15.0);
 
-	      ResponseEntity<Order> response =
-	          orderController.markOrderAsServed(orderId, authentication);
+		testOrderItem = new OrderItem();
+		ReflectionTestUtils.setField(testOrderItem, "id", 1L); // Safely inject ID
+		testOrderItem.setMenuItem(testMenuItem);
+		testOrderItem.setItemStatus(OrderItemStatus.PENDING);
 
-	      assertEquals(200, response.getStatusCode().value());
-	      assertEquals(OrderStatus.SERVED, response.getBody().getOrderStatus());
-	      assertEquals(3, user.getSalesCount());
-	  }
-	  /**
-	   * Tests that markOrderAsServed returns 404 when order does not exist.
-	   */
-	  @Test
-	  void markOrderAsServed_orderNotFound_returnsNotFound() {
-	      Long orderId = 2L;
+		testOrder.addOrderItem(testOrderItem);
+	}
 
-	      Authentication authentication = mock(Authentication.class);
+	// ==========================================
+	// GET MAPPINGS
+	// ==========================================
 
-	      when(orderRepository.findById(orderId)).thenReturn(Optional.empty());
+	@Test
+	void getOrders_WithoutStatus_ReturnsAll() {
+		when(orderRepository.findAll()).thenReturn(List.of(testOrder));
+		List<Order> result = orderController.getOrders(null);
+		assertEquals(1, result.size());
+	}
 
-	      ResponseEntity<Order> response =
-	          orderController.markOrderAsServed(orderId, authentication);
+	@Test
+	void getOrders_WithStatus_ReturnsFiltered() {
+		when(orderRepository.findByOrderStatus(OrderStatus.PENDING)).thenReturn(List.of(testOrder));
+		List<Order> result = orderController.getOrders(OrderStatus.PENDING);
+		assertEquals(1, result.size());
+	}
 
-	      assertEquals(404, response.getStatusCode().value());
-	  }
+	@Test
+	void getCancelledOrders_ReturnsCancelled() {
+		when(orderRepository.findByOrderStatus(OrderStatus.CANCELLED)).thenReturn(List.of(testOrder));
+		List<Order> result = orderController.getCancelledOrders();
+		assertEquals(1, result.size());
+	}
+
+	@Test
+	void getCustomerOrders_WithTableNumber() {
+		when(orderRepository.findAll()).thenReturn(List.of(testOrder));
+		List<Order> result = orderController.getCustomerOrders(5);
+		assertEquals(1, result.size());
+
+		List<Order> emptyResult = orderController.getCustomerOrders(99);
+		assertTrue(emptyResult.isEmpty());
+	}
+
+	@Test
+	void getCustomerOrders_WithoutTableNumber() {
+		when(orderRepository.findAll()).thenReturn(List.of(testOrder));
+		List<Order> result = orderController.getCustomerOrders(null);
+		assertEquals(1, result.size());
+	}
+
+	@Test
+	void getOrder_Found() {
+		when(orderRepository.findById(100L)).thenReturn(Optional.of(testOrder));
+		ResponseEntity<Order> response = orderController.getOrder(100L);
+		assertEquals(HttpStatus.OK, response.getStatusCode());
+	}
+
+	@Test
+	void getOrder_NotFound() {
+		when(orderRepository.findById(99L)).thenReturn(Optional.empty());
+		ResponseEntity<Order> response = orderController.getOrder(99L);
+		assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
+	}
+
+	@Test
+	void getAllOrderItemsByStatus() {
+		when(orderRepository.findAll()).thenReturn(List.of(testOrder));
+		List<OrderItem> items = orderController.getAllOrderItemsByStatus(OrderItemStatus.PENDING);
+		assertEquals(1, items.size());
+	}
+
+	@Test
+	void getCancelledOrderItems() {
+		testOrderItem.setItemStatus(OrderItemStatus.CANCELLED);
+		when(orderRepository.findAll()).thenReturn(List.of(testOrder));
+		List<OrderItem> items = orderController.getCancelledOrderItems();
+		assertEquals(1, items.size());
+	}
+
+	// ==========================================
+	// CREATE / POST MAPPINGS
+	// ==========================================
+
+	@Test
+	void createOrder_InvalidInput_ReturnsBadRequest() {
+		ResponseEntity<Order> response1 = orderController.createOrder(new HashMap<>(), authentication);
+		assertEquals(HttpStatus.BAD_REQUEST, response1.getStatusCode());
+
+		Map<String, Object> data = new HashMap<>();
+		data.put("tableNumber", 5);
+		data.put("items", new ArrayList<>());
+		ResponseEntity<Order> response2 = orderController.createOrder(data, authentication);
+		assertEquals(HttpStatus.BAD_REQUEST, response2.getStatusCode());
+	}
+
+	@Test
+	void createOrder_TableNotFound() {
+		Map<String, Object> data = new HashMap<>();
+		data.put("tableNumber", 99);
+		data.put("items", List.of(Map.of("menuItemId", 10, "quantity", 2)));
+		when(tableRepository.findByTableNumber(99)).thenReturn(Optional.empty());
+
+		assertThrows(IllegalArgumentException.class, () -> orderController.createOrder(data, authentication));
+	}
+
+	@Test
+	void createOrder_MenuItemNotFound() {
+		Map<String, Object> data = new HashMap<>();
+		data.put("tableNumber", 5);
+		data.put("items", List.of(Map.of("menuItemId", 99, "quantity", 2)));
+
+		when(tableRepository.findByTableNumber(5)).thenReturn(Optional.of(testTable));
+		when(menuItemRepository.findById(99L)).thenReturn(Optional.empty());
+
+		assertEquals(HttpStatus.BAD_REQUEST, orderController.createOrder(data, authentication).getStatusCode());
+	}
+
+	@Test
+	void createOrder_InvalidQuantity() {
+		Map<String, Object> data = new HashMap<>();
+		data.put("tableNumber", 5);
+		data.put("items", List.of(Map.of("menuItemId", 10, "quantity", 0)));
+
+		when(tableRepository.findByTableNumber(5)).thenReturn(Optional.of(testTable));
+		when(menuItemRepository.findById(10L)).thenReturn(Optional.of(testMenuItem));
+
+		assertEquals(HttpStatus.BAD_REQUEST, orderController.createOrder(data, authentication).getStatusCode());
+	}
+
+	@Test
+	void createOrder_ValidInput_CreatesSuccessfully() {
+		Map<String, Object> orderData = new HashMap<>();
+		orderData.put("tableNumber", 5);
+		orderData.put("items", List.of(Map.of("menuItemId", 10, "quantity", 2)));
+
+		when(tableRepository.findByTableNumber(5)).thenReturn(Optional.of(testTable));
+		when(authentication.isAuthenticated()).thenReturn(true);
+		when(authentication.getName()).thenReturn("testuser");
+		when(userRepository.findByUsername("testuser")).thenReturn(Optional.of(testUser));
+		when(menuItemRepository.findById(10L)).thenReturn(Optional.of(testMenuItem));
+		when(orderService.calculateTotalOrderPrice(any(Order.class))).thenReturn(testOrder);
+		when(orderRepository.save(any(Order.class))).thenReturn(testOrder);
+
+		ResponseEntity<Order> response = orderController.createOrder(orderData, authentication);
+
+		assertEquals(HttpStatus.CREATED, response.getStatusCode());
+		verify(tableRepository, times(1)).save(testTable);
+	}
+
+	@Test
+	void createOrder_SystemUserFallback() {
+		Map<String, Object> orderData = new HashMap<>();
+		orderData.put("tableNumber", 5);
+		orderData.put("items", List.of(Map.of("menuItemId", 10, "quantity", 2)));
+
+		when(tableRepository.findByTableNumber(5)).thenReturn(Optional.of(testTable));
+		when(userRepository.findAll()).thenReturn(Collections.emptyList());
+		when(userRepository.save(any(User.class))).thenReturn(testUser);
+		when(menuItemRepository.findById(10L)).thenReturn(Optional.of(testMenuItem));
+		when(orderService.calculateTotalOrderPrice(any(Order.class))).thenReturn(testOrder);
+		when(orderRepository.save(any(Order.class))).thenReturn(testOrder);
+
+		ResponseEntity<Order> response = orderController.createOrder(orderData, null);
+		assertEquals(HttpStatus.CREATED, response.getStatusCode());
+	}
+
+	// ==========================================
+	// UPDATE / PUT MAPPINGS
+	// ==========================================
+
+	@Test
+	void updateOrder_Found() {
+		when(orderRepository.findById(100L)).thenReturn(Optional.of(testOrder));
+		when(orderRepository.save(any(Order.class))).thenReturn(testOrder);
+
+		ResponseEntity<Order> response = orderController.updateOrder(100L, testOrder, authentication);
+		assertEquals(HttpStatus.OK, response.getStatusCode());
+		verify(notificationService).notifyOrderStatusChanged(eq(testOrder), anyString(), any());
+	}
+
+	@Test
+	void updateOrder_NotFound() {
+		when(orderRepository.findById(99L)).thenReturn(Optional.empty());
+		ResponseEntity<Order> response = orderController.updateOrder(99L, testOrder, authentication);
+		assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
+	}
+
+	@Test
+	void updateOrderItemStatus_Success() {
+		when(orderRepository.findById(100L)).thenReturn(Optional.of(testOrder));
+		when(orderRepository.save(any())).thenReturn(testOrder);
+
+		ResponseEntity<Void> response = orderController.updateOrderItemStatus(100L, 1L, OrderItemStatus.IN_PROGRESS, authentication);
+		assertEquals(HttpStatus.OK, response.getStatusCode());
+		verify(notificationService).notifyKitchenUpdate(any(), anyString(), any());
+	}
+
+	@Test
+	void updateOrderItemStatus_OrderNotFound() {
+		when(orderRepository.findById(99L)).thenReturn(Optional.empty());
+		assertEquals(HttpStatus.NOT_FOUND, orderController.updateOrderItemStatus(99L, 1L, OrderItemStatus.IN_PROGRESS, authentication).getStatusCode());
+	}
+
+	@Test
+	void updateOrderItemStatus_ItemNotFound() {
+		when(orderRepository.findById(100L)).thenReturn(Optional.of(testOrder));
+		assertEquals(HttpStatus.NOT_FOUND, orderController.updateOrderItemStatus(100L, 99L, OrderItemStatus.IN_PROGRESS, authentication).getStatusCode());
+	}
+
+	@Test
+	void updateOrderItemStatus_NullMenuItem() {
+		testOrderItem.setMenuItem(null);
+		when(orderRepository.findById(100L)).thenReturn(Optional.of(testOrder));
+		when(orderRepository.save(any())).thenReturn(testOrder);
+		assertEquals(HttpStatus.OK, orderController.updateOrderItemStatus(100L, 1L, OrderItemStatus.IN_PROGRESS, authentication).getStatusCode());
+	}
+
+	@Test
+	void acceptOrderByWaiter_Success() {
+		testOrder.setOrderStatus(OrderStatus.ACCEPT_PENDING);
+		when(orderRepository.findById(100L)).thenReturn(Optional.of(testOrder));
+		when(orderRepository.save(any())).thenReturn(testOrder);
+
+		ResponseEntity<Order> response = orderController.acceptOrderByWaiter(100L, authentication);
+		assertEquals(HttpStatus.OK, response.getStatusCode());
+	}
+
+	@Test
+	void acceptOrderByWaiter_WrongStatus() {
+		testOrder.setOrderStatus(OrderStatus.READY);
+		when(orderRepository.findById(100L)).thenReturn(Optional.of(testOrder));
+		ResponseEntity<Order> response = orderController.acceptOrderByWaiter(100L, authentication);
+		assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
+	}
+
+	@Test
+	void acceptOrderByWaiter_NotFound() {
+		when(orderRepository.findById(99L)).thenReturn(Optional.empty());
+		assertEquals(HttpStatus.NOT_FOUND, orderController.acceptOrderByWaiter(99L, authentication).getStatusCode());
+	}
+
+	@Test
+	void markOrderPickedUpByWaiter_Success() {
+		testOrder.setOrderStatus(OrderStatus.READY);
+		when(orderRepository.findById(100L)).thenReturn(Optional.of(testOrder));
+		when(orderRepository.save(any())).thenReturn(testOrder);
+
+		ResponseEntity<Order> response = orderController.markOrderPickedUpByWaiter(100L, authentication);
+		assertEquals(HttpStatus.OK, response.getStatusCode());
+	}
+
+	@Test
+	void markOrderPickedUpByWaiter_NotFound() {
+		when(orderRepository.findById(99L)).thenReturn(Optional.empty());
+		assertEquals(HttpStatus.NOT_FOUND, orderController.markOrderPickedUpByWaiter(99L, authentication).getStatusCode());
+	}
+
+	@Test
+	void markOrderPickedUpByWaiter_WrongStatus() {
+		testOrder.setOrderStatus(OrderStatus.PENDING);
+		when(orderRepository.findById(100L)).thenReturn(Optional.of(testOrder));
+		assertEquals(HttpStatus.BAD_REQUEST, orderController.markOrderPickedUpByWaiter(100L, authentication).getStatusCode());
+	}
+
+	@Test
+	void markOrderDeliveredByWaiter_Success() {
+		testOrder.setOrderStatus(OrderStatus.READY);
+		when(orderRepository.findById(100L)).thenReturn(Optional.of(testOrder));
+		when(orderRepository.save(any())).thenReturn(testOrder);
+
+		ResponseEntity<Order> response = orderController.markOrderDeliveredByWaiter(100L, authentication);
+		assertEquals(HttpStatus.OK, response.getStatusCode());
+	}
+
+	@Test
+	void markOrderDeliveredByWaiter_NotFound() {
+		when(orderRepository.findById(99L)).thenReturn(Optional.empty());
+		assertEquals(HttpStatus.NOT_FOUND, orderController.markOrderDeliveredByWaiter(99L, authentication).getStatusCode());
+	}
+
+	@Test
+	void markOrderDeliveredByWaiter_WrongStatus() {
+		testOrder.setOrderStatus(OrderStatus.PENDING);
+		when(orderRepository.findById(100L)).thenReturn(Optional.of(testOrder));
+		assertEquals(HttpStatus.BAD_REQUEST, orderController.markOrderDeliveredByWaiter(100L, authentication).getStatusCode());
+	}
+
+	@Test
+	void requestRedoByWaiter_Success() {
+		when(orderRepository.findById(100L)).thenReturn(Optional.of(testOrder));
+		when(orderRepository.save(any())).thenReturn(testOrder);
+
+		ResponseEntity<Order> response = orderController.requestRedoByWaiter(100L, authentication);
+		assertEquals(HttpStatus.OK, response.getStatusCode());
+	}
+
+	@Test
+	void requestRedoByWaiter_NotFound() {
+		when(orderRepository.findById(99L)).thenReturn(Optional.empty());
+		assertEquals(HttpStatus.NOT_FOUND, orderController.requestRedoByWaiter(99L, authentication).getStatusCode());
+	}
+
+	@Test
+	void requestRedoByWaiter_WithCancelledItem() {
+		testOrderItem.setItemStatus(OrderItemStatus.CANCELLED);
+		when(orderRepository.findById(100L)).thenReturn(Optional.of(testOrder));
+		when(orderRepository.save(any())).thenReturn(testOrder);
+
+		assertEquals(HttpStatus.OK, orderController.requestRedoByWaiter(100L, authentication).getStatusCode());
+		assertEquals(OrderItemStatus.CANCELLED, testOrderItem.getItemStatus());
+	}
+
+	@Test
+	void confirmOrderByKitchen_Success() {
+		testOrder.setOrderStatus(OrderStatus.PENDING);
+		when(orderRepository.findById(100L)).thenReturn(Optional.of(testOrder));
+		when(orderRepository.save(any())).thenReturn(testOrder);
+
+		ResponseEntity<Order> response = orderController.confirmOrderByKitchen(100L, authentication);
+		assertEquals(HttpStatus.OK, response.getStatusCode());
+	}
+
+	@Test
+	void confirmOrderByKitchen_NotFound() {
+		when(orderRepository.findById(99L)).thenReturn(Optional.empty());
+		assertEquals(HttpStatus.NOT_FOUND, orderController.confirmOrderByKitchen(99L, authentication).getStatusCode());
+	}
+
+	@Test
+	void confirmOrderByKitchen_WrongStatus() {
+		testOrder.setOrderStatus(OrderStatus.READY);
+		when(orderRepository.findById(100L)).thenReturn(Optional.of(testOrder));
+		assertEquals(HttpStatus.BAD_REQUEST, orderController.confirmOrderByKitchen(100L, authentication).getStatusCode());
+	}
+
+	@Test
+	void markOrderReadyByKitchen_Success() {
+		when(kitchenOrderService.markOrderReady(eq(100L), any())).thenReturn(testOrder);
+		ResponseEntity<Order> response = orderController.markOrderReadyByKitchen(100L, authentication);
+		assertEquals(HttpStatus.OK, response.getStatusCode());
+	}
+
+	@Test
+	void markOrderReadyByKitchen_IllegalArgumentException() {
+		when(kitchenOrderService.markOrderReady(eq(100L), any())).thenThrow(new IllegalArgumentException("Invalid"));
+		assertEquals(HttpStatus.BAD_REQUEST, orderController.markOrderReadyByKitchen(100L, authentication).getStatusCode());
+	}
+
+	@Test
+	void rejectOrderByKitchen_Success() {
+		when(orderRepository.findById(100L)).thenReturn(Optional.of(testOrder));
+		when(orderRepository.save(any())).thenReturn(testOrder);
+
+		ResponseEntity<Order> response = orderController.rejectOrderByKitchen(100L, authentication);
+		assertEquals(HttpStatus.OK, response.getStatusCode());
+	}
+
+	@Test
+	void rejectOrderByKitchen_NotFound() {
+		when(orderRepository.findById(99L)).thenReturn(Optional.empty());
+		assertEquals(HttpStatus.NOT_FOUND, orderController.rejectOrderByKitchen(99L, authentication).getStatusCode());
+	}
+
+	@Test
+	void markOrderAsServed_Success() {
+		when(orderRepository.findById(100L)).thenReturn(Optional.of(testOrder));
+		when(orderRepository.save(any())).thenReturn(testOrder);
+
+		ResponseEntity<Order> response = orderController.markOrderAsServed(100L, authentication);
+		assertEquals(HttpStatus.OK, response.getStatusCode());
+		assertEquals(1, testUser.getSalesCount());
+		verify(userRepository).save(testUser);
+	}
+
+	@Test
+	void markOrderAsServed_NotFound() {
+		when(orderRepository.findById(99L)).thenReturn(Optional.empty());
+		assertEquals(HttpStatus.NOT_FOUND, orderController.markOrderAsServed(99L, authentication).getStatusCode());
+	}
+
+	@Test
+	void restoreCancelledOrder_Success() {
+		testOrder.setOrderStatus(OrderStatus.CANCELLED);
+		testOrderItem.setItemStatus(OrderItemStatus.CANCELLED);
+
+		when(orderRepository.findById(100L)).thenReturn(Optional.of(testOrder));
+		when(orderRepository.save(any())).thenReturn(testOrder);
+
+		ResponseEntity<Order> response = orderController.restoreCancelledOrder(100L, authentication);
+		assertEquals(HttpStatus.OK, response.getStatusCode());
+	}
+
+	@Test
+	void restoreCancelledOrder_NotFound() {
+		when(orderRepository.findById(99L)).thenReturn(Optional.empty());
+		assertEquals(HttpStatus.NOT_FOUND, orderController.restoreCancelledOrder(99L, authentication).getStatusCode());
+	}
+
+	@Test
+	void restoreCancelledOrder_NotCancelled_AndItemsNotCancelled() {
+		testOrder.setOrderStatus(OrderStatus.PENDING);
+		testOrderItem.setItemStatus(OrderItemStatus.PENDING);
+		when(orderRepository.findById(100L)).thenReturn(Optional.of(testOrder));
+		assertEquals(HttpStatus.BAD_REQUEST, orderController.restoreCancelledOrder(100L, authentication).getStatusCode());
+	}
+
+	@Test
+	void restoreCancelledOrder_NotCancelled_ButAllItemsCancelled() {
+		testOrder.setOrderStatus(OrderStatus.PENDING);
+		testOrderItem.setItemStatus(OrderItemStatus.CANCELLED);
+		when(orderRepository.findById(100L)).thenReturn(Optional.of(testOrder));
+		when(orderRepository.save(any())).thenReturn(testOrder);
+		assertEquals(HttpStatus.OK, orderController.restoreCancelledOrder(100L, authentication).getStatusCode());
+	}
+
+	@Test
+	void addItemsToExistingOrder_Success() {
+		Map<String, Object> requestBody = new HashMap<>();
+		requestBody.put("items", List.of(Map.of("menuItemId", 10, "quantity", 2)));
+		when(orderService.addItemsToExistingOrder(eq(100L), any())).thenReturn(testOrder);
+
+		ResponseEntity<Order> response = orderController.addItemsToExistingOrder(100L, requestBody, authentication);
+		assertEquals(HttpStatus.OK, response.getStatusCode());
+	}
+
+	@Test
+	void addItemsToExistingOrder_NullItems_BadRequest() {
+		ResponseEntity<Order> response = orderController.addItemsToExistingOrder(100L, new HashMap<>(), authentication);
+		assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
+	}
+
+	@Test
+	void addItemsToExistingOrder_ExceptionThrown() {
+		Map<String, Object> body = new HashMap<>();
+		body.put("items", List.of(Map.of("menuItemId", 10)));
+		when(orderService.addItemsToExistingOrder(eq(100L), any())).thenThrow(new RuntimeException("Database Error"));
+		assertEquals(HttpStatus.BAD_REQUEST, orderController.addItemsToExistingOrder(100L, body, authentication).getStatusCode());
+	}
+
+	// ==========================================
+	// DELETE MAPPINGS
+	// ==========================================
+
+	@Test
+	void deleteOrder_Exists() {
+		when(orderRepository.existsById(100L)).thenReturn(true);
+		ResponseEntity<Void> response = orderController.deleteOrder(100L);
+		assertEquals(HttpStatus.NO_CONTENT, response.getStatusCode());
+		verify(orderRepository).deleteById(100L);
+	}
+
+	@Test
+	void deleteOrder_NotFound() {
+		when(orderRepository.existsById(99L)).thenReturn(false);
+		ResponseEntity<Void> response = orderController.deleteOrder(99L);
+		assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
+	}
+
+	// ==========================================
+	// HELPER / LAMBDA COVERAGE TESTS
+	// ==========================================
+
+	@Test
+	void getCurrentUserId_NullAuthenticationAndUserFallback() {
+		testOrder.setUser(null);
+		when(orderRepository.findById(100L)).thenReturn(Optional.of(testOrder));
+		when(orderRepository.save(any())).thenReturn(testOrder);
+
+		ResponseEntity<Order> response = orderController.markOrderAsServed(100L, null);
+		assertEquals(HttpStatus.OK, response.getStatusCode());
+		verify(userRepository, never()).save(any());
+	}
+
+	@Test
+	void getCancelledOrderItems_WithMixedStatuses_HitsBothFilterBranches() {
+		// Create a fresh order for this test
+		Order localOrder = new Order();
+
+		OrderItem cancelledItem = new OrderItem();
+		ReflectionTestUtils.setField(cancelledItem, "id", 2L);
+		cancelledItem.setItemStatus(OrderItemStatus.CANCELLED);
+
+		OrderItem pendingItem = new OrderItem();
+		ReflectionTestUtils.setField(pendingItem, "id", 3L);
+		pendingItem.setItemStatus(OrderItemStatus.PENDING);
+
+		localOrder.addOrderItem(cancelledItem);
+		localOrder.addOrderItem(pendingItem);
+
+		when(orderRepository.findAll()).thenReturn(List.of(localOrder));
+
+		List<OrderItem> result = orderController.getCancelledOrderItems();
+		assertEquals(1, result.size());
+		assertEquals(OrderItemStatus.CANCELLED, result.get(0).getItemStatus());
+	}
+
+	@Test
+	void getAllOrderItemsByStatus_WithMixedStatuses_HitsBothFilterBranches() {
+		// Create a fresh order for this test
+		Order localOrder = new Order();
+
+		OrderItem pendingItem = new OrderItem();
+		ReflectionTestUtils.setField(pendingItem, "id", 4L);
+		pendingItem.setItemStatus(OrderItemStatus.PENDING);
+
+		OrderItem inProgressItem = new OrderItem();
+		ReflectionTestUtils.setField(inProgressItem, "id", 5L);
+		inProgressItem.setItemStatus(OrderItemStatus.IN_PROGRESS);
+
+		localOrder.addOrderItem(pendingItem);
+		localOrder.addOrderItem(inProgressItem);
+
+		when(orderRepository.findAll()).thenReturn(List.of(localOrder));
+
+		List<OrderItem> result = orderController.getAllOrderItemsByStatus(OrderItemStatus.PENDING);
+		assertEquals(1, result.size());
+		assertEquals(OrderItemStatus.PENDING, result.get(0).getItemStatus());
+	}
+
+	@Test
+	void getCurrentUserId_FullyAuthenticatedUser_HitsMapLambda() {
+		// FIX: Set status to ACCEPT_PENDING so the controller doesn't exit early
+		testOrder.setOrderStatus(OrderStatus.ACCEPT_PENDING);
+
+		when(authentication.getName()).thenReturn("testuser");
+		when(userRepository.findByUsername("testuser")).thenReturn(Optional.of(testUser));
+
+		when(orderRepository.findById(100L)).thenReturn(Optional.of(testOrder));
+		when(orderRepository.save(any())).thenReturn(testOrder);
+
+		orderController.acceptOrderByWaiter(100L, authentication);
+
+		verify(userRepository).findByUsername("testuser");
+	}
+
+	@Test
+	void getCurrentUserId_AuthenticationNameIsNull_HitsNullBranch() {
+		// FIX: Set status to ACCEPT_PENDING so the controller doesn't exit early
+		testOrder.setOrderStatus(OrderStatus.ACCEPT_PENDING);
+
+		when(authentication.getName()).thenReturn(null);
+
+		when(orderRepository.findById(100L)).thenReturn(Optional.of(testOrder));
+		when(orderRepository.save(any())).thenReturn(testOrder);
+
+		orderController.acceptOrderByWaiter(100L, authentication);
+
+		verify(userRepository, never()).findByUsername(anyString());
+	}
 }
-
