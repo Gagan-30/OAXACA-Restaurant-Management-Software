@@ -1,6 +1,14 @@
 import './TableStatusGrid.css';
 
-export type TableState = 'Available' | 'Ordering' | 'Waiting for Food' | 'Ready to Pay' | 'Service Request';
+export type TableState =
+    | 'Available'
+    | 'Ordering'
+    | 'Waiting for Food'
+    | 'Ready to Pay'
+    | 'Service Request'
+    | 'Occupied'
+    | 'Cleaning'
+    | 'Reserved';
 
 export interface TableStatus {
     id: number;
@@ -11,18 +19,31 @@ export interface TableStatus {
 
 interface TableStatusGridProps {
     tables: TableStatus[];
+    onRefresh?: () => Promise<void>;
 }
 
+// Map backend status to our TableState
 const STATE_COLOR: Record<TableState, string> = {
     Available: 'available',
     Ordering: 'ordering',
     'Waiting for Food': 'waiting-food',
     'Ready to Pay': 'ready-to-pay',
     'Service Request': 'service-request',
+    Occupied: 'ordering',
+    Cleaning: 'available',
+    Reserved: 'waiting-food',
 };
 
-const TableStatusGrid = ({ tables }: TableStatusGridProps) => (
+// Map backend status to our TableState
+const TableStatusGrid: React.FC<TableStatusGridProps> = ({ tables, onRefresh }) => (
     <div className="table-status-grid">
+        <div className="table-status-toolbar">
+            {onRefresh && (
+                <button type="button" onClick={onRefresh}>
+                    Refresh tables
+                </button>
+            )}
+        </div>
         {tables.map((table) => (
             <div key={table.id} className={`table-card ${STATE_COLOR[table.state]}`}>
                 <div className="table-card-header">

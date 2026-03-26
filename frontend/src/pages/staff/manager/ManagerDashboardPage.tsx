@@ -19,6 +19,8 @@ const ManagerDashboardPage = () => {
     const [loadingTables, setLoadingTables] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
+    const [lastUpdated, setLastUpdated] = useState<string>('');
+
     const extractTableState = (status?: string): TableStatus['state'] => {
         const normalized = status?.toUpperCase();
         switch (normalized) {
@@ -34,7 +36,9 @@ const ManagerDashboardPage = () => {
         }
     };
 
+    // Map incoming dashboard data to our TableStatus format
     const mapDashboardPayloadToTableStatus = (dashboard: any): TableStatus[] => {
+        const timestamp = new Date().toLocaleTimeString();
         const serviceTableIds = new Set<number>((dashboard?.serviceRequests ?? [])
             .filter((sr: any) => sr?.status && sr?.status !== 'RESOLVED')
             .map((sr: any) => Number(sr?.tableId || sr?.tableID || 0)));
@@ -50,22 +54,27 @@ const ManagerDashboardPage = () => {
                 name: `Table ${tableId}`,
                 state: tableState,
                 guests: Number(table?.currentGuests ?? 0),
+                lastUpdated: timestamp
             };
         });
     };
 
+    // Initial load of table statuses
     const loadTables = async () => {
         try {
             setLoadingTables(true);
             const tables = await getTables();
-            const mappedTables = tables.map((table) => ({
+            const timestamp = new Date().toLocaleTimeString();
+            const mappedTables: TableStatus[] = tables.map((table) => ({
                 id: table.id,
                 name: `Table ${table.tableNumber}`,
                 state: extractTableState((table as any).tableStatus || (table as any).status || 'AVAILABLE'),
                 guests: table.currentGuests ?? 0,
+                lastUpdated: timestamp
             }));
 
             setTableStatuses(mappedTables);
+            setLastUpdated(timestamp);
             setError(null);
         } catch (err) {
             console.error('Error loading tables:', err);
@@ -75,11 +84,13 @@ const ManagerDashboardPage = () => {
         }
     };
 
+    // Handle incoming WebSocket updates for dashboard data
     const handleDashboardUpdate = (dashboardData: any) => {
         if (!dashboardData) return;
         try {
             const incomingTables = mapDashboardPayloadToTableStatus(dashboardData);
             setTableStatuses(incomingTables);
+            setLastUpdated(new Date().toLocaleTimeString());
             setError(null);
         } catch (err) {
             console.error('Failed to map dashboard data:', err);
@@ -92,13 +103,14 @@ const ManagerDashboardPage = () => {
 
     useWebSocket(() => { }, handleDashboardUpdate); // orders updates unused here
 
+    // Render content based on active tab
     const renderContent = () => {
         switch (activeTab) {
             case 'Table Overview':
                 if (loadingTables) return <p>Loading table statuses...</p>;
                 if (error) return <p className="error-text">{error}</p>;
                 if (tableStatuses.length === 0) return <p>No tables found.</p>;
-                return <TableStatusGrid tables={tableStatuses} />;
+                return <TableStatusGrid tables={tableStatuses} onRefresh={loadTables} />;
             case 'Order Status':
                 return <p>Order status panel content will appear here (real-time data in progress).</p>;
             case 'Service Requests':
@@ -115,14 +127,22 @@ const ManagerDashboardPage = () => {
             <SideNav />
 
             <main className="manager-dashboard-content">
-                <h1>Manager Dashboard</h1>
-                <p>Monitor tables, order status, service requests and inventory in real time.</p>
+                <div className="dashboard-header-row">
+                    <div>
+                        <h1>Manager Dashboard</h1>
+                        <p>Monitor tables, order status, service requests and inventory in real time.</p>
+                    </div>
+                    {lastUpdated && (
+                        <div className="last-updated-badge">
+                            Last Refreshed: {lastUpdated}
+                        </div>
+                    )}
+                </div>
 
                 <div className="dashboard-tabs">
                     {tabs.map((tab) => (
                         <button
-                            key={tab}
-                            type="button"
+                            key={tab} type="button"
                             className={`dashboard-tab ${activeTab === tab ? 'active' : ''}`}
                             onClick={() => setActiveTab(tab)}
                         >
