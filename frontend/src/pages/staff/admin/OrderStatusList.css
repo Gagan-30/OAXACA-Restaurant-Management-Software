@@ -1,0 +1,51 @@
+.orders-monitor-container {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.order-monitor-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 20px;
+    background: white;
+    border-radius: 12px;
+    border: 1px solid rgba(0,0,0,0.05);
+    transition: all 0.2s ease;
+}
+
+.order-monitor-item:hover {
+    background: #f8f9fa;
+    border-color: #dee2e6;
+}
+
+.order-table-name {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #2c3e50;
+}
+
+.order-status-tag {
+    font-size: 0.75rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    border-radius: 20px;
+    letter-spacing: 0.5px;
+}
+
+/* Status variants */
+.status-received { background: #e8f5e9; color: #2e7d32; }
+.status-preparing { background: #fff8e1; color: #f57f17; }
+.status-ready { background: #e3f2fd; color: #1565c0; }
+.status-served { background: #f3e5f5; color: #7b1fa2; }
+.status-completed { background: #f5f5f5; color: #616161; }
+.status-cancelled { background: #ffebee; color: #c62828; }
+
+.order-time-ago {
+    font-size: 0.85rem;
+    color: #95a5a6;
+    min-width: 100px;
+    text-align: right;
+}
