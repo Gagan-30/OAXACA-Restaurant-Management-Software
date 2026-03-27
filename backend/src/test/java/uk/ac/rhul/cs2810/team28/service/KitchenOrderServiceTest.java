@@ -5,7 +5,10 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.mockito.Mockito.doThrow;
 
+import java.time.LocalDateTime;
 import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -107,4 +110,197 @@ class KitchenOrderServiceTest {
 	    assertEquals(OrderStatus.CANCELLED, result.getOrderStatus());
 	    assertNotNull(result.getUpdatedAt());
 	  }
+	  
+	  /**
+	   * Test 6 - validateOrderIsPending should return the order when status is PENDING.
+	   */
+	  @Test
+	  void validateOrderIsPending_validPendingOrder_returnsOrder() {
+	    Long orderId = 5L;
+	    Order order = new Order();
+	    order.setOrderStatus(OrderStatus.PENDING);
+
+	    when(orderRepository.findById(orderId)).thenReturn(Optional.of(order));
+
+	    Order result = kitchenOrderService.validateOrderIsPending(orderId);
+
+	    assertSame(order, result);
+	  }
+
+	  /**
+	   * Test 7 - markOrderReady should throw exception when id is null.
+	   */
+	  @Test
+	  void markOrderReady_nullId_throwsException() {
+	    assertThrows(IllegalArgumentException.class, () -> {
+	      kitchenOrderService.markOrderReady(null, 1L);
+	    });
+	  }
+
+	  /**
+	   * Test 8 - markOrderReady should throw exception when order is not found.
+	   */
+	  @Test
+	  void markOrderReady_orderNotFound_throwsException() {
+	    Long orderId = 6L;
+	    when(orderRepository.findById(orderId)).thenReturn(Optional.empty());
+
+	    assertThrows(IllegalArgumentException.class, () -> {
+	      kitchenOrderService.markOrderReady(orderId, 1L);
+	    });
+	  }
+
+	  /**
+	   * Test 9 - markOrderReady should throw exception for invalid order status.
+	   */
+	  @Test
+	  void markOrderReady_invalidStatus_throwsException() {
+	    Long orderId = 7L;
+	    Order order = new Order();
+	    order.setOrderStatus(OrderStatus.CANCELLED);
+
+	    when(orderRepository.findById(orderId)).thenReturn(Optional.of(order));
+
+	    assertThrows(IllegalArgumentException.class, () -> {
+	      kitchenOrderService.markOrderReady(orderId, 1L);
+	    });
+	  }
+
+	  /**
+	   * Test 10 - markOrderReady should set READY when order is IN_PROGRESS.
+	   */
+	  @Test
+	  void markOrderReady_inProgress_setsReady() {
+	    Long orderId = 8L;
+	    Order order = new Order();
+	    order.setOrderStatus(OrderStatus.IN_PROGRESS);
+
+	    when(orderRepository.findById(orderId)).thenReturn(Optional.of(order));
+	    when(orderRepository.save(order)).thenReturn(order);
+
+	    Order result = kitchenOrderService.markOrderReady(orderId, 1L);
+
+	    assertEquals(OrderStatus.READY, result.getOrderStatus());
+	    assertNotNull(result.getUpdatedAt());
+	  }
+
+	  /**
+	   * Test 11 - markOrderReady should set READY when order is PENDING.
+	   */
+	  @Test
+	  void markOrderReady_pending_setsReady() {
+	    Long orderId = 9L;
+	    Order order = new Order();
+	    order.setOrderStatus(OrderStatus.PENDING);
+
+	    when(orderRepository.findById(orderId)).thenReturn(Optional.of(order));
+	    when(orderRepository.save(order)).thenReturn(order);
+
+	    Order result = kitchenOrderService.markOrderReady(orderId, 1L);
+
+	    assertEquals(OrderStatus.READY, result.getOrderStatus());
+	    assertNotNull(result.getUpdatedAt());
+	    assertNotNull(result.getConfirmedByKitchenAt());
+	  }
+
+	  /**
+	   * Test 12 - markOrderReady should set REDONE when order is REDO_REQUESTED.
+	   */
+	  @Test
+	  void markOrderReady_redoRequested_setsRedone() {
+	    Long orderId = 10L;
+	    Order order = new Order();
+	    order.setOrderStatus(OrderStatus.REDO_REQUESTED);
+
+	    when(orderRepository.findById(orderId)).thenReturn(Optional.of(order));
+	    when(orderRepository.save(order)).thenReturn(order);
+
+	    Order result = kitchenOrderService.markOrderReady(orderId, 1L);
+
+	    assertEquals(OrderStatus.REDONE, result.getOrderStatus());
+	    assertNotNull(result.getUpdatedAt());
+	  }
+
+	  /**
+	   * Test 13 - markOrderReady should still save order even if notification fails.
+	   */
+	  @Test
+	  void markOrderReady_notificationFails_stillSavesOrder() {
+	    Long orderId = 11L;
+	    Order order = new Order();
+	    order.setOrderStatus(OrderStatus.IN_PROGRESS);
+
+	    when(orderRepository.findById(orderId)).thenReturn(Optional.of(order));
+	    when(orderRepository.save(order)).thenReturn(order);
+
+	    doThrow(new RuntimeException("Notification failed"))
+	        .when(notificationService).notifyWaiterOrderReady(order, 1L);
+
+	    Order result = kitchenOrderService.markOrderReady(orderId, 1L);
+
+	    assertEquals(OrderStatus.READY, result.getOrderStatus());
+	    assertNotNull(result.getUpdatedAt());
+	  }
+
+	  /**
+	   * Test 14 - getTimeSinceOrder should throw exception when order is not found.
+	   */
+	  @Test
+	  void getTimeSinceOrder_orderNotFound_throwsException() {
+	    Long orderId = 12L;
+	    when(orderRepository.findById(orderId)).thenReturn(Optional.empty());
+
+	    assertThrows(IllegalArgumentException.class, () -> {
+	      kitchenOrderService.getTimeSinceOrder(orderId);
+	    });
+	  }
+
+	  /**
+	   * Test 15 - getTimeSinceOrder should return message when createdAt is null.
+	   */
+	  @Test
+	  void getTimeSinceOrder_createdAtNull_returnsMessage() {
+	    Long orderId = 13L;
+	    Order order = new Order();
+	    order.setCreatedAt(null);
+
+	    when(orderRepository.findById(orderId)).thenReturn(Optional.of(order));
+
+	    String result = kitchenOrderService.getTimeSinceOrder(orderId);
+
+	    assertEquals("Creation time not available", result);
+	  }
+
+	  /**
+	   * Test 16 - getTimeSinceOrder should return minutes string when under one hour.
+	   */
+	  @Test
+	  void getTimeSinceOrder_underOneHour_returnsMinutes() {
+	    Long orderId = 14L;
+	    Order order = new Order();
+	    order.setCreatedAt(LocalDateTime.now().minusMinutes(15));
+
+	    when(orderRepository.findById(orderId)).thenReturn(Optional.of(order));
+
+	    String result = kitchenOrderService.getTimeSinceOrder(orderId);
+
+	    assertNotNull(result);
+	  }
+	  
+	  /**
+	   * Test 17 - getTimeSinceOrder should return hours and minutes string when over one hour.
+	   */
+	  @Test
+	  void getTimeSinceOrder_overOneHour_returnsHoursAndMinutes() {
+	    Long orderId = 15L;
+	    Order order = new Order();
+	    order.setCreatedAt(LocalDateTime.now().minusHours(2).minusMinutes(10));
+
+	    when(orderRepository.findById(orderId)).thenReturn(Optional.of(order));
+
+	    String result = kitchenOrderService.getTimeSinceOrder(orderId);
+
+	    assertNotNull(result);
+	  }
+
 }

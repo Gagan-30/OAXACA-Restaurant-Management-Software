@@ -3,9 +3,19 @@ package uk.ac.rhul.cs2810.team28.service;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import uk.ac.rhul.cs2810.team28.model.menu.MenuCategory;
 import uk.ac.rhul.cs2810.team28.model.menu.MenuItem;
@@ -15,6 +25,7 @@ import uk.ac.rhul.cs2810.team28.repository.order.OrderRepository;
 import uk.ac.rhul.cs2810.team28.service.notification.NotificationService;
 import uk.ac.rhul.cs2810.team28.service.order.OrderService;
 import uk.ac.rhul.cs2810.team28.service.order.OrderValidationService;
+import uk.ac.rhul.cs2810.team28.model.order.OrderStatus;
 
 /**
  * Basic unit tests for OrderService.
@@ -109,5 +120,186 @@ public class OrderServiceTest {
 
 	    assertEquals(12.0, orderItem.getPriceAtOrderTime());
 	  }
+	  
+	  /**
+	   * Tests that calculateTotalOrderPrice sets order reference on each item.
+	   */
+	  @Test
+	  void calculateTotalOrderPrice_setsOrderReferenceOnItem() {
+	    Order order = new Order();
+
+	    MenuItem menuItem = new MenuItem("Wrap", 6.0, MenuCategory.MAIN_COURSE);
+
+	    OrderItem orderItem = new OrderItem();
+	    orderItem.setMenuItem(menuItem);
+	    orderItem.setQuantity(2);
+
+	    order.addOrderItem(orderItem);
+
+	    when(orderRepository.save(order)).thenReturn(order);
+
+	    orderService.calculateTotalOrderPrice(order);
+
+	    assertEquals(order, orderItem.getOrder());
+	  }
+
+	  /**
+	   * Tests that calculateTotalOrderPrice works when order has a user.
+	   */
+	  @Test
+	  void calculateTotalOrderPrice_withUser_sendsNotifications() {
+	    Order order = new Order();
+	    uk.ac.rhul.cs2810.team28.model.user.User user =
+	        new uk.ac.rhul.cs2810.team28.model.user.User();
+	    ReflectionTestUtils.setField(user, "id", 1L);
+	    order.setUser(user);
+
+	    MenuItem menuItem = new MenuItem("Rice", 5.0, MenuCategory.MAIN_COURSE);
+
+	    OrderItem orderItem = new OrderItem();
+	    orderItem.setMenuItem(menuItem);
+	    orderItem.setQuantity(2);
+	    order.addOrderItem(orderItem);
+
+	    when(orderRepository.save(order)).thenReturn(order);
+
+	    Order result = orderService.calculateTotalOrderPrice(order);
+
+	    assertEquals(10.0, result.getTotalPrice());
+	    verify(notificationService).notifyOrderCreated(order, 1L);
+	    verify(notificationService).notifyNewCustomerOrder(order, 1L);
+	  }
+
+	  /**
+	   * Tests that addItemsToExistingOrder throws exception if order does not exist.
+	   */
+	  @Test
+	  void addItemsToExistingOrder_orderNotFound_throwsException() {
+	    when(orderRepository.findById(99L)).thenReturn(Optional.empty());
+
+	    assertThrows(IllegalArgumentException.class, () -> {
+	      orderService.addItemsToExistingOrder(99L, List.of());
+	    });
+	  }
+
+	  /**
+	   * Tests that addItemsToExistingOrder throws exception for invalid order status.
+	   */
+	  @Test
+	  void addItemsToExistingOrder_wrongStatus_throwsException() {
+	    Order order = new Order();
+	    order.setOrderStatus(OrderStatus.READY);
+
+	    when(orderRepository.findById(1L)).thenReturn(Optional.of(order));
+
+	    assertThrows(IllegalArgumentException.class, () -> {
+	      orderService.addItemsToExistingOrder(1L, List.of());
+	    });
+	  }
+
+	  /**
+	   * Tests that addItemsToExistingOrder works for ACCEPT_PENDING orders.
+	   */
+	  @Test
+	  void addItemsToExistingOrder_acceptPending_addsItemSuccessfully() {
+	    Order order = new Order();
+	    order.setOrderStatus(OrderStatus.ACCEPT_PENDING);
+
+	    MenuItem menuItem = new MenuItem("Soup", 7.0, MenuCategory.MAIN_COURSE);
+
+	    Map<String, Object> itemData = new HashMap<>();
+	    itemData.put("menuItemId", 10L);
+	    itemData.put("quantity", 2);
+
+	    when(orderRepository.findById(1L)).thenReturn(Optional.of(order));
+	    when(orderValidationService.validateOrderItem(10L, 2)).thenReturn(menuItem);
+	    when(orderRepository.save(any(Order.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+	    Order result = orderService.addItemsToExistingOrder(1L, List.of(itemData));
+
+	    assertEquals(1, result.getOrderItems().size());
+	    assertEquals(14.0, result.getTotalPrice());
+	    assertNotNull(result.getUpdatedAt());
+	  }
+
+	  /**
+	   * Tests that addItemsToExistingOrder works for PENDING orders.
+	   */
+	  @Test
+	  void addItemsToExistingOrder_pending_addsItemSuccessfully() {
+	    Order order = new Order();
+	    order.setOrderStatus(OrderStatus.PENDING);
+
+	    MenuItem menuItem = new MenuItem("Salad", 4.0, MenuCategory.MAIN_COURSE);
+
+	    Map<String, Object> itemData = new HashMap<>();
+	    itemData.put("menuItemId", 11L);
+	    itemData.put("quantity", 3);
+
+	    when(orderRepository.findById(2L)).thenReturn(Optional.of(order));
+	    when(orderValidationService.validateOrderItem(11L, 3)).thenReturn(menuItem);
+	    when(orderRepository.save(any(Order.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+	    Order result = orderService.addItemsToExistingOrder(2L, List.of(itemData));
+
+	    assertEquals(1, result.getOrderItems().size());
+	    assertEquals(12.0, result.getTotalPrice());
+	    assertNotNull(result.getUpdatedAt());
+	  }
+
+	  /**
+	   * Tests that addItemsToExistingOrder stores special instructions.
+	   */
+	  @Test
+	  void addItemsToExistingOrder_withSpecialInstructions_setsInstructions() {
+	    Order order = new Order();
+	    order.setOrderStatus(OrderStatus.PENDING);
+
+	    MenuItem menuItem = new MenuItem("Burger", 8.0, MenuCategory.MAIN_COURSE);
+
+	    Map<String, Object> itemData = new HashMap<>();
+	    itemData.put("menuItemId", 12L);
+	    itemData.put("quantity", 1);
+	    itemData.put("specialInstructions", "No onions");
+
+	    when(orderRepository.findById(3L)).thenReturn(Optional.of(order));
+	    when(orderValidationService.validateOrderItem(12L, 1)).thenReturn(menuItem);
+	    when(orderRepository.save(any(Order.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+	    Order result = orderService.addItemsToExistingOrder(3L, List.of(itemData));
+
+	    assertEquals("No onions", result.getOrderItems().get(0).getSpecialInstructions());
+	  }
+
+	  /**
+	   * Tests that addItemsToExistingOrder can add multiple items.
+	   */
+	  @Test
+	  void addItemsToExistingOrder_multipleItems_correctTotal() {
+	    Order order = new Order();
+	    order.setOrderStatus(OrderStatus.PENDING);
+
+	    MenuItem item1 = new MenuItem("Pizza", 10.0, MenuCategory.MAIN_COURSE);
+	    MenuItem item2 = new MenuItem("Juice", 3.0, MenuCategory.BEVERAGE);
+
+	    Map<String, Object> itemData1 = new HashMap<>();
+	    itemData1.put("menuItemId", 20L);
+	    itemData1.put("quantity", 2);
+
+	    Map<String, Object> itemData2 = new HashMap<>();
+	    itemData2.put("menuItemId", 21L);
+	    itemData2.put("quantity", 1);
+
+	    when(orderRepository.findById(4L)).thenReturn(Optional.of(order));
+	    when(orderValidationService.validateOrderItem(20L, 2)).thenReturn(item1);
+	    when(orderValidationService.validateOrderItem(21L, 1)).thenReturn(item2);
+	    when(orderRepository.save(any(Order.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+	    Order result = orderService.addItemsToExistingOrder(4L, List.of(itemData1, itemData2));
+
+	    assertEquals(2, result.getOrderItems().size());
+	    assertEquals(23.0, result.getTotalPrice());
+	  }
+
 	  
 }
