@@ -22,6 +22,7 @@ import uk.ac.rhul.cs2810.team28.repository.menu.MenuItemRepository;
 import uk.ac.rhul.cs2810.team28.repository.order.OrderRepository;
 import uk.ac.rhul.cs2810.team28.repository.servicerequest.ServiceRequestRepository;
 import uk.ac.rhul.cs2810.team28.repository.table.TableRepository;
+import uk.ac.rhul.cs2810.team28.repository.user.UserRepository;
 
 /**
  * Rest controller for a Manager Dashboard.
@@ -35,18 +36,21 @@ public class ManagerController {
     private final ServiceRequestRepository serviceRequestRepository;
     private final InventoryRepository inventoryRepository;
     private final MenuItemRepository menuItemRepository;
+    private final UserRepository userRepository;
 
     /**
      * Constructs new managerDashboardController with their repositories.
      */
     public ManagerController(TableRepository tableRepository,
             OrderRepository orderRepository, ServiceRequestRepository serviceRequestRepository,
-            InventoryRepository inventoryRepository, MenuItemRepository menuItemRepository) {
+            InventoryRepository inventoryRepository, MenuItemRepository menuItemRepository,
+            UserRepository userRepository) {
         this.tableRepository = tableRepository;
         this.orderRepository = orderRepository;
         this.serviceRequestRepository = serviceRequestRepository;
         this.inventoryRepository = inventoryRepository;
         this.menuItemRepository = menuItemRepository;
+        this.userRepository = userRepository;
     }
 
     /**
@@ -66,11 +70,34 @@ public class ManagerController {
         return ResponseEntity.ok(response);
     }
 
+    /**
+     * Gets all employees' data.
+     * 
+     * @return list of staff members
+     */
+    @GetMapping("/staff")
+    public ResponseEntity<List<StaffMemberDTO>> getStaffMembers() {
+        List<StaffMemberDTO> staff = StreamSupport.stream(userRepository.findAll().spliterator(), false)
+                .map(StaffMemberDTO::new)
+                .collect(Collectors.toList());
+        return ResponseEntity.ok(staff);
+    }
+
+    /**
+     * Gets all table statuses.
+     * 
+     * @return list of table statuses
+     */
     private List<TableStatusDTO> getTableStatuses() {
         return StreamSupport.stream(tableRepository.findAll().spliterator(), false)
                 .map(TableStatusDTO::new).collect(Collectors.toList());
     }
 
+    /**
+     * Gets all active orders.
+     * 
+     * @return list of active orders
+     */
     private List<OrderDTO> getActiveOrders() {
         List<OrderStatus> excludedStatuses = List.of(OrderStatus.SERVED, OrderStatus.CANCELLED);
         return StreamSupport.stream(orderRepository.findAll().spliterator(), false)
@@ -78,21 +105,31 @@ public class ManagerController {
                 .collect(Collectors.toList());
     }
 
+    /**
+     * Gets all outstanding service requests.
+     * 
+     * @return list of outstanding service requests
+     */
     private List<ServiceRequestDTO> getOutstandingServiceRequests() {
         return StreamSupport.stream(serviceRequestRepository.findAll().spliterator(), false)
                 .filter(request -> request.getStatus() != ServiceRequestStatus.RESOLVED)
                 .map(ServiceRequestDTO::new).collect(Collectors.toList());
     }
 
+    /**
+     * Gets all low stock items.
+     * 
+     * @return list of low stock items
+     */
     private List<LowStockItemDTO> getLowStockItems() {
         List<LowStockItemDTO> lowStock = StreamSupport.stream(inventoryRepository.findAll().spliterator(), false)
                 .filter(InventoryItem::isLowStock).map(LowStockItemDTO::new).collect(Collectors.toList());
-        
+
         // Also check MenuItems
         List<LowStockItemDTO> lowMenu = StreamSupport.stream(menuItemRepository.findAll().spliterator(), false)
                 .filter(item -> item.getQuantity() != null && item.getQuantity() <= item.getLowStockThreshold())
                 .map(LowStockItemDTO::new).collect(Collectors.toList());
-        
+
         lowStock.addAll(lowMenu);
         return lowStock;
     }
