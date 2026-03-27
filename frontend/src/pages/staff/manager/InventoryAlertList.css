@@ -1,7 +1,7 @@
 :root {
-    --status-low: #f1c40f;
-    --status-critical: #e67e22;
-    --status-out: #e74c3c;
+    --status-low: #3b82f6; /* Blue */
+    --status-critical: #8b5cf6; /* Purple */
+    --status-out: #475569; /* Slate */
 }
 
 .inventory-alerts-container {
@@ -168,7 +168,7 @@
     color: white;
 }
 .alert-card.status-critical .order-more-btn:hover {
-    background: #d35400;
+    background: #7c3aed;
     transform: translateY(-2px);
 }
 
@@ -177,8 +177,8 @@
     color: white;
 }
 .alert-card.status-out .order-more-btn:hover {
-    background: #c0392b;
-    box-shadow: 0 4px 12px rgba(231, 76, 60, 0.3);
+    background: #334155;
+    box-shadow: 0 4px 12px rgba(71, 85, 105, 0.3);
 }
 
 .menu-inventory-section {

@@ -1,30 +1,30 @@
 .table-management-page {
   display: flex;
   min-height: 100vh;
-  background: #FFC857; /* Warm Orange */
+  background: #f1f5f9;
 }
 
 .table-management-content {
   flex: 1;
   padding: 2rem;
-  margin: 1rem;
+  margin: 1.5rem;
   background: #ffffff;
-  border: 3px solid #E63946; /* Fiesta Red */
-  border-radius: 16px;
-  box-shadow: 0 12px 24px rgba(230, 57, 70, 0.15);
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
 }
 
 .table-management-summary {
   display: flex;
   justify-content: space-between;
   gap: 1rem;
-  margin-bottom: 1.5rem;
-  padding: 1rem;
-  background: #FFF9E6;
-  border: 2px dashed #FFB703; /* Themed dash border */
-  border-radius: 12px;
-  font-weight: 700;
-  color: #E63946;
+  margin-bottom: 2rem;
+  padding: 1.25rem;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  font-weight: 600;
+  color: #1e293b;
 }
 
 .table-grid {
@@ -34,43 +34,43 @@
 }
 
 .table-card {
-  border: 3px solid #FFB703; /* Default Orange border */
+  border: 1px solid #e2e8f0;
   border-radius: 12px;
   padding: 1.2rem;
   background: #ffffff;
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition: all 0.2s ease;
 }
 
 .table-card:hover {
   transform: translateY(-4px);
-  box-shadow: 0 8px 16px rgba(255, 183, 3, 0.25);
+  box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1);
 }
 
 /* Assigned to the current waiter */
 .table-card.mine {
-  border-color: #006A4E; /* Cactus Green */
-  background: #f0fdf4; /* Very light green tint */
+  border-color: #10b981;
+  background: #f0fdf4;
 }
 .table-card.mine:hover {
-  box-shadow: 0 8px 16px rgba(0, 106, 78, 0.2);
+  box-shadow: 0 10px 15px -3px rgba(16, 185, 129, 0.2);
 }
 
 /* Assigned to another waiter / occupied */
 .table-card.taken {
-  border-color: #E63946; /* Fiesta Red */
-  background: #fffcfc; /* Very light red tint */
+  border-color: #cbd5e1;
+  background: #f8fafc;
 }
 .table-card.taken:hover {
-  box-shadow: 0 8px 16px rgba(230, 57, 70, 0.2);
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
 }
 
 .table-number {
   font-size: 1.4rem;
-  font-weight: 900;
-  color: #E63946; /* Red Table Numbers */
+  font-weight: 800;
+  color: #1e293b;
 }
 
 .table-info {
@@ -82,9 +82,9 @@
 }
 
 .table-assignee {
-  font-size: 0.85rem;
-  font-weight: 700;
-  color: #006A4E; /* Green assigned names */
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #475569;
   text-transform: uppercase;
 }
 
@@ -105,21 +105,21 @@
 }
 
 /* Status Colors */
-.table-card.status-available { border-color: #2ecc71; }
-.table-status-pill.available { background-color: #2ecc71; }
+.table-card.status-available { border-color: #10b981; }
+.table-status-pill.available { background-color: #10b981; }
 
-.table-card.status-ordering, .table-card.status-occupied { border-color: #f1c40f; }
-.table-status-pill.ordering, .table-status-pill.occupied { background-color: #f1c40f; }
+.table-card.status-ordering, .table-card.status-occupied { border-color: #0ea5e9; }
+.table-status-pill.ordering, .table-status-pill.occupied { background-color: #0ea5e9; }
 
-.table-card.status-waiting-for-food { border-color: #e67e22; }
-.table-status-pill.waiting-for-food { background-color: #e67e22; }
+.table-card.status-waiting-for-food { border-color: #8b5cf6; }
+.table-status-pill.waiting-for-food { background-color: #8b5cf6; }
 
-.table-card.status-ready-to-pay { border-color: #3498db; }
-.table-status-pill.ready-to-pay { background-color: #3498db; }
+.table-card.status-ready-to-pay { border-color: #3b82f6; }
+.table-status-pill.ready-to-pay { background-color: #3b82f6; }
 
-.table-card.status-service-request { border-color: #e74c3c; }
+.table-card.status-service-request { border-color: #64748b; }
 .table-status-pill.service-request { 
-  background-color: #e74c3c;
+  background-color: #64748b;
   animation: pulse-badge 2s infinite;
 }
 

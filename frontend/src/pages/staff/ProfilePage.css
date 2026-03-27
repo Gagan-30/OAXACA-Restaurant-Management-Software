@@ -1,18 +1,17 @@
 .profile-page-container {
     display: flex;
     min-height: 100vh;
-    font-family: Arial, sans-serif;
-    background-color: #FFC857; /* Warm Orange */
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background-color: #f1f5f9;
 }
 
 .profile-page-content {
-    position: relative;
     flex: 1;
-    padding: 2rem;
+    padding: 2.5rem;
     background-color: #ffffff;
-    border: 3px solid #E63946; /* Fiesta Red */
-    border-radius: 16px;
-    box-shadow: 0 12px 24px rgba(230, 57, 70, 0.15);
-    margin: 1rem;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+    margin: 2rem;
     overflow-y: auto;
 }

@@ -1,33 +1,33 @@
 .customer-order-page {
     display: flex;
     min-height: 100vh;
-    font-family: Arial, sans-serif;
-    background-color: #FFC857; /* Warm Orange background */
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background-color: #f1f5f9;
 }
 
 .customer-order-content {
     flex: 1;
-    padding: 2rem;
-    margin: 1rem;
+    padding: 2.5rem;
+    margin: 2rem;
     background-color: #ffffff;
-    border: 3px solid #E63946;
-    border-radius: 16px;
-    box-shadow: 0 12px 24px rgba(230, 57, 70, 0.15);
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
     overflow-y: auto;
 }
 
 .refresh-control {
     padding: 0.5rem 0;
-    border-bottom: 3px dashed #FFB703;
+    border-bottom: 1px solid #f1f5f9;
     margin-bottom: 1rem;
 }
 
 .refresh-control label {
     cursor: pointer;
     user-select: none;
-    color: #E63946;
-    font-weight: 700;
-    font-size: 0.95rem;
+    color: #475569;
+    font-weight: 600;
+    font-size: 0.85rem;
     text-transform: uppercase;
 }
 
@@ -48,13 +48,13 @@
 
 .order-status-card:hover {
     transform: translateY(-3px);
-    border-color: #E63946;
-    box-shadow: 0 6px 16px rgba(230, 57, 70, 0.15);
+    border-color: #3b82f6;
+    box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1);
 }
 
 .order-status-card.selected {
-    border: 3px solid #006A4E;
-    box-shadow: 0 4px 12px rgba(0, 106, 78, 0.2);
+    border: 2px solid #2563eb;
+    box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.1);
 }
 
 .order-header {
@@ -65,8 +65,8 @@
 
 .order-header h5 {
     margin: 0;
-    font-weight: 800;
-    color: #E63946;
+    font-weight: 700;
+    color: #1e293b;
 }
 
 .order-meta {
@@ -77,20 +77,20 @@
 }
 
 .status-badge {
-    font-size: 0.875rem;
+    font-size: 0.85rem;
     padding: 0.4rem 0.8rem;
     border-radius: 20px;
-    font-weight: 700;
-    background-color: #FFF9E6;
-    color: #006A4E;
-    border: 1px solid #006A4E;
+    font-weight: 600;
+    background-color: #f0fdf4;
+    color: #10b981;
+    border: 1px solid #10b981;
 }
 
 .progress-section {
-    background: #FFF9E6;
+    background: #f8fafc;
     padding: 1.5rem;
     border-radius: 12px;
-    border: 1px solid #FFB703;
+    border: 1px solid #e2e8f0;
 }
 
 .order-progress {
@@ -100,8 +100,8 @@
 
 .estimated-time {
     text-align: right;
-    font-weight: 700;
-    color: #E63946;
+    font-weight: 600;
+    color: #3b82f6;
 }
 
 .status-steps {
@@ -136,20 +136,13 @@
 }
 
 .step-dot.completed {
-    background: #006A4E;
-    border-color: #006A4E;
+    background: #10b981;
+    border-color: #10b981;
 }
 
 .step-dot.current {
-    background: #E63946;
-    border-color: #E63946;
-    animation: pulseRed 2s infinite;
-}
-
-@keyframes pulseRed {
-    0% { box-shadow: 0 0 0 0 rgba(230, 57, 70, 0.4); }
-    70% { box-shadow: 0 0 0 8px rgba(230, 57, 70, 0); }
-    100% { box-shadow: 0 0 0 0 rgba(230, 57, 70, 0); }
+    background: #3b82f6;
+    border-color: #3b82f6;
 }
 
 .step-line {
@@ -160,7 +153,7 @@
 }
 
 .step-line.completed {
-    background: #006A4E;
+    background: #10b981;
 }
 
 .step-content {
@@ -174,7 +167,7 @@
 }
 
 .status-name.completed {
-    color: #006A4E;
+    color: #10b981;
 }
 
 .step-time {
@@ -189,7 +182,7 @@
     align-items: center;
     padding: 1rem;
     background: #ffffff;
-    border: 2px solid #FFB703;
+    border: 1px solid #e2e8f0;
     border-radius: 8px;
     font-size: 0.95rem;
     font-weight: 600;
@@ -197,15 +190,15 @@
 
 .order-details {
     padding: 1.5rem;
-    background: #FFF9E6;
+    background: #f8fafc;
     border-radius: 8px;
-    border-left: 4px solid #E63946;
+    border-left: 4px solid #3b82f6;
     margin-top: 0.5rem;
 }
 
 .order-details h6 {
-    color: #E63946;
-    font-weight: 800;
+    color: #1e293b;
+    font-weight: 700;
     text-transform: uppercase;
 }
 
@@ -213,15 +206,15 @@
     width: 8px;
 }
 .orders-container::-webkit-scrollbar-track {
-    background: #FFF9E6;
+    background: #f1f5f9;
     border-radius: 4px;
 }
 .orders-container::-webkit-scrollbar-thumb {
-    background: #FFB703;
+    background: #cbd5e1;
     border-radius: 4px;
 }
 .orders-container::-webkit-scrollbar-thumb:hover {
-    background: #E63946;
+    background: #94a3b8;
 }
 
 @media (max-width: 768px) {

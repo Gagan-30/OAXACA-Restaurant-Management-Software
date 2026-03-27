@@ -1,20 +1,18 @@
-/* --- CUSTOMER MENU PAGE MAIN LAYOUT --- */
 .customer-menu-page {
     display: flex;
     min-height: 100vh;
-    font-family: Arial, sans-serif;
-    background-color: #FFC857; /* Warm Orange background */
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background-color: #f1f5f9;
 }
 
 .customer-menu-content {
-    position: relative;
     flex: 1;
-    padding: 2rem;
+    padding: 2.5rem;
     background-color: #ffffff;
-    border: 3px solid #E63946; /* Fiesta Red */
-    box-shadow: 0 12px 24px rgba(230, 57, 70, 0.15);
-    border-radius: 16px;
-    margin: 1rem;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+    border-radius: 12px;
+    margin: 2rem;
 }
 
 .customer-menu-content .dietary-filter {
@@ -30,15 +28,15 @@
 
 /* The main slide-out panel */
 .offcanvas.offcanvas-end {
-    background-color: #E63946; /* Fiesta Red background to match SideNav */
-    color: #ffffff; /* White text */
-    border-left: 4px solid #FFB703; /* Thick Warm Orange border on the edge */
-    box-shadow: -8px 0 24px rgba(230, 57, 70, 0.4); /* Red glow shadow */
+    background-color: #1e293b; 
+    color: #ffffff; 
+    border-left: 1px solid #334155;
+    box-shadow: -10px 0 15px -3px rgb(0 0 0 / 0.1);
 }
 
 /* The Header */
 .offcanvas-header {
-    border-bottom: 3px solid #FFB703; /* Warm Orange divider */
+    border-bottom: 1px solid #334155;
     padding-bottom: 1rem;
 }
 
@@ -59,7 +57,7 @@
 .offcanvas-body .list-group-item {
     background-color: transparent;
     color: #ffffff;
-    border-bottom: 5px dashed #FFB703; /* Thick 5px dashed orange divider */
+    border-bottom: 1px solid #334155;
     padding: 1.2rem 0;
 }
 
@@ -90,8 +88,8 @@
 }
 
 .offcanvas-body .btn-outline-secondary:hover:not(:disabled) {
-    background-color: #FFB703;
-    color: #E63946; /* Text turns red on hover */
+    background-color: #3b82f6;
+    color: #ffffff;
 }
 
 /* The middle quantity number */
@@ -125,7 +123,7 @@
 
 /* The actual total price number */
 .offcanvas-body h4.text-primary {
-    color: #FFC857 !important; /* Warm Orange total instead of blue */
+    color: #3b82f6 !important;
     font-size: 1.8rem;
 }
 

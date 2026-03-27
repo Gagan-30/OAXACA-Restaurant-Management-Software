@@ -1,18 +1,18 @@
 .kitchen-menu-page {
     display: flex;
     height: 100vh;
-    font-family: Arial, sans-serif;
-    background-color: #FFC857; /* Warm Orange */
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background-color: #f1f5f9;
 }
 
 .kitchen-menu-content {
     flex: 1;
     padding: 2rem;
-    margin: 1rem;
+    margin: 1.5rem;
     background-color: #ffffff;
-    border: 3px solid #E63946; /* Fiesta Red */
-    border-radius: 16px;
-    box-shadow: 0 12px 24px rgba(230, 57, 70, 0.15);
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
 }
 
 /* Filters */
@@ -24,25 +24,24 @@
 
 .filter-btn {
     padding: 0.5rem 1rem;
-    border: 2px solid #FFB703; /* Orange borders */
-    background: #FFF9E6;
-    color: #4a4a4a;
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+    color: #475569;
     border-radius: 8px;
-    font-weight: 700;
+    font-weight: 600;
     cursor: pointer;
-    text-transform: uppercase;
     transition: all 0.2s;
 }
 
 .filter-btn:hover {
-    border-color: #E63946;
-    color: #E63946;
-    transform: translateY(-2px);
+    border-color: #cbd5e1;
+    color: #1e293b;
+    background: #f1f5f9;
 }
 
 .filter-btn.active {
-    background: #006A4E; /* Cactus Green for active */
-    border-color: #006A4E;
+    background: #2563eb;
+    border-color: #2563eb;
     color: white;
 }
 
@@ -63,8 +62,8 @@
 }
 
 .column-header {
-    color: #006A4E; /* Cactus Green */
-    font-weight: 800;
+    color: #475569;
+    font-weight: 700;
     margin-bottom: 0.75rem;
     text-transform: uppercase;
     font-size: 0.95rem;
@@ -89,10 +88,10 @@
 /* Order Cards */
 .kitchen-order-card {
     position: relative;
-    border: 2px solid #FFB703; /* Orange default border */
-    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
     background: #ffffff;
-    box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+    box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1);
     cursor: pointer;
     transition: all 0.2s;
     overflow: hidden;
@@ -100,15 +99,13 @@
 }
 
 .kitchen-order-card:hover {
-    transform: translateX(4px);
-    border-color: #E63946;
-    box-shadow: 0 6px 12px rgba(230, 57, 70, 0.15);
+    border-color: #3b82f6;
+    box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1);
 }
 
 .kitchen-order-card.selected {
-    box-shadow: 0 0 0 3px #006A4E, 0 4px 12px rgba(0, 106, 78, 0.2);
-    border-color: #006A4E;
-    animation: none;
+    box-shadow: 0 0 0 2px #3b82f6;
+    border-color: #3b82f6;
 }
 
 .kitchen-order-card.urgent {
@@ -116,8 +113,8 @@
 }
 
 @keyframes urgentPulseRed {
-    0%, 100% { box-shadow: 0 2px 4px rgba(230, 57, 70, 0.2); border-color: #E63946; }
-    50% { box-shadow: 0 4px 16px rgba(230, 57, 70, 0.8); border-color: #D90429; }
+    0%, 100% { border-color: #ef4444; }
+    50% { border-color: #b91c1c; box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.4); }
 }
 
 .order-stripe {
@@ -149,9 +146,9 @@
 
 .table-name {
     margin: 0;
-    font-size: 1.25rem;
-    font-weight: 800;
-    color: #E63946; /* Fiesta Red */
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #1e293b;
 }
 
 .time-badge {
@@ -192,20 +189,19 @@
 
 .detail-card {
     height: 100%;
-    border: 3px solid #FFB703; /* Wrapped in orange */
+    border: 1px solid #e2e8f0;
     border-radius: 12px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
     display: flex;
     flex-direction: column;
     overflow: hidden;
 }
 
 .detail-header {
-    background: #E63946; /* Big Red Header for the ticket */
+    background: #1e293b;
     color: white;
-    border: none;
     padding: 1.5rem;
-    border-bottom: 4px solid #FFB703;
+    border-bottom: 1px solid #334155;
 }
 
 .detail-title {
@@ -223,9 +219,9 @@
 }
 
 .detail-subtitle {
-    color: #FFF9E6;
-    font-size: 0.95rem;
-    font-weight: 600;
+    color: #94a3b8;
+    font-size: 0.85rem;
+    font-weight: 500;
 }
 
 /* Course Sections */
@@ -236,7 +232,7 @@
 }
 
 .course-section {
-    border-bottom: 2px dashed #FFB703; /* Themed dashed divider */
+    border-bottom: 1px solid #e2e8f0;
 }
 
 .course-section:last-child {
@@ -247,13 +243,14 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 0.75rem 1rem;
-    background: #FFF9E6;
-    border-left: 5px solid #E63946; /* Red left border */
+    padding: 0.6rem 1rem;
+    background: #f8fafc;
+    border-left: 4px solid #3b82f6; 
     text-transform: uppercase;
-    font-weight: 800;
-    color: #E63946;
-    letter-spacing: 1px;
+    font-weight: 700;
+    color: #475569;
+    font-size: 0.8rem;
+    letter-spacing: 0.05em;
 }
 
 .course-items {
@@ -275,19 +272,19 @@
 }
 
 .kitchen-item:hover {
-    border-color: #FFB703;
-    box-shadow: 0 4px 8px rgba(255, 183, 3, 0.2);
+    border-color: #cbd5e1;
+    background: #f8fafc;
 }
 
 .kitchen-item.in-progress {
-    border-left: 5px solid #FFB703; /* Orange for in progress */
-    background: #fffcf2;
+    border-left: 5px solid #3b82f6;
+    background: #eff6ff;
 }
 
 .kitchen-item.ready {
-    border-left: 5px solid #006A4E; /* Green for ready */
+    border-left: 5px solid #10b981;
     background: #f0fdf4;
-    opacity: 0.85;
+    opacity: 0.9;
 }
 
 .item-main {
@@ -297,10 +294,10 @@
 }
 
 .item-quantity {
-    font-size: 1.8rem;
-    font-weight: 900;
-    color: #E63946; /* Red quantity pops nicely */
-    min-width: 2.5rem;
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: #475569;
+    min-width: 2.2rem;
 }
 
 .item-name {
@@ -312,10 +309,11 @@
 }
 
 .item-notes {
-    font-size: 0.9rem;
-    color: #E63946; /* Red notes for visibility */
+    font-size: 0.85rem;
+    color: #475569; /* Full neutral slate for notes */
     font-weight: 600;
     margin-bottom: 0.5rem;
+    font-style: italic;
 }
 
 .item-allergens {
@@ -325,11 +323,12 @@
 }
 
 .allergen-badge {
-    font-size: 0.75rem;
-    padding: 0.4em 0.6em;
-    background-color: #FFB703 !important;
-    color: #000 !important;
-    font-weight: 700;
+    font-size: 0.7rem;
+    padding: 0.3em 0.5em;
+    background-color: #f1f5f9 !important;
+    color: #475569 !important;
+    font-weight: 600;
+    border: 1px solid #e2e8f0;
 }
 
 .item-actions {
@@ -349,12 +348,12 @@
 }
 
 /* Matching Theme colors to statuses */
-.status-badge.accept-pending { background: #006A4E !important; color: #fff !important; }
-.status-badge.pending { background: #FFB703 !important; color: #000 !important; }
-.status-badge.in-progress { background: #E63946 !important; color: #fff !important; }
-.status-badge.ready { background: #006A4E !important; color: #fff !important; }
-.status-badge.served { background: #6c757d !important; color: #fff !important; }
-.status-badge.cancelled { background: #000000 !important; color: #fff !important; }
+.status-badge.accept-pending { background: #0ea5e9 !important; color: #fff !important; }
+.status-badge.pending { background: #94a3b8 !important; color: #fff !important; }
+.status-badge.in-progress { background: #3b82f6 !important; color: #fff !important; }
+.status-badge.ready { background: #10b981 !important; color: #fff !important; }
+.status-badge.served { background: #64748b !important; color: #fff !important; }
+.status-badge.cancelled { background: #1e293b !important; color: #fff !important; }
 
 .action-buttons button {
     width: 120px;
@@ -365,8 +364,8 @@
 
 /* Detail Footer */
 .detail-footer {
-    background: #FFF9E6;
-    border-top: 3px dashed #FFB703;
+    background: #f8fafc;
+    border-top: 1px solid #e2e8f0;
     padding: 1.2rem;
 }
 
@@ -376,9 +375,9 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background: white;
-    border-radius: 8px;
-    border: 3px dashed #FFB703;
+    background: #f8fafc;
+    border-radius: 12px;
+    border: 2px dashed #cbd5e1;
 }
 
 .no-selection-content {
@@ -387,10 +386,9 @@
 }
 
 .no-selection-content h4 {
-    color: #E63946;
+    color: #64748b;
     margin-bottom: 0.5rem;
-    font-weight: 800;
-    text-transform: uppercase;
+    font-weight: 700;
 }
 
 /* Scrollbars */
@@ -400,14 +398,14 @@
 }
 .orders-stack::-webkit-scrollbar-track,
 .items-by-course::-webkit-scrollbar-track {
-    background: #FFF9E6;
+    background: #f1f5f9;
 }
 .orders-stack::-webkit-scrollbar-thumb,
 .items-by-course::-webkit-scrollbar-thumb {
-    background: #FFB703;
+    background: #cbd5e1;
     border-radius: 4px;
 }
 .orders-stack::-webkit-scrollbar-thumb:hover,
 .items-by-course::-webkit-scrollbar-thumb:hover {
-    background: #E63946;
+    background: #94a3b8;
 }

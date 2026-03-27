@@ -9,13 +9,13 @@
   position: relative;
   cursor: pointer;
   outline: none;
-  padding: 0.5rem;
-  color: #006A4E; /* Cactus Green to match the Page Header */
-  transition: transform 0.2s ease;
+  color: #475569; /* Prof slate gray */
+  transition: all 0.2s ease;
 }
 
 .bell-btn:hover {
-  transform: scale(1.1); /* Fun little pop animation on hover */
+  color: #2563eb; /* Blue on hover */
+  transform: scale(1.05);
 }
 
 .bell-icon {
@@ -26,17 +26,17 @@
   position: absolute;
   top: 4px;
   right: 4px;
-  background: #E63946; /* Fiesta Red */
+  background: #ef4444; /* Standard Red for badge */
   color: #fff;
   border-radius: 50%;
   padding: 0.2em 0.5em;
-  font-size: 0.75rem;
-  font-weight: 800;
-  min-width: 1.2em;
+  font-size: 0.7rem;
+  font-weight: 700;
+  min-width: 1.1em;
   text-align: center;
   line-height: 1;
-  border: 2px solid #fff; /* White border makes it pop off the bell icon */
-  box-shadow: 0 2px 4px rgba(230, 57, 70, 0.4);
+  border: 2px solid #fff;
+  box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
 }
 
 .dropdown {
@@ -45,21 +45,22 @@
   margin-top: 0.5rem;
   min-width: 280px; /* Slightly wider for better reading */
   background: #fff;
-  border: 2px solid #E63946; /* Fiesta Red border */
-  border-radius: 8px; /* Softer, modern corners */
-  box-shadow: 0 8px 16px rgba(230, 57, 70, 0.15); /* Red-tinted shadow */
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1);
   z-index: 1000;
-  overflow: hidden; /* Keeps the colored header safely inside the rounded corners */
+  overflow: hidden;
 }
 
 .dropdown-header {
   padding: 0.8rem 1rem;
-  background: #E63946; /* Fiesta Red header block */
-  color: #ffffff;
+  background: #f8fafc; /* Neutral bg */
+  color: #1e293b; /* Dark text */
   font-weight: 700;
+  font-size: 0.85rem;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
-  border-bottom: 3px solid #FFB703; /* Thick Warm Orange divider */
+  letter-spacing: 0.025em;
+  border-bottom: 1px solid #e2e8f0;
   margin: 0;
 }
 
@@ -85,9 +86,9 @@
 
 /* Unread gets a soft warm background and a green indicator bar */
 .notification.unread {
-  background: #FFF9E6; /* Very light warm orange/yellow tint instead of gray */
+  background: #f0f7ff; /* Subtle blue unread bg */
   font-weight: 600;
-  color: #000;
+  color: #0f172a;
 }
 
 .notification.unread::before {
@@ -97,7 +98,7 @@
   top: 0;
   height: 100%;
   width: 4px;
-  background-color: #006A4E; /* Cactus green indicator line on the left edge */
+  background-color: #3b82f6; /* Blue indicator bar */
 }
 
 .notification.read {
@@ -106,7 +107,7 @@
 }
 
 .notification:hover {
-  background: #fdf2e9; /* Slightly deeper warm tint on hover */
+  background: #f8fafc;
 }
 
 .empty {

@@ -1,12 +1,12 @@
 :root {
-    --status-available: #2ecc71;
-    --status-ordering: #f1c40f;
-    --status-waiting-food: #e67e22;
-    --status-ready-to-pay: #3498db;
-    --status-service-request: #e74c3c;
-    --status-occupied: #9b59b6;
-    --status-cleaning: #95a5a6;
-    --status-reserved: #34495e;
+    --status-available: #10b981; /* Green */
+    --status-ordering: #0ea5e9; /* Light Blue */
+    --status-waiting-food: #8b5cf6; /* Purple */
+    --status-ready-to-pay: #3b82f6; /* Blue */
+    --status-service-request: #64748b; /* Slate */
+    --status-occupied: #d946ef; /* Magenta */
+    --status-cleaning: #94a3b8; /* Light Slate */
+    --status-reserved: #475569; /* Dark Slate */
 }
 
 .table-status-container {
@@ -65,8 +65,8 @@
 
 .table-search-input:focus {
     outline: none;
-    border-color: #2e7d32;
-    box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.1);
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
 }
 
 .table-status-grid {

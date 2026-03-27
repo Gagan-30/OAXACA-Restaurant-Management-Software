@@ -1,18 +1,18 @@
 .page-header {
     margin: 0 0 1.5rem 0;
-    border-bottom: 3px solid #E63946; /* Thicker Red underline instead of gray */
+    border-bottom: 2px solid #e2e8f0; /* Neutral subtle gray divider */
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding-bottom: 0.5rem;
+    padding-bottom: 0.75rem;
 }
 
 .page-header h1 {
-    color: #006A4E; /* Deep Cactus Green for high contrast on orange */
-    font-weight: 800; /* Made slightly bolder */
-    font-size: 1.8rem;
+    color: #1e293b; /* Professional Slate Blue/Gray */
+    font-weight: 700;
+    font-size: 1.75rem;
     margin: 0;
-    text-transform: uppercase; /* Gives it a more stylized, restaurant-menu feel */
+    letter-spacing: -0.025em;
 }
 
 .page-header p {

@@ -121,11 +121,11 @@
     letter-spacing: 0.5px;
 }
 
-.status-pending { background: #fff3cd; color: #856404; }
-.status-in-progress { background: #cce5ff; color: #004085; }
-.status-ready { background: #d4edda; color: #155724; }
-.status-served { background: #e2e3e5; color: #383d41; }
-.status-cancelled { background: #f8d7da; color: #721c24; }
+.status-pending { background: #eff6ff; color: #1e40af; } /* Light Blue instead of Yellow */
+.status-in-progress { background: #f0f7ff; color: #1d4ed8; }
+.status-ready { background: #f0fdf4; color: #15803d; }
+.status-served { background: #f8fafc; color: #64748b; }
+.status-cancelled { background: #f1f5f9; color: #475569; } /* Gray instead of Red */
 
 /* Meta Info */
 .order-right-meta {
@@ -138,7 +138,7 @@
 .order-time-display {
     font-size: 1.1rem;
     font-weight: 700;
-    color: #e67e22;
+    color: #3b82f6; /* Blue instead of Orange */
 }
 
 .item-count-indicator {
