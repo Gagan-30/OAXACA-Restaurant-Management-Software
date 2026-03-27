@@ -8,7 +8,7 @@ import { createTable, updateTable, deleteTable } from '../../../services/tableSe
 
 import OrderStatusList from '../admin/OrderStatusList';
 import ServiceRequestList from '../admin/ServiceRequestList';
-import AdminUserTable from '../admin/AdminUserTable';
+import StaffManagementList from './StaffManagementPage';
 import InventoryAlertList from './InventoryAlertList';
 import type { LowStockItem } from './InventoryAlertList';
 import { getDashboardData } from '../../../services/managerService';
@@ -176,7 +176,7 @@ const ManagerDashboardPage = () => {
             case 'Service Requests':
                 return <ServiceRequestList />;
             case 'Staff Management':
-                return <AdminUserTable />;
+                return <StaffManagementList />;
             case 'Inventory Alerts':
                 return <InventoryAlertList items={lowStockItems} onRefresh={loadDashboard} />;
             default:
