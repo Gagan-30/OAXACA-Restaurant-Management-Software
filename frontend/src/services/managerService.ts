@@ -7,6 +7,26 @@ export interface ManagerDashboardResponse {
     activeOrders: any[];
     serviceRequests: any[];
     lowStockItems: any[];
+    allMenuItems: MenuItem[];
+    summary: any;
+}
+
+export interface MenuItem {
+    id: number;
+    name: string;
+    price: number;
+    bulkCostPrice: number;
+    available: boolean;
+    category: string;
+    quantity: number;
+    lowStockThreshold: number;
+    costPrice: number;
+    quantityPerBulk: number;
+    unitCostPrice: number;
+    sellingPrice: number;
+    profitMargin: number;
+    totalProfitRealized: number;
+    totalQuantitySold: number;
 }
 
 export interface StaffMember {

@@ -559,6 +559,13 @@ public class OrderController {
       for (OrderItem item : order.getOrderItems()) {
           double itemProfit = (item.getPriceAtOrderTime() - item.getCostPriceAtOrderTime()) * item.getQuantity();
           orderProfit += itemProfit;
+          
+          MenuItem mi = item.getMenuItem();
+          if (mi != null) {
+              mi.setTotalQuantitySold(mi.getTotalQuantitySold() + item.getQuantity());
+              mi.setTotalProfitRealized(mi.getTotalProfitRealized() + itemProfit);
+              menuItemRepository.save(mi);
+          }
       }
       user.setTotalProfit(user.getTotalProfit() + orderProfit);
       

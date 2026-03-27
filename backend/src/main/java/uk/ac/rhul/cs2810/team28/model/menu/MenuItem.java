@@ -53,6 +53,10 @@ public class MenuItem {
     private Double sellingPrice = 0.0;
     @Column(name = "profit_margin")
     private Double profitMargin = 0.0;
+    @Column(name = "total_profit_realized")
+    private Double totalProfitRealized = 0.0;
+    @Column(name = "total_quantity_sold")
+    private Integer totalQuantitySold = 0;
 
     /**
      * Default constructor, creates an empty object.
@@ -254,6 +258,22 @@ public class MenuItem {
 
     public void setProfitMargin(double profitMargin) {
       this.profitMargin = profitMargin;
+    }
+
+    public Double getTotalProfitRealized() {
+        return totalProfitRealized != null ? totalProfitRealized : 0.0;
+    }
+
+    public void setTotalProfitRealized(Double totalProfitRealized) {
+        this.totalProfitRealized = totalProfitRealized;
+    }
+
+    public Integer getTotalQuantitySold() {
+        return totalQuantitySold != null ? totalQuantitySold : 0;
+    }
+
+    public void setTotalQuantitySold(Integer totalQuantitySold) {
+        this.totalQuantitySold = totalQuantitySold;
     }
 
     /**

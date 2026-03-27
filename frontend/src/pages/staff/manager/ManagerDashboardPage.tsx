@@ -25,6 +25,7 @@ const ManagerDashboardPage = () => {
     const [activeTab, setActiveTab] = useState(tabs[0]);
     const [tableStatuses, setTableStatuses] = useState<TableStatus[]>([]);
     const [lowStockItems, setLowStockItems] = useState<LowStockItem[]>([]);
+    const [menuItems, setMenuItems] = useState<any[]>([]);
     const [loadingTables, setLoadingTables] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
@@ -83,6 +84,7 @@ const ManagerDashboardPage = () => {
             
             // Map inventory items
             setLowStockItems(data.lowStockItems || []);
+            setMenuItems(data.allMenuItems || []);
             
             setLastUpdated(timestamp);
             setError(null);
@@ -101,6 +103,7 @@ const ManagerDashboardPage = () => {
             const incomingTables = mapDashboardPayloadToTableStatus(dashboardData);
             setTableStatuses(incomingTables);
             setLowStockItems(dashboardData.lowStockItems || []);
+            setMenuItems(dashboardData.allMenuItems || []);
             setLastUpdated(new Date().toLocaleTimeString());
             setError(null);
         } catch (err) {
@@ -178,7 +181,7 @@ const ManagerDashboardPage = () => {
             case 'Staff Management':
                 return <StaffManagementList />;
             case 'Inventory Alerts':
-                return <InventoryAlertList items={lowStockItems} onRefresh={loadDashboard} />;
+                return <InventoryAlertList items={lowStockItems} menuItems={menuItems} onRefresh={loadDashboard} />;
             default:
                 return <p>Select a tab.</p>;
         }
