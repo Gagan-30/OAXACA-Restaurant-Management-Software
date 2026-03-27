@@ -90,23 +90,47 @@ const InventoryAlertList: React.FC<InventoryAlertListProps> = ({ items, menuItem
                                 <h3>Menu Performance & Inventory</h3>
                                 <p>Complete list of menu items with lifetime profitability and current stock.</p>
                             </div>
-                            {mostProfitable && mostProfitable.totalQuantitySold > 0 && (
-                                <div className="most-profitable-card animate__animated animate__fadeInRight">
-                                    <div className="profit-card-badge">Top Performer</div>
-                                    <div className="profit-card-content">
-                                        <div className="profit-card-icon">⭐</div>
-                                        <div className="profit-card-data">
-                                            <span className="profit-item-title">Most Profitable Dish</span>
-                                            <span className="profit-item-name">{mostProfitable.name}</span>
-                                            <div className="profit-item-stats">
-                                                <span><strong>{mostProfitable.totalQuantitySold || 0}</strong> Sold</span>
-                                                <span className="text-divider">|</span>
-                                                <span className="text-success"><strong>£{(mostProfitable.totalProfitRealized || 0).toFixed(2)}</strong> Net Profit</span>
+                            <div className="analytics-cards-group">
+                                {mostProfitable && (mostProfitable.totalQuantitySold || 0) > 0 && (
+                                    <div className="most-profitable-card animate__animated animate__fadeInRight">
+                                        <div className="profit-card-badge">Top Performer</div>
+                                        <div className="profit-card-content">
+                                            <div className="profit-card-icon">⭐</div>
+                                            <div className="profit-card-data">
+                                                <span className="profit-item-title">Most Profitable Dish</span>
+                                                <span className="profit-item-name">{mostProfitable.name}</span>
+                                                <div className="profit-item-stats">
+                                                    <span><strong>{mostProfitable.totalQuantitySold || 0}</strong> Sold</span>
+                                                    <span className="text-divider">|</span>
+                                                    <span className="text-success"><strong>£{(mostProfitable.totalProfitRealized || 0).toFixed(2)}</strong> Net Profit</span>
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
-                                </div>
-                            )}
+                                )}
+                                
+                                {(() => {
+                                    const bulkEfficiencyItem = [...menuItems].sort((a, b) => (b.quantityPerBulk || 0) - (a.quantityPerBulk || 0))[0];
+                                    if (!bulkEfficiencyItem || !bulkEfficiencyItem.quantityPerBulk) return null;
+                                    return (
+                                        <div className="most-profitable-card bulk-card animate__animated animate__fadeInRight" style={{ animationDelay: '0.1s' }}>
+                                            <div className="profit-card-badge bg-info">Bulk Scale</div>
+                                            <div className="profit-card-content">
+                                                <div className="profit-card-icon">📦</div>
+                                                <div className="profit-card-data">
+                                                    <span className="profit-item-title">Best Bulk Yield</span>
+                                                    <span className="profit-item-name">{bulkEfficiencyItem.name}</span>
+                                                    <div className="profit-item-stats">
+                                                        <span><strong>{bulkEfficiencyItem.quantityPerBulk}</strong> Units/Bulk</span>
+                                                        <span className="text-divider">|</span>
+                                                        <span className="text-info">Scale Purchase</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    );
+                                })()}
+                            </div>
                         </div>
                         
                         <div className="table-responsive inventory-table-wrapper shadow-sm rounded">
@@ -118,6 +142,7 @@ const InventoryAlertList: React.FC<InventoryAlertListProps> = ({ items, menuItem
                                         <th>Status</th>
                                         <th>In Stock</th>
                                         <th>Sold</th>
+                                        <th>Bulk Qty</th>
                                         <th>Cost</th>
                                         <th>Price</th>
                                         <th>Margin</th>
@@ -143,6 +168,11 @@ const InventoryAlertList: React.FC<InventoryAlertListProps> = ({ items, menuItem
                                                     {item.quantity} units
                                                 </td>
                                                 <td className="fw-bold text-muted">{item.totalQuantitySold || 0}</td>
+                                                <td className="text-center">
+                                                    <span className="badge bg-info-subtle text-info border border-info-subtle">
+                                                        {item.quantityPerBulk || 0}
+                                                    </span>
+                                                </td>
                                                 <td>£{(item.unitCostPrice || 0).toFixed(2)}</td>
                                                 <td className="fw-bold text-primary">£{(item.sellingPrice || 0).toFixed(2)}</td>
                                                 <td className={(item.profitMargin || 0) > 0.5 ? 'text-success' : ''}>
