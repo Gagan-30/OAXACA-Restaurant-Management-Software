@@ -37,8 +37,22 @@ const StaffManagementList: React.FC = () => {
         }
     };
 
+    const [filterRole, setFilterRole] = useState<string>('ALL');
+    const [searchTerm, setSearchTerm] = useState<string>('');
+
+    const filteredStaff = staff.filter(m => {
+        const matchesRole = filterRole === 'ALL' || m.role.toUpperCase() === filterRole;
+        const matchesSearch = m.name.toLowerCase().includes(searchTerm.toLowerCase());
+        return matchesRole && matchesSearch;
+    });
     const sortedStaff = [...staff].sort((a, b) => b.salesCount - a.salesCount);
     const topPerformerId = sortedStaff[0]?.id;
+
+    const roleBrk = staff.reduce((acc: Record<string, number>, curr: StaffMember) => {
+        const r = curr.role.toUpperCase();
+        acc[r] = (acc[r] || 0) + 1;
+        return acc;
+    }, {});
 
     return (
         <div className="staff-mgmt-container">
@@ -53,17 +67,48 @@ const StaffManagementList: React.FC = () => {
                     <div className="stat-value">{staff.length}</div>
                     <div className="stat-label">Total Staff</div>
                 </div>
-                <div className="stat-card shadow-sm">
-                    <div className="stat-value">
-                        {staff.reduce((acc: number, curr: StaffMember) => acc + curr.salesCount, 0)}
+                <div className="stat-card shadow-sm role-breakdown-card">
+                    <div className="role-stats-mini">
+                        {Object.entries(roleBrk).map(([role, count]) => (
+                            <div key={role} className="role-stat-item">
+                                <span className={`role-dot ${role.toLowerCase()}`}></span>
+                                <strong>{count}</strong> {role.toLowerCase()}s
+                            </div>
+                        ))}
                     </div>
-                    <div className="stat-label">Total Sales Fulfilled</div>
+                    <div className="stat-label">Team Composition</div>
                 </div>
                 <div className="stat-card shadow-sm highlights-card">
                     <div className="stat-value">
                         £{staff.reduce((acc: number, curr: StaffMember) => acc + curr.totalRevenue, 0).toFixed(2)}
                     </div>
-                    <div className="stat-label">Total Revenue Generated</div>
+                    <div className="stat-label">Total Revenue</div>
+                </div>
+            </div>
+
+            <div className="table-controls mb-3 d-flex justify-content-between align-items-center">
+                <h4 className="m-0 fw-bold">Active Staff List</h4>
+                <div className="d-flex gap-2">
+                    <input 
+                        type="text"
+                        className="form-control border-0 shadow-sm rounded-pill px-3"
+                        placeholder="Search by name..."
+                        style={{ width: '240px', backgroundColor: 'white' }}
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                    />
+                    <select 
+                        className="form-select border-0 shadow-sm rounded-pill px-3"
+                        style={{ width: '180px', backgroundColor: 'white' }}
+                        value={filterRole}
+                        onChange={(e) => setFilterRole(e.target.value)}
+                    >
+                        <option value="ALL">All Roles</option>
+                        <option value="WAITER">Waiters</option>
+                        <option value="KITCHEN">Kitchen</option>
+                        <option value="MANAGER">Managers</option>
+                        <option value="ADMIN">Admins</option>
+                    </select>
                 </div>
             </div>
 
@@ -72,11 +117,11 @@ const StaffManagementList: React.FC = () => {
                     <thead>
                         <tr>
                             <th>Staff Member</th>
-                            <th>Username</th>
                             <th>Role</th>
-                            <th>Orders</th>
-                            <th>Revenue</th>
-                            <th>Performance</th>
+                            <th>Total Orders</th>
+                            <th>Avg Order Value</th>
+                            <th>Total Revenue</th>
+                            <th style={{ width: '150px' }}>Contribution</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -88,14 +133,14 @@ const StaffManagementList: React.FC = () => {
                                     </div>
                                 </td>
                             </tr>
-                        ) : staff.length === 0 ? (
+                        ) : filteredStaff.length === 0 ? (
                             <tr>
                                 <td colSpan={6} className="text-center py-5 text-muted">
-                                    No staff members found.
+                                    No staff members found matching filter.
                                 </td>
                             </tr>
                         ) : (
-                            staff.map((member: StaffMember) => (
+                            filteredStaff.map((member: StaffMember) => (
                                 <tr key={member.id} className={member.id === topPerformerId ? 'top-performer-row' : ''}>
                                     <td className="fw-semibold">
                                         <div className="d-flex align-items-center">
@@ -104,8 +149,8 @@ const StaffManagementList: React.FC = () => {
                                                 <span className="ms-2 badge bg-warning text-dark rounded-pill" style={{fontSize: '0.65rem'}}>🏆 BEST</span>
                                             )}
                                         </div>
+                                        <div className="text-muted small">@{member.username}</div>
                                     </td>
-                                    <td className="text-muted">@{member.username}</td>
                                     <td>
                                         <span 
                                             className="role-badge"
@@ -115,6 +160,9 @@ const StaffManagementList: React.FC = () => {
                                         </span>
                                     </td>
                                     <td className="fw-bold">{member.salesCount}</td>
+                                    <td className="text-muted">
+                                        £{member.salesCount > 0 ? (member.totalRevenue / member.salesCount).toFixed(2) : '0.00'}
+                                    </td>
                                     <td className="text-success fw-bold">£{member.totalRevenue.toFixed(2)}</td>
                                     <td>
                                         <div className="sales-meter-container">

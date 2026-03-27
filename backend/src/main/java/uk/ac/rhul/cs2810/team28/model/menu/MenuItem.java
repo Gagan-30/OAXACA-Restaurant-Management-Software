@@ -146,6 +146,11 @@ public class MenuItem {
 
     public void setQuantity(Integer quantity) {
         this.quantity = quantity;
+        if (this.quantity != null && this.quantity <= 0) {
+            this.available = false;
+        } else if (this.quantity != null && this.quantity > 0) {
+            this.available = true;
+        }
     }
 
     public Integer getLowStockThreshold() {

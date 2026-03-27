@@ -121,6 +121,43 @@
     font-weight: 700;
 }
 
+.role-breakdown-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.role-stats-mini {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    margin-bottom: 0.5rem;
+    justify-content: center;
+}
+
+.role-stat-item {
+    font-size: 0.85rem;
+    color: #475569;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.role-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+}
+
+.role-dot.waiter { background-color: #3b82f6; }
+.role-dot.kitchen { background-color: #10b981; }
+.role-dot.manager { background-color: #f59e0b; }
+.role-dot.admin { background-color: #ef4444; }
+
+.table-controls .form-select:focus {
+    box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+}
+
 .highlights-card {
     background: linear-gradient(135deg, #ffffff 0%, #f0f9ff 100%);
     border: 1px solid #bae6fd;

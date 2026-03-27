@@ -187,7 +187,7 @@ public class OrderController {
       int quantity = Integer.parseInt(item.get("quantity").toString());
 
       MenuItem menuItem = menuItemRepository.findById(menuItemId).orElse(null);
-      if (menuItem == null || quantity <= 0) {
+      if (menuItem == null || quantity <= 0 || !menuItem.isAvailable()) {
         return ResponseEntity.badRequest().build();
       }
 
