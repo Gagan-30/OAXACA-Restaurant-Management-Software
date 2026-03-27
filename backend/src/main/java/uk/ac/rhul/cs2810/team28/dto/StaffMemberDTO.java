@@ -11,6 +11,7 @@ public class StaffMemberDTO {
     private String username;
     private String role;
     private int salesCount;
+    private double totalRevenue;
 
     public StaffMemberDTO() {
     }
@@ -21,6 +22,7 @@ public class StaffMemberDTO {
         this.username = user.getUsername();
         this.role = user.getRole();
         this.salesCount = user.getSalesCount();
+        this.totalRevenue = user.getTotalRevenue();
     }
 
     // Getters and Setters
@@ -62,5 +64,13 @@ public class StaffMemberDTO {
 
     public void setSalesCount(int salesCount) {
         this.salesCount = salesCount;
+    }
+
+    public double getTotalRevenue() {
+        return totalRevenue;
+    }
+
+    public void setTotalRevenue(double totalRevenue) {
+        this.totalRevenue = totalRevenue;
     }
 }

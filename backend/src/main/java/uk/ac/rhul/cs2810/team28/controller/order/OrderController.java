@@ -551,6 +551,7 @@ public class OrderController {
     User user = order.getUser();
     if (user != null) {
       user.setSalesCount(user.getSalesCount() + 1);
+      user.setTotalRevenue(user.getTotalRevenue() + order.getTotalPrice());
       userRepository.save(user);
     }
 
