@@ -26,6 +26,7 @@ public class OrderItem {
 
   private Integer quantity;
   private Double price_at_order_time;
+  private Double cost_price_at_order_time;
 
   @Column(name = "special_instructions", length = 300)
   private String special_instructions;
@@ -70,6 +71,14 @@ public class OrderItem {
 
   public void setPriceAtOrderTime(Double priceAtOrderTime) {
     this.price_at_order_time = priceAtOrderTime;
+  }
+
+  public Double getCostPriceAtOrderTime() {
+    return cost_price_at_order_time != null ? cost_price_at_order_time : 0.0;
+  }
+
+  public void setCostPriceAtOrderTime(Double costPriceAtOrderTime) {
+    this.cost_price_at_order_time = costPriceAtOrderTime;
   }
 
   public String getSpecialInstructions() {

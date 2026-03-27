@@ -35,6 +35,9 @@ public class User {
 	@Column(name = "total_revenue")
 	private Double totalRevenue = 0.0;
 
+	@Column(name = "total_profit")
+	private Double totalProfit = 0.0;
+
 	
 	// Default constructor required by JPA
 	public User() {
@@ -108,6 +111,14 @@ public class User {
 
     public void setTotalRevenue(Double totalRevenue) {
         this.totalRevenue = totalRevenue;
+    }
+
+    public Double getTotalProfit() {
+        return totalProfit != null ? totalProfit : 0.0;
+    }
+
+    public void setTotalProfit(Double totalProfit) {
+        this.totalProfit = totalProfit;
     }
 
 

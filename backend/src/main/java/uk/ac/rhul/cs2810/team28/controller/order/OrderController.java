@@ -196,6 +196,7 @@ public class OrderController {
       orderItem.setMenuItem(menuItem);
       orderItem.setQuantity(quantity);
       orderItem.setPriceAtOrderTime(menuItem.getPrice());
+      orderItem.setCostPriceAtOrderTime(menuItem.getUnitCostPrice());
       orderItem.setSpecialInstructions((String) item.getOrDefault("specialInstructions", null));
       orderItem.setItemStatus(OrderItemStatus.PENDING);
 
@@ -552,6 +553,15 @@ public class OrderController {
     if (user != null) {
       user.setSalesCount(user.getSalesCount() + 1);
       user.setTotalRevenue(user.getTotalRevenue() + order.getTotalPrice());
+      
+      // Calculate total profit for this order
+      double orderProfit = 0.0;
+      for (OrderItem item : order.getOrderItems()) {
+          double itemProfit = (item.getPriceAtOrderTime() - item.getCostPriceAtOrderTime()) * item.getQuantity();
+          orderProfit += itemProfit;
+      }
+      user.setTotalProfit(user.getTotalProfit() + orderProfit);
+      
       userRepository.save(user);
     }
 

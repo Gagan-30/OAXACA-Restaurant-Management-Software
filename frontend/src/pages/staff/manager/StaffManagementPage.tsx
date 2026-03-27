@@ -79,10 +79,21 @@ const StaffManagementList: React.FC = () => {
                     <div className="stat-label">Team Composition</div>
                 </div>
                 <div className="stat-card shadow-sm highlights-card">
-                    <div className="stat-value">
-                        £{staff.reduce((acc: number, curr: StaffMember) => acc + curr.totalRevenue, 0).toFixed(2)}
+                    <div className="d-flex w-100 justify-content-around">
+                        <div className="text-center">
+                            <div className="stat-value">
+                                £{staff.reduce((acc: number, curr: StaffMember) => acc + curr.totalRevenue, 0).toFixed(2)}
+                            </div>
+                            <div className="stat-label">Total Revenue</div>
+                        </div>
+                        <div className="vr mx-3"></div>
+                        <div className="text-center">
+                            <div className="stat-value text-success">
+                                £{staff.reduce((acc: number, curr: StaffMember) => acc + curr.totalProfit, 0).toFixed(2)}
+                            </div>
+                            <div className="stat-label">Total Profit</div>
+                        </div>
                     </div>
-                    <div className="stat-label">Total Revenue</div>
                 </div>
             </div>
 
@@ -118,16 +129,17 @@ const StaffManagementList: React.FC = () => {
                         <tr>
                             <th>Staff Member</th>
                             <th>Role</th>
-                            <th>Total Orders</th>
-                            <th>Avg Order Value</th>
-                            <th>Total Revenue</th>
+                            <th>Orders</th>
+                            <th>Revenue</th>
+                            <th>Profit</th>
+                            <th>Margin</th>
                             <th style={{ width: '150px' }}>Contribution</th>
                         </tr>
                     </thead>
                     <tbody>
                         {loading ? (
                             <tr>
-                                <td colSpan={6} className="text-center py-5">
+                                <td colSpan={7} className="text-center py-5">
                                     <div className="spinner-border text-primary" role="status">
                                         <span className="visually-hidden">Loading...</span>
                                     </div>
@@ -135,7 +147,7 @@ const StaffManagementList: React.FC = () => {
                             </tr>
                         ) : filteredStaff.length === 0 ? (
                             <tr>
-                                <td colSpan={6} className="text-center py-5 text-muted">
+                                <td colSpan={7} className="text-center py-5 text-muted">
                                     No staff members found matching filter.
                                 </td>
                             </tr>
@@ -160,10 +172,11 @@ const StaffManagementList: React.FC = () => {
                                         </span>
                                     </td>
                                     <td className="fw-bold">{member.salesCount}</td>
+                                    <td className="fw-bold">£{member.totalRevenue.toFixed(2)}</td>
+                                    <td className="text-success fw-bold">£{member.totalProfit.toFixed(2)}</td>
                                     <td className="text-muted">
-                                        £{member.salesCount > 0 ? (member.totalRevenue / member.salesCount).toFixed(2) : '0.00'}
+                                        {member.totalRevenue > 0 ? ((member.totalProfit / member.totalRevenue) * 100).toFixed(1) : '0.0'}%
                                     </td>
-                                    <td className="text-success fw-bold">£{member.totalRevenue.toFixed(2)}</td>
                                     <td>
                                         <div className="sales-meter-container">
                                             <div className="sales-bar">
