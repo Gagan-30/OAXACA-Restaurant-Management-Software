@@ -65,8 +65,9 @@ public class ManagerController {
         List<OrderDTO> activeOrders = getActiveOrders();
         List<ServiceRequestDTO> serviceRequests = getOutstandingServiceRequests();
         List<LowStockItemDTO> lowStockItems = getLowStockItems();
+        List<MenuItemDTO> allMenuItems = getAllMenuItems();
         ManagerDashboardResponse response = new ManagerDashboardResponse(tableStatuses, activeOrders, serviceRequests,
-                lowStockItems);
+                lowStockItems, allMenuItems);
         return ResponseEntity.ok(response);
     }
 
@@ -132,5 +133,15 @@ public class ManagerController {
 
         lowStock.addAll(lowMenu);
         return lowStock;
+    }
+
+    /**
+     * Gets all menu items as DTOs.
+     * 
+     * @return list of menu items
+     */
+    private List<MenuItemDTO> getAllMenuItems() {
+        return StreamSupport.stream(menuItemRepository.findAll().spliterator(), false)
+                .map(MenuItemDTO::new).collect(Collectors.toList());
     }
 }

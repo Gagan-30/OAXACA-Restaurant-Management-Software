@@ -11,7 +11,6 @@ import uk.ac.rhul.cs2810.team28.repository.order.OrderRepository;
 import uk.ac.rhul.cs2810.team28.repository.servicerequest.ServiceRequestRepository;
 import uk.ac.rhul.cs2810.team28.repository.table.TableRepository;
 import uk.ac.rhul.cs2810.team28.repository.menu.MenuItemRepository;
-import uk.ac.rhul.cs2810.team28.model.menu.MenuItem;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -55,8 +54,9 @@ public class ManagerDashboardService {
         List<OrderDTO> orders = getActiveOrders();
         List<ServiceRequestDTO> serviceRequests = getOutstandingServiceRequests();
         List<LowStockItemDTO> lowStockItems = getLowStockItems();
+        List<MenuItemDTO> allMenuItems = getAllMenuItems();
 
-        return new ManagerDashboardResponse(tables, orders, serviceRequests, lowStockItems);
+        return new ManagerDashboardResponse(tables, orders, serviceRequests, lowStockItems, allMenuItems);
     }
 
     /**
@@ -118,6 +118,17 @@ public class ManagerDashboardService {
 
         lowStockItems.addAll(lowStockMenuItems);
         return lowStockItems;
+    }
+
+    /**
+     * Gets all menu items as DTOs for the dashboard.
+     *
+     * @return list of menu item DTOs
+     */
+    public List<MenuItemDTO> getAllMenuItems() {
+        return StreamSupport.stream(menuItemRepository.findAll().spliterator(), false)
+                .map(MenuItemDTO::new)
+                .collect(Collectors.toList());
     }
 
     /**
