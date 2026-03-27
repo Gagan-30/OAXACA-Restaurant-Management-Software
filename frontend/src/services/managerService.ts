@@ -15,6 +15,7 @@ export interface StaffMember {
     username: string;
     role: string;
     salesCount: number;
+    totalRevenue: number;
 }
 
 export async function getDashboardData(): Promise<ManagerDashboardResponse> {

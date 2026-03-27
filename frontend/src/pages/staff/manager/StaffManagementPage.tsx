@@ -37,6 +37,9 @@ const StaffManagementList: React.FC = () => {
         }
     };
 
+    const sortedStaff = [...staff].sort((a, b) => b.salesCount - a.salesCount);
+    const topPerformerId = sortedStaff[0]?.id;
+
     return (
         <div className="staff-mgmt-container">
             {error && (
@@ -56,22 +59,30 @@ const StaffManagementList: React.FC = () => {
                     </div>
                     <div className="stat-label">Total Sales Fulfilled</div>
                 </div>
+                <div className="stat-card shadow-sm highlights-card">
+                    <div className="stat-value">
+                        £{staff.reduce((acc: number, curr: StaffMember) => acc + curr.totalRevenue, 0).toFixed(2)}
+                    </div>
+                    <div className="stat-label">Total Revenue Generated</div>
+                </div>
             </div>
 
             <div className="staff-table-container shadow-sm">
                 <table className="staff-table">
                     <thead>
                         <tr>
-                            <th>Name</th>
+                            <th>Staff Member</th>
                             <th>Username</th>
                             <th>Role</th>
-                            <th>Sales Count</th>
+                            <th>Orders</th>
+                            <th>Revenue</th>
+                            <th>Performance</th>
                         </tr>
                     </thead>
                     <tbody>
                         {loading ? (
                             <tr>
-                                <td colSpan={4} className="text-center py-5">
+                                <td colSpan={6} className="text-center py-5">
                                     <div className="spinner-border text-primary" role="status">
                                         <span className="visually-hidden">Loading...</span>
                                     </div>
@@ -79,29 +90,37 @@ const StaffManagementList: React.FC = () => {
                             </tr>
                         ) : staff.length === 0 ? (
                             <tr>
-                                <td colSpan={4} className="text-center py-5 text-muted">
+                                <td colSpan={6} className="text-center py-5 text-muted">
                                     No staff members found.
                                 </td>
                             </tr>
                         ) : (
                             staff.map((member: StaffMember) => (
-                                <tr key={member.id}>
-                                    <td className="fw-semibold">{member.name}</td>
+                                <tr key={member.id} className={member.id === topPerformerId ? 'top-performer-row' : ''}>
+                                    <td className="fw-semibold">
+                                        <div className="d-flex align-items-center">
+                                            {member.name}
+                                            {member.id === topPerformerId && (
+                                                <span className="ms-2 badge bg-warning text-dark rounded-pill" style={{fontSize: '0.65rem'}}>🏆 BEST</span>
+                                            )}
+                                        </div>
+                                    </td>
                                     <td className="text-muted">@{member.username}</td>
                                     <td>
-                                        <span
+                                        <span 
                                             className="role-badge"
                                             style={{ backgroundColor: `${getRoleColor(member.role)}20`, color: getRoleColor(member.role) }}
                                         >
                                             {member.role}
                                         </span>
                                     </td>
+                                    <td className="fw-bold">{member.salesCount}</td>
+                                    <td className="text-success fw-bold">£{member.totalRevenue.toFixed(2)}</td>
                                     <td>
                                         <div className="sales-meter-container">
-                                            <span className="sales-count">{member.salesCount}</span>
                                             <div className="sales-bar">
-                                                <div
-                                                    className="sales-fill"
+                                                <div 
+                                                    className="sales-fill" 
                                                     style={{ width: `${Math.min(100, (member.salesCount / 50) * 100)}%` }}
                                                 />
                                             </div>
