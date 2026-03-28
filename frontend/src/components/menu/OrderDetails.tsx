@@ -2,7 +2,7 @@ import { Card, Badge, Button, Form } from "react-bootstrap";
 import { 
     Clock, Check2Circle, Fire, PencilSquare, 
     ExclamationTriangleFill, ArrowClockwise, 
-    BellFill, Truck, Check, CheckCircleFill
+    BellFill, Truck, CheckCircleFill
 } from "react-bootstrap-icons";
 import { useEffect, useState } from "react";
 import type { KitchenOrder, KitchenOrderItem } from "../../types/Order";
@@ -24,24 +24,7 @@ interface Props {
     waiterNotified?: boolean;
 }
 
-const getStatusVariant = (status: string) => {
-    switch (status) {
-        case 'Accept Pending':
-            return 'primary';   // blue
-        case 'Pending':
-            return 'info';       // blue-ish
-        case 'In Progress':
-            return 'warning';    // yellow
-        case 'Ready':
-            return 'success';    // green
-        case 'Served':
-            return 'secondary';  // gray
-        case 'Cancelled':
-            return 'danger';     // red
-        default:
-            return 'light';
-    }
-};
+
 
 const formatTime = (iso?: string) => {
     if (!iso) return null;
