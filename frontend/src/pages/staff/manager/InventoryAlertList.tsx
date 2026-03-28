@@ -1,4 +1,5 @@
 import React from 'react';
+import { CheckCircleFill } from 'react-bootstrap-icons';
 import './InventoryAlertList.css';
 
 export interface LowStockItem {
@@ -46,7 +47,7 @@ const InventoryAlertList: React.FC<InventoryAlertListProps> = ({ items, menuItem
 
             {items.length === 0 ? (
                 <div className="all-stocked-message">
-                    <div className="success-icon">✓</div>
+                    <div className="success-icon"><CheckCircleFill size={32} /></div>
                     <h4>All items adequately stocked</h4>
                     <p>No inventory alerts at this time.</p>
                 </div>

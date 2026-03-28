@@ -72,7 +72,7 @@
 }
 
 .dashboard-tab.active {
-    background: var(--mx-cactus);
+    background: var(--mx-indigo);
     color: #fff;
     box-shadow: 0 4px 12px rgba(45, 90, 39, 0.3);
 }

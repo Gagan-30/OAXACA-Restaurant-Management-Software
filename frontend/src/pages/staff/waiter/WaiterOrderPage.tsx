@@ -3,6 +3,10 @@ import Header from '../../../components/layout/Header';
 import '../kitchen/KitchenMenuPage.css';
 import SideNav from "../../../components/layout/SideNav.tsx";
 import { Alert } from 'react-bootstrap';
+import { 
+    LayoutTextSidebar, ExclamationTriangleFill, Fire, 
+    CurrencyPound, Check2Circle, XCircle 
+} from 'react-bootstrap-icons';
 import type { KitchenOrder } from "../../../types/Order.ts";
 import OrderCard from "../../../components/menu/OrderCard.tsx";
 import OrderDetails from "../../../components/menu/OrderDetails.tsx";
@@ -228,7 +232,13 @@ const WaiterOrderPage = () => {
             <div className="kitchen-filters">
                 {(['all', 'my-tables', 'urgent', 'in-progress', 'unpaid', 'completed', 'cancelled'] as const).map(f => (
                     <button key={f} className={`filter-btn ${filter === f ? 'active' : ''}`} onClick={() => setFilter(f)}>
-                        {f === 'all' ? 'All Active' : f === 'my-tables' ? '🍽️ My Tables' : f === 'urgent' ? '⚠️ Urgent' : f === 'in-progress' ? '🔥 In Progress' : f === 'unpaid' ? '💰 Unpaid (Served)' : f === 'completed' ? '✅ Completed' : '❌ Cancelled'}
+                        {f === 'all' && 'All Active'}
+                        {f === 'my-tables' && <><LayoutTextSidebar className="me-2" /> My Tables</>}
+                        {f === 'urgent' && <><ExclamationTriangleFill className="me-2" /> Urgent</>}
+                        {f === 'in-progress' && <><Fire className="me-2" /> In Progress</>}
+                        {f === 'unpaid' && <><CurrencyPound className="me-2" /> Unpaid (Served)</>}
+                        {f === 'completed' && <><Check2Circle className="me-2" /> Completed</>}
+                        {f === 'cancelled' && <><XCircle className="me-2" /> Cancelled</>}
                     </button>))}
             </div>
 

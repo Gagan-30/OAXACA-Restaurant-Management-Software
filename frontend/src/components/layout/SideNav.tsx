@@ -1,12 +1,18 @@
 import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { 
+  People, Receipt, ClipboardCheck, ListTask, 
+  Grid3x3Gap, Bell, Speedometer2, Person, 
+  BoxArrowRight, ChevronLeft, ChevronRight,
+  Check2Square
+} from 'react-bootstrap-icons';
 import { getStoredUser, logoutUser } from '../../services/httpAuth';
 import './SideNav.css';
 
 interface NavItem {
   label: string;
   path: string;
-  icon?: string;
+  icon?: React.ReactNode;
 }
 
 const dedupeByPath = (items: NavItem[]): NavItem[] =>
@@ -37,26 +43,26 @@ const SideNav = () => {
   const isCustomerOnly = !isWaiter && !isKitchen && !isManager && !isAdmin;
 
   const customerItems: NavItem[] = [
-    { label: 'Customers', path: '/customer', icon: '👥' },
-    { label: 'My Orders', path: '/customer/orders', icon: '🧾' },
+    { label: 'Customers', path: '/customer', icon: <People size={20} /> },
+    { label: 'My Orders', path: '/customer/orders', icon: <Receipt size={20} /> },
   ];
 
   const waiterItems: NavItem[] = [
-    { label: 'Menu Management', path: '/waiter', icon: '📋' },
-    { label: 'Waiter Orders', path: '/orders', icon: '🍽️' },
-    { label: 'Table Management', path: '/tables', icon: '🪑' },
-    { label: 'Notification History', path: '/notifications', icon: '🔔' },
+    { label: 'Menu Management', path: '/waiter', icon: <ClipboardCheck size={20} /> },
+    { label: 'Waiter Orders', path: '/orders', icon: <ListTask size={20} /> },
+    { label: 'Table Management', path: '/tables', icon: <Grid3x3Gap size={20} /> },
+    { label: 'Notification History', path: '/notifications', icon: <Bell size={20} /> },
     ...customerItems,
   ];
 
   const kitchenItems: NavItem[] = [
-    { label: 'Kitchen Orders', path: '/kitchen', icon: '👩‍🍳' },
+    { label: 'Kitchen Orders', path: '/kitchen', icon: <Check2Square size={20} /> },
   ];
 
   const managerItems: NavItem[] = [
-    { label: 'Manager Dashboard', path: '/manager/dashboard', icon: '📊' },
-    { label: 'Table Management', path: '/tables', icon: '🪑' },
-    { label: 'Notification History', path: '/notifications', icon: '🔔' },
+    { label: 'Manager Dashboard', path: '/manager/dashboard', icon: <Speedometer2 size={20} /> },
+    { label: 'Table Management', path: '/tables', icon: <Grid3x3Gap size={20} /> },
+    { label: 'Notification History', path: '/notifications', icon: <Bell size={20} /> },
     ...customerItems,
   ];
 
@@ -97,7 +103,7 @@ const SideNav = () => {
     <nav className={`side-nav ${collapsed ? 'collapsed' : ''}`}>
       <div className="side-nav-header">
         <div className="side-nav-header-top">
-          <h2>{isCustomerOnly ? 'Customer Menu' : 'Management Menu'}</h2>
+          <h2 className="side-nav-logo">Oxaca</h2>
           <button
             type="button"
             className="side-nav-toggle"
@@ -112,7 +118,7 @@ const SideNav = () => {
             }}
             aria-label={collapsed ? 'Expand side navigation' : 'Collapse side navigation'}
           >
-            {collapsed ? '»' : '«'}
+            {collapsed ? <ChevronRight size={18} /> : <ChevronLeft size={18} />}
           </button>
         </div>
         <hr />
@@ -137,12 +143,12 @@ const SideNav = () => {
         <ul className="side-nav-footer">
           {!isCustomerOnly && (
             <li onClick={() => nav('/profile')}>
-              <span className="side-nav-item-icon">👤</span>
+              <span className="side-nav-item-icon"><Person size={20} /></span>
               <span className="side-nav-item-label">Profile</span>
             </li>
           )}
           <li onClick={handleLogout}>
-            <span className="side-nav-item-icon">🚪</span>
+            <span className="side-nav-item-icon"><BoxArrowRight size={20} /></span>
             <span className="side-nav-item-label">Logout</span>
           </li>
         </ul>

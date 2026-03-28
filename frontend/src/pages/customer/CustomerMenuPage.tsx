@@ -12,7 +12,7 @@ import './CustomerMenuPage.css';
 import SideNav from "../../components/layout/SideNav.tsx";
 import { useWebSocket } from '../../hooks/useWebSocket';
 import { Button, Badge, Offcanvas, ListGroup, ButtonGroup, Toast, ToastContainer, Modal, Form, FormGroup, FormLabel } from 'react-bootstrap';
-import { Cart4 } from 'react-bootstrap-icons';
+import { Cart4, Dash, Plus, Trash } from 'react-bootstrap-icons';
 
 type BasketItem = MenuItem & {
     selectedIngredients: string[];
@@ -352,7 +352,7 @@ const CustomerMenuPage = () => {
                                                     variant="outline-secondary"
                                                     onClick={() => handleRemoveOne(item.groupKey)}
                                                 >
-                                                    -
+                                                    <Dash />
                                                 </Button>
                                                 <Button variant="outline-secondary" disabled style={{width: '40px', color: 'black', borderColor: '#6c757d'}}>
                                                     {item.count}
@@ -361,7 +361,7 @@ const CustomerMenuPage = () => {
                                                     variant="outline-secondary"
                                                     onClick={() => addConfiguredItemToBasket(item, 1)}
                                                 >
-                                                    +
+                                                    <Plus />
                                                 </Button>
                                             </ButtonGroup>
 
@@ -371,7 +371,7 @@ const CustomerMenuPage = () => {
                                                 onClick={() => handleRemoveLine(item.groupKey)}
                                                 title="Remove all"
                                             >
-                                                ✕
+                                                <Trash size={14} />
                                             </Button>
                                         </div>
                                     </div>

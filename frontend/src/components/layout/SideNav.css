@@ -51,9 +51,14 @@
     justify-content: space-between;
 }
 
-.side-nav-header h2 {
-    margin: 0 0 0.5rem 0;
-    font-size: 1.2rem;
+.side-nav-logo {
+    font-family: 'Marcellus', serif;
+    font-size: 1.4rem;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #fff;
+    margin: 0;
 }
 
 .side-nav-toggle {

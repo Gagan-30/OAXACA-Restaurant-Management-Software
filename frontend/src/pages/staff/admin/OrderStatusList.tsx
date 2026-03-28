@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { ClipboardCheck, Clock } from "react-bootstrap-icons";
 import "./OrderStatusList.css";
 import type { KitchenOrder } from "../../../types/Order";
 import { getWaiterOrders } from "../../../services/orderService";
@@ -72,7 +73,7 @@ const OrderStatusList = () => {
         {/* Orders Grid */}
         {filteredOrders.length === 0 ? (
             <div className="text-center p-5 bg-white rounded-4 border shadow-sm">
-                <div className="display-1 text-muted mb-3">📋</div>
+                <div className="display-1 text-muted mb-3"><ClipboardCheck size={64} /></div>
                 <h4 className="text-muted mb-0">No active {filter.toLowerCase().replace(/_/g, ' ')} orders</h4>
             </div>
         ) : (
@@ -95,8 +96,8 @@ const OrderStatusList = () => {
                     </div>
 
                     <div className="order-right-meta">
-                        <div className="order-time-display">
-                           <span className="time-icon">🕒</span> {order.orderedMinutesAgo}m
+                        <div className="order-time-display d-flex align-items-center">
+                           <Clock size={12} className="me-1" /> {order.orderedMinutesAgo}m
                         </div>
                         <div className="item-count-indicator">
                             {order.items?.length || 0} items
