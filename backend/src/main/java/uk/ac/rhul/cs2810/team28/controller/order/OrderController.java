@@ -141,6 +141,11 @@ public class OrderController {
       final Integer tableNumber = (tableNumObj instanceof Number) 
           ? Integer.valueOf(((Number) tableNumObj).intValue()) 
           : (tableNumObj != null ? Integer.valueOf(tableNumObj.toString()) : null);
+
+      Object guestCountObj = orderData.get("guestCount");
+      final Integer guestCount = (guestCountObj instanceof Number)
+          ? Integer.valueOf(((Number) guestCountObj).intValue())
+          : (guestCountObj != null ? Integer.valueOf(guestCountObj.toString()) : 1);
       
       List<Map<String, Object>> menuItems = (List<Map<String, Object>>) orderData.get("items");
 
@@ -152,9 +157,14 @@ public class OrderController {
       RestaurantTable table = tableRepository.findByTableNumber(tableNumber)
           .orElseThrow(() -> new IllegalArgumentException("Table not found: " + tableNumber));
 
+    if (guestCount > table.getCapacity()) {
+      return ResponseEntity.badRequest().header("Error-Message", "Table capacity exceeded (Max: " + table.getCapacity() + ")").build();
+    }
+
     Order order = new Order();
     order.setTableNumber(tableNumber);
     order.setTable(table);
+    order.setGuestCount(guestCount);
     order.setOrderStatus(OrderStatus.ACCEPT_PENDING);
     order.setCreatedAt(LocalDateTime.now());
     order.setUpdatedAt(LocalDateTime.now());

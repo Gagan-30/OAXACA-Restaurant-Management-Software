@@ -3,7 +3,9 @@ import Header from '../../components/layout/Header';
 import MenuList from '../../components/menu/MenuList';
 import {getMenuItems} from '../../services/menuService.ts';
 import { createOrder, setCustomerTableNumber } from '../../services/orderService';
+import { getTables } from '../../services/tableService';
 import type {MenuItem} from '../../types/MenuItem';
+import type { RestaurantTable } from '../../types/Table';
 import DietaryFilter, { type DietaryFilterState } from '../../components/menu/DietaryFilter';
 import './CustomerMenuPage.css';
 import SideNav from "../../components/layout/SideNav.tsx";
@@ -28,6 +30,7 @@ const getBasketGroupKey = (item: BasketItem): string => {
 
 const CustomerMenuPage = () => {
     const [items, setItems] = useState<MenuItem[]>([]);
+    const [tables, setTables] = useState<RestaurantTable[]>([]);
     const [filters, setFilters] = useState<DietaryFilterState>({
         vegetarian: false,
         glutenFree: false,
@@ -45,6 +48,7 @@ const CustomerMenuPage = () => {
     const [selectedIngredients, setSelectedIngredients] = useState<string[]>([]);
     const [specialRequest, setSpecialRequest] = useState('');
     const [tableNumber, setTableNumber] = useState('');
+    const [guestCount, setGuestCount] = useState(1);
     const [isPlacingOrder, setIsPlacingOrder] = useState(false);
     const [showSuccess, setShowSuccess] = useState(false);
 
@@ -78,8 +82,20 @@ const CustomerMenuPage = () => {
     });
 
     const handlePlaceOrder = async () => {
-        if (!tableNumber.trim()) {
-            alert("Please enter a table number");
+        const numTable = parseInt(tableNumber);
+        if (isNaN(numTable)) {
+            alert("Please enter a valid table number");
+            return;
+        }
+
+        const table = tables.find(t => t.tableNumber === numTable);
+        if (!table) {
+            alert(`Table ${numTable} does not exist. Please check your table number.`);
+            return;
+        }
+
+        if (guestCount > (table.capacity || 0)) {
+            alert(`Table ${numTable} only has a capacity of ${table.capacity} guests.`);
             return;
         }
 
@@ -112,13 +128,14 @@ const CustomerMenuPage = () => {
             const itemsToSend = Object.values(groupedItems);
 
             // 3. Send to API
-            await createOrder(tableNumber, itemsToSend);
+            await createOrder(tableNumber, itemsToSend, guestCount);
             setCustomerTableNumber(tableNumber);
 
             // 4. Success handling
             setShowCheckout(false); // Close modal
             setBasket([]);          // Clear basket
             setTableNumber('');     // Clear table input
+            setGuestCount(1);       // Clear guest input
             setShowSuccess(true);   // Show success toast
 
         } catch (error: any) {
@@ -229,6 +246,10 @@ const CustomerMenuPage = () => {
     useEffect(() => {
         getMenuItems()
             .then(data => setItems(data.filter(i => i.available)))
+            .catch(console.error);
+        
+        getTables()
+            .then(setTables)
             .catch(console.error);
     }, []);
 
@@ -429,11 +450,18 @@ const CustomerMenuPage = () => {
             </Modal.Header>
             <Modal.Body>
                 <Form>
-                    <FormGroup className={"mb-3"} controlId={tableNumber}>
+                    <FormGroup className={"mb-3"}>
                         <FormLabel>Table Number</FormLabel>
                         <Form.Control
                             type="text" placeholder="Enter table number" value={tableNumber}
                             onChange={(e) => setTableNumber(e.target.value)} autoFocus
+                            />
+                    </FormGroup>
+                    <FormGroup className={"mb-3"}>
+                        <FormLabel>Number of Guests</FormLabel>
+                        <Form.Control
+                            type="number" min="1" placeholder="Enter number of guests" value={guestCount}
+                            onChange={(e) => setGuestCount(parseInt(e.target.value) || 1)}
                             />
                     </FormGroup>
                 </Form>
