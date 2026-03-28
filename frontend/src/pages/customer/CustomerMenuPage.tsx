@@ -7,10 +7,12 @@ import { getTables } from '../../services/tableService';
 import type {MenuItem} from '../../types/MenuItem';
 import type { RestaurantTable } from '../../types/Table';
 import DietaryFilter, { type DietaryFilterState } from '../../components/menu/DietaryFilter';
+import CategoryFilter, { type Category } from '../../components/menu/CategoryFilter';
 import './CustomerMenuPage.css';
 import SideNav from "../../components/layout/SideNav.tsx";
 import { useWebSocket } from '../../hooks/useWebSocket';
 import { Button, Badge, Offcanvas, ListGroup, ButtonGroup, Toast, ToastContainer, Modal, Form, FormGroup, FormLabel } from 'react-bootstrap';
+import { Cart4 } from 'react-bootstrap-icons';
 
 type BasketItem = MenuItem & {
     selectedIngredients: string[];
@@ -33,9 +35,11 @@ const CustomerMenuPage = () => {
     const [tables, setTables] = useState<RestaurantTable[]>([]);
     const [filters, setFilters] = useState<DietaryFilterState>({
         vegetarian: false,
+        halal: false,
         glutenFree: false,
         dairyFree: false,
     });
+    const [selectedCategory, setSelectedCategory] = useState<Category>('All');
     const [basket, setBasket] = useState<BasketItem[]>([]);
     const [showBasket, setShowBasket] = useState(false);
     const [showError, setShowError] = useState(false);
@@ -57,28 +61,26 @@ const CustomerMenuPage = () => {
         // no-op; we only want to receive notifications via the global NotificationContext
     });
 
-    const hasActiveFilters = Object.values(filters).some(Boolean);
 
-    const isGlutenFree = (item: MenuItem) =>
-        !item.allergens.some(allergen => allergen.toLowerCase().includes('gluten'));
-
-    const isDairyFree = (item: MenuItem) =>
-        !item.allergens.some(allergen => allergen.toLowerCase().includes('dairy'));
 
     const filteredItems = items.filter(item => {
-        if (!item.available) {
-            return false;
+        // Essential check: must be available
+        if (!item.available) return false;
+
+        // Category Filter
+        if (selectedCategory !== 'All') {
+            const itemCat = item.category.toLowerCase().replace('_', ' ');
+            const selectedCat = selectedCategory.toLowerCase().replace('_', ' ');
+            if (itemCat !== selectedCat) return false;
         }
 
-        if (!hasActiveFilters) {
-            return true;
-        }
+        // Dietary Filters
+        if (filters.vegetarian && !item.vegetarian) return false;
+        if (filters.halal && !item.halal) return false;
+        if (filters.glutenFree && !item.glutenFree) return false;
+        if (filters.dairyFree && !item.dairyFree) return false;
 
-        return (
-            (filters.vegetarian && item.vegetarian) ||
-            (filters.glutenFree && isGlutenFree(item)) ||
-            (filters.dairyFree && isDairyFree(item))
-        );
+        return true;
     });
 
     const handlePlaceOrder = async () => {
@@ -266,10 +268,10 @@ const CustomerMenuPage = () => {
 
                 <Button
                     variant="primary"
-                    className="d-flex align-items-center gap-2 px-4 py-2 shadow-sm"
+                    className="d-flex align-items-center gap-2 px-4 py-2 shadow-sm rounded-pill"
                     onClick={() => setShowBasket(true)}
                 >
-                    <span>🛒</span>
+                    <Cart4 size={20} />
                     View Basket
                     <Badge bg="light" text="dark" pill>
                         {basket.length}
@@ -277,12 +279,18 @@ const CustomerMenuPage = () => {
                 </Button>
             </div>
 
+            <CategoryFilter
+                selectedCategory={selectedCategory}
+                onCategoryChange={setSelectedCategory}
+            />
+
             <DietaryFilter
                 filters={filters}
                 onChange={setFilters}
                 onReset={() =>
                     setFilters({
                         vegetarian: false,
+                        halal: false,
                         glutenFree: false,
                         dairyFree: false,
                     })

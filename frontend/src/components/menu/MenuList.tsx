@@ -1,5 +1,6 @@
 import React, {useState} from 'react';
 import {Badge, Button, Form} from 'react-bootstrap';
+import { Fire, Clock, CheckCircleFill, XCircleFill, Trash, PencilSquare, Plus, Dash } from 'react-bootstrap-icons';
 import type {MenuItem} from '../../types/MenuItem';
 import ItemModal from './ItemModal';
 import './MenuList.css';
@@ -146,17 +147,21 @@ const MenuList: React.FC<Props> = ({items, setItems, readonly = false, onAddToBa
                             <div className="menu-item-meta">
                                 {item.calories !== undefined && item.calories !== null && (
                                     <div className="meta-info-pill">
-                                        🔥 {item.calories} kcal
+                                        <Fire className="me-1 text-orange" /> {item.calories} kcal
                                     </div>
                                 )}
                                 <div className="meta-info-pill">
-                                    ⏱️ {item.estimatedCookingTime}m
+                                    <Clock className="me-1" /> {item.estimatedCookingTime}m
                                 </div>
                                 <div className="meta-info-pill">
                                     {item.available ? (
-                                        <span className="text-success">● Available</span>
+                                        <span className="text-success d-flex align-items-center gap-1">
+                                            <CheckCircleFill size={12} /> Available
+                                        </span>
                                     ) : (
-                                        <span className="text-danger">● Out of Stock</span>
+                                        <span className="text-danger d-flex align-items-center gap-1">
+                                            <XCircleFill size={12} /> Out of Stock
+                                        </span>
                                     )}
                                 </div>
                             </div>
@@ -169,13 +174,28 @@ const MenuList: React.FC<Props> = ({items, setItems, readonly = false, onAddToBa
 
                             <div className="dietary-badges">
                                 {item.vegetarian && (
-                                    <Badge bg="success" className="rounded-pill px-3 py-2 fw-medium">
-                                        🌱 Vegetarian
+                                    <Badge bg="success" className="rounded-pill px-3 py-2 fw-medium d-flex align-items-center gap-1">
+                                        <span className="dot" /> Vegetarian
+                                    </Badge>
+                                )}
+                                {item.halal && (
+                                    <Badge bg="info" className="rounded-pill px-3 py-2 fw-medium d-flex align-items-center gap-1">
+                                        Halal
+                                    </Badge>
+                                )}
+                                {item.glutenFree && (
+                                    <Badge bg="secondary" className="rounded-pill px-3 py-2 fw-medium d-flex align-items-center gap-1">
+                                        Gluten-Free
+                                    </Badge>
+                                )}
+                                {item.dairyFree && (
+                                    <Badge bg="primary" className="rounded-pill px-3 py-2 fw-medium d-flex align-items-center gap-1">
+                                        Dairy-Free
                                     </Badge>
                                 )}
                                 {item.allergens?.map(a => (
-                                    <Badge key={a} bg="warning" text="dark" className="rounded-pill px-3 py-2 fw-medium">
-                                        ⚠️ {a}
+                                    <Badge key={a} bg="warning" text="dark" className="rounded-pill px-3 py-2 fw-medium d-flex align-items-center gap-1">
+                                        <span className="dot" /> {a}
                                     </Badge>
                                 ))}
                             </div>
@@ -194,17 +214,17 @@ const MenuList: React.FC<Props> = ({items, setItems, readonly = false, onAddToBa
                                         <div className="mgmt-pills">
                                             <Button
                                                 variant="outline-primary"
-                                                className="btn-mgmt"
+                                                className="btn-mgmt d-flex align-items-center gap-1"
                                                 onClick={() => setEditingItem(item)}
                                             >
-                                                Edit
+                                                <PencilSquare size={14} /> Edit
                                             </Button>
                                             <Button
                                                 variant="outline-danger"
-                                                className="btn-mgmt"
+                                                className="btn-mgmt d-flex align-items-center gap-1"
                                                 onClick={() => deleteItem(item.id)}
                                             >
-                                                Delete
+                                                <Trash size={14} /> Delete
                                             </Button>
                                         </div>
                                     </div>
@@ -215,7 +235,7 @@ const MenuList: React.FC<Props> = ({items, setItems, readonly = false, onAddToBa
                                                 className="qty-btn"
                                                 onClick={() => updateQty(item.id, getQty(item.id) - 1)}
                                             >
-                                                -
+                                                <Dash />
                                             </button>
                                             <input
                                                 type="text"
@@ -227,7 +247,7 @@ const MenuList: React.FC<Props> = ({items, setItems, readonly = false, onAddToBa
                                                 className="qty-btn"
                                                 onClick={() => updateQty(item.id, getQty(item.id) + 1)}
                                             >
-                                                +
+                                                <Plus />
                                             </button>
                                         </div>
 

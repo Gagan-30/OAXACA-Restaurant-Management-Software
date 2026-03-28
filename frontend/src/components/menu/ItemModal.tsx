@@ -18,6 +18,9 @@ const ItemModal: React.FC<Props> = ({ show, onHide, onSave, item }) => {
     const [quantityPerBulkPurchase, setQuantityPerBulkPurchase] = useState('');
     const [price, setPrice] = useState('');
     const [vegetarian, setVegetarian] = useState(false);
+    const [halal, setHalal] = useState(false);
+    const [glutenFree, setGlutenFree] = useState(false);
+    const [dairyFree, setDairyFree] = useState(false);
     const [category, setCategory] = useState<MenuItem['category']>('Appetizers');
     const [allergens, setAllergen] = useState<string[]>([]);
     const [calories, setCalories] = useState<number | ''>('');
@@ -56,6 +59,9 @@ const ItemModal: React.FC<Props> = ({ show, onHide, onSave, item }) => {
                 ? String(item.sellingPrice)
                 : String(item.price));
             setVegetarian(item.vegetarian ?? false);
+            setHalal(item.halal ?? false);
+            setGlutenFree(item.glutenFree ?? false);
+            setDairyFree(item.dairyFree ?? false);
             setCategory(item.category);
             setAllergen(item.allergens ?? []);
             setCalories(item.calories ?? '');
@@ -71,6 +77,9 @@ const ItemModal: React.FC<Props> = ({ show, onHide, onSave, item }) => {
             setQuantityPerBulkPurchase('');
             setPrice('');
             setVegetarian(false);
+            setHalal(false);
+            setGlutenFree(false);
+            setDairyFree(false);
             setCategory('Appetizers');
             setAllergen([]);
             setCalories('');
@@ -112,6 +121,9 @@ const ItemModal: React.FC<Props> = ({ show, onHide, onSave, item }) => {
             sellingPrice: parsedPrice,
             category,
             vegetarian,
+            halal,
+            glutenFree,
+            dairyFree,
             available: item?.available ?? true,
             allergens,
             calories: calories === '' ? 0 : Number(calories),
@@ -290,14 +302,32 @@ const ItemModal: React.FC<Props> = ({ show, onHide, onSave, item }) => {
                     />
                 </Form.Group>
 
-                <Form.Group className="mb-3 mt-3">
+                <div className="d-flex flex-wrap gap-4 mt-3 mb-3">
                     <Form.Check
                         type="checkbox"
                         label="Vegetarian"
                         checked={vegetarian}
                         onChange={(e) => setVegetarian(e.target.checked)}
                     />
-                </Form.Group>
+                    <Form.Check
+                        type="checkbox"
+                        label="Halal"
+                        checked={halal}
+                        onChange={(e) => setHalal(e.target.checked)}
+                    />
+                    <Form.Check
+                        type="checkbox"
+                        label="Gluten-Free"
+                        checked={glutenFree}
+                        onChange={(e) => setGlutenFree(e.target.checked)}
+                    />
+                    <Form.Check
+                        type="checkbox"
+                        label="Dairy-Free"
+                        checked={dairyFree}
+                        onChange={(e) => setDairyFree(e.target.checked)}
+                    />
+                </div>
 
                 {/* Allergens */}
                 <Form.Group className="mb-3">

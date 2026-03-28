@@ -37,10 +37,15 @@ public class MenuItem {
     private String extraIngredients;
     private String allergies;
     private boolean vegetarian;
+    private Boolean halal = false;
+    @Column(name = "gluten_free")
+    private Boolean glutenFree = false;
+    @Column(name = "dairy_free")
+    private Boolean dairyFree = false;
     @Column(name = "image_url", insertable = true, updatable = true)
     private String imageUrl;
-    
-    //cost
+
+    // cost
     @Column(name = "cost_price")
     @JsonAlias("bulkCostPrice")
     @JsonProperty("costPrice")
@@ -193,6 +198,7 @@ public class MenuItem {
     public void setAllergens(List<String> allergens) {
         setAllergiesFromList(allergens);
     }
+
     private Integer calories;
 
     public Integer getCalories() {
@@ -211,54 +217,76 @@ public class MenuItem {
         this.vegetarian = vegetarian;
     }
 
+    public boolean isHalal() {
+        return halal != null && halal;
+    }
+
+    public void setHalal(Boolean halal) {
+        this.halal = halal;
+    }
+
+    public boolean isGlutenFree() {
+        return glutenFree != null && glutenFree;
+    }
+
+    public void setGlutenFree(Boolean glutenFree) {
+        this.glutenFree = glutenFree;
+    }
+
+    public boolean isDairyFree() {
+        return dairyFree != null && dairyFree;
+    }
+
+    public void setDairyFree(Boolean dairyFree) {
+        this.dairyFree = dairyFree;
+    }
+
     public String getImageUrl() {
-      return imageUrl;
+        return imageUrl;
     }
 
     public void setImageUrl(String imageUrl) {
-      this.imageUrl = imageUrl;
+        this.imageUrl = imageUrl;
     }
-    
-    
 
-        public double getCostPrice() {
-            return costPrice != null ? costPrice : 0.0;
+    public double getCostPrice() {
+        return costPrice != null ? costPrice : 0.0;
     }
 
     public void setCostPrice(double costPrice) {
-      this.costPrice = costPrice;
+        this.costPrice = costPrice;
     }
 
     public int getQuantityPerBulk() {
-            return quantityPerBulk != null ? quantityPerBulk : 0;
+        return quantityPerBulk != null ? quantityPerBulk : 0;
     }
 
     public void setQuantityPerBulk(int quantityPerBulk) {
-      this.quantityPerBulk = quantityPerBulk;
+        this.quantityPerBulk = quantityPerBulk;
     }
 
     public double getUnitCostPrice() {
-            return unitCostPrice != null ? unitCostPrice : 0.0;
+        return unitCostPrice != null ? unitCostPrice : 0.0;
     }
 
     public void setUnitCostPrice(double unitCostPrice) {
-      this.unitCostPrice = unitCostPrice;
+        this.unitCostPrice = unitCostPrice;
     }
 
     public double getSellingPrice() {
-            return sellingPrice != null ? sellingPrice : 0.0;
+        return sellingPrice != null ? sellingPrice : 0.0;
     }
 
     public void setSellingPrice(double sellingPrice) {
-      this.sellingPrice = sellingPrice;
+        this.sellingPrice = sellingPrice;
     }
 
     public double getProfitMargin() {
-            return profitMargin != null ? profitMargin : 0.0;
+        return profitMargin != null ? profitMargin : 0.0;
     }
 
     public void setProfitMargin(double profitMargin) {
-      this.profitMargin = profitMargin;
+        this.profitMargin = profitMargin;
     }
 
     public Double getTotalProfitRealized() {
