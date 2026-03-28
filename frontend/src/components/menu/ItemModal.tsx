@@ -24,6 +24,7 @@ const ItemModal: React.FC<Props> = ({ show, onHide, onSave, item }) => {
     const [imageUrl, setImageUrl] = useState('');
     const [quantity, setQuantity] = useState<number | ''>('');
     const [lowStockThreshold, setLowStockThreshold] = useState<number | ''>('');
+    const [estimatedCookingTime, setEstimatedCookingTime] = useState<number | ''>('');
     const parsedBulkCostPrice = Number(bulkCostPrice);
     const parsedQuantityPerBulkPurchase = Number(quantityPerBulkPurchase);
     const parsedPrice = Number(price);
@@ -61,6 +62,7 @@ const ItemModal: React.FC<Props> = ({ show, onHide, onSave, item }) => {
             setImageUrl(item.imageUrl || '');
             setQuantity(item.quantity ?? '');
             setLowStockThreshold(item.lowStockThreshold ?? '');
+            setEstimatedCookingTime(item.estimatedCookingTime ?? '');
         } else {
             setName('');
             setIngredientsText('');
@@ -75,6 +77,7 @@ const ItemModal: React.FC<Props> = ({ show, onHide, onSave, item }) => {
             setImageUrl('');
             setQuantity('');
             setLowStockThreshold('');
+            setEstimatedCookingTime('');
         }
     }, [item, show]);
 
@@ -114,6 +117,7 @@ const ItemModal: React.FC<Props> = ({ show, onHide, onSave, item }) => {
             calories: calories === '' ? 0 : Number(calories),
             quantity: quantity === '' ? 0 : Number(quantity),
             lowStockThreshold: lowStockThreshold === '' ? 10 : Number(lowStockThreshold),
+            estimatedCookingTime: estimatedCookingTime === '' ? 10 : Number(estimatedCookingTime),
             imageUrl: imageUrl.trim() || item?.imageUrl || undefined
         };
         onSave(dataToSave as Omit<MenuItem, 'id'>);
@@ -258,6 +262,15 @@ const ItemModal: React.FC<Props> = ({ show, onHide, onSave, item }) => {
                         placeholder="e.g. 450"
                         value={calories}
                         onChange={(e) => setCalories(e.target.value === '' ? '' : Number(e.target.value))}
+                    />
+                </Form.Group>
+                <Form.Group className="mb-3">
+                    <Form.Label>Estimated Cooking Time (mins)</Form.Label>
+                    <Form.Control
+                        type="number"
+                        placeholder="e.g. 15"
+                        value={estimatedCookingTime}
+                        onChange={(e) => setEstimatedCookingTime(e.target.value === '' ? '' : Number(e.target.value))}
                     />
                 </Form.Group>
 

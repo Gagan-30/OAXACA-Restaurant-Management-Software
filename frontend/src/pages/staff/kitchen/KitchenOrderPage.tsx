@@ -156,7 +156,12 @@ const KitchenOrderPage = () => {
         if (filter === 'active')
             filtered = orders.filter(o => ['Pending', 'In Progress', 'Ready'].includes(o.status));
         else if (filter === 'urgent')
-            filtered = orders.filter(o => (['Pending', 'In Progress'].includes(o.status)) && (o.priority >= 90 || o.orderedMinutesAgo > 30));
+            filtered = orders.filter(o => {
+                if (!['Pending', 'In Progress'].includes(o.status)) return false;
+                const maxCookTime = Math.max(...o.items.map(i => i.estimatedCookTime), 0);
+                // Urgent if (mins + cooking > 15) OR (mins > cooking + 10) OR high priority (>=90)
+                return (o.orderedMinutesAgo + maxCookTime > 15) || (o.orderedMinutesAgo > maxCookTime + 10) || o.priority >= 90;
+            });
         else if (filter === 'in-progress')
             filtered = orders.filter(o => o.status === 'In Progress');
         else if (filter === 'completed')

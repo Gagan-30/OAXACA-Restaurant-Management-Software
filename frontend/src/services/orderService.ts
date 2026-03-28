@@ -171,7 +171,7 @@ export const mapSingleOrder = (order: any): KitchenOrder => ({
         category: mapCategory(item.menuItem?.category),
         allergens: item.menuItem?.allergiesList || [],
         notes: item.specialInstructions,
-        estimatedCookTime: 10
+        estimatedCookTime: item.menuItem?.estimatedCookingTime || 10
     })) || []
 });
 

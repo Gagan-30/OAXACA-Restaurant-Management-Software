@@ -175,6 +175,9 @@ const OrderDetails = ({
                                             <div className="item-quantity">×{item.quantity}</div>
                                             <div className="item-details">
                                                 <div className="item-name">{item.name}</div>
+                                                <div className="item-meta mb-1">
+                                                    <Badge bg="light" text="dark" className="border">⏱️ {item.estimatedCookTime} min</Badge>
+                                                </div>
                                                 {item.notes && <div className="item-notes">📝 {item.notes}</div>}
                                                 {item.allergens?.length ? (
                                                     <div className="item-allergens">

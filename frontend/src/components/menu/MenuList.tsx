@@ -147,6 +147,9 @@ const MenuList: React.FC<Props> = ({items, setItems, readonly = false, onAddToBa
                                     {item.calories} kcal
                                 </Badge>
                             )}
+                            <Badge bg="light" text="dark" className="border fw-normal">
+                                ⏱️ {item.estimatedCookingTime}m
+                            </Badge>
                         </div>
                     </div>
 

@@ -17,4 +17,5 @@ export interface MenuItem {
     allergens: string[];
     calories?: number;
     imageUrl?: string;
+    estimatedCookingTime: number;
 }
