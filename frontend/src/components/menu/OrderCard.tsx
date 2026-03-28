@@ -39,9 +39,9 @@ const OrderCard = ({ order, selected, onSelect }: Props) => {
                             <span className="stat ready">{readyItems}</span>
                         </div>
                         <ProgressBar className="order-progress-bar">
-                            <ProgressBar variant="success" now={(readyItems / order.items.length) * 100} key={1} />
-                            <ProgressBar variant="info" now={(inProgressItems / order.items.length) * 100} key={2} />
-                            <ProgressBar variant="warning" now={(pendingItems / order.items.length) * 100} key={3} />
+                            <ProgressBar variant="success" className="bg-success" now={(readyItems / order.items.length) * 100} key={1} />
+                            <ProgressBar variant="info" className="bg-info" now={(inProgressItems / order.items.length) * 100} key={2} />
+                            <ProgressBar variant="warning" className="bg-warning" now={(pendingItems / order.items.length) * 100} key={3} />
                         </ProgressBar>
                     </div>
                 </div>

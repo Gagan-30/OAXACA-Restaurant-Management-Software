@@ -277,8 +277,7 @@ const OrderStatusCard = ({
                 <div className="progress-section mt-3">
                     <ProgressBar 
                         now={progress} 
-                        variant="primary"
-                        className="order-progress"
+                        className={`order-progress status-${order.status.toLowerCase().replace(/_/g, '-')}`}
                         style={{ height: '8px' }}
                     />
                     

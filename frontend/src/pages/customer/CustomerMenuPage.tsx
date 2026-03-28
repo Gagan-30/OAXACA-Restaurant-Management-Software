@@ -249,7 +249,7 @@ const CustomerMenuPage = () => {
                     onClick={() => setShowBasket(true)}
                 >
                     <span>🛒</span>
-                    Order Summary
+                    View Basket
                     <Badge bg="light" text="dark" pill>
                         {basket.length}
                     </Badge>

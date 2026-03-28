@@ -22,29 +22,6 @@
     margin-bottom: 1rem;
 }
 
-.filter-btn {
-    padding: 0.5rem 1rem;
-    border: 1px solid #e2e8f0;
-    background: #f8fafc;
-    color: #475569;
-    border-radius: 8px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.2s;
-}
-
-.filter-btn:hover {
-    border-color: #cbd5e1;
-    color: #1e293b;
-    background: #f1f5f9;
-}
-
-.filter-btn.active {
-    background: #2563eb;
-    border-color: #2563eb;
-    color: white;
-}
-
 /* Alert */
 .kitchen-alert {
     margin-bottom: 1rem;
@@ -99,13 +76,13 @@
 }
 
 .kitchen-order-card:hover {
-    border-color: var(--mx-sunset);
+    border-color: var(--mx-indigo);
     box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
 }
 
 .kitchen-order-card.selected {
-    box-shadow: 0 0 0 2px var(--mx-sunset);
-    border-color: var(--mx-sunset);
+    box-shadow: 0 0 0 2px var(--mx-indigo);
+    border-color: var(--mx-indigo);
 }
 
 .kitchen-order-card.urgent {
@@ -113,8 +90,8 @@
 }
 
 @keyframes urgentPulseRed {
-    0%, 100% { border-color: var(--mx-terracotta); }
-    50% { border-color: var(--mx-terracotta-dark); box-shadow: 0 0 0 2px rgba(226, 114, 91, 0.3); }
+    0%, 100% { border-color: #ef4444; }
+    50% { border-color: #b91c1c; box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.3); }
 }
 
 .order-stripe {
@@ -187,15 +164,46 @@
 }
 
 .order-progress-bar {
-    height: 8px !important;
-    background-color: #f1f5f9 !important; /* Very subtle rail or transparent */
-    background: transparent !important;
-    box-shadow: none !important;
+    height: 10px !important;
+    background-color: var(--mx-stone) !important;
+    border-radius: 20px !important;
+    overflow: hidden;
+    box-shadow: inset 0 1px 2px rgba(0,0,0,0.1) !important;
 }
 
-/* Detail Column */
-.detail-column {
-    overflow: hidden;
+/* Custom variants for the progress segments */
+.order-progress-bar .progress-bar.bg-success { background-color: var(--mx-emerald) !important; }
+.order-progress-bar .progress-bar.bg-info { background-color: #3b82f6 !important; }
+.order-progress-bar .progress-bar.bg-warning { background-color: #a5b4fc !important; } /* Soft Indigo for Pending */
+
+/* Filter Buttons */
+.filter-btn {
+    padding: 0.6rem 1.25rem;
+    border: 1px solid var(--mx-stone-dark);
+    background: #ffffff;
+    color: var(--mx-charcoal);
+    border-radius: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    font-family: 'Outfit', sans-serif;
+    text-transform: uppercase;
+    font-size: 0.8rem;
+    letter-spacing: 0.05em;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+}
+
+.filter-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    background: var(--mx-stone);
+}
+
+.filter-btn.active {
+    background: var(--mx-indigo) !important;
+    border-color: var(--mx-indigo) !important;
+    color: white !important;
+    box-shadow: 0 8px 16px rgba(99, 102, 241, 0.25) !important;
 }
 
 .detail-card {
@@ -209,10 +217,10 @@
 }
 
 .detail-header {
-    background: var(--mx-cactus);
+    background: var(--mx-slate);
     color: white;
     padding: 1.5rem;
-    border-bottom: 1px solid var(--mx-cactus-light);
+    border-bottom: 1px solid var(--mx-indigo);
 }
 
 .detail-title {
@@ -257,7 +265,7 @@
     align-items: center;
     padding: 0.6rem 1rem;
     background: var(--mx-stone);
-    border-left: 4px solid var(--mx-terracotta); 
+    border-left: 4px solid var(--mx-indigo); 
     text-transform: uppercase;
     font-weight: 700;
     color: var(--mx-charcoal);
@@ -308,7 +316,7 @@
 .item-quantity {
     font-size: 1.5rem;
     font-weight: 800;
-    color: var(--mx-terracotta);
+    color: var(--mx-indigo);
     min-width: 2.2rem;
 }
 
@@ -360,19 +368,41 @@
 }
 
 /* Matching Theme colors to statuses */
-.status-badge.accept-pending { background: var(--mx-sunset) !important; color: #fff !important; }
+.status-badge.accept-pending { background: #6366f1 !important; color: #fff !important; }
 .status-badge.pending { background: var(--mx-charcoal) !important; color: #fff !important; }
-.status-badge.in-progress { background: var(--mx-talavera) !important; color: #fff !important; }
-.status-badge.ready { background: var(--mx-cactus) !important; color: #fff !important; }
+.status-badge.in-progress { background: #3b82f6 !important; color: #fff !important; }
+.status-badge.ready { background: var(--mx-emerald) !important; color: #fff !important; }
 .status-badge.served { background: var(--mx-stone-dark) !important; color: var(--mx-charcoal) !important; }
-.status-badge.cancelled { background: var(--mx-terracotta-dark) !important; color: #fff !important; }
+.status-badge.cancelled { background: #ef4444 !important; color: #fff !important; }
 
 .action-buttons button {
-    width: 120px;
-    font-weight: 700;
+    width: 140px;
+    font-weight: 800;
     text-transform: uppercase;
-    margin-left: 0.5rem;
+    margin-left: 0.75rem;
+    padding: 0.75rem 1rem;
+    border-radius: 12px;
+    transition: all 0.3s ease;
+    border: none;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
 }
+
+.action-buttons button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.12);
+}
+
+.action-buttons button:active {
+    transform: translateY(0);
+}
+
+/* Specific Action Colors using theme */
+.btn-notify-waiter { background: var(--mx-emerald) !important; color: #fff !important; }
+.btn-accept { background: var(--mx-indigo) !important; color: #fff !important; }
+.btn-redo { background: #ef4444 !important; color: #fff !important; }
+.btn-complete { background: var(--mx-emerald-dark) !important; color: #fff !important; }
+.btn-pickup { background: var(--mx-indigo) !important; color: #fff !important; }
+.btn-delivered { background: #3b82f6 !important; color: #fff !important; }
 
 /* Detail Footer */
 .detail-footer {

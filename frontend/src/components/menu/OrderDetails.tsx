@@ -277,7 +277,7 @@ const OrderDetails = ({
                 )}
                 {order.status === 'Accept Pending' ? (
                     <Button
-                        variant="success" size="lg" className="w-100"
+                        variant="success" size="lg" className="w-100 btn-accept"
                         onClick={() => onAcceptOrder && onAcceptOrder(order.id)}
                     >
                         ✅ Accept Order & Send to Kitchen
@@ -291,7 +291,7 @@ const OrderDetails = ({
                     </Button>
                 ) : onNotifyWaiterReady ? (
                     <Button
-                        variant={waiterNotified ? 'success' : 'outline-success'} size="lg" className="w-100"
+                        variant={waiterNotified ? 'success' : 'outline-success'} size="lg" className="w-100 btn-notify-waiter"
                         disabled={waiterNotified || remainingItemCount > 0}
                         onClick={() => onNotifyWaiterReady(order.id)}
                     >
@@ -303,14 +303,14 @@ const OrderDetails = ({
                     </Button>
                 ) : onReadyToPickUp && waiterStage === 'ready' && order.status === 'Ready' ? (
                     <Button
-                        variant="warning" size="lg" className="w-100"
+                        variant="warning" size="lg" className="w-100 btn-pickup"
                         onClick={() => onReadyToPickUp(order.id)}
                     >
                         🛎️ Order Ready to Pick Up
                     </Button>
                 ) : onMarkDelivered && waiterStage === 'picked-up' ? (
                     <Button
-                        variant="info" size="lg" className="w-100"
+                        variant="info" size="lg" className="w-100 btn-delivered"
                         onClick={() => onMarkDelivered(order.id)}
                     >
                         🚚 Mark as Delivered
@@ -318,13 +318,13 @@ const OrderDetails = ({
                 ) : onCompleteOrder && onRedoOrder && waiterStage === 'delivered' ? (
                     <div className="d-flex gap-2">
                         <Button
-                            variant="success" size="lg" className="w-50"
+                            variant="success" size="lg" className="w-50 btn-complete"
                             onClick={() => onCompleteOrder(order.id)}
                         >
                             ✅ Complete Order
                         </Button>
                         <Button
-                            variant="danger" size="lg" className="w-50"
+                            variant="danger" size="lg" className="w-50 btn-redo"
                             onClick={() => onRedoOrder(order.id)}
                         >
                             🔁 Redo Order

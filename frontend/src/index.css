@@ -1,26 +1,23 @@
 @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Marcellus&display=swap');
 
 :root {
-  /* Premium Mexican Palette */
-  --mx-terracotta: #e2725b;
-  --mx-terracotta-dark: #c15b49;
-  --mx-cactus: #2d5a27;
-  --mx-cactus-light: #4c8a44;
-  --mx-sunset: #f59e0b;
-  --mx-sunset-light: #fbbf24;
-  --mx-talavera: #1e3a8a;
-  --mx-talavera-light: #3b82f6;
-  --mx-stone: #fdfaf6;
-  --mx-stone-dark: #e5e7eb;
-  --mx-charcoal: #1f2937;
-  --mx-shadow: 0 4px 15px -1px rgb(0 0 0 / 0.1);
-  --mx-glass: rgba(255, 255, 255, 0.7);
-  --mx-glass-border: rgba(255, 255, 255, 0.3);
+  /* Modern Professional Palette */
+  --mx-indigo: #6366f1;
+  --mx-indigo-dark: #4f46e5;
+  --mx-emerald: #10b981;
+  --mx-emerald-dark: #059669;
+  --mx-slate: #1e293b;
+  --mx-stone: #f8fafc; /* Lighter/cleaner stone */
+  --mx-stone-dark: #e2e8f0;
+  --mx-charcoal: #0f172a; /* Deep charcoal */
+  --mx-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+  --mx-glass: rgba(255, 255, 255, 0.8);
+  --mx-glass-border: rgba(226, 232, 240, 0.5);
   
   /* Feature Variables */
-  --primary: var(--mx-terracotta);
-  --secondary: var(--mx-cactus);
-  --accent: var(--mx-sunset);
+  --primary: var(--mx-indigo);
+  --secondary: var(--mx-emerald);
+  --accent: var(--mx-indigo-dark);
   --bg-main: var(--mx-stone);
   --bg-card: #ffffff;
 }
@@ -46,14 +43,14 @@ h1, h2, h3, h4, h5, h6 {
 
 /* Global Component Overrides */
 .btn-primary {
-  background-color: var(--mx-terracotta) !important;
-  border-color: var(--mx-terracotta) !important;
+  background-color: var(--mx-indigo) !important;
+  border-color: var(--mx-indigo) !important;
   color: white !important;
 }
 
 .btn-secondary {
-  background-color: var(--mx-cactus) !important;
-  border-color: var(--mx-cactus) !important;
+  background-color: var(--mx-emerald) !important;
+  border-color: var(--mx-emerald) !important;
   color: white !important;
 }
 
@@ -77,12 +74,12 @@ h1, h2, h3, h4, h5, h6 {
 
 .mx-sidebar .nav-link:hover, 
 .mx-sidebar .nav-link.active {
-  color: var(--mx-sunset);
+  color: var(--mx-indigo);
   background-color: rgba(255, 255, 255, 0.05);
 }
 
-/* Status-based Mexican colors */
-.status-available { color: var(--mx-cactus); }
-.status-occupied { color: var(--mx-terracotta); }
-.status-cleaning { color: var(--mx-sunset); }
-.status-ordered { color: var(--mx-talavera); }
+/* Status-based modern colors */
+.status-available { color: var(--mx-emerald); }
+.status-occupied { color: var(--mx-charcoal); }
+.status-cleaning { color: var(--mx-indigo); }
+.status-ordered { color: #3b82f6; }
