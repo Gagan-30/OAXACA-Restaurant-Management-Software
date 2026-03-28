@@ -1,4 +1,4 @@
-import { Card, Badge, ProgressBar } from "react-bootstrap";
+import { ProgressBar } from "react-bootstrap";
 import type { KitchenOrder } from "../../types/Order";
 
 interface Props {

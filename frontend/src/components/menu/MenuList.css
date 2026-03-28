@@ -1,154 +1,250 @@
 /* Grid container */
 .menu-list {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-    gap: 1.5rem; /* Increased gap slightly for better breathing room on orange bg */
+    gap: 2rem;
     max-width: 100%;
 }
 
-/* Card container */
-.menu-item-card {
-    background-color: #ffffff;
-    border: 1px solid var(--mx-glass-border);
-    border-radius: 16px;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
-    display: flex;
-    flex-direction: column;
-    position: relative;
-    overflow: hidden;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.menu-item-card:hover {
-    transform: translateY(-8px);
-    box-shadow: 0 20px 30px rgba(0, 0, 0, 0.08);
-    border-color: var(--mx-terracotta);
-}
-
-.menu-item-image-wrapper {
-    width: 100%;
-    height: 200px;
-    overflow: hidden;
-    background-color: #f8fafc;
-    position: relative;
-    border-bottom: 1px solid #e2e8f0;
-}
-
-.menu-item-image {
-    width: 100%;
-    height: 100%;
-    object-fit: cover; /* Changed to cover so images don't stretch weirdly */
-    display: block;
-}
-
-/* Left status bar */
-.menu-item-card::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 6px;
-    height: 100%;
-    z-index: 2; /* Ensures it sits above the image */
-}
-
-/* Use Cactus Green for Available */
-.menu-item-card.available::before {
-    background-color: var(--mx-cactus);
-}
-
-.menu-item-card.unavailable::before {
-    background-color: var(--mx-charcoal);
-}
-
-/* Card body padding */
-.menu-card-body {
-    padding: 1.2rem;
-}
-
-/* Top row: Name + badge and price */
-.menu-card-body .d-flex.align-items-center.gap-3 h5 {
-    font-size: 1.25rem;
-    font-weight: 700;
-    color: var(--mx-charcoal);
-    margin: 0;
-    font-family: 'Marcellus', serif;
-}
-
-.status-label {
-    font-size: 0.75rem;
-    font-weight: 700;
-    padding: 0.3em 0.6em;
-    text-transform: uppercase;
-    border-radius: 4px;
-}
-
-/* Category badge - changing Bootstrap default info to Cactus Green */
-.menu-card-body > .badge.bg-info {
-    margin-top: 0.5rem;
-    font-size: 0.75rem;
-    font-weight: 600;
-    background-color: var(--mx-cactus) !important;
-    color: white;
-}
-
-/* Description text */
-.menu-card-body p {
-    margin-top: 0.5rem;
-    font-size: 0.9rem;
-    color: #4a4a4a; /* Darker, warmer gray for better readability */
-    line-height: 1.4;
-}
-
-/* Allergens */
-.menu-card-body > div.mt-2.d-flex.flex-wrap.gap-1 {
-    margin-top: 0.5rem;
-}
-
-.menu-card-body > div.mt-2.d-flex.flex-wrap.gap-1 .badge {
-    font-size: 0.7rem;
-    padding: 0.3em 0.5em;
-    background-color: #f1f5f9 !important; /* Neutral background for allergens */
-    color: #475569 !important;
-    border: 1px solid #e2e8f0 !important;
-}
-
-/* Divider between description/allergens and actions */
-.menu-card-divider {
-    margin: 1rem 0;
-    border: 0;
-    border-top: 1px solid #f1f5f9;
-}
-
-/* Actions row */
-.menu-card-body .d-flex.justify-content-between.align-items-center.mt-2 {
-    margin-top: 0.5rem;
-}
-
-/* Adjust switch label font */
-.menu-card-body .form-check-label {
-    font-size: 0.85rem;
-    font-weight: 600;
-    color: #006A4E; /* Green text for the toggle switch */
-}
-
-/* Limit to 3 cards per row */
-@media (min-width: 768px) {
+/* 3 columns per row for 1440p and higher (approx 2560px width) */
+@media (min-width: 2400px) {
     .menu-list {
         grid-template-columns: repeat(3, 1fr);
     }
 }
 
-/* 2 cards per row for tablets */
-@media (max-width: 767px) {
+/* 2 columns per row for 1080p (approx 1920px width) down to large laptops */
+@media (min-width: 1300px) and (max-width: 2399px) {
     .menu-list {
         grid-template-columns: repeat(2, 1fr);
     }
 }
 
-/* 1 card per row for mobile */
-@media (max-width: 480px) {
+/* 1 column per row for smaller displays (tablets, small laptops, phones) */
+@media (max-width: 1299px) {
     .menu-list {
         grid-template-columns: 1fr;
     }
+}
+
+/* Premium Card Design */
+.menu-item-card {
+    background-color: #ffffff;
+    border: 1px solid var(--mx-glass-border);
+    border-radius: 20px;
+    box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    height: 100%;
+}
+
+.menu-item-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+    border-color: var(--mx-indigo);
+}
+
+/* Card image area */
+.menu-item-image-wrapper {
+    width: 100%;
+    height: 240px;
+    overflow: hidden;
+    background-color: #f8fafc;
+    position: relative;
+}
+
+.menu-item-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.6s ease;
+}
+
+.menu-item-card:hover .menu-item-image {
+    transform: scale(1.08);
+}
+
+/* Glassmorphic overlays on image */
+.image-overlay-badges {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    left: 1rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    z-index: 10;
+}
+
+.price-tag-glass {
+    background: rgba(15, 23, 42, 0.7);
+    backdrop-filter: blur(8px);
+    color: white;
+    padding: 0.5rem 1rem;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 1.1rem;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+.category-badge-glass {
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(8px);
+    color: var(--mx-charcoal);
+    padding: 0.4rem 0.8rem;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+/* Card body styling */
+.menu-card-body {
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+.menu-item-title {
+    font-family: 'Marcellus', serif;
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--mx-charcoal);
+    margin-bottom: 0.5rem;
+}
+
+.menu-item-meta {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+}
+
+.meta-info-pill {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.85rem;
+    color: #64748b;
+    background: #f1f5f9;
+    padding: 0.3rem 0.7rem;
+    border-radius: 8px;
+    font-weight: 500;
+}
+
+.menu-item-description {
+    font-size: 0.95rem;
+    color: #475569;
+    line-height: 1.5;
+    margin-bottom: 1rem;
+}
+
+.dietary-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+}
+
+/* Refined Action Area */
+.menu-card-actions {
+    margin-top: auto;
+    padding-top: 1.25rem;
+    border-top: 1px solid #f1f5f9;
+}
+
+/* Quantity Selector Refinement */
+.qty-selector {
+    display: flex;
+    align-items: center;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    overflow: hidden;
+    height: 40px;
+}
+
+.qty-btn {
+    border: none;
+    background: none;
+    padding: 0 12px;
+    color: var(--mx-charcoal);
+    transition: background 0.2s;
+}
+
+.qty-btn:hover {
+    background: #e2e8f0;
+}
+
+.qty-input {
+    width: 40px;
+    border: none;
+    border-left: 1px solid #e2e8f0;
+    border-right: 1px solid #e2e8f0;
+    text-align: center;
+    font-weight: 600;
+    background: white;
+}
+
+/* Premium Button Styling */
+.btn-premium-add {
+    background: var(--mx-emerald);
+    color: white;
+    border: none;
+    padding: 0 1.5rem;
+    border-radius: 12px;
+    font-weight: 600;
+    transition: all 0.3s;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.btn-premium-add:hover {
+    background: var(--mx-emerald-dark);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+}
+
+/* Availability Toggle Styling */
+.unavailable-shade {
+    position: absolute;
+    inset: 0;
+    background: rgba(255, 255, 255, 0.4);
+    pointer-events: none;
+    z-index: 5;
+    backdrop-filter: grayscale(1);
+    transition: opacity 0.3s;
+    opacity: 0;
+}
+
+.menu-item-card.unavailable .unavailable-shade {
+    opacity: 1;
+}
+
+.menu-item-card.unavailable .price-tag-glass {
+    background: #64748b;
+}
+
+/* Management Action Pills */
+.mgmt-pills {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.btn-mgmt {
+    padding: 0.4rem 0.8rem;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
 }
