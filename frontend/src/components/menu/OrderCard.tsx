@@ -30,9 +30,9 @@ const OrderCard = ({ order, selected, onSelect }: Props) => {
                     <div className="order-info">
                         <div className="order-table-time">
                             <h4 className="table-name">{order.table}</h4>
-                            <Badge bg={getUrgencyColor(order.orderedMinutesAgo)} className="time-badge">
+                            <span className={`status-badge ${getUrgencyColor(order.orderedMinutesAgo)} time-badge`}>
                                 {order.orderedMinutesAgo}m
-                            </Badge>
+                            </span>
                         </div>
                         <div className="order-meta">
                             {order.customerCount} guests • {order.waiter} • {order.items.length} items

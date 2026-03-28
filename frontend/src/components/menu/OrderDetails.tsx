@@ -148,10 +148,10 @@ const OrderDetails = ({
                 </div>
 
                 <div className="d-flex align-items-center gap-2">
-                    <Badge bg="secondary">{order.orderedMinutesAgo} min</Badge>
-                    <Badge bg={getStatusVariant(order.status)}>
+                    <span className="status-badge info">{order.orderedMinutesAgo} min</span>
+                    <span className={`status-badge ${order.status.toLowerCase().replace(' ', '-')}`}>
                         {order.status}
-                    </Badge>
+                    </span>
                 </div>
 
             </Card.Header>
@@ -176,13 +176,13 @@ const OrderDetails = ({
                                             <div className="item-details">
                                                 <div className="item-name">{item.name}</div>
                                                 <div className="item-meta mb-1">
-                                                    <Badge bg="light" text="dark" className="border">⏱️ {item.estimatedCookTime} min</Badge>
+                                                    <span className="status-badge info border">⏱️ {item.estimatedCookTime} min</span>
                                                 </div>
                                                 {item.notes && <div className="item-notes">📝 {item.notes}</div>}
                                                 {item.allergens?.length ? (
                                                     <div className="item-allergens">
                                                         {item.allergens.map(a => (
-                                                            <Badge bg="danger" key={a} className="allergen-badge">⚠️ {a}</Badge>
+                                                            <span key={a} className="status-badge danger allergen-badge">⚠️ {a}</span>
                                                         ))}
                                                     </div>
                                                 ) : null}
@@ -190,7 +190,7 @@ const OrderDetails = ({
                                         </div>
 
                                         <div className="item-actions">
-                                            <Badge className={`status-badge ${item.status.toLowerCase().replace(' ', '-')}`}>{item.status}</Badge>
+                                            <span className={`status-badge ${item.status.toLowerCase().replace(' ', '-')}`}>{item.status}</span>
                                             {updateItemStatus && (
                                                 <div className="action-buttons">
                                                     {item.status === 'Pending' && order.status !== 'Accept Pending' && (

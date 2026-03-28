@@ -133,28 +133,25 @@ const MenuList: React.FC<Props> = ({items, setItems, readonly = false, onAddToBa
                     <div className="d-flex justify-content-between align-items-center mb-2">
                         <div className="d-flex align-items-center gap-3">
                             <h5 className="mb-0">{item.name}</h5>
-                            <Badge
-                                bg={item.available ? 'success' : 'danger'}
-                                className="status-label"
-                            >
+                            <span className={`status-badge ${item.available ? 'ready' : 'danger'}`}>
                                 {item.available ? 'Available' : 'Unavailable'}
-                            </Badge>
+                            </span>
                         </div>
                         <div className="d-flex align-items-center gap-2">
                             <h5 className="mb-0">£{item.price.toFixed(2)}</h5>
                             {item.calories !== undefined && item.calories !== null && (
-                                <Badge bg="light" text="dark" className="border fw-normal" >
+                                <span className="status-badge info border">
                                     {item.calories} kcal
-                                </Badge>
+                                </span>
                             )}
-                            <Badge bg="light" text="dark" className="border fw-normal">
+                            <span className="status-badge info border">
                                 ⏱️ {item.estimatedCookingTime}m
-                            </Badge>
+                            </span>
                         </div>
                     </div>
 
                     {/* Category */}
-                    <Badge bg="info">{item.category}</Badge>
+                    <span className="status-badge cooking">{item.category}</span>
 
                     {/* Ingredients */}
                     {item.ingredients && item.ingredients.length > 0 && (

@@ -83,3 +83,36 @@ h1, h2, h3, h4, h5, h6 {
 .status-occupied { color: var(--mx-charcoal); }
 .status-cleaning { color: var(--mx-indigo); }
 .status-ordered { color: #3b82f6; }
+
+/* Global Status Badges */
+.status-badge {
+    padding: 0.5em 0.85em !important;
+    border-radius: 8px !important;
+    font-weight: 750 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.05em !important;
+    font-size: 0.75rem !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    border: none !important;
+}
+
+.status-badge.pending, 
+.status-badge.accept-pending { background-color: var(--mx-indigo) !important; color: white !important; }
+
+.status-badge.in-progress, 
+.status-badge.cooking { background-color: #3b82f6 !important; color: white !important; }
+
+.status-badge.ready { background-color: var(--mx-emerald) !important; color: white !important; }
+
+.status-badge.warning { background-color: #f59e0b !important; color: white !important; }
+
+.status-badge.urgent, 
+.status-badge.cancelled,
+.status-badge.danger { background-color: #ef4444 !important; color: white !important; }
+
+.status-badge.served, 
+.status-badge.completed { background-color: var(--mx-stone-dark) !important; color: var(--mx-charcoal) !important; }
+
+.status-badge.info { background-color: var(--mx-stone-dark) !important; color: var(--mx-charcoal) !important; }
