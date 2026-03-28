@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, type ReactNode } from 'react';
 import { Card, Badge, ProgressBar, Spinner, Alert } from 'react-bootstrap';
-import { Clock, CheckCircle, Circle, ChevronRight } from 'react-bootstrap-icons';
+import { Clock, CheckCircle, Circle, ChevronRight, Check } from 'react-bootstrap-icons';
 import SideNav from '../../components/layout/SideNav';
 import Header from '../../components/layout/Header';
 import { getCustomerOrders, getCustomerTableNumber, mapToCustomerOrder } from '../../services/orderService';
@@ -208,7 +208,7 @@ const CustomerOrderStatusPage = () => {
                                 key={order.id}
                                 order={order}
                                 isSelected={selectedOrderId === order.id}
-                                onSelect={() => setSelectedOrderId(order.id)}
+                                onSelect={() => setSelectedOrderId(selectedOrderId === order.id ? null : order.id)}
                                 getProgressPercentage={getProgressPercentage}
                                 formatElapsedTime={formatElapsedTime}
                                 calculateEstimatedRemaining={calculateEstimatedRemaining}
@@ -267,12 +267,7 @@ const OrderStatusCard = ({
                         </div>
                     </div>
                     <Badge 
-                        bg="primary" 
-                        className="status-badge"
-                        style={{ 
-                            backgroundColor: STATUS_CONFIG[order.status].color,
-                            borderColor: STATUS_CONFIG[order.status].color 
-                        }}
+                        className={`status-badge status-${order.status.toLowerCase().replace(/_/g, '-')}`}
                     >
                         {STATUS_CONFIG[order.status].label}
                     </Badge>
@@ -309,20 +304,14 @@ const OrderStatusCard = ({
                                 <div className="step-indicator">
                                     <div 
                                         className={`step-dot ${isCompleted ? 'completed' : ''} ${isCurrent ? 'current' : ''}`}
-                                        style={{ 
-                                            backgroundColor: isCompleted ? STATUS_CONFIG[status].color : '#e9ecef'
-                                        }}
                                     >
                                         {isCompleted && index < currentStatusIndex && (
-                                            <CheckCircle size={12} color="white" />
+                                            <Check size={16} color="white" />
                                         )}
                                     </div>
                                     {index < STATUS_FLOW.length - 1 && (
                                         <div 
                                             className={`step-line ${isCompleted ? 'completed' : ''}`}
-                                            style={{ 
-                                                backgroundColor: isCompleted ? STATUS_CONFIG[status].color : '#e9ecef'
-                                            }}
                                         />
                                     )}
                                 </div>
