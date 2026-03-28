@@ -157,7 +157,7 @@ public class OrderController {
       RestaurantTable table = tableRepository.findByTableNumber(tableNumber)
           .orElseThrow(() -> new IllegalArgumentException("Table not found: " + tableNumber));
 
-    if (guestCount > table.getCapacity()) {
+    if (table.getCapacity() != null && guestCount > table.getCapacity()) {
       return ResponseEntity.badRequest().header("Error-Message", "Table capacity exceeded (Max: " + table.getCapacity() + ")").build();
     }
 
