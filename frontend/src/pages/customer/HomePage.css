@@ -3,28 +3,28 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background: #f1f5f9;
+    background: radial-gradient(circle at top left, #fdfaf6, #f3e9da);
     padding: 1rem;
-    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    font-family: 'Outfit', sans-serif;
 }
 
 .home-card {
     width: 100%;
-    max-width: 600px;
+    max-width: 650px;
     background: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 12px;
-    padding: 4rem 2rem;
+    border: 1px solid var(--mx-glass-border);
+    border-radius: 20px;
+    padding: 4.5rem 3rem;
     text-align: center;
-    box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.05);
 }
 
 .home-title {
-    margin-bottom: 1rem;
-    color: #1e293b;
+    margin-bottom: 1.25rem;
+    color: var(--mx-charcoal);
     font-weight: 800;
-    font-size: 2.25rem;
-    letter-spacing: -0.025em;
+    font-size: 3rem;
+    font-family: 'Marcellus', serif;
 }
 
 .home-subtitle {
@@ -51,13 +51,14 @@
 }
 
 .home-actions .btn-primary {
-    background-color: #2563eb;
-    border-color: #2563eb;
+    background-color: var(--mx-terracotta);
+    border-color: var(--mx-terracotta);
+    box-shadow: 0 4px 12px rgba(226, 114, 91, 0.2);
 }
 
 .home-actions .btn-primary:hover {
-    background-color: #1d4ed8;
-    border-color: #1d4ed8;
-    transform: translateY(-1px);
-    box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.2);
+    background-color: var(--mx-terracotta-dark);
+    border-color: var(--mx-terracotta-dark);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(226, 114, 91, 0.3);
 }

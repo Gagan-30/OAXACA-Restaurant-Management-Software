@@ -1,8 +1,8 @@
 .customer-order-page {
     display: flex;
     min-height: 100vh;
-    font-family: 'Inter', system-ui, -apple-system, sans-serif;
-    background-color: #f1f5f9;
+    font-family: 'Outfit', sans-serif;
+    background-color: var(--mx-stone);
 }
 
 .customer-order-content {
@@ -10,9 +10,9 @@
     padding: 2.5rem;
     margin: 2rem;
     background-color: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 12px;
-    box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+    border: 1px solid var(--mx-glass-border);
+    border-radius: 20px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
     overflow-y: auto;
 }
 
@@ -38,23 +38,24 @@
 }
 
 .order-status-card {
-    border: 2px solid #e9ecef;
-    border-radius: 12px;
-    transition: all 0.3s ease;
+    border: 1px solid var(--mx-stone-dark);
+    border-radius: 16px;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     cursor: pointer;
     overflow: hidden;
-    margin-bottom: 1rem;
+    margin-bottom: 1.5rem;
+    padding: 1.5rem;
 }
 
 .order-status-card:hover {
-    transform: translateY(-3px);
-    border-color: #3b82f6;
-    box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+    transform: translateY(-5px);
+    border-color: var(--mx-terracotta);
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.06);
 }
 
 .order-status-card.selected {
-    border: 2px solid #2563eb;
-    box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.1);
+    border: 2px solid var(--mx-terracotta);
+    background-color: rgba(226, 114, 91, 0.02);
 }
 
 .order-header {
@@ -136,13 +137,13 @@
 }
 
 .step-dot.completed {
-    background: #10b981;
-    border-color: #10b981;
+    background: var(--mx-cactus);
+    border-color: var(--mx-cactus);
 }
 
 .step-dot.current {
-    background: #3b82f6;
-    border-color: #3b82f6;
+    background: var(--mx-terracotta);
+    border-color: var(--mx-terracotta);
 }
 
 .step-line {
@@ -153,7 +154,7 @@
 }
 
 .step-line.completed {
-    background: #10b981;
+    background: var(--mx-cactus);
 }
 
 .step-content {
@@ -167,7 +168,8 @@
 }
 
 .status-name.completed {
-    color: #10b981;
+    color: var(--mx-cactus);
+    font-weight: 700;
 }
 
 .step-time {
@@ -189,17 +191,18 @@
 }
 
 .order-details {
-    padding: 1.5rem;
-    background: #f8fafc;
-    border-radius: 8px;
-    border-left: 4px solid #3b82f6;
-    margin-top: 0.5rem;
+    padding: 2rem;
+    background: var(--mx-stone);
+    border-radius: 16px;
+    border-left: 6px solid var(--mx-terracotta);
+    margin-top: 1rem;
 }
 
 .order-details h6 {
-    color: #1e293b;
-    font-weight: 700;
-    text-transform: uppercase;
+    color: var(--mx-charcoal);
+    font-weight: 800;
+    font-family: 'Marcellus', serif;
+    font-size: 1.25rem;
 }
 
 .orders-container::-webkit-scrollbar {

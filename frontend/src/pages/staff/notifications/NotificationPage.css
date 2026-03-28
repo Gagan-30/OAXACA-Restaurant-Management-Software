@@ -1,17 +1,17 @@
 .notification-page-container {
     display: flex;
     min-height: 100vh;
-    font-family: 'Inter', system-ui, -apple-system, sans-serif;
-    background-color: #f1f5f9;
+    font-family: 'Outfit', sans-serif;
+    background-color: var(--mx-stone);
 }
 
 .notification-page-content {
     flex: 1;
     padding: 2.5rem;
     background-color: #ffffff;
-    border: 1px solid #e2e8f0;
-    box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
-    border-radius: 12px;
+    border: 1px solid var(--mx-glass-border);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+    border-radius: 20px;
     margin: 2rem;
     overflow-y: auto;
 }
@@ -49,7 +49,7 @@
 }
 
 .notification.unread {
-    background: #f0f7ff; /* Subtle blue unread bg */
+    background: rgba(245, 158, 11, 0.03); /* Subtle sunset unread bg */
 }
 
 .notification.read {
@@ -58,11 +58,11 @@
 }
 
 /* Colored indicator bar matched to theme */
-.notification.notification-type-success { border-left: 5px solid #10b981; } 
-.notification.notification-type-info { border-left: 5px solid #3b82f6; }   
-.notification.notification-type-warning { border-left: 5px solid #8b5cf6; }
-.notification.notification-type-danger { border-left: 5px solid #475569; } 
-.notification.notification-type-secondary { border-left: 5px solid #94a3b8; }
+.notification.notification-type-success { border-left: 5px solid var(--mx-cactus); } 
+.notification.notification-type-info { border-left: 5px solid var(--mx-talavera); }   
+.notification.notification-type-warning { border-left: 5px solid var(--mx-sunset); }
+.notification.notification-type-danger { border-left: 5px solid var(--mx-terracotta); } 
+.notification.notification-type-secondary { border-left: 5px solid var(--mx-stone-dark); }
 
 .mark-read-btn {
     background: #10b981;

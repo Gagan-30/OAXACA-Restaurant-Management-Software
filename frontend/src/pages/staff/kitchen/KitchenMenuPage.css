@@ -1,8 +1,8 @@
 .kitchen-menu-page {
     display: flex;
     height: 100vh;
-    font-family: 'Inter', system-ui, -apple-system, sans-serif;
-    background-color: #f1f5f9;
+    font-family: 'Outfit', sans-serif;
+    background-color: var(--mx-stone);
 }
 
 .kitchen-menu-content {
@@ -10,9 +10,9 @@
     padding: 2rem;
     margin: 1.5rem;
     background-color: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 12px;
-    box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+    border: 1px solid var(--mx-glass-border);
+    border-radius: 20px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
 }
 
 /* Filters */
@@ -99,13 +99,13 @@
 }
 
 .kitchen-order-card:hover {
-    border-color: #3b82f6;
-    box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+    border-color: var(--mx-sunset);
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
 }
 
 .kitchen-order-card.selected {
-    box-shadow: 0 0 0 2px #3b82f6;
-    border-color: #3b82f6;
+    box-shadow: 0 0 0 2px var(--mx-sunset);
+    border-color: var(--mx-sunset);
 }
 
 .kitchen-order-card.urgent {
@@ -113,8 +113,8 @@
 }
 
 @keyframes urgentPulseRed {
-    0%, 100% { border-color: #ef4444; }
-    50% { border-color: #b91c1c; box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.4); }
+    0%, 100% { border-color: var(--mx-terracotta); }
+    50% { border-color: var(--mx-terracotta-dark); box-shadow: 0 0 0 2px rgba(226, 114, 91, 0.3); }
 }
 
 .order-stripe {
@@ -146,9 +146,10 @@
 
 .table-name {
     margin: 0;
-    font-size: 1.15rem;
-    font-weight: 700;
-    color: #1e293b;
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: var(--mx-charcoal);
+    font-family: 'Marcellus', serif;
 }
 
 .time-badge {
@@ -198,10 +199,10 @@
 }
 
 .detail-header {
-    background: #1e293b;
+    background: var(--mx-cactus);
     color: white;
     padding: 1.5rem;
-    border-bottom: 1px solid #334155;
+    border-bottom: 1px solid var(--mx-cactus-light);
 }
 
 .detail-title {
@@ -216,6 +217,7 @@
     font-size: 1.8rem;
     font-weight: 800;
     text-transform: uppercase;
+    font-family: 'Marcellus', serif;
 }
 
 .detail-subtitle {
@@ -244,11 +246,11 @@
     justify-content: space-between;
     align-items: center;
     padding: 0.6rem 1rem;
-    background: #f8fafc;
-    border-left: 4px solid #3b82f6; 
+    background: var(--mx-stone);
+    border-left: 4px solid var(--mx-terracotta); 
     text-transform: uppercase;
     font-weight: 700;
-    color: #475569;
+    color: var(--mx-charcoal);
     font-size: 0.8rem;
     letter-spacing: 0.05em;
 }
@@ -296,16 +298,16 @@
 .item-quantity {
     font-size: 1.5rem;
     font-weight: 800;
-    color: #475569;
+    color: var(--mx-terracotta);
     min-width: 2.2rem;
 }
 
 .item-name {
-    font-size: 1.2rem;
+    font-size: 1.25rem;
     font-weight: 800;
-    color: #212529;
+    color: var(--mx-charcoal);
     margin-bottom: 0.25rem;
-    text-transform: capitalize;
+    font-family: 'Marcellus', serif;
 }
 
 .item-notes {
@@ -348,12 +350,12 @@
 }
 
 /* Matching Theme colors to statuses */
-.status-badge.accept-pending { background: #0ea5e9 !important; color: #fff !important; }
-.status-badge.pending { background: #94a3b8 !important; color: #fff !important; }
-.status-badge.in-progress { background: #3b82f6 !important; color: #fff !important; }
-.status-badge.ready { background: #10b981 !important; color: #fff !important; }
-.status-badge.served { background: #64748b !important; color: #fff !important; }
-.status-badge.cancelled { background: #1e293b !important; color: #fff !important; }
+.status-badge.accept-pending { background: var(--mx-sunset) !important; color: #fff !important; }
+.status-badge.pending { background: var(--mx-charcoal) !important; color: #fff !important; }
+.status-badge.in-progress { background: var(--mx-talavera) !important; color: #fff !important; }
+.status-badge.ready { background: var(--mx-cactus) !important; color: #fff !important; }
+.status-badge.served { background: var(--mx-stone-dark) !important; color: var(--mx-charcoal) !important; }
+.status-badge.cancelled { background: var(--mx-terracotta-dark) !important; color: #fff !important; }
 
 .action-buttons button {
     width: 120px;

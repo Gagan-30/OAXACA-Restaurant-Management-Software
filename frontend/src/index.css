@@ -1,0 +1,88 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Marcellus&display=swap');
+
+:root {
+  /* Premium Mexican Palette */
+  --mx-terracotta: #e2725b;
+  --mx-terracotta-dark: #c15b49;
+  --mx-cactus: #2d5a27;
+  --mx-cactus-light: #4c8a44;
+  --mx-sunset: #f59e0b;
+  --mx-sunset-light: #fbbf24;
+  --mx-talavera: #1e3a8a;
+  --mx-talavera-light: #3b82f6;
+  --mx-stone: #fdfaf6;
+  --mx-stone-dark: #e5e7eb;
+  --mx-charcoal: #1f2937;
+  --mx-shadow: 0 4px 15px -1px rgb(0 0 0 / 0.1);
+  --mx-glass: rgba(255, 255, 255, 0.7);
+  --mx-glass-border: rgba(255, 255, 255, 0.3);
+  
+  /* Feature Variables */
+  --primary: var(--mx-terracotta);
+  --secondary: var(--mx-cactus);
+  --accent: var(--mx-sunset);
+  --bg-main: var(--mx-stone);
+  --bg-card: #ffffff;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Outfit', -apple-system, system-ui, sans-serif;
+  background-color: var(--mx-stone);
+  color: var(--mx-charcoal);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'Marcellus', serif;
+  color: var(--mx-charcoal);
+  letter-spacing: -0.01em;
+}
+
+/* Global Component Overrides */
+.btn-primary {
+  background-color: var(--mx-terracotta) !important;
+  border-color: var(--mx-terracotta) !important;
+  color: white !important;
+}
+
+.btn-secondary {
+  background-color: var(--mx-cactus) !important;
+  border-color: var(--mx-cactus) !important;
+  color: white !important;
+}
+
+.card {
+  border: 1px solid var(--mx-glass-border) !important;
+  border-radius: 12px !important;
+  box-shadow: var(--mx-shadow) !important;
+  background-color: var(--bg-card) !important;
+}
+
+/* Navigation & Sidebar Modern Styles */
+.mx-sidebar {
+  background-color: var(--mx-charcoal);
+  color: white;
+}
+
+.mx-sidebar .nav-link {
+  color: rgba(255, 255, 255, 0.7);
+  transition: all 0.2s ease;
+}
+
+.mx-sidebar .nav-link:hover, 
+.mx-sidebar .nav-link.active {
+  color: var(--mx-sunset);
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+/* Status-based Mexican colors */
+.status-available { color: var(--mx-cactus); }
+.status-occupied { color: var(--mx-terracotta); }
+.status-cleaning { color: var(--mx-sunset); }
+.status-ordered { color: var(--mx-talavera); }

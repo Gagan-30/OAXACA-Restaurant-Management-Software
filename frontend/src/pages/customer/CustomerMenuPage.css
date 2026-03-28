@@ -1,37 +1,37 @@
 .customer-menu-page {
     display: flex;
     min-height: 100vh;
-    font-family: 'Inter', system-ui, -apple-system, sans-serif;
-    background-color: #f1f5f9;
+    font-family: 'Outfit', sans-serif;
+    background-color: var(--mx-stone);
 }
 
 .customer-menu-content {
     flex: 1;
     padding: 2.5rem;
     background-color: #ffffff;
-    border: 1px solid #e2e8f0;
-    box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
-    border-radius: 12px;
+    border: 1px solid var(--mx-glass-border);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+    border-radius: 20px;
     margin: 2rem;
 }
 
 .customer-menu-content .dietary-filter {
-    padding: 0.75rem 1rem;
-    border: 2px solid #FFB703;
-    border-radius: 8px;
-    background-color: #FFF9E6;
-    font-weight: 600;
-    color: #4a4a4a;
+    padding: 0.75rem 1.25rem;
+    border: 1px solid var(--mx-sunset);
+    border-radius: 12px;
+    background-color: rgba(245, 158, 11, 0.05);
+    font-weight: 700;
+    color: var(--mx-charcoal);
 }
 
 /* --- ORDER SUMMARY (OFFCANVAS BASKET) --- */
 
 /* The main slide-out panel */
 .offcanvas.offcanvas-end {
-    background-color: #1e293b; 
+    background-color: var(--mx-charcoal); 
     color: #ffffff; 
-    border-left: 1px solid #334155;
-    box-shadow: -10px 0 15px -3px rgb(0 0 0 / 0.1);
+    border-left: 1px solid rgba(255,255,255,0.1);
+    box-shadow: -20px 0 40px rgba(0, 0, 0, 0.2);
 }
 
 /* The Header */
@@ -44,8 +44,8 @@
     color: #ffffff;
     font-weight: 800;
     text-transform: uppercase;
-    letter-spacing: 1px;
-    font-size: 1.5rem;
+    font-family: 'Marcellus', serif;
+    font-size: 1.75rem;
 }
 
 /* Make the X close button white instead of black */
@@ -129,15 +129,14 @@
 
 /* The Checkout Button */
 .offcanvas-body .btn-success {
-    background-color: #006A4E; /* Cactus Green */
-    border-color: #006A4E;
+    background-color: var(--mx-cactus);
+    border-color: var(--mx-cactus);
     font-weight: 800;
     text-transform: uppercase;
-    letter-spacing: 1px;
-    padding: 12px;
-    border-radius: 8px;
-    transition: all 0.2s ease;
-    box-shadow: 0 4px 12px rgba(0, 106, 78, 0.3);
+    padding: 14px;
+    border-radius: 12px;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 12px rgba(45, 90, 39, 0.3);
 }
 
 .offcanvas-body .btn-success:hover {

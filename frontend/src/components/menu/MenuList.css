@@ -9,19 +9,20 @@
 /* Card container */
 .menu-item-card {
     background-color: #ffffff;
-    border: 1px solid #e2e8f0; /* Neutral border */
-    border-radius: 12px;
-    box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1); /* Standard shadow */
+    border: 1px solid var(--mx-glass-border);
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
     display: flex;
     flex-direction: column;
     position: relative;
     overflow: hidden;
-    transition: all 0.2s ease;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .menu-item-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+    transform: translateY(-8px);
+    box-shadow: 0 20px 30px rgba(0, 0, 0, 0.08);
+    border-color: var(--mx-terracotta);
 }
 
 .menu-item-image-wrapper {
@@ -53,12 +54,11 @@
 
 /* Use Cactus Green for Available */
 .menu-item-card.available::before {
-    background-color: #006A4E;
+    background-color: var(--mx-cactus);
 }
 
-/* Use Dark Gray for Unavailable (Using red here would confuse the eye since the border is red) */
 .menu-item-card.unavailable::before {
-    background-color: #6c757d;
+    background-color: var(--mx-charcoal);
 }
 
 /* Card body padding */
@@ -68,11 +68,11 @@
 
 /* Top row: Name + badge and price */
 .menu-card-body .d-flex.align-items-center.gap-3 h5 {
-    font-size: 1.15rem;
+    font-size: 1.25rem;
     font-weight: 700;
-    color: #1e293b; /* Prof dark text */
+    color: var(--mx-charcoal);
     margin: 0;
-    text-transform: capitalize;
+    font-family: 'Marcellus', serif;
 }
 
 .status-label {
@@ -88,7 +88,7 @@
     margin-top: 0.5rem;
     font-size: 0.75rem;
     font-weight: 600;
-    background-color: #006A4E !important; /* Forces green badge */
+    background-color: var(--mx-cactus) !important;
     color: white;
 }
 
