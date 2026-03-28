@@ -58,6 +58,9 @@ public class MenuItem {
     @Column(name = "total_quantity_sold")
     private Integer totalQuantitySold = 0;
 
+    @Column(name = "estimated_cooking_time")
+    private Integer estimatedCookingTime = 10;
+
     /**
      * Default constructor, creates an empty object.
      */
@@ -372,6 +375,13 @@ public class MenuItem {
         } else {
             this.allergies = String.join(", ", allergiesList);
         }
+    }
 
+    public Integer getEstimatedCookingTime() {
+        return estimatedCookingTime != null ? estimatedCookingTime : 10;
+    }
+
+    public void setEstimatedCookingTime(Integer estimatedCookingTime) {
+        this.estimatedCookingTime = estimatedCookingTime;
     }
 }

@@ -138,6 +138,7 @@ public class MenuItemController {
                         existing.setVegetarian(updatedItem.isVegetarian());
                         existing.setCalories(updatedItem.getCalories());
                         existing.setImageUrl(updatedItem.getImageUrl());
+                        existing.setEstimatedCookingTime(updatedItem.getEstimatedCookingTime());
 
                         MenuItem saved = menuItemRepository.save(existing);
                         broadcastMenuItem(saved);
