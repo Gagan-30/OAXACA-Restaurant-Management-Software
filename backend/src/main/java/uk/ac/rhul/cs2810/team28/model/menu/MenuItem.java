@@ -30,7 +30,9 @@ public class MenuItem {
     private MenuCategory category; // Starter,main or dessert
 
     private Integer displayOrder;
-    private Integer quantity;
+    private Integer quantity = 0;
+    @Column(name = "low_stock_threshold")
+    private Integer lowStockThreshold = 10;
     private String ingredients;
     private String extraIngredients;
     private String allergies;
@@ -51,6 +53,10 @@ public class MenuItem {
     private Double sellingPrice = 0.0;
     @Column(name = "profit_margin")
     private Double profitMargin = 0.0;
+    @Column(name = "total_profit_realized")
+    private Double totalProfitRealized = 0.0;
+    @Column(name = "total_quantity_sold")
+    private Integer totalQuantitySold = 0;
 
     /**
      * Default constructor, creates an empty object.
@@ -144,6 +150,17 @@ public class MenuItem {
 
     public void setQuantity(Integer quantity) {
         this.quantity = quantity;
+        if (this.quantity != null && this.quantity <= 0) {
+            this.available = false;
+        }
+    }
+
+    public Integer getLowStockThreshold() {
+        return lowStockThreshold != null ? lowStockThreshold : 10;
+    }
+
+    public void setLowStockThreshold(Integer lowStockThreshold) {
+        this.lowStockThreshold = lowStockThreshold;
     }
 
     public String getIngredients() {
@@ -239,6 +256,22 @@ public class MenuItem {
 
     public void setProfitMargin(double profitMargin) {
       this.profitMargin = profitMargin;
+    }
+
+    public Double getTotalProfitRealized() {
+        return totalProfitRealized != null ? totalProfitRealized : 0.0;
+    }
+
+    public void setTotalProfitRealized(Double totalProfitRealized) {
+        this.totalProfitRealized = totalProfitRealized;
+    }
+
+    public Integer getTotalQuantitySold() {
+        return totalQuantitySold != null ? totalQuantitySold : 0;
+    }
+
+    public void setTotalQuantitySold(Integer totalQuantitySold) {
+        this.totalQuantitySold = totalQuantitySold;
     }
 
     /**

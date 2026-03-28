@@ -11,19 +11,21 @@ import uk.ac.rhul.cs2810.team28.model.order.OrderItem;
 import uk.ac.rhul.cs2810.team28.model.order.OrderItemStatus;
 import uk.ac.rhul.cs2810.team28.model.order.OrderStatus;
 import uk.ac.rhul.cs2810.team28.repository.order.OrderRepository;
+import uk.ac.rhul.cs2810.team28.repository.menu.MenuItemRepository;
 import uk.ac.rhul.cs2810.team28.service.notification.NotificationService;
-import uk.ac.rhul.cs2810.team28.service.order.OrderValidationService;
 
 @Service
 public class OrderService {
 
   private final OrderRepository orderRepository;
+  private final MenuItemRepository menuItemRepository;
   private final NotificationService notificationService;
   private final OrderValidationService orderValidationService;
 
-  public OrderService(OrderRepository orderRepository, NotificationService notificationService,
-      OrderValidationService orderValidationService) {
+  public OrderService(OrderRepository orderRepository, MenuItemRepository menuItemRepository, 
+      NotificationService notificationService, OrderValidationService orderValidationService) {
     this.orderRepository = orderRepository;
+    this.menuItemRepository = menuItemRepository;
     this.notificationService = notificationService;
     this.orderValidationService = orderValidationService;
   }
@@ -88,6 +90,13 @@ public class OrderService {
       orderItem.setPriceAtOrderTime(menuItem.getPrice());
       orderItem.setSpecialInstructions(specialInstructions);
       orderItem.setItemStatus(OrderItemStatus.PENDING);
+
+      // Decrement quantity
+      if (menuItem.getQuantity() != null) {
+          int newQuantity = Math.max(0, menuItem.getQuantity() - quantity);
+          menuItem.setQuantity(newQuantity);
+          menuItemRepository.save(menuItem);
+      }
 
       order.addOrderItem(orderItem);
     }

@@ -13,8 +13,19 @@ import {
 } from '../../../services/tableService';
 import { createNotification } from '../../../services/notificationService';
 import { useNotification } from '../../../contexts/NotificationContext';
+import { useWebSocket } from '../../../hooks/useWebSocket';
 import type { RestaurantTable } from '../../../types/Table';
 import './TableManagementPage.css';
+
+type TableState =
+	| 'Available'
+	| 'Ordering'
+	| 'Waiting for Food'
+	| 'Ready to Pay'
+	| 'Service Request'
+	| 'Occupied'
+	| 'Cleaning'
+	| 'Reserved';
 
 type TableData = {
 	id: number;
@@ -22,6 +33,22 @@ type TableData = {
 	capacity: number;
 	seatedGuests: number;
 	assignedWaiter?: string;
+	status: TableState;
+};
+
+const extractTableState = (status?: string): TableState => {
+	const normalized = status?.toUpperCase();
+	switch (normalized) {
+		case 'AVAILABLE': return 'Available';
+		case 'ORDERING': return 'Ordering';
+		case 'WAITING_FOR_FOOD': return 'Waiting for Food';
+		case 'READY_TO_PAY': return 'Ready to Pay';
+		case 'SERVICE_REQUEST': return 'Service Request';
+		case 'OCCUPIED': return 'Occupied';
+		case 'CLEANING': return 'Cleaning';
+		case 'RESERVED': return 'Reserved';
+		default: return 'Available';
+	}
 };
 
 const mapBackendTable = (table: RestaurantTable): TableData => ({
@@ -30,6 +57,7 @@ const mapBackendTable = (table: RestaurantTable): TableData => ({
 	capacity: table.capacity ?? 0,
 	seatedGuests: table.currentGuests ?? 0,
 	assignedWaiter: table.assignedWaiter?.username || table.assignedWaiter?.name,
+	status: extractTableState((table as any).tableStatus || (table as any).status || 'AVAILABLE'),
 });
 
 const TableManagementPage = () => {
@@ -40,7 +68,20 @@ const TableManagementPage = () => {
 	const [tables, setTables] = useState<TableData[]>([]);
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState<string | null>(null);
+	const [searchTerm, setSearchTerm] = useState('');
+	const [lastUpdated, setLastUpdated] = useState<string>('');
 	const { addNotification } = useNotification();
+
+    const STATUS_COLORS: Record<TableState, string> = {
+        Available: '#2ecc71',
+        Ordering: '#f1c40f',
+        'Waiting for Food': '#e67e22',
+        'Ready to Pay': '#3498db',
+        'Service Request': '#e74c3c',
+        Occupied: '#f1c40f',
+        Cleaning: '#2ecc71',
+        Reserved: '#e67e22',
+    };
 
 	const loadTables = async () => {
 		setLoading(true);
@@ -48,6 +89,7 @@ const TableManagementPage = () => {
 		try {
 			const backendTables = await getTables();
 			setTables(backendTables.map(mapBackendTable));
+            setLastUpdated(new Date().toLocaleTimeString());
 		} catch {
 			setError('Failed to load tables.');
 		} finally {
@@ -55,9 +97,33 @@ const TableManagementPage = () => {
 		}
 	};
 
+	const handleDashboardUpdate = (dashboardData: any) => {
+		if (!dashboardData?.tables) return;
+		try {
+			const serviceTableIds = new Set<number>((dashboardData?.serviceRequests ?? [])
+				.filter((sr: any) => sr?.status && sr?.status !== 'RESOLVED')
+				.map((sr: any) => Number(sr?.tableId || sr?.tableID || 0)));
+
+			const updatedTables = dashboardData.tables.map((table: any) => {
+				const base = mapBackendTable(table);
+				const tableId = Number(table.tableNumber || table.tableNumber || table.id || 0);
+				if (serviceTableIds.has(tableId)) {
+					base.status = 'Service Request';
+				}
+				return base;
+			});
+			setTables(updatedTables);
+            setLastUpdated(new Date().toLocaleTimeString());
+		} catch (err) {
+			console.error('Failed to update tables from websocket:', err);
+		}
+	};
+
 	useEffect(() => {
 		loadTables();
 	}, []);
+
+	useWebSocket(() => { }, handleDashboardUpdate);
 
 	const assignToMe = async (tableId: number) => {
 		if (!currentWaiterId || Number.isNaN(currentWaiterId)) {
@@ -169,6 +235,17 @@ const TableManagementPage = () => {
 		}
 	};
 
+	const filteredTables = useMemo(() => {
+		return tables.filter((table) => {
+			const searchLower = searchTerm.toLowerCase();
+			return (
+				table.tableNumber.toString().includes(searchLower) ||
+				table.status.toLowerCase().includes(searchLower) ||
+				(table.assignedWaiter && table.assignedWaiter.toLowerCase().includes(searchLower))
+			);
+		});
+	}, [tables, searchTerm]);
+
 	const myTablesCount = useMemo(
 		() => tables.filter((table) => table.assignedWaiter === currentWaiter).length,
 		[tables, currentWaiter]
@@ -181,39 +258,77 @@ const TableManagementPage = () => {
 			<main className="table-management-content">
 				<Header
 					title="Table Assignment"
-					subtitle="12-table floor plan • Assign yourself to avoid overlap with other waiters"
+					subtitle="Manage seating and assignments • Real-time status"
 				/>
 
 				<div className="table-management-summary">
-					<div>
-						<strong>Current waiter:</strong> {currentWaiter}
-						{isManager && <span className="badge bg-danger ms-2">Manager Access</span>}
-					</div>
-					<div className="d-flex align-items-center gap-3">
-						<span><strong>My assigned tables:</strong> {myTablesCount}</span>
-						{isManager && (
-							<button className="btn btn-sm btn-success" onClick={handleAddTable}>
-								+ Add Table
-							</button>
-						)}
+					<div className="d-flex flex-column gap-3 w-100">
+						<div className="d-flex justify-content-between align-items-center">
+							<div className="d-flex align-items-center gap-4">
+								<div>
+									<strong>Current waiter:</strong> {currentWaiter}
+									{isManager && <span className="badge bg-danger ms-2">Manager Access</span>}
+								</div>
+								<div className="search-bar">
+									<input
+										type="text"
+										className="form-control form-control-sm"
+										placeholder="Filter tables..."
+										value={searchTerm}
+										onChange={(e) => setSearchTerm(e.target.value)}
+									/>
+								</div>
+							</div>
+							{lastUpdated && (
+								<div className="last-updated-badge">
+									Last Refreshed: {lastUpdated}
+								</div>
+							)}
+						</div>
+						
+						<div className="d-flex justify-content-between align-items-center">
+							<div className="status-legend d-flex gap-3">
+								{Object.entries(STATUS_COLORS).slice(0, 5).map(([state, color]) => (
+									<div key={state} className="legend-item d-flex align-items-center gap-1">
+										<div className="legend-dot" style={{ backgroundColor: color, width: '10px', height: '10px', borderRadius: '50%' }} />
+										<small style={{ fontSize: '0.75rem' }}>{state}</small>
+									</div>
+								))}
+							</div>
+							<div className="d-flex align-items-center gap-3">
+								<span><strong>My assigned tables:</strong> {myTablesCount}</span>
+								<button className="btn btn-sm btn-outline-primary" onClick={loadTables}>
+									Refresh
+								</button>
+								{isManager && (
+									<button className="btn btn-sm btn-success" onClick={handleAddTable}>
+										+ Add Table
+									</button>
+								)}
+							</div>
+						</div>
 					</div>
 				</div>
 
-				{loading && <p>Loading tables...</p>}
+				{loading && tables.length === 0 && <p>Loading tables...</p>}
 				{error && <p className="text-danger">{error}</p>}
 
 				<section className="table-grid" aria-label="Restaurant tables">
-					{tables.map((table) => {
+					{filteredTables.map((table) => {
 						const isMine = table.assignedWaiter === currentWaiter;
 						const isTakenByOther = Boolean(table.assignedWaiter) && !isMine;
 						const canEditGuests = isMine || !table.assignedWaiter;
+						const statusClass = table.status.toLowerCase().replace(/\s+/g, '-');
 
 						return (
 							<article
 								key={table.id}
-								className={`table-card ${isMine ? 'mine' : ''} ${isTakenByOther ? 'taken' : ''}`}
+								className={`table-card ${isMine ? 'mine' : ''} ${isTakenByOther ? 'taken' : ''} status-${statusClass}`}
 							>
-								<div className="table-number">Table {table.tableNumber}</div>
+								<div className="table-card-top">
+									<div className="table-number">Table {table.tableNumber}</div>
+									<div className={`table-status-pill ${statusClass}`}>{table.status}</div>
+								</div>
 								<div className="table-info">
 									<span>{table.seatedGuests} guests</span>
 									<span>Capacity {table.capacity}</span>
@@ -247,26 +362,20 @@ const TableManagementPage = () => {
 
 								<div className="table-actions">
 									{!table.assignedWaiter && (
-										<button type="button" className="btn btn-primary btn-sm" onClick={() => assignToMe(table.id)}>
+										<button type="button" className="btn btn-primary btn-sm w-100 mb-2" onClick={() => assignToMe(table.id)}>
 											Assign to me
 										</button>
 									)}
 
 									{isMine && (
-										<button type="button" className="btn btn-outline-secondary btn-sm" onClick={() => unassign(table.id)}>
+										<button type="button" className="btn btn-outline-secondary btn-sm w-100 mb-2" onClick={() => unassign(table.id)}>
 											Release
-										</button>
-									)}
-
-									{isTakenByOther && (
-										<button type="button" className="btn btn-outline-secondary btn-sm" disabled>
-											Taken
 										</button>
 									)}
 
 									<button
 										type="button"
-										className="btn btn-danger btn-sm"
+										className="btn btn-danger btn-sm w-100 mb-2"
 										onClick={() => requestAssistance(table.tableNumber)}
 										title="Notify team members that assistance is needed at this table"
 									>
@@ -274,22 +383,22 @@ const TableManagementPage = () => {
 									</button>
 
 									{isManager && (
-										<>
+										<div className="manager-extras">
 											<button
 												type="button"
-												className="btn btn-warning btn-sm ms-2"
+												className="btn btn-warning btn-sm w-100 mb-2"
 												onClick={() => handleEditCapacity(table.id, table.capacity)}
 											>
 												Edit Capacity
 											</button>
 											<button
 												type="button"
-												className="btn btn-danger btn-sm ms-2"
+												className="btn btn-danger btn-sm w-100"
 												onClick={() => handleDeleteTable(table.id)}
 											>
 												Delete Table
 											</button>
-										</>
+										</div>
 									)}
 								</div>
 							</article>
@@ -302,3 +411,4 @@ const TableManagementPage = () => {
 };
 
 export default TableManagementPage;
+

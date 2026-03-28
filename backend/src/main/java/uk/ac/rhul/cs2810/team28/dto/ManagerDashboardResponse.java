@@ -8,6 +8,7 @@ public class ManagerDashboardResponse {
     private List<OrderDTO> orders;
     private List<ServiceRequestDTO> serviceRequests;
     private List<LowStockItemDTO> lowStockItems;
+    private List<MenuItemDTO> allMenuItems;
     private DashboardSummary summary;
 
     public ManagerDashboardResponse() {
@@ -17,11 +18,13 @@ public class ManagerDashboardResponse {
             List<TableStatusDTO> tables,
             List<OrderDTO> orders,
             List<ServiceRequestDTO> serviceRequests,
-            List<LowStockItemDTO> lowStockItems) {
+            List<LowStockItemDTO> lowStockItems,
+            List<MenuItemDTO> allMenuItems) {
         this.tables = tables;
         this.orders = orders;
         this.serviceRequests = serviceRequests;
         this.lowStockItems = lowStockItems;
+        this.allMenuItems = allMenuItems;
         this.summary = new DashboardSummary(tables, orders, serviceRequests, lowStockItems);
     }
 
@@ -56,6 +59,14 @@ public class ManagerDashboardResponse {
 
     public void setLowStockItems(List<LowStockItemDTO> lowStockItems) {
         this.lowStockItems = lowStockItems;
+    }
+
+    public List<MenuItemDTO> getAllMenuItems() {
+        return allMenuItems;
+    }
+
+    public void setAllMenuItems(List<MenuItemDTO> allMenuItems) {
+        this.allMenuItems = allMenuItems;
     }
 
     public DashboardSummary getSummary() {

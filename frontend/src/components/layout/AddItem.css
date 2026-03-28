@@ -2,24 +2,21 @@
     position: absolute;
     top: 2.5rem;
     right: 3.5rem;
-
-    background-color: #E63946; /* Fiesta Red */
+    background-color: #2563eb;
     color: #ffffff;
-
     border: none;
     border-radius: 6px;
-    padding: 10px 16px;
-
+    padding: 10px 20px;
     font-size: 14px;
     font-weight: 600;
-
     cursor: pointer;
-    transition: background-color 0.2s ease, box-shadow 0.2s ease;
+    transition: all 0.2s ease;
+    box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1);
 }
 
 .add-item-btn:hover {
-    background-color: #D90429; /* Darker Red on hover */
-    box-shadow: 0 4px 8px rgba(217, 4, 41, 0.3); /* Red shadow */
+    background-color: #1d4ed8;
+    box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
 }
 
 .add-item-btn:active {

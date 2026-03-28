@@ -36,6 +36,7 @@ const CustomerMenuPage = () => {
     const [basket, setBasket] = useState<BasketItem[]>([]);
     const [showBasket, setShowBasket] = useState(false);
     const [showError, setShowError] = useState(false);
+    const [errorMessage, setErrorMessage] = useState('');
     const grandTotal = basket.reduce((total, item) => total + item.price, 0);
     const [showCheckout, setShowCheckout] = useState(false);
     const [showCustomize, setShowCustomize] = useState(false);
@@ -120,9 +121,11 @@ const CustomerMenuPage = () => {
             setTableNumber('');     // Clear table input
             setShowSuccess(true);   // Show success toast
 
-        } catch (error) {
+        } catch (error: any) {
             console.error(error);
-            alert("Failed to place order. Is the backend running?");
+            const msg = error.message || "Failed to place order. Please try again.";
+            setErrorMessage(msg);
+            setShowError(true);
         } finally {
             setIsPlacingOrder(false);
         }
@@ -142,24 +145,38 @@ const CustomerMenuPage = () => {
 
     const addConfiguredItemToBasket = (configuredItem: BasketItem, quantity: number) => {
         // 1. Calculate how many of this specific item are ALREADY in the basket
-        const currentQty = basket.filter(i => i.id === configuredItem.id).length;
-        // 2. Calculate how much space is left for this item (Max 100)
-        const spaceRemaining = 100 - currentQty;
+        const currentQtyInBasket = basket.filter(i => i.id === configuredItem.id).length;
+        
+        // 2. Find the item in the fresh menu items list to get its current stock
+        const freshItem = items.find(i => i.id === configuredItem.id);
+        const availableStock = freshItem?.quantity ?? 100; // Default to 100 if unknown
 
-        // 3. If there is no space left at all, show error and exit
-        if (spaceRemaining <= 0) {
+        // 3. Calculate how much we can ACUTALLY add based on stock AND capacity limit
+        const capacityRemaining = 100 - currentQtyInBasket;
+        const stockRemaining = availableStock - currentQtyInBasket;
+        
+        const effectiveLimit = Math.min(capacityRemaining, stockRemaining);
+
+        // 4. If there is no space left at all, show error and exit
+        if (effectiveLimit <= 0) {
+            setErrorMessage(stockRemaining <= 0 
+                ? `No more ${configuredItem.name} available in stock.`
+                : `Maximum capacity for ${configuredItem.name} reached in basket.`);
             setShowError(true);
             return;
         }
         
-        // 4. Determine how many we can ACTUALLY add
-        const amountToAdd = Math.min(quantity, spaceRemaining);
+        // 5. Determine how many we can ACTUALLY add
+        const amountToAdd = Math.min(quantity, effectiveLimit);
 
-        // 5. Add that calculated amount to the basket
+        // 6. Add that calculated amount to the basket
         setBasket(prev => [...prev, ...Array(amountToAdd).fill(configuredItem)]);
 
-        // 6. If  we hit the cap, show the error
+        // 7. If we hit the cap/stock limit, show the error
         if (amountToAdd < quantity) {
+            setErrorMessage(amountToAdd < (availableStock - currentQtyInBasket)
+                ? 'Partial amount added. Maximum capacity reached.'
+                : `Partial amount added. Only ${availableStock} in total available.`);
             setShowError(true);
         }
     };
@@ -440,7 +457,7 @@ const CustomerMenuPage = () => {
                     <strong className="me-auto text-danger">Error</strong>
                 </Toast.Header>
                 <Toast.Body className="text-white">
-                    Maximum capacity of item added
+                    {errorMessage}
                 </Toast.Body>
             </Toast>
             <Toast onClose={() => setShowSuccess(false)} show={showSuccess} delay={3000} autohide bg="success">

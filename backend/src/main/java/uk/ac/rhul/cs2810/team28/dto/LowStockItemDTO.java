@@ -1,6 +1,7 @@
 package uk.ac.rhul.cs2810.team28.dto;
 
 import uk.ac.rhul.cs2810.team28.model.inventory.InventoryItem;
+import uk.ac.rhul.cs2810.team28.model.menu.MenuItem;
 
 public class LowStockItemDTO {
 
@@ -13,6 +14,7 @@ public class LowStockItemDTO {
     private Integer reorderQuantity;
     private String supplier;
     private int percentageOfThreshold;
+    private boolean available;
 
     public LowStockItemDTO() {
     }
@@ -26,11 +28,23 @@ public class LowStockItemDTO {
         this.category = item.getCategory();
         this.reorderQuantity = item.getReorderQuantity();
         this.supplier = item.getSupplier();
+        this.available = true; // Inventory items are generally considered available if in the system
 
         // Calculate threshold percentage
         if (item.getLowStockThreshold() != null && item.getLowStockThreshold() > 0) {
             this.percentageOfThreshold = (int) ((double) item.getStockLevel() / item.getLowStockThreshold() * 100);
         }
+    }
+
+    public LowStockItemDTO(MenuItem item) {
+        this.id = item.getId();
+        this.name = item.getName();
+        this.stockLevel = item.getQuantity() != null ? item.getQuantity() : 0;
+        this.lowStockThreshold = item.getLowStockThreshold() != null ? item.getLowStockThreshold() : 10;
+        this.unit = "units"; // for menu items
+        this.category = item.getCategory() != null ? item.getCategory().name() : "MENU";
+        this.percentageOfThreshold = (int) ((double) this.stockLevel / this.lowStockThreshold * 100);
+        this.available = item.isAvailable();
     }
 
     // Getters and setters
@@ -104,5 +118,13 @@ public class LowStockItemDTO {
 
     public void setPercentageOfThreshold(int percentageOfThreshold) {
         this.percentageOfThreshold = percentageOfThreshold;
+    }
+
+    public boolean isAvailable() {
+        return available;
+    }
+
+    public void setAvailable(boolean available) {
+        this.available = available;
     }
 }

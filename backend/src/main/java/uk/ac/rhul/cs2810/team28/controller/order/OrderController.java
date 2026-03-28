@@ -11,7 +11,6 @@ import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import jakarta.transaction.Transactional;
 import uk.ac.rhul.cs2810.team28.model.menu.MenuItem;
-import uk.ac.rhul.cs2810.team28.model.notification.NotificationType;
 import uk.ac.rhul.cs2810.team28.model.order.Order;
 import uk.ac.rhul.cs2810.team28.model.order.OrderItem;
 import uk.ac.rhul.cs2810.team28.model.order.OrderItemStatus;
@@ -136,11 +135,16 @@ public class OrderController {
    */
   @PostMapping
   @Transactional
+  @SuppressWarnings("unchecked")
   public ResponseEntity<Order> createOrder(@RequestBody Map<String, Object> orderData, Authentication authentication) {
-      Integer tableNumber = (Integer) orderData.get("tableNumber");
+      Object tableNumObj = orderData.get("tableNumber");
+      final Integer tableNumber = (tableNumObj instanceof Number) 
+          ? ((Number) tableNumObj).intValue() 
+          : (tableNumObj != null ? Integer.parseInt(tableNumObj.toString()) : null);
+      
       List<Map<String, Object>> menuItems = (List<Map<String, Object>>) orderData.get("items");
 
-      if (tableNumber == null || tableNumber <= 0 || menuItems == null || menuItems.isEmpty()) {
+      if (tableNumber == null || tableNumber.intValue() <= 0 || menuItems == null || menuItems.isEmpty()) {
           return ResponseEntity.badRequest().build();
       }
 
@@ -150,6 +154,7 @@ public class OrderController {
 
     Order order = new Order();
     order.setTableNumber(tableNumber);
+    order.setTable(table);
     order.setOrderStatus(OrderStatus.ACCEPT_PENDING);
     order.setCreatedAt(LocalDateTime.now());
     order.setUpdatedAt(LocalDateTime.now());
@@ -188,7 +193,7 @@ public class OrderController {
       int quantity = Integer.parseInt(item.get("quantity").toString());
 
       MenuItem menuItem = menuItemRepository.findById(menuItemId).orElse(null);
-      if (menuItem == null || quantity <= 0) {
+      if (menuItem == null || quantity <= 0 || !menuItem.isAvailable()) {
         return ResponseEntity.badRequest().build();
       }
 
@@ -197,8 +202,18 @@ public class OrderController {
       orderItem.setMenuItem(menuItem);
       orderItem.setQuantity(quantity);
       orderItem.setPriceAtOrderTime(menuItem.getPrice());
+      orderItem.setCostPriceAtOrderTime(menuItem.getUnitCostPrice());
       orderItem.setSpecialInstructions((String) item.getOrDefault("specialInstructions", null));
       orderItem.setItemStatus(OrderItemStatus.PENDING);
+
+      // Decrement source menu item quantity
+      if (menuItem.getQuantity() != null) {
+          int newQuantity = Math.max(0, menuItem.getQuantity() - quantity);
+          menuItem.setQuantity(newQuantity);
+          
+          // If quantity becomes 0, we could mark as unavailable, but let's just update quantity for now
+          menuItemRepository.save(menuItem);
+      }
 
       order.addOrderItem(orderItem);
     }
@@ -543,6 +558,23 @@ public class OrderController {
     User user = order.getUser();
     if (user != null) {
       user.setSalesCount(user.getSalesCount() + 1);
+      user.setTotalRevenue(user.getTotalRevenue() + order.getTotalPrice());
+      
+      // Calculate total profit for this order
+      double orderProfit = 0.0;
+      for (OrderItem item : order.getOrderItems()) {
+          double itemProfit = (item.getPriceAtOrderTime() - item.getCostPriceAtOrderTime()) * item.getQuantity();
+          orderProfit += itemProfit;
+          
+          MenuItem mi = item.getMenuItem();
+          if (mi != null) {
+              mi.setTotalQuantitySold(mi.getTotalQuantitySold() + item.getQuantity());
+              mi.setTotalProfitRealized(mi.getTotalProfitRealized() + itemProfit);
+              menuItemRepository.save(mi);
+          }
+      }
+      user.setTotalProfit(user.getTotalProfit() + orderProfit);
+      
       userRepository.save(user);
     }
 
@@ -606,6 +638,7 @@ public class OrderController {
    * @return updated order
    */
   @PutMapping("/{orderId}/items")
+  @SuppressWarnings("unchecked")
   public ResponseEntity<Order> addItemsToExistingOrder(@PathVariable Long orderId,
       @RequestBody Map<String, Object> requestBody, Authentication authentication) {
 

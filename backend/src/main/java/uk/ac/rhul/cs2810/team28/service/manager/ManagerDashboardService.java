@@ -10,6 +10,7 @@ import uk.ac.rhul.cs2810.team28.repository.inventory.InventoryRepository;
 import uk.ac.rhul.cs2810.team28.repository.order.OrderRepository;
 import uk.ac.rhul.cs2810.team28.repository.servicerequest.ServiceRequestRepository;
 import uk.ac.rhul.cs2810.team28.repository.table.TableRepository;
+import uk.ac.rhul.cs2810.team28.repository.menu.MenuItemRepository;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -25,6 +26,7 @@ public class ManagerDashboardService {
     private final OrderRepository orderRepository;
     private final ServiceRequestRepository serviceRequestRepository;
     private final InventoryRepository inventoryRepository;
+    private final MenuItemRepository menuItemRepository;
     private final SimpMessagingTemplate messagingTemplate;
 
     public ManagerDashboardService(
@@ -32,11 +34,13 @@ public class ManagerDashboardService {
             OrderRepository orderRepository,
             ServiceRequestRepository serviceRequestRepository,
             InventoryRepository inventoryRepository,
+            MenuItemRepository menuItemRepository,
             SimpMessagingTemplate messagingTemplate) {
         this.tableRepository = tableRepository;
         this.orderRepository = orderRepository;
         this.serviceRequestRepository = serviceRequestRepository;
         this.inventoryRepository = inventoryRepository;
+        this.menuItemRepository = menuItemRepository;
         this.messagingTemplate = messagingTemplate;
     }
 
@@ -50,8 +54,9 @@ public class ManagerDashboardService {
         List<OrderDTO> orders = getActiveOrders();
         List<ServiceRequestDTO> serviceRequests = getOutstandingServiceRequests();
         List<LowStockItemDTO> lowStockItems = getLowStockItems();
+        List<MenuItemDTO> allMenuItems = getAllMenuItems();
 
-        return new ManagerDashboardResponse(tables, orders, serviceRequests, lowStockItems);
+        return new ManagerDashboardResponse(tables, orders, serviceRequests, lowStockItems, allMenuItems);
     }
 
     /**
@@ -99,13 +104,30 @@ public class ManagerDashboardService {
      * @return list of low stock item DTOs
      */
     public List<LowStockItemDTO> getLowStockItems() {
-        // Using repository method to find low stock items
-        List<InventoryItem> lowStockItems = StreamSupport.stream(inventoryRepository.findAll().spliterator(), false)
+        // Get low stock inventory items
+        List<LowStockItemDTO> lowStockItems = StreamSupport.stream(inventoryRepository.findAll().spliterator(), false)
                 .filter(InventoryItem::isLowStock)
+                .map(LowStockItemDTO::new)
                 .collect(Collectors.toList());
 
-        return lowStockItems.stream()
+        // Also get low stock menu items
+        List<LowStockItemDTO> lowStockMenuItems = StreamSupport.stream(menuItemRepository.findAll().spliterator(), false)
+                .filter(item -> item.getQuantity() != null && item.getQuantity() <= item.getLowStockThreshold())
                 .map(LowStockItemDTO::new)
+                .collect(Collectors.toList());
+
+        lowStockItems.addAll(lowStockMenuItems);
+        return lowStockItems;
+    }
+
+    /**
+     * Gets all menu items as DTOs for the dashboard.
+     *
+     * @return list of menu item DTOs
+     */
+    public List<MenuItemDTO> getAllMenuItems() {
+        return StreamSupport.stream(menuItemRepository.findAll().spliterator(), false)
+                .map(MenuItemDTO::new)
                 .collect(Collectors.toList());
     }
 
@@ -127,7 +149,7 @@ public class ManagerDashboardService {
      * Broadcasts dashboard updates periodically (every 5 seconds).
      */
     @org.springframework.transaction.annotation.Transactional
-    @org.springframework.scheduling.annotation.Scheduled(fixedDelay = 5000)
+    @org.springframework.scheduling.annotation.Scheduled(fixedDelay = 1000)
     public void scheduledBroadcast() {
         broadcastDashboardUpdate("POLL");
     }

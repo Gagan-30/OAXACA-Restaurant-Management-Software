@@ -22,6 +22,7 @@ import uk.ac.rhul.cs2810.team28.model.menu.MenuItem;
 import uk.ac.rhul.cs2810.team28.model.order.Order;
 import uk.ac.rhul.cs2810.team28.model.order.OrderItem;
 import uk.ac.rhul.cs2810.team28.repository.order.OrderRepository;
+import uk.ac.rhul.cs2810.team28.repository.menu.MenuItemRepository;
 import uk.ac.rhul.cs2810.team28.service.notification.NotificationService;
 import uk.ac.rhul.cs2810.team28.service.order.OrderService;
 import uk.ac.rhul.cs2810.team28.service.order.OrderValidationService;
@@ -33,6 +34,7 @@ import uk.ac.rhul.cs2810.team28.model.order.OrderStatus;
 public class OrderServiceTest {
 	
 	private OrderRepository orderRepository;
+	private MenuItemRepository menuItemRepository;
 	private NotificationService notificationService;
 	private OrderService orderService;
     private OrderValidationService orderValidationService;
@@ -40,10 +42,11 @@ public class OrderServiceTest {
 	  @BeforeEach
 	  void setUp() {
 	    orderRepository = mock(OrderRepository.class);
+	    menuItemRepository = mock(MenuItemRepository.class);
 	    notificationService = mock(NotificationService.class);
         orderValidationService = mock(OrderValidationService.class);
         orderService =
-            new OrderService(orderRepository, notificationService, orderValidationService);
+            new OrderService(orderRepository, menuItemRepository, notificationService, orderValidationService);
 	  }
 
 	  /**

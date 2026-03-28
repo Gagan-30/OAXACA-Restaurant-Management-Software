@@ -1,0 +1,181 @@
+.staff-mgmt-page {
+    display: flex;
+    min-height: 100vh;
+    background: #f8fafc;
+}
+
+.staff-mgmt-content {
+    flex: 1;
+    padding: 2.5rem;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1.5rem;
+}
+
+.stat-card {
+    background: white;
+    padding: 2rem;
+    border-radius: 1.25rem;
+    border: 1px solid #e2e8f0;
+    text-align: center;
+}
+
+.stat-value {
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: #1e293b;
+    margin-bottom: 0.5rem;
+}
+
+.stat-label {
+    color: #64748b;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-size: 0.875rem;
+}
+
+.staff-table-container {
+    background: white;
+    border-radius: 1.25rem;
+    overflow: hidden;
+    border: 1px solid #e2e8f0;
+}
+
+.staff-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.staff-table th {
+    background: #f1f5f9;
+    padding: 1.25rem 1.5rem;
+    text-align: left;
+    color: #475569;
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+}
+
+.staff-table td {
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.staff-table tr:last-child td {
+    border-bottom: 0;
+}
+
+.staff-table tr:hover {
+    background: #f8fafc;
+}
+
+.role-badge {
+    padding: 0.375rem 0.75rem;
+    border-radius: 2rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.025em;
+    display: inline-block;
+}
+
+.sales-meter-container {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    min-width: 150px;
+}
+
+.sales-count {
+    font-weight: 600;
+    color: #334155;
+    min-width: 2rem;
+}
+
+.sales-bar {
+    flex: 1;
+    height: 0.5rem;
+    background: #f1f5f9;
+    border-radius: 1rem;
+    overflow: hidden;
+}
+
+.sales-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #6366f1, #818cf8);
+    border-radius: 1rem;
+    transition: width 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.status-indicator {
+    padding: 0.25rem 0.75rem;
+    border-radius: 2rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.role-breakdown-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.role-stats-mini {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    margin-bottom: 0.5rem;
+    justify-content: center;
+}
+
+.role-stat-item {
+    font-size: 0.85rem;
+    color: #475569;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.role-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+}
+
+.role-dot.waiter { background-color: #3b82f6; }
+.role-dot.kitchen { background-color: #10b981; }
+.role-dot.manager { background-color: #f59e0b; }
+.role-dot.admin { background-color: #ef4444; }
+
+.table-controls .form-select:focus {
+    box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+}
+
+.highlights-card {
+    background: linear-gradient(135deg, #ffffff 0%, #f0f9ff 100%);
+    border: 1px solid #bae6fd;
+}
+
+.highlights-card .stat-value {
+    color: #0369a1;
+}
+
+.top-performer-row {
+    background-color: #f0f9ff !important;
+}
+
+.top-performer-row td {
+    border-bottom: 1px solid #bae6fd !important;
+}
+
+.spinner-border {
+    width: 3rem;
+    height: 3rem;
+}
