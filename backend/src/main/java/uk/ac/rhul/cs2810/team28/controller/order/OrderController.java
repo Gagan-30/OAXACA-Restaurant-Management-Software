@@ -135,11 +135,16 @@ public class OrderController {
    */
   @PostMapping
   @Transactional
+  @SuppressWarnings("unchecked")
   public ResponseEntity<Order> createOrder(@RequestBody Map<String, Object> orderData, Authentication authentication) {
-      Integer tableNumber = (Integer) orderData.get("tableNumber");
+      Object tableNumObj = orderData.get("tableNumber");
+      final Integer tableNumber = (tableNumObj instanceof Number) 
+          ? ((Number) tableNumObj).intValue() 
+          : (tableNumObj != null ? Integer.parseInt(tableNumObj.toString()) : null);
+      
       List<Map<String, Object>> menuItems = (List<Map<String, Object>>) orderData.get("items");
 
-      if (tableNumber == null || tableNumber <= 0 || menuItems == null || menuItems.isEmpty()) {
+      if (tableNumber == null || tableNumber.intValue() <= 0 || menuItems == null || menuItems.isEmpty()) {
           return ResponseEntity.badRequest().build();
       }
 
@@ -149,6 +154,7 @@ public class OrderController {
 
     Order order = new Order();
     order.setTableNumber(tableNumber);
+    order.setTable(table);
     order.setOrderStatus(OrderStatus.ACCEPT_PENDING);
     order.setCreatedAt(LocalDateTime.now());
     order.setUpdatedAt(LocalDateTime.now());
@@ -632,6 +638,7 @@ public class OrderController {
    * @return updated order
    */
   @PutMapping("/{orderId}/items")
+  @SuppressWarnings("unchecked")
   public ResponseEntity<Order> addItemsToExistingOrder(@PathVariable Long orderId,
       @RequestBody Map<String, Object> requestBody, Authentication authentication) {
 
