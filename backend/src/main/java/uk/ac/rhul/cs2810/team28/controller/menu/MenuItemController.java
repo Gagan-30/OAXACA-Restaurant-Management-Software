@@ -15,7 +15,6 @@ import org.springframework.web.bind.annotation.*;
 import uk.ac.rhul.cs2810.team28.model.menu.MenuItem;
 import uk.ac.rhul.cs2810.team28.repository.menu.MenuItemRepository;
 import uk.ac.rhul.cs2810.team28.service.manager.PricingService;
-import uk.ac.rhul.cs2810.team28.service.menu.MenuList;
 import uk.ac.rhul.cs2810.team28.service.notification.NotificationService;
 
 /**
@@ -26,18 +25,14 @@ import uk.ac.rhul.cs2810.team28.service.notification.NotificationService;
 public class MenuItemController {
 
     private MenuItemRepository menuItemRepository;
-    private MenuList menuList;
-    private List<MenuItem> menuItems;
     private final SimpMessagingTemplate messagingTemplate;
     private final PricingService pricingService;
     private final NotificationService notificationService;
 
     
-    public MenuItemController(MenuItemRepository menuItemRepository,MenuList menuList,SimpMessagingTemplate messagingTemplate,
-            PricingService pricingService,NotificationService notificationService) {
+    public MenuItemController(MenuItemRepository menuItemRepository, SimpMessagingTemplate messagingTemplate,
+            PricingService pricingService, NotificationService notificationService) {
     	this.menuItemRepository = menuItemRepository;
-    	this.menuList = menuList;
-    	this.menuItems = this.menuList.getMenuItems();
     	this.messagingTemplate = messagingTemplate;
     	this.pricingService = pricingService;
     	this.notificationService = notificationService;

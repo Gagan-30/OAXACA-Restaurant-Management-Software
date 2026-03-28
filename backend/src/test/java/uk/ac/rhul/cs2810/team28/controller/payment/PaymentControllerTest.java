@@ -108,6 +108,7 @@ class PaymentControllerTest {
 
   // test 3 - cancelled item not included in final bill
   @Test
+  @SuppressWarnings("unchecked")
   void getBill_excludeCancelledItems() {
     testOrderItem.setItemStatus(OrderItemStatus.CANCELLED);
     testOrder.getOrderItems().clear();

@@ -139,8 +139,8 @@ public class OrderController {
   public ResponseEntity<Order> createOrder(@RequestBody Map<String, Object> orderData, Authentication authentication) {
       Object tableNumObj = orderData.get("tableNumber");
       final Integer tableNumber = (tableNumObj instanceof Number) 
-          ? ((Number) tableNumObj).intValue() 
-          : (tableNumObj != null ? Integer.parseInt(tableNumObj.toString()) : null);
+          ? Integer.valueOf(((Number) tableNumObj).intValue()) 
+          : (tableNumObj != null ? Integer.valueOf(tableNumObj.toString()) : null);
       
       List<Map<String, Object>> menuItems = (List<Map<String, Object>>) orderData.get("items");
 
@@ -563,12 +563,15 @@ public class OrderController {
       // Calculate total profit for this order
       double orderProfit = 0.0;
       for (OrderItem item : order.getOrderItems()) {
-          double itemProfit = (item.getPriceAtOrderTime() - item.getCostPriceAtOrderTime()) * item.getQuantity();
+          double price = item.getPriceAtOrderTime() != null ? item.getPriceAtOrderTime() : 0.0;
+          double cost = item.getCostPriceAtOrderTime() != null ? item.getCostPriceAtOrderTime() : 0.0;
+          int qty = item.getQuantity() != null ? item.getQuantity() : 0;
+          double itemProfit = (price - cost) * qty;
           orderProfit += itemProfit;
           
           MenuItem mi = item.getMenuItem();
           if (mi != null) {
-              mi.setTotalQuantitySold(mi.getTotalQuantitySold() + item.getQuantity());
+              mi.setTotalQuantitySold(mi.getTotalQuantitySold() + qty);
               mi.setTotalProfitRealized(mi.getTotalProfitRealized() + itemProfit);
               menuItemRepository.save(mi);
           }
