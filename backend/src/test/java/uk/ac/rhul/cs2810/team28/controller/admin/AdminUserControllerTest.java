@@ -46,10 +46,12 @@ class AdminUserControllerTest {
     ResponseEntity<List<AdminUserController.UserDTO>> response = adminUserController.getAllUsers();
 
     assertEquals(200, response.getStatusCode().value());
-    assertEquals(1, response.getBody().size());
-    assertEquals("TestUser", response.getBody().get(0).name);
-    assertEquals("test_user", response.getBody().get(0).username);
-    assertEquals("WAITER", response.getBody().get(0).role);
-    assertEquals(7, response.getBody().get(0).salesCount);
+    List<AdminUserController.UserDTO> body = response.getBody();
+    assert body != null;
+    assertEquals(1, body.size());
+    assertEquals("TestUser", body.get(0).name);
+    assertEquals("test_user", body.get(0).username);
+    assertEquals("WAITER", body.get(0).role);
+    assertEquals(7, body.get(0).salesCount);
   }
 }
