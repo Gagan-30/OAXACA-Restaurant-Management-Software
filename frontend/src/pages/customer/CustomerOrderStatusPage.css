@@ -88,11 +88,30 @@
     box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
 }
 
-.status-badge.status-placed { background-color: var(--mx-stone-dark); color: var(--mx-charcoal); }
-.status-badge.status-confirmed { background-color: var(--mx-indigo); color: #fff; }
-.status-badge.status-in-progress { background-color: #3b82f6; color: #fff; }
-.status-badge.status-ready { background-color: var(--mx-emerald); color: #fff; }
-.status-badge.status-completed { background-color: var(--mx-charcoal); color: #fff; }
+.status-badge.status-placed {
+    background-color: var(--mx-stone-dark);
+    color: var(--mx-charcoal);
+}
+
+.status-badge.status-confirmed {
+    background-color: var(--mx-indigo);
+    color: #fff;
+}
+
+.status-badge.status-in-progress {
+    background-color: #3b82f6;
+    color: #fff;
+}
+
+.status-badge.status-ready {
+    background-color: var(--mx-emerald);
+    color: #fff;
+}
+
+.status-badge.status-completed {
+    background-color: var(--mx-charcoal);
+    color: #fff;
+}
 
 .progress-section {
     background: #f8fafc;
@@ -107,11 +126,26 @@
     box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.1);
 }
 
-.order-progress.status-placed .progress-bar { background-color: var(--mx-indigo-dark) !important; opacity: 0.6; }
-.order-progress.status-confirmed .progress-bar { background-color: var(--mx-indigo) !important; }
-.order-progress.status-in-progress .progress-bar { background-color: #3b82f6 !important; }
-.order-progress.status-ready .progress-bar { background-color: #10b981 !important; }
-.order-progress.status-completed .progress-bar { background-color: #10b981 !important; }
+.order-progress.status-placed .progress-bar {
+    background-color: var(--mx-indigo-dark) !important;
+    opacity: 0.6;
+}
+
+.order-progress.status-confirmed .progress-bar {
+    background-color: var(--mx-indigo) !important;
+}
+
+.order-progress.status-in-progress .progress-bar {
+    background-color: #3b82f6 !important;
+}
+
+.order-progress.status-ready .progress-bar {
+    background-color: #10b981 !important;
+}
+
+.order-progress.status-completed .progress-bar {
+    background-color: #10b981 !important;
+}
 
 .order-progress .progress-bar {
     border-radius: 10px;
@@ -139,9 +173,12 @@
 .status-steps::before {
     content: "";
     position: absolute;
-    top: calc(2rem + 12px); /* Padding + dot radius */
-    left: 10%; /* Center of first step (1/5th) is 10% */
-    right: 10%; /* Center of last step (1/5th) is 90% */
+    top: calc(2rem + 12px);
+    /* Padding + dot radius */
+    left: 10%;
+    /* Center of first step (1/5th) is 10% */
+    right: 10%;
+    /* Center of last step (1/5th) is 90% */
     height: 4px;
     background-color: #f1f5f9;
     z-index: 1;
@@ -160,7 +197,8 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 100%; /* Stretch to parent cell width */
+    width: 100%;
+    /* Stretch to parent cell width */
     height: 24px;
     margin-bottom: 1rem;
     position: relative;
@@ -195,8 +233,10 @@
 .step-line {
     position: absolute;
     top: 50%;
-    left: 50%; /* Start at center of current dot */
-    width: 100%; /* Reach the center of the next dot */
+    left: 50%;
+    /* Start at center of current dot */
+    width: 100%;
+    /* Reach the center of the next dot */
     height: 4px;
     background-color: transparent;
     transform: translateY(-50%);
@@ -222,7 +262,8 @@
 }
 
 .status-name.completed {
-    color: #059669; /* Slightly darker emerald for text contrast */
+    color: #059669;
+    /* Slightly darker emerald for text contrast */
 }
 
 .step-time {
@@ -271,14 +312,17 @@
 .orders-container::-webkit-scrollbar {
     width: 8px;
 }
+
 .orders-container::-webkit-scrollbar-track {
     background: #f1f5f9;
     border-radius: 4px;
 }
+
 .orders-container::-webkit-scrollbar-thumb {
     background: #cbd5e1;
     border-radius: 4px;
 }
+
 .orders-container::-webkit-scrollbar-thumb:hover {
     background: #94a3b8;
 }
@@ -291,9 +335,10 @@
     }
 
     .status-steps::before {
-        display: none; /* Hide horizontal rail */
+        display: none;
+        /* Hide horizontal rail */
     }
-    
+
     .status-step {
         flex-direction: row;
         align-items: flex-start;
@@ -322,10 +367,19 @@
         text-align: left;
     }
 
-    .customer-order-content { padding: 1.5rem; margin: 1rem; }
+    .customer-order-content {
+        padding: 1.5rem;
+        margin: 1rem;
+    }
 }
 
 @media (max-width: 576px) {
-    .order-header { flex-direction: column; gap: 0.75rem; }
-    .status-badge { align-self: flex-start; }
+    .order-header {
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+
+    .status-badge {
+        align-self: flex-start;
+    }
 }

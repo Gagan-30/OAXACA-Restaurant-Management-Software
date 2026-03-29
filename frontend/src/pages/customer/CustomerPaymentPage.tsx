@@ -60,7 +60,7 @@ const CustomerPaymentPage = () => {
       }
 
       const fetchedBill = await loadBill(selectedTable.id);
-      
+
       if (fetchedBill && fetchedBill.status === 'OPEN') {
         setErrorMessage('Your order is not fully completed yet.');
         return;

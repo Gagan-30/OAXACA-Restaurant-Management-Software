@@ -14,11 +14,21 @@
   --mx-glass: rgba(255, 255, 255, 0.8);
   --mx-glass-border: rgba(226, 232, 240, 0.5);
   
+  /* Mexican Restaurant Palette */
+  --mx-terracotta: #E2725B;
+  --mx-terracotta-dark: #C04000;
+  --mx-vibrant-orange: #FF8C00;
+  --mx-teal: #008080;
+  --mx-sun-yellow: #FFD700;
+  --mx-chili-red: #D32F2F;
+  --mx-earth-tan: #fdfaf6;
+  --mx-earth-tan-dark: #f3e9da;
+  
   /* Feature Variables */
-  --primary: var(--mx-indigo);
-  --secondary: var(--mx-emerald);
-  --accent: var(--mx-indigo-dark);
-  --bg-main: var(--mx-stone);
+  --primary: var(--mx-terracotta);
+  --secondary: var(--mx-teal);
+  --accent: var(--mx-vibrant-orange);
+  --bg-main: var(--mx-earth-tan);
   --bg-card: #ffffff;
 }
 
@@ -43,8 +53,8 @@ h1, h2, h3, h4, h5, h6 {
 
 /* Global Component Overrides */
 .btn-primary {
-  background-color: var(--mx-indigo) !important;
-  border-color: var(--mx-indigo) !important;
+  background-color: var(--mx-terracotta) !important;
+  border-color: var(--mx-terracotta) !important;
   color: white !important;
 }
 

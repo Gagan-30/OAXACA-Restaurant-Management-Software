@@ -28,9 +28,9 @@
 
 /* The main slide-out panel */
 .offcanvas.offcanvas-end {
-    background-color: var(--mx-charcoal); 
-    color: #ffffff; 
-    border-left: 1px solid rgba(255,255,255,0.1);
+    background-color: var(--mx-charcoal);
+    color: #ffffff;
+    border-left: 1px solid rgba(255, 255, 255, 0.1);
     box-shadow: -20px 0 40px rgba(0, 0, 0, 0.2);
 }
 
@@ -67,7 +67,8 @@
 
 /* Override the Bootstrap muted text to be readable on Red */
 .offcanvas-body .text-muted {
-    color: #ffecd2 !important; /* Soft warm white instead of dark gray */
+    color: #ffecd2 !important;
+    /* Soft warm white instead of dark gray */
     opacity: 0.9;
 }
 
@@ -101,7 +102,8 @@
 
 /* The Red 'X' Delete Button */
 .offcanvas-body .btn-outline-danger {
-    color: #FFC857; /* Orange icon */
+    color: #FFC857;
+    /* Orange icon */
     border-color: transparent;
 }
 
@@ -112,8 +114,9 @@
 
 /* The Grand Total Footer */
 .offcanvas-body .border-top {
-    border-top: 3px solid var(--mx-indigo) !important; 
-    margin-top: auto; /* Pushes it to the bottom */
+    border-top: 3px solid var(--mx-indigo) !important;
+    margin-top: auto;
+    /* Pushes it to the bottom */
     padding-top: 1.5rem !important;
 }
 
