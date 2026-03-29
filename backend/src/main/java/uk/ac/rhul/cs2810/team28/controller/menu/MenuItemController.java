@@ -136,6 +136,9 @@ public class MenuItemController {
                         existing.setExtraIngredients(updatedItem.getExtraIngredients());
                         existing.setAllergies(updatedItem.getAllergies());
                         existing.setVegetarian(updatedItem.isVegetarian());
+                        existing.setHalal(updatedItem.isHalal());
+                        existing.setGlutenFree(updatedItem.isGlutenFree());
+                        existing.setDairyFree(updatedItem.isDairyFree());
                         existing.setCalories(updatedItem.getCalories());
                         existing.setImageUrl(updatedItem.getImageUrl());
                         existing.setEstimatedCookingTime(updatedItem.getEstimatedCookingTime());

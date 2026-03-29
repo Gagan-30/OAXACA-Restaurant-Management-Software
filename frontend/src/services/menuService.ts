@@ -16,6 +16,9 @@ interface BackendMenuItem {
     description?: string;
     available: boolean;
     vegetarian: boolean;
+    halal?: boolean;
+    glutenFree?: boolean;
+    dairyFree?: boolean;
     category: string;
     ingredientsList?: string[];
     extraIngredientsList?: string[];
@@ -37,6 +40,9 @@ interface BackendMenuItemCreate {
     description?: string;
     available: boolean;
     vegetarian: boolean;
+    halal?: boolean;
+    glutenFree?: boolean;
+    dairyFree?: boolean;
     category: string;
     ingredientsList?: string[];
     extraIngredientsList?: string[];
@@ -66,6 +72,9 @@ const mapToFrontend = (backendItem: BackendMenuItem): MenuItem => {
         profitMargin: backendItem.profitMargin,
         available: backendItem.available,
         vegetarian: backendItem.vegetarian ?? false,
+        halal: backendItem.halal ?? false,
+        glutenFree: backendItem.glutenFree ?? false,
+        dairyFree: backendItem.dairyFree ?? false,
         category: mapBackendToFrontend(backendItem.category),
         ingredients: backendItem.ingredientsList ?? [],
         extraIngredients: backendItem.extraIngredientsList ?? [],
@@ -109,6 +118,9 @@ const mapCreateToBackend = (item: Omit<MenuItem, 'id'>): BackendMenuItemCreate =
     lowStockThreshold: item.lowStockThreshold ?? 10,
     available: item.available,
     vegetarian: item.vegetarian ?? false,
+    halal: item.halal ?? false,
+    glutenFree: item.glutenFree ?? false,
+    dairyFree: item.dairyFree ?? false,
     category: mapCategoryToBackend(item.category),
     ingredientsList: item.ingredients ?? [],
     extraIngredientsList: item.extraIngredients ?? [],
