@@ -124,6 +124,26 @@ const ItemModal: React.FC<Props> = ({ show, onHide, onSave, item }) => {
             return;
         }
 
+        if (calories !== '' && (Number.isNaN(Number(calories)) || Number(calories) < 0)) {
+            setValidationMessage('Calories must be 0 or greater.');
+            return;
+        }
+
+        if (estimatedCookingTime !== '' && (Number.isNaN(Number(estimatedCookingTime)) || Number(estimatedCookingTime) < 0)) {
+            setValidationMessage('Cooking time must be 0 or greater.');
+            return;
+        }
+
+        if (quantity !== '' && (Number.isNaN(Number(quantity)) || Number(quantity) < 0)) {
+            setValidationMessage('Quantity in stock must be 0 or greater.');
+            return;
+        }
+
+        if (lowStockThreshold !== '' && (Number.isNaN(Number(lowStockThreshold)) || Number(lowStockThreshold) < 0)) {
+            setValidationMessage('Low stock threshold must be 0 or greater.');
+            return;
+        }
+
         const ingredients = ingredientsText
             .split(',')
             .map((value) => value.trim())
