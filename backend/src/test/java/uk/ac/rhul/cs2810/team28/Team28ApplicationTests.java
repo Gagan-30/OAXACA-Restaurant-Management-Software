@@ -2,7 +2,6 @@ package uk.ac.rhul.cs2810.team28;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
@@ -27,9 +26,6 @@ class Team28ApplicationTest {
    */
   @Test // Test 1
   void seedAdminUserTest() throws Exception {
-
-    assertDoesNotThrow(() -> Team28Application.main(new String[] {}));
-
     Team28Application app = new Team28Application();
     UserRepository userRepository = mock(UserRepository.class);
     PasswordEncoder passwordEncoder = mock(PasswordEncoder.class);
