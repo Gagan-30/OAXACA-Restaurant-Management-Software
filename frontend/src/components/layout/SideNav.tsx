@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { 
-  People, Receipt, ClipboardCheck, ListTask, 
+  Receipt, ClipboardCheck, ListTask, 
   Grid3x3Gap, Bell, Speedometer2, Person, 
   BoxArrowRight, ChevronLeft, ChevronRight,
-  Check2Square
+  Check2Square, CreditCard, Egg
 } from 'react-bootstrap-icons';
 import { getStoredUser, logoutUser } from '../../services/httpAuth';
 import './SideNav.css';
@@ -43,8 +43,9 @@ const SideNav = () => {
   const isCustomerOnly = !isWaiter && !isKitchen && !isManager && !isAdmin;
 
   const customerItems: NavItem[] = [
-    { label: 'Customers', path: '/customer', icon: <People size={20} /> },
+    { label: 'Menu', path: '/customer', icon: <Egg size={20} /> },
     { label: 'My Orders', path: '/customer/orders', icon: <Receipt size={20} /> },
+    { label: 'Payment', path: '/customer/payment', icon: <CreditCard size={20} /> },
   ];
 
   const waiterItems: NavItem[] = [
@@ -52,7 +53,8 @@ const SideNav = () => {
     { label: 'Waiter Orders', path: '/orders', icon: <ListTask size={20} /> },
     { label: 'Table Management', path: '/tables', icon: <Grid3x3Gap size={20} /> },
     { label: 'Notification History', path: '/notifications', icon: <Bell size={20} /> },
-    ...customerItems,
+    { label: 'Menu', path: '/customer', icon: <Egg size={20} /> },
+    { label: 'Payment', path: '/customer/payment', icon: <CreditCard size={20} /> },
   ];
 
   const kitchenItems: NavItem[] = [
@@ -63,7 +65,8 @@ const SideNav = () => {
     { label: 'Manager Dashboard', path: '/manager/dashboard', icon: <Speedometer2 size={20} /> },
     { label: 'Table Management', path: '/tables', icon: <Grid3x3Gap size={20} /> },
     { label: 'Notification History', path: '/notifications', icon: <Bell size={20} /> },
-    ...customerItems,
+    { label: 'Menu', path: '/customer', icon: <Egg size={20} /> },
+    { label: 'Payment', path: '/customer/payment', icon: <CreditCard size={20} /> },
   ];
 
   const adminItems: NavItem[] = [

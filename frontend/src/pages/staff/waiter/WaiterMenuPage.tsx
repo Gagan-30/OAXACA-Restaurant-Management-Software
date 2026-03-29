@@ -28,9 +28,7 @@ const WaiterMenuPage = () => {
     const filteredItems = items.filter(item => {
         // Category Filter
         if (selectedCategory !== 'All') {
-            const itemCat = item.category.toLowerCase().replace('_', ' ');
-            const selectedCat = selectedCategory.toLowerCase().replace('_', ' ');
-            if (itemCat !== selectedCat) return false;
+            if (item.category !== selectedCategory) return false;
         }
 
         // Dietary Filters
