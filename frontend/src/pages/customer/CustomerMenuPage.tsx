@@ -2,7 +2,7 @@ import {useEffect, useState} from 'react';
 import Header from '../../components/layout/Header';
 import MenuList from '../../components/menu/MenuList';
 import {getMenuItems} from '../../services/menuService.ts';
-import { createOrder, setCustomerTableNumber } from '../../services/orderService';
+import { createOrder, getCustomerTableNumber, setCustomerTableNumber } from '../../services/orderService';
 import { getTables } from '../../services/tableService';
 import type {MenuItem} from '../../types/MenuItem';
 import type { RestaurantTable } from '../../types/Table';
@@ -40,7 +40,18 @@ const CustomerMenuPage = () => {
         dairyFree: false,
     });
     const [selectedCategory, setSelectedCategory] = useState<Category>('All');
-    const [basket, setBasket] = useState<BasketItem[]>([]);
+    const [basket, setBasket] = useState<BasketItem[]>(() => {
+        const storedBasket = localStorage.getItem('customerBasket');
+        if (storedBasket) {
+            try {
+                return JSON.parse(storedBasket);
+            } catch (err) {
+                console.error('Failed to parse basket from localStorage:', err);
+                return [];
+            }
+        }
+        return [];
+    });
     const [showBasket, setShowBasket] = useState(false);
     const [showError, setShowError] = useState(false);
     const [errorMessage, setErrorMessage] = useState('');
@@ -51,15 +62,27 @@ const CustomerMenuPage = () => {
     const [pendingQuantity, setPendingQuantity] = useState(1);
     const [selectedIngredients, setSelectedIngredients] = useState<string[]>([]);
     const [specialRequest, setSpecialRequest] = useState('');
-    const [tableNumber, setTableNumber] = useState('');
+    const [tableNumber, setTableNumber] = useState(() => getCustomerTableNumber() || '');
     const [guestCount, setGuestCount] = useState(1);
     const [isPlacingOrder, setIsPlacingOrder] = useState(false);
     const [showSuccess, setShowSuccess] = useState(false);
+
+    // Sync table number to localStorage whenever it changes
+    useEffect(() => {
+        if (tableNumber) {
+            setCustomerTableNumber(tableNumber);
+        }
+    }, [tableNumber]);
 
     // Ensure customer receives real-time notifications (e.g. order status updates)
     useWebSocket(() => {
         // no-op; we only want to receive notifications via the global NotificationContext
     });
+
+    // Save basket to localStorage
+    useEffect(() => {
+        localStorage.setItem('customerBasket', JSON.stringify(basket));
+    }, [basket]);
 
 
 
