@@ -95,6 +95,9 @@ public class OrderService {
       if (menuItem.getQuantity() != null) {
           int newQuantity = Math.max(0, menuItem.getQuantity() - quantity);
           menuItem.setQuantity(newQuantity);
+          if (newQuantity <= 0) {
+              menuItem.setAvailable(false);
+          }
           menuItemRepository.save(menuItem);
       }
 

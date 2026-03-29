@@ -221,7 +221,9 @@ public class OrderController {
           int newQuantity = Math.max(0, menuItem.getQuantity() - quantity);
           menuItem.setQuantity(newQuantity);
           
-          // If quantity becomes 0, we could mark as unavailable, but let's just update quantity for now
+          if (newQuantity <= 0) {
+              menuItem.setAvailable(false);
+          }
           menuItemRepository.save(menuItem);
       }
 

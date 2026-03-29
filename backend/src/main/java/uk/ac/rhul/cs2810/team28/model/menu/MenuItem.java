@@ -133,12 +133,7 @@ public class MenuItem {
     }
 
     public void setAvailable(boolean available) {
-        // Enforce: cannot be available if quantity is 0 or less
-        if (available && this.quantity != null && this.quantity <= 0) {
-            this.available = false;
-        } else {
-            this.available = available;
-        }
+        this.available = available;
     }
 
     public MenuCategory getCategory() {
@@ -163,9 +158,6 @@ public class MenuItem {
 
     public void setQuantity(Integer quantity) {
         this.quantity = quantity;
-        if (this.quantity != null && this.quantity <= 0) {
-            this.available = false;
-        }
     }
 
     public Integer getLowStockThreshold() {

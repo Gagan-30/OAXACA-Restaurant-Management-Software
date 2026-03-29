@@ -154,13 +154,13 @@ const MenuList: React.FC<Props> = ({items, setItems, readonly = false, onAddToBa
                                     <Clock className="me-1" /> {item.estimatedCookingTime}m
                                 </div>
                                 <div className="meta-info-pill">
-                                    {item.available ? (
+                                    {item.available && (item.quantity === null || item.quantity === undefined || item.quantity > 0) ? (
                                         <span className="text-success d-flex align-items-center gap-1">
                                             <CheckCircleFill size={12} /> Available
                                         </span>
                                     ) : (
                                         <span className="text-danger d-flex align-items-center gap-1">
-                                            <XCircleFill size={12} /> Out of Stock
+                                            <XCircleFill size={12} /> {(item.available && item.quantity !== null && item.quantity !== undefined && item.quantity <= 0) ? 'Out of Stock' : 'Unavailable'}
                                         </span>
                                     )}
                                 </div>
@@ -253,7 +253,7 @@ const MenuList: React.FC<Props> = ({items, setItems, readonly = false, onAddToBa
 
                                         <button
                                             className="btn-premium-add"
-                                            disabled={!item.available}
+                                            disabled={!item.available || (item.quantity !== null && item.quantity !== undefined && item.quantity <= 0)}
                                             onClick={() => {
                                                 onAddToBasket(item, getQty(item.id));
                                                 updateQty(item.id, 1);

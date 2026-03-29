@@ -92,6 +92,11 @@ public class MenuItemController {
             double margin = pricingService.calculateProfitMargin(unitCost, menuItem.getSellingPrice());
             menuItem.setProfitMargin(margin);
             menuItem.setPrice(menuItem.getSellingPrice());
+            
+            if (menuItem.getQuantity() != null && menuItem.getQuantity() <= 0) {
+                menuItem.setAvailable(false);
+            }
+            
             MenuItem savedItem = menuItemRepository.save(menuItem);
             broadcastMenuItem(savedItem);
             
@@ -127,10 +132,12 @@ public class MenuItemController {
 
                         existing.setPrice(existing.getSellingPrice());
                         existing.setName(updatedItem.getName());
-                        existing.setAvailable(updatedItem.isAvailable());
-                        existing.setCategory(updatedItem.getCategory());
-                        existing.setDisplayOrder(updatedItem.getDisplayOrder());
                         existing.setQuantity(updatedItem.getQuantity());
+                        if (existing.getQuantity() != null && existing.getQuantity() <= 0) {
+                            existing.setAvailable(false);
+                        } else {
+                            existing.setAvailable(updatedItem.isAvailable());
+                        }
                         existing.setLowStockThreshold(updatedItem.getLowStockThreshold());
                         existing.setIngredients(updatedItem.getIngredients());
                         existing.setExtraIngredients(updatedItem.getExtraIngredients());
