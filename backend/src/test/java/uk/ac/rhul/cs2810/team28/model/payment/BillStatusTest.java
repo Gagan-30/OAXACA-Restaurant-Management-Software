@@ -8,7 +8,7 @@ public class BillStatusTest {
   
   // TEST 1: verify Enum values are accesible
   @Test
-  void EnumValuesTest() {
+  void enumValuesTest() {
     assertNotNull(BillStatus.OPEN);
     assertNotNull(BillStatus.READY_TO_PAY);
     assertNotNull(BillStatus.PAID);

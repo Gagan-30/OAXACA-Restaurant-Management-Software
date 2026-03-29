@@ -11,7 +11,7 @@ public class LowStockItemDTOTest {
 
   // TEST 1: Default constructor
   @Test
-  void DefaultConstructorTest() {
+  void defaultConstructorTest() {
     LowStockItemDTO dto = new LowStockItemDTO();
     assertNull(dto.getId());
     assertNull(dto.getName());
@@ -27,7 +27,7 @@ public class LowStockItemDTOTest {
   
   // TEST 2: Test constuctor with InventoryItem taken as a parameter
   @Test
-  void InventoryItemParameterConstructorTest() {
+  void inventoryItemParameterConstructorTest() {
     InventoryItem inventoryItem = new InventoryItem();
     inventoryItem.setId(34516L);
     inventoryItem.setName("Chicken");
@@ -54,7 +54,7 @@ public class LowStockItemDTOTest {
   
   //TEST 3: Test constuctor with MenuItem taken as a parameter
   @Test
-  void MenuItemParameterConstructorTest() {
+  void menuItemParameterConstructorTest() {
     MenuItem menuItem = new MenuItem();
     menuItem.setId(10000L);
     menuItem.setName("Chicken Pizza");
@@ -77,7 +77,7 @@ public class LowStockItemDTOTest {
   
   //TEST 4: Test constuctors with MenuItem and InventoryItem taken as a parameters with certain null attributes
   @Test
-  void NullConstructorTest() {
+  void nullConstructorTest() {
     MenuItem menuItem = new MenuItem();
     menuItem.setQuantity(null);
     menuItem.setLowStockThreshold(null);
@@ -94,7 +94,7 @@ public class LowStockItemDTOTest {
   
   //TEST 5: Testing percentage of threshold edge cases
   @Test
-  void PercentageOfThresholdEdgeCasesTest() {
+  void percentageOfThresholdEdgeCasesTest() {
     InventoryItem item = new InventoryItem();
     item.setStockLevel(0);
     item.setLowStockThreshold(10);
@@ -112,7 +112,7 @@ public class LowStockItemDTOTest {
   
   //TEST 6: Setters test
   @Test
-  void SettersTest() {
+  void settersTest() {
     LowStockItemDTO dto = new LowStockItemDTO();
     dto.setId(1L);
     dto.setName("Item");
