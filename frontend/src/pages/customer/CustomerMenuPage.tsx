@@ -87,8 +87,7 @@ const CustomerMenuPage = () => {
 
 
     const filteredItems = items.filter(item => {
-        // Essential check: must be available
-        if (!item.available) return false;
+        // Stop hiding unavailable items by default, so they show up as 'Out of Stock' instead.
 
         // Category Filter
         if (selectedCategory !== 'All') {
@@ -109,18 +108,27 @@ const CustomerMenuPage = () => {
     const handlePlaceOrder = async () => {
         const numTable = parseInt(tableNumber);
         if (isNaN(numTable)) {
-            alert("Please enter a valid table number");
+            setErrorMessage("Please enter a valid table number");
+            setShowError(true);
             return;
         }
 
         const table = tables.find(t => t.tableNumber === numTable);
         if (!table) {
-            alert(`Table ${numTable} does not exist. Please check your table number.`);
+            setErrorMessage(`Table ${numTable} does not exist. Please check your table number.`);
+            setShowError(true);
+            return;
+        }
+
+        if (guestCount < 1) {
+            setErrorMessage("Please enter the number of guests (minimum 1).");
+            setShowError(true);
             return;
         }
 
         if (guestCount > (table.capacity || 0)) {
-            alert(`Table ${numTable} only has a capacity of ${table.capacity} guests.`);
+            setErrorMessage(`Table ${numTable} only has a capacity of ${table.capacity} guests. Please reduce the number of guests.`);
+            setShowError(true);
             return;
         }
 
@@ -270,7 +278,7 @@ const CustomerMenuPage = () => {
 
     useEffect(() => {
         getMenuItems()
-            .then(data => setItems(data.filter(i => i.available)))
+            .then(data => setItems(data))
             .catch(console.error);
         
         getTables()
@@ -500,7 +508,7 @@ const CustomerMenuPage = () => {
             <Modal.Footer>
                 <Button
                     variant="success" className="w-100" onClick={handlePlaceOrder}
-                    disabled={isPlacingOrder || !tableNumber}
+                    disabled={isPlacingOrder}
                 >
                     {isPlacingOrder ? 'Sending...' : 'Place Order'}
                 </Button>

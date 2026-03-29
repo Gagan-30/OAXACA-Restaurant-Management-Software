@@ -28,6 +28,7 @@ const ItemModal: React.FC<Props> = ({ show, onHide, onSave, item }) => {
     const [quantity, setQuantity] = useState<number | ''>('');
     const [lowStockThreshold, setLowStockThreshold] = useState<number | ''>('');
     const [estimatedCookingTime, setEstimatedCookingTime] = useState<number | ''>('');
+    const [validationMessage, setValidationMessage] = useState<string | null>(null);
     const parsedBulkCostPrice = Number(bulkCostPrice);
     const parsedQuantityPerBulkPurchase = Number(quantityPerBulkPurchase);
     const parsedPrice = Number(price);
@@ -91,15 +92,37 @@ const ItemModal: React.FC<Props> = ({ show, onHide, onSave, item }) => {
     }, [item, show]);
 
     const handleSave = () => {
-        if (hasValidInputs && !isMarginValid) return;
-        if (!name.trim() || bulkCostPrice === '' || quantityPerBulkPurchase === '' || price === '') return;
-        if (Number.isNaN(parsedBulkCostPrice) || parsedBulkCostPrice <= 0) return;
-        if (Number.isNaN(parsedQuantityPerBulkPurchase)
-            || !Number.isInteger(parsedQuantityPerBulkPurchase)
-            || parsedQuantityPerBulkPurchase <= 0) {
+        setValidationMessage(null);
+        
+        if (!name.trim()) {
+            setValidationMessage('Please enter a name for the menu item.');
             return;
         }
-        if (Number.isNaN(parsedPrice) || parsedPrice <= 0) return;
+
+        if (bulkCostPrice === '' || quantityPerBulkPurchase === '' || price === '') {
+            setValidationMessage('Please fill in all pricing fields.');
+            return;
+        }
+
+        if (Number.isNaN(parsedBulkCostPrice) || parsedBulkCostPrice < 0) {
+            setValidationMessage('Bulk cost price must be 0 or greater.');
+            return;
+        }
+
+        if (Number.isNaN(parsedQuantityPerBulkPurchase) || !Number.isInteger(parsedQuantityPerBulkPurchase) || parsedQuantityPerBulkPurchase <= 0) {
+            setValidationMessage('Quantity per bulk must be a whole number greater than 0.');
+            return;
+        }
+
+        if (Number.isNaN(parsedPrice) || parsedPrice <= 0) {
+            setValidationMessage('Selling price must be greater than 0.');
+            return;
+        }
+
+        if (!isMarginValid) {
+            setValidationMessage('Profit margin must be at least 60%. Please adjust the prices.');
+            return;
+        }
 
         const ingredients = ingredientsText
             .split(',')
@@ -346,6 +369,11 @@ const ItemModal: React.FC<Props> = ({ show, onHide, onSave, item }) => {
 
                 </Form.Group>
 
+                {validationMessage && (
+                    <div className="alert alert-danger py-2 mt-3 mb-0 small">
+                        <strong>Required:</strong> {validationMessage}
+                    </div>
+                )}
             </Form>
         </Modal.Body>
 
