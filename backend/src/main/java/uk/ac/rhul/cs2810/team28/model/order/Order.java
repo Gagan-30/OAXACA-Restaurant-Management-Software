@@ -37,6 +37,9 @@ public class Order {
   @Column(name = "table_number")
   private Integer tableNumber;
 
+  @Column(name = "guest_count")
+  private Integer guestCount = 1;
+
   @Column(name = "order_status")
   @Enumerated(EnumType.STRING)
   private OrderStatus orderStatus;
@@ -124,6 +127,14 @@ public class Order {
 
   public void setTableNumber(Integer tableNumber) {
     this.tableNumber = tableNumber;
+  }
+
+  public Integer getGuestCount() {
+    return guestCount;
+  }
+
+  public void setGuestCount(Integer guestCount) {
+    this.guestCount = guestCount;
   }
 
   public OrderStatus getOrderStatus() {

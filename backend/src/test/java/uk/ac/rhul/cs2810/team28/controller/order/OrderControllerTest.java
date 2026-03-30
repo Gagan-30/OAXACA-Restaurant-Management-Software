@@ -61,6 +61,7 @@ class OrderControllerTest {
 
 		testTable = new RestaurantTable();
 		testTable.setTableNumber(5);
+		testTable.setCapacity(4);
 
 		testOrder = new Order();
 		ReflectionTestUtils.setField(testOrder, "id", 100L); // Safely inject ID

@@ -19,6 +19,7 @@ public class MenuItemDTO {
     private double profitMargin;
     private double totalProfitRealized;
     private int totalQuantitySold;
+    private Integer estimatedCookingTime;
 
     public MenuItemDTO() {
     }
@@ -39,6 +40,7 @@ public class MenuItemDTO {
         this.profitMargin = item.getProfitMargin();
         this.totalProfitRealized = item.getTotalProfitRealized();
         this.totalQuantitySold = item.getTotalQuantitySold();
+        this.estimatedCookingTime = item.getEstimatedCookingTime();
     }
 
     // Getters and Setters
@@ -160,5 +162,12 @@ public class MenuItemDTO {
 
     public void setTotalQuantitySold(int totalQuantitySold) {
         this.totalQuantitySold = totalQuantitySold;
+    }
+    public Integer getEstimatedCookingTime() {
+        return estimatedCookingTime;
+    }
+
+    public void setEstimatedCookingTime(Integer estimatedCookingTime) {
+        this.estimatedCookingTime = estimatedCookingTime;
     }
 }

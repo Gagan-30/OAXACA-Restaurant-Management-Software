@@ -2,13 +2,17 @@ import {useEffect, useState} from 'react';
 import Header from '../../components/layout/Header';
 import MenuList from '../../components/menu/MenuList';
 import {getMenuItems} from '../../services/menuService.ts';
-import { createOrder, setCustomerTableNumber } from '../../services/orderService';
+import { createOrder, getCustomerTableNumber, setCustomerTableNumber } from '../../services/orderService';
+import { getTables } from '../../services/tableService';
 import type {MenuItem} from '../../types/MenuItem';
+import type { RestaurantTable } from '../../types/Table';
 import DietaryFilter, { type DietaryFilterState } from '../../components/menu/DietaryFilter';
+import CategoryFilter, { type Category } from '../../components/menu/CategoryFilter';
 import './CustomerMenuPage.css';
 import SideNav from "../../components/layout/SideNav.tsx";
 import { useWebSocket } from '../../hooks/useWebSocket';
 import { Button, Badge, Offcanvas, ListGroup, ButtonGroup, Toast, ToastContainer, Modal, Form, FormGroup, FormLabel } from 'react-bootstrap';
+import { Cart4, Dash, Plus, Trash } from 'react-bootstrap-icons';
 
 type BasketItem = MenuItem & {
     selectedIngredients: string[];
@@ -28,12 +32,26 @@ const getBasketGroupKey = (item: BasketItem): string => {
 
 const CustomerMenuPage = () => {
     const [items, setItems] = useState<MenuItem[]>([]);
+    const [tables, setTables] = useState<RestaurantTable[]>([]);
     const [filters, setFilters] = useState<DietaryFilterState>({
         vegetarian: false,
+        halal: false,
         glutenFree: false,
         dairyFree: false,
     });
-    const [basket, setBasket] = useState<BasketItem[]>([]);
+    const [selectedCategory, setSelectedCategory] = useState<Category>('All');
+    const [basket, setBasket] = useState<BasketItem[]>(() => {
+        const storedBasket = localStorage.getItem('customerBasket');
+        if (storedBasket) {
+            try {
+                return JSON.parse(storedBasket);
+            } catch (err) {
+                console.error('Failed to parse basket from localStorage:', err);
+                return [];
+            }
+        }
+        return [];
+    });
     const [showBasket, setShowBasket] = useState(false);
     const [showError, setShowError] = useState(false);
     const [errorMessage, setErrorMessage] = useState('');
@@ -44,42 +62,73 @@ const CustomerMenuPage = () => {
     const [pendingQuantity, setPendingQuantity] = useState(1);
     const [selectedIngredients, setSelectedIngredients] = useState<string[]>([]);
     const [specialRequest, setSpecialRequest] = useState('');
-    const [tableNumber, setTableNumber] = useState('');
+    const [tableNumber, setTableNumber] = useState(() => getCustomerTableNumber() || '');
+    const [guestCount, setGuestCount] = useState(1);
     const [isPlacingOrder, setIsPlacingOrder] = useState(false);
     const [showSuccess, setShowSuccess] = useState(false);
+
+    // Sync table number to localStorage whenever it changes
+    useEffect(() => {
+        if (tableNumber) {
+            setCustomerTableNumber(tableNumber);
+        }
+    }, [tableNumber]);
 
     // Ensure customer receives real-time notifications (e.g. order status updates)
     useWebSocket(() => {
         // no-op; we only want to receive notifications via the global NotificationContext
     });
 
-    const hasActiveFilters = Object.values(filters).some(Boolean);
+    // Save basket to localStorage
+    useEffect(() => {
+        localStorage.setItem('customerBasket', JSON.stringify(basket));
+    }, [basket]);
 
-    const isGlutenFree = (item: MenuItem) =>
-        !item.allergens.some(allergen => allergen.toLowerCase().includes('gluten'));
 
-    const isDairyFree = (item: MenuItem) =>
-        !item.allergens.some(allergen => allergen.toLowerCase().includes('dairy'));
 
     const filteredItems = items.filter(item => {
-        if (!item.available) {
-            return false;
+        // Stop hiding unavailable items by default, so they show up as 'Out of Stock' instead.
+
+        // Category Filter
+        if (selectedCategory !== 'All') {
+            const itemCat = item.category.toLowerCase().replace('_', ' ');
+            const selectedCat = selectedCategory.toLowerCase().replace('_', ' ');
+            if (itemCat !== selectedCat) return false;
         }
 
-        if (!hasActiveFilters) {
-            return true;
-        }
+        // Dietary Filters
+        if (filters.vegetarian && !item.vegetarian) return false;
+        if (filters.halal && !item.halal) return false;
+        if (filters.glutenFree && !item.glutenFree) return false;
+        if (filters.dairyFree && !item.dairyFree) return false;
 
-        return (
-            (filters.vegetarian && item.vegetarian) ||
-            (filters.glutenFree && isGlutenFree(item)) ||
-            (filters.dairyFree && isDairyFree(item))
-        );
+        return true;
     });
 
     const handlePlaceOrder = async () => {
-        if (!tableNumber.trim()) {
-            alert("Please enter a table number");
+        const numTable = parseInt(tableNumber);
+        if (isNaN(numTable)) {
+            setErrorMessage("Please enter a valid table number");
+            setShowError(true);
+            return;
+        }
+
+        const table = tables.find(t => t.tableNumber === numTable);
+        if (!table) {
+            setErrorMessage(`Table ${numTable} does not exist. Please check your table number.`);
+            setShowError(true);
+            return;
+        }
+
+        if (guestCount < 1) {
+            setErrorMessage("Please enter the number of guests (minimum 1).");
+            setShowError(true);
+            return;
+        }
+
+        if (guestCount > (table.capacity || 0)) {
+            setErrorMessage(`Table ${numTable} only has a capacity of ${table.capacity} guests. Please reduce the number of guests.`);
+            setShowError(true);
             return;
         }
 
@@ -112,13 +161,14 @@ const CustomerMenuPage = () => {
             const itemsToSend = Object.values(groupedItems);
 
             // 3. Send to API
-            await createOrder(tableNumber, itemsToSend);
+            await createOrder(tableNumber, itemsToSend, guestCount);
             setCustomerTableNumber(tableNumber);
 
             // 4. Success handling
             setShowCheckout(false); // Close modal
             setBasket([]);          // Clear basket
             setTableNumber('');     // Clear table input
+            setGuestCount(1);       // Clear guest input
             setShowSuccess(true);   // Show success toast
 
         } catch (error: any) {
@@ -228,7 +278,11 @@ const CustomerMenuPage = () => {
 
     useEffect(() => {
         getMenuItems()
-            .then(data => setItems(data.filter(i => i.available)))
+            .then(data => setItems(data))
+            .catch(console.error);
+        
+        getTables()
+            .then(setTables)
             .catch(console.error);
     }, []);
 
@@ -245,16 +299,21 @@ const CustomerMenuPage = () => {
 
                 <Button
                     variant="primary"
-                    className="d-flex align-items-center gap-2 px-4 py-2 shadow-sm"
+                    className="d-flex align-items-center gap-2 px-4 py-2 shadow-sm rounded-pill"
                     onClick={() => setShowBasket(true)}
                 >
-                    <span>🛒</span>
-                    Order Summary
+                    <Cart4 size={20} />
+                    View Basket
                     <Badge bg="light" text="dark" pill>
                         {basket.length}
                     </Badge>
                 </Button>
             </div>
+
+            <CategoryFilter
+                selectedCategory={selectedCategory}
+                onCategoryChange={setSelectedCategory}
+            />
 
             <DietaryFilter
                 filters={filters}
@@ -262,6 +321,7 @@ const CustomerMenuPage = () => {
                 onReset={() =>
                     setFilters({
                         vegetarian: false,
+                        halal: false,
                         glutenFree: false,
                         dairyFree: false,
                     })
@@ -323,7 +383,7 @@ const CustomerMenuPage = () => {
                                                     variant="outline-secondary"
                                                     onClick={() => handleRemoveOne(item.groupKey)}
                                                 >
-                                                    -
+                                                    <Dash />
                                                 </Button>
                                                 <Button variant="outline-secondary" disabled style={{width: '40px', color: 'black', borderColor: '#6c757d'}}>
                                                     {item.count}
@@ -332,7 +392,7 @@ const CustomerMenuPage = () => {
                                                     variant="outline-secondary"
                                                     onClick={() => addConfiguredItemToBasket(item, 1)}
                                                 >
-                                                    +
+                                                    <Plus />
                                                 </Button>
                                             </ButtonGroup>
 
@@ -342,7 +402,7 @@ const CustomerMenuPage = () => {
                                                 onClick={() => handleRemoveLine(item.groupKey)}
                                                 title="Remove all"
                                             >
-                                                ✕
+                                                <Trash size={14} />
                                             </Button>
                                         </div>
                                     </div>
@@ -429,11 +489,18 @@ const CustomerMenuPage = () => {
             </Modal.Header>
             <Modal.Body>
                 <Form>
-                    <FormGroup className={"mb-3"} controlId={tableNumber}>
+                    <FormGroup className={"mb-3"}>
                         <FormLabel>Table Number</FormLabel>
                         <Form.Control
                             type="text" placeholder="Enter table number" value={tableNumber}
                             onChange={(e) => setTableNumber(e.target.value)} autoFocus
+                            />
+                    </FormGroup>
+                    <FormGroup className={"mb-3"}>
+                        <FormLabel>Number of Guests</FormLabel>
+                        <Form.Control
+                            type="number" min="1" placeholder="Enter number of guests" value={guestCount}
+                            onChange={(e) => setGuestCount(parseInt(e.target.value) || 1)}
                             />
                     </FormGroup>
                 </Form>
@@ -441,7 +508,7 @@ const CustomerMenuPage = () => {
             <Modal.Footer>
                 <Button
                     variant="success" className="w-100" onClick={handlePlaceOrder}
-                    disabled={isPlacingOrder || !tableNumber}
+                    disabled={isPlacingOrder}
                 >
                     {isPlacingOrder ? 'Sending...' : 'Place Order'}
                 </Button>

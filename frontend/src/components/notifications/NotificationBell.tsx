@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { Bell } from 'react-bootstrap-icons';
 import './NotificationBell.css';
 
 export interface Notification {
@@ -12,7 +13,7 @@ interface NotificationBellProps {
   onNotificationClick?: (notification: Notification) => void;
   onClickAction?: () => void;
   titleOverride?: string;
-  iconOverride?: string;
+  iconOverride?: React.ReactNode;
 }
 
 const NotificationBell: React.FC<NotificationBellProps> = ({ notifications = [], onNotificationClick, onClickAction, titleOverride, iconOverride }) => {
@@ -48,7 +49,7 @@ const NotificationBell: React.FC<NotificationBellProps> = ({ notifications = [],
   return (
     <div className="notification-bell" ref={bellRef}>
       <button className="bell-btn" onClick={handleBellClick} aria-label="Notifications" title={titleOverride}>
-        <span className="bell-icon" role="img" aria-label="bell">{iconOverride || '🔔'}</span>
+        <span className="bell-icon" aria-label="bell">{iconOverride || <Bell size={20} />}</span>
         {unreadCount > 0 && !onClickAction && <span className="bell-badge">{unreadCount}</span>}
       </button>
       {open && !onClickAction && (

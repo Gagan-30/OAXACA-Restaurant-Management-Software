@@ -11,10 +11,14 @@ export interface MenuItem {
     profitMargin?: number;
     available: boolean;
     vegetarian?: boolean;
+    halal?: boolean;
+    glutenFree?: boolean;
+    dairyFree?: boolean;
     ingredients: string[];
     extraIngredients: string[];
     category: 'Appetizers' | 'Main Course' | 'Side' | 'Beverage' | 'Dessert';
     allergens: string[];
     calories?: number;
     imageUrl?: string;
+    estimatedCookingTime: number;
 }

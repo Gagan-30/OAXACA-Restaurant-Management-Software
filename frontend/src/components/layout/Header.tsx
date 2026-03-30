@@ -1,16 +1,17 @@
 import { useState } from "react";
+import { BellFill } from "react-bootstrap-icons";
 import { getCustomerTableNumber } from "../../services/orderService";
 import { createNotification } from "../../services/notificationService";
 import NotificationBell from "../notifications/NotificationBell";
 import "./Header.css";
 
-interface HeaderProps{
+interface HeaderProps {
     title: string;
     subtitle?: string;
     showCallWaiter?: boolean;
 }
 
-const Header = ({title, subtitle, showCallWaiter}: HeaderProps)=> {
+const Header = ({ title, subtitle, showCallWaiter }: HeaderProps) => {
     const tableNumber = getCustomerTableNumber();
     const [calling, setCalling] = useState(false);
 
@@ -36,7 +37,7 @@ const Header = ({title, subtitle, showCallWaiter}: HeaderProps)=> {
         }
     };
 
-    return(
+    return (
         <div className="page-header">
             <div className="page-header-text">
                 <h1>{title}</h1>
@@ -44,10 +45,10 @@ const Header = ({title, subtitle, showCallWaiter}: HeaderProps)=> {
             </div>
             {showCallWaiter && tableNumber && (
                 <div className="page-header-actions">
-                    <NotificationBell 
-                        onClickAction={callWaiter} 
-                        iconOverride="🔔" 
-                        titleOverride="Call Waiter" 
+                    <NotificationBell
+                        onClickAction={callWaiter}
+                        iconOverride={<BellFill size={18} />}
+                        titleOverride="Call Waiter"
                     />
                 </div>
             )}

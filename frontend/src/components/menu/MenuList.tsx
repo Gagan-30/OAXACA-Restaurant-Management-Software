@@ -1,5 +1,6 @@
 import React, {useState} from 'react';
-import {Card, Badge, Button, Form, InputGroup} from 'react-bootstrap';
+import {Badge, Button, Form} from 'react-bootstrap';
+import { Fire, Clock, CheckCircleFill, XCircleFill, Trash, PencilSquare, Plus, Dash } from 'react-bootstrap-icons';
 import type {MenuItem} from '../../types/MenuItem';
 import ItemModal from './ItemModal';
 import './MenuList.css';
@@ -102,141 +103,170 @@ const MenuList: React.FC<Props> = ({items, setItems, readonly = false, onAddToBa
                 const imageKey = `${item.id}:${item.imageUrl?.trim() ?? ''}`;
                 const shouldShowImage = Boolean(primary) && !failedImages[imageKey];
 
-                return (<Card
-                    key={item.id}
-                    className={`menu-item-card ${item.available ? 'available' : 'unavailable'}`}
-                >
-                    <Card.Body className="menu-card-body">
-                    {shouldShowImage && (
+                return (
+                    <div
+                        key={item.id}
+                        className={`menu-item-card ${item.available ? 'available' : 'unavailable'}`}
+                    >
+                        <div className="unavailable-shade" />
+
                         <div className="menu-item-image-wrapper">
-                            <img
-                                src={primary}
-                                alt={item.name}
-                                className="menu-item-image"
-                                onError={(event) => {
-                                    const img = event.currentTarget;
-                                    const hasRetried = img.dataset.retried === 'true';
+                            <div className="image-overlay-badges">
+                                <div className="category-badge-glass">{item.category}</div>
+                                <div className="price-tag-glass">£{item.price.toFixed(2)}</div>
+                            </div>
 
-                                    if (fallback && !hasRetried) {
-                                        img.dataset.retried = 'true';
-                                        img.src = fallback;
-                                        return;
-                                    }
+                            {shouldShowImage ? (
+                                <img
+                                    src={primary}
+                                    alt={item.name}
+                                    className="menu-item-image"
+                                    onError={(event) => {
+                                        const img = event.currentTarget;
+                                        const hasRetried = img.dataset.retried === 'true';
 
-                                    setFailedImages(prev => ({ ...prev, [imageKey]: true }));
-                                }}
-                            />
-                        </div>
-                    )}
+                                        if (fallback && !hasRetried) {
+                                            img.dataset.retried = 'true';
+                                            img.src = fallback;
+                                            return;
+                                        }
 
-                    {/* Top row: Name + Available badge, Price */}
-                    <div className="d-flex justify-content-between align-items-center mb-2">
-                        <div className="d-flex align-items-center gap-3">
-                            <h5 className="mb-0">{item.name}</h5>
-                            <Badge
-                                bg={item.available ? 'success' : 'danger'}
-                                className="status-label"
-                            >
-                                {item.available ? 'Available' : 'Unavailable'}
-                            </Badge>
-                        </div>
-                        <div className="d-flex align-items-center gap-2">
-                            <h5 className="mb-0">£{item.price.toFixed(2)}</h5>
-                            {item.calories !== undefined && item.calories !== null && (
-                                <Badge bg="light" text="dark" className="border fw-normal" >
-                                    {item.calories} kcal
-                                </Badge>
+                                        setFailedImages(prev => ({ ...prev, [imageKey]: true }));
+                                    }}
+                                />
+                            ) : (
+                                <div className="d-flex align-items-center justify-content-center h-100 bg-light text-muted">
+                                    No Image
+                                </div>
                             )}
                         </div>
+
+                        <div className="menu-card-body">
+                            <h3 className="menu-item-title">{item.name}</h3>
+
+                            <div className="menu-item-meta">
+                                {item.calories !== undefined && item.calories !== null && (
+                                    <div className="meta-info-pill">
+                                        <Fire className="me-1 text-orange" /> {item.calories} kcal
+                                    </div>
+                                )}
+                                <div className="meta-info-pill">
+                                    <Clock className="me-1" /> {item.estimatedCookingTime}m
+                                </div>
+                                <div className="meta-info-pill">
+                                    {item.available && (item.quantity === null || item.quantity === undefined || item.quantity > 0) ? (
+                                        <span className="text-success d-flex align-items-center gap-1">
+                                            <CheckCircleFill size={12} /> Available
+                                        </span>
+                                    ) : (
+                                        <span className="text-danger d-flex align-items-center gap-1">
+                                            <XCircleFill size={12} /> {(item.available && item.quantity !== null && item.quantity !== undefined && item.quantity <= 0) ? 'Out of Stock' : 'Unavailable'}
+                                        </span>
+                                    )}
+                                </div>
+                            </div>
+
+                            <p className="menu-item-description">
+                                {item.ingredients && item.ingredients.length > 0
+                                    ? `Crafted with ${item.ingredients.join(', ')}.`
+                                    : 'A signature dish prepared with the finest fresh ingredients.'}
+                            </p>
+
+                            <div className="dietary-badges">
+                                {item.vegetarian && (
+                                    <Badge bg="success" className="rounded-pill px-3 py-2 fw-medium d-flex align-items-center gap-1">
+                                        <span className="dot" /> Vegetarian
+                                    </Badge>
+                                )}
+                                {item.halal && (
+                                    <Badge bg="info" className="rounded-pill px-3 py-2 fw-medium d-flex align-items-center gap-1">
+                                        Halal
+                                    </Badge>
+                                )}
+                                {item.glutenFree && (
+                                    <Badge bg="secondary" className="rounded-pill px-3 py-2 fw-medium d-flex align-items-center gap-1">
+                                        Gluten-Free
+                                    </Badge>
+                                )}
+                                {item.dairyFree && (
+                                    <Badge bg="primary" className="rounded-pill px-3 py-2 fw-medium d-flex align-items-center gap-1">
+                                        Dairy-Free
+                                    </Badge>
+                                )}
+                                {item.allergens?.map(a => (
+                                    <Badge key={a} bg="warning" text="dark" className="rounded-pill px-3 py-2 fw-medium d-flex align-items-center gap-1">
+                                        <span className="dot" /> {a}
+                                    </Badge>
+                                ))}
+                            </div>
+
+                            <div className="menu-card-actions">
+                                {!readonly ? (
+                                    <div className="d-flex justify-content-between align-items-center">
+                                        <Form.Check
+                                            type="switch"
+                                            id={`avail-switch-${item.id}`}
+                                            label="Active"
+                                            checked={item.available}
+                                            onChange={() => toggleAvailability(item.id)}
+                                            className="fw-semibold text-muted"
+                                        />
+                                        <div className="mgmt-pills">
+                                            <Button
+                                                variant="outline-primary"
+                                                className="btn-mgmt d-flex align-items-center gap-1"
+                                                onClick={() => setEditingItem(item)}
+                                            >
+                                                <PencilSquare size={14} /> Edit
+                                            </Button>
+                                            <Button
+                                                variant="outline-danger"
+                                                className="btn-mgmt d-flex align-items-center gap-1"
+                                                onClick={() => deleteItem(item.id)}
+                                            >
+                                                <Trash size={14} /> Delete
+                                            </Button>
+                                        </div>
+                                    </div>
+                                ) : (
+                                    <div className="d-flex justify-content-between align-items-center gap-2">
+                                        <div className="qty-selector">
+                                            <button
+                                                className="qty-btn"
+                                                onClick={() => updateQty(item.id, getQty(item.id) - 1)}
+                                            >
+                                                <Dash />
+                                            </button>
+                                            <input
+                                                type="text"
+                                                className="qty-input"
+                                                value={getQty(item.id)}
+                                                readOnly
+                                            />
+                                            <button
+                                                className="qty-btn"
+                                                onClick={() => updateQty(item.id, getQty(item.id) + 1)}
+                                            >
+                                                <Plus />
+                                            </button>
+                                        </div>
+
+                                        <button
+                                            className="btn-premium-add"
+                                            disabled={!item.available || (item.quantity !== null && item.quantity !== undefined && item.quantity <= 0)}
+                                            onClick={() => {
+                                                onAddToBasket(item, getQty(item.id));
+                                                updateQty(item.id, 1);
+                                            }}
+                                        >
+                                            Add to Basket
+                                        </button>
+                                    </div>
+                                )}
+                            </div>
+                        </div>
                     </div>
-
-                    {/* Category */}
-                    <Badge bg="info">{item.category}</Badge>
-
-                    {/* Ingredients */}
-                    {item.ingredients && item.ingredients.length > 0 && (
-                        <p className="mt-2 text-muted">Ingredients: {item.ingredients.join(', ')}</p>
-                    )}
-
-                    {/* Dietary Restriction */}
-                    {item.vegetarian && (<div className="mt-2 d-flex flex-wrap gap-1">
-                        <Badge bg="success" className="fw-normal">
-                            Vegetarian
-                        </Badge>
-                    </div>)}
-
-                    {/* Allergens */}
-                    {item.allergens && item.allergens.length > 0 && (<div className="mt-2 d-flex flex-wrap gap-1">
-                        {item.allergens.map(a => (<Badge key={a} bg="danger" className="fw-normal">
-                            {a}
-                        </Badge>))}
-                    </div>)}
-
-                    {/* Divider */}
-                    {!readonly && <hr className="menu-card-divider"/>}
-
-                    {/* Actions */}
-                    {!readonly && (<div className="d-flex justify-content-between align-items-center mt-2">
-                        <Form.Check
-                            type="switch"
-                            label="Available"
-                            checked={item.available}
-                            onChange={() => toggleAvailability(item.id)}
-                        />
-                        <div className="d-flex gap-2">
-                            <Button
-                                size="sm"
-                                variant="primary"
-                                onClick={() => setEditingItem(item)}
-                            >
-                                Edit
-                            </Button>
-                            <Button
-                                size="sm"
-                                variant="danger"
-                                onClick={() => deleteItem(item.id)}
-                            >
-                                Delete
-                            </Button>
-                        </div>
-                    </div>)}
-                    {readonly && (
-                        <div className="mt-auto d-flex justify-content-end align-items-center gap-2 mt-3">
-                            {/* Quantity Selector Group */}
-                            <InputGroup style={{ width: '130px' }} size="sm">
-                                <Button
-                                    variant="outline-secondary"
-                                    onClick={() => updateQty(item.id, getQty(item.id) - 1)}
-                                >
-                                    -
-                                </Button>
-                                <Form.Control
-                                    className="text-center"
-                                    value={getQty(item.id)}
-                                    onChange={(e) => updateQty(item.id, parseInt(e.target.value) || 1)}
-                                />
-                                <Button
-                                    variant="outline-secondary"
-                                    onClick={() => updateQty(item.id, getQty(item.id) + 1)}
-                                >
-                                    +
-                                </Button>
-                            </InputGroup>
-
-                            <Button
-                                variant="success"
-                                onClick={() => {
-                                    onAddToBasket(item, getQty(item.id));
-                                    // Optional: reset qty to 1 after adding
-                                    updateQty(item.id, 1);
-                                }}
-                            >
-                                Add To Basket
-                            </Button>
-                        </div>
-                    )}
-                    </Card.Body>
-                </Card>);
+                );
             })}
         </div>
 

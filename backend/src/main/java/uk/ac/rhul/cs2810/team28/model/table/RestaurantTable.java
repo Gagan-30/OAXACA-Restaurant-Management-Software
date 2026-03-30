@@ -155,6 +155,7 @@ public class RestaurantTable {
 
         this.currentOrderId = order.getId();
         this.occupied = true;
+        this.currentGuests = order.getGuestCount() != null ? order.getGuestCount() : 1;
 
         switch (order.getOrderStatus()) {
             case ACCEPT_PENDING:

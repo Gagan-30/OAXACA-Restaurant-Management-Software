@@ -151,11 +151,11 @@ export const deriveOrderStatusFromItems = (
 export const mapSingleOrder = (order: any): KitchenOrder => ({
     id: order.id.toString(),
     table: `T-${order.tableNumber}`,
-    waiter: "Server",
+    waiter: order.user?.name || order.user?.username || "Server",
     status: mapStatus(order.orderStatus),
     priority: calculatePriority(order.createdAt),
     orderedMinutesAgo: calculateMinutesAgo(order.createdAt),
-    customerCount: 1,
+    customerCount: order.guestCount || 1,
     createdAt: order.createdAt,
     updatedAt: order.updatedAt,
     confirmedByWaiterAt: order.confirmedByWaiterAt,
@@ -171,7 +171,7 @@ export const mapSingleOrder = (order: any): KitchenOrder => ({
         category: mapCategory(item.menuItem?.category),
         allergens: item.menuItem?.allergiesList || [],
         notes: item.specialInstructions,
-        estimatedCookTime: 10
+        estimatedCookTime: item.menuItem?.estimatedCookingTime || 10
     })) || []
 });
 
@@ -220,9 +220,10 @@ export const mapToCustomerOrder = (rawOrder: any): CustomerOrder => {
 };
 
 // Customer order creation
-export const createOrder = async ( tableNumber: string, items: { id: string; quantity: number; specialInstructions?: string }[]) => {
+export const createOrder = async ( tableNumber: string, items: { id: string; quantity: number; specialInstructions?: string }[], guestCount: number = 1) => {
     const payload = {
         tableNumber: parseInt(tableNumber),
+        guestCount,
         items: items.map(i => ({
             menuItemId: i.id,
             quantity: i.quantity,

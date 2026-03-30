@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Clock } from "react-bootstrap-icons";
 import "./ServiceRequestList.css";
 import {
   fetchNotifications,
@@ -63,8 +64,8 @@ const ServiceRequestList = () => {
                 {request.title || 'Table Request'}
               </div>
               <div className="text-muted small mb-2">{request.message}</div>
-              <div className="request-meta">
-                <span>🕒 {new Date(request.createdAt).toLocaleTimeString()}</span>
+              <div className="request-meta d-flex align-items-center">
+                <Clock size={12} className="me-1" /> {new Date(request.createdAt).toLocaleTimeString()}
               </div>
             </div>
 
