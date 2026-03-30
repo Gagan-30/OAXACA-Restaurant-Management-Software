@@ -52,4 +52,19 @@ class SignupRequestTest {
     assertEquals("MANAGER", request.role);
   }
 
+  @Test
+  void testKitchenRoleAssignment() {
+    AuthenticationController.SignupRequest request = new AuthenticationController.SignupRequest();
+    request.role = "KITCHEN";
+    assertEquals("KITCHEN", request.role);
+  }
+
+  @Test
+  void testManagerRoleAssignment() {
+    AuthenticationController.SignupRequest request = new AuthenticationController.SignupRequest();
+    request.role = "MANAGER";
+    assertEquals("MANAGER", request.role);
+  }
+
+
 }
