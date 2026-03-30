@@ -129,23 +129,3 @@ export async function logoutUser() {
   });
   clearStoredUser();
 }
-
-/**
- * Fetch currently logged-in user
- */
-export async function fetchCurrentUser(): Promise<AuthUser | null> {
-  try {
-    const res = await fetch(`${BASE_API}/auth/me`, {
-      method: 'GET',
-      credentials: 'include',
-    });
-
-    if (!res.ok) return null;
-
-    const user = await res.json();
-    localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(user));
-    return user;
-  } catch {
-    return null;
-  }
-}
