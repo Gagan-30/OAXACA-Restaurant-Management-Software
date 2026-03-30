@@ -245,7 +245,7 @@ const OrderDetails = ({
                                         <option value="">Select an item</option>
                                         {menuItems.map((item: any) => (
                                             <option key={item.id} value={item.id}>
-                                                {item.name} - £{item.price}
+                                                {item.name} - £{(item.price || 0).toFixed(2)}
                                             </option>
                                         ))}
                                     </Form.Select>

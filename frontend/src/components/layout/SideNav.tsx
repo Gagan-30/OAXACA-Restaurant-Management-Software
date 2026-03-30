@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { 
-  Receipt, ClipboardCheck, ListTask, 
-  Grid3x3Gap, Bell, Speedometer2, Person, 
+import {
+  Receipt, ClipboardCheck, ListTask,
+  Grid3x3Gap, Bell, Speedometer2, Person,
   BoxArrowRight, ChevronLeft, ChevronRight,
   Check2Square, CreditCard, Egg
 } from 'react-bootstrap-icons';
@@ -106,7 +106,7 @@ const SideNav = () => {
     <nav className={`side-nav ${collapsed ? 'collapsed' : ''}`}>
       <div className="side-nav-header">
         <div className="side-nav-header-top">
-          <h2 className="side-nav-logo">Oxaca</h2>
+          <h2 className="side-nav-logo">Oaxaca</h2>
           <button
             type="button"
             className="side-nav-toggle"

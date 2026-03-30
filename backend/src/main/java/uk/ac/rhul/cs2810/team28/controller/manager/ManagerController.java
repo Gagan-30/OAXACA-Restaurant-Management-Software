@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RestController;
 import uk.ac.rhul.cs2810.team28.dto.*;
 import uk.ac.rhul.cs2810.team28.repository.user.UserRepository;
 import uk.ac.rhul.cs2810.team28.service.manager.ManagerDashboardService;
+import uk.ac.rhul.cs2810.team28.service.manager.AnalyticsService;
 
 /**
  * Rest controller for a Manager Dashboard.
@@ -21,14 +22,17 @@ import uk.ac.rhul.cs2810.team28.service.manager.ManagerDashboardService;
 public class ManagerController {
     private final UserRepository userRepository;
     private final ManagerDashboardService managerDashboardService;
+    private final AnalyticsService analyticsService;
 
     /**
      * Constructs new ManagerController with dashboard service and user repository.
      */
     public ManagerController(UserRepository userRepository,
-            ManagerDashboardService managerDashboardService) {
+            ManagerDashboardService managerDashboardService,
+            AnalyticsService analyticsService) {
         this.userRepository = userRepository;
         this.managerDashboardService = managerDashboardService;
+        this.analyticsService = analyticsService;
     }
 
     /**
@@ -52,5 +56,13 @@ public class ManagerController {
                 .map(StaffMemberDTO::new)
                 .collect(Collectors.toList());
         return ResponseEntity.ok(staff);
+    }
+
+    /**
+     * Gets analytics data for charts.
+     */
+    @GetMapping("/analytics")
+    public ResponseEntity<AnalyticsDTO> getAnalytics() {
+        return ResponseEntity.ok(analyticsService.getAnalytics());
     }
 }

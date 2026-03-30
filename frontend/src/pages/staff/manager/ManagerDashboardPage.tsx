@@ -12,6 +12,7 @@ import StaffManagementList from './StaffManagementPage';
 import InventoryAlertList from './InventoryAlertList';
 import type { LowStockItem } from './InventoryAlertList';
 import { getDashboardData } from '../../../services/managerService';
+import AnalyticsView from './AnalyticsView';
 
 const tabs = [
     'Table Overview',
@@ -19,6 +20,7 @@ const tabs = [
     'Service Requests',
     'Staff Management',
     'Inventory Alerts',
+    'Analytics',
 ];
 
 const ManagerDashboardPage = () => {
@@ -177,6 +179,8 @@ const ManagerDashboardPage = () => {
                 return <StaffManagementList />;
             case 'Inventory Alerts':
                 return <InventoryAlertList items={lowStockItems} menuItems={menuItems} onRefresh={loadDashboard} />;
+            case 'Analytics':
+                return <AnalyticsView />;
             default:
                 return <p>Select a tab.</p>;
         }

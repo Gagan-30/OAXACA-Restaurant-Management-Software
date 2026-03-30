@@ -57,3 +57,13 @@ export async function getStaffMembers(): Promise<StaffMember[]> {
 
     return await response.json();
 }
+
+export async function getAnalyticsData(): Promise<any> {
+    const response = await authFetch(`${MANAGER_API_URL}/analytics`, {
+        requiresAuth: true,
+        redirectOnUnauthorized: true,
+    });
+    if (!response.ok) throw new Error('Failed to fetch analytics data');
+
+    return await response.json();
+}

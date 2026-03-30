@@ -36,7 +36,9 @@ public class OrderService {
 
     for (OrderItem item : order.getOrderItems()) {
       double menuPrice = item.getMenuItem().getPrice();
+      double costPrice = item.getMenuItem().getCostPrice();
       item.setPriceAtOrderTime(menuPrice);
+      item.setCostPriceAtOrderTime(costPrice);
       total += menuPrice * item.getQuantity();
       item.setOrder(order);
     }
@@ -88,6 +90,7 @@ public class OrderService {
       orderItem.setMenuItem(menuItem);
       orderItem.setQuantity(quantity);
       orderItem.setPriceAtOrderTime(menuItem.getPrice());
+      orderItem.setCostPriceAtOrderTime(menuItem.getCostPrice());
       orderItem.setSpecialInstructions(specialInstructions);
       orderItem.setItemStatus(OrderItemStatus.PENDING);
 
