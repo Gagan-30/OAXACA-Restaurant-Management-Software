@@ -1,6 +1,7 @@
 import { Table, Button, Card, Modal, Form, Spinner } from 'react-bootstrap';
 import {type AdminUser, deleteUser, fetchUsers, updateUserPassword} from '../../../services/userService';
 import {useEffect, useState} from "react";
+import { useNotification } from '../../../contexts/NotificationContext';
 
 const AdminUserTable = () => {
     const [users, setUsers] = useState<AdminUser[]>([]);
@@ -11,6 +12,7 @@ const AdminUserTable = () => {
     const [showDeleteModal, setShowDeleteModal] = useState(false);
     const [showPasswordModal, setShowPasswordModal] = useState(false);
     const [newPassword, setNewPassword] = useState('');
+    const { showToast } = useNotification();
 
     useEffect(() => {
         loadUsers();
@@ -39,8 +41,9 @@ const AdminUserTable = () => {
             await deleteUser(selectedUser.id);
             setUsers(users.filter(u => u.id !== selectedUser.id));
             setShowDeleteModal(false);
+            showToast('Success', 'User deleted successfully', 'success');
         }catch (error) {
-            alert("Failed to delete user");
+            showToast('Error', "Failed to delete user", 'danger');
             console.error(error);
         } finally {
             setProcessing(false);
@@ -60,9 +63,9 @@ const AdminUserTable = () => {
         try {
             await updateUserPassword(selectedUser.id, newPassword);
             setShowPasswordModal(false);
-            alert(`Password successfully updated for ${selectedUser.name}!`);
+            showToast('Success', `Password successfully updated for ${selectedUser.name}!`, 'success');
         } catch (error) {
-            alert("Failed to update password. Check console for details.");
+            showToast('Error', "Failed to update password. Check console for details.", 'danger');
             console.error(error);
         } finally {
             setProcessing(false);

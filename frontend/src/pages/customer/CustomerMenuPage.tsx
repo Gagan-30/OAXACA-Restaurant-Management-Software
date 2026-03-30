@@ -11,8 +11,9 @@ import CategoryFilter, { type Category } from '../../components/menu/CategoryFil
 import './CustomerMenuPage.css';
 import SideNav from "../../components/layout/SideNav.tsx";
 import { useWebSocket } from '../../hooks/useWebSocket';
-import { Button, Badge, Offcanvas, ListGroup, ButtonGroup, Toast, ToastContainer, Modal, Form, FormGroup, FormLabel } from 'react-bootstrap';
+import { Button, Badge, Offcanvas, ListGroup, ButtonGroup, Modal, Form, FormGroup, FormLabel } from 'react-bootstrap';
 import { Cart4, Dash, Plus, Trash } from 'react-bootstrap-icons';
+import { useNotification } from '../../contexts/NotificationContext';
 
 type BasketItem = MenuItem & {
     selectedIngredients: string[];
@@ -53,8 +54,8 @@ const CustomerMenuPage = () => {
         return [];
     });
     const [showBasket, setShowBasket] = useState(false);
-    const [showError, setShowError] = useState(false);
-    const [errorMessage, setErrorMessage] = useState('');
+    const { showToast } = useNotification();
+    
     const grandTotal = basket.reduce((total, item) => total + item.price, 0);
     const [showCheckout, setShowCheckout] = useState(false);
     const [showCustomize, setShowCustomize] = useState(false);
@@ -65,7 +66,6 @@ const CustomerMenuPage = () => {
     const [tableNumber, setTableNumber] = useState(() => getCustomerTableNumber() || '');
     const [guestCount, setGuestCount] = useState(1);
     const [isPlacingOrder, setIsPlacingOrder] = useState(false);
-    const [showSuccess, setShowSuccess] = useState(false);
 
     // Sync table number to localStorage whenever it changes
     useEffect(() => {
@@ -87,8 +87,6 @@ const CustomerMenuPage = () => {
 
 
     const filteredItems = items.filter(item => {
-        // Stop hiding unavailable items by default, so they show up as 'Out of Stock' instead.
-
         // Category Filter
         if (selectedCategory !== 'All') {
             const itemCat = item.category.toLowerCase().replace('_', ' ');
@@ -108,27 +106,23 @@ const CustomerMenuPage = () => {
     const handlePlaceOrder = async () => {
         const numTable = parseInt(tableNumber);
         if (isNaN(numTable)) {
-            setErrorMessage("Please enter a valid table number");
-            setShowError(true);
+            showToast('Invalid Table', "Please enter a valid table number", 'warning');
             return;
         }
 
         const table = tables.find(t => t.tableNumber === numTable);
         if (!table) {
-            setErrorMessage(`Table ${numTable} does not exist. Please check your table number.`);
-            setShowError(true);
+            showToast('Table Not Found', `Table ${numTable} does not exist. Please check your table number.`, 'danger');
             return;
         }
 
         if (guestCount < 1) {
-            setErrorMessage("Please enter the number of guests (minimum 1).");
-            setShowError(true);
+            showToast('Guest Count', "Please enter the number of guests (minimum 1).", 'warning');
             return;
         }
 
         if (guestCount > (table.capacity || 0)) {
-            setErrorMessage(`Table ${numTable} only has a capacity of ${table.capacity} guests. Please reduce the number of guests.`);
-            setShowError(true);
+            showToast('Capacity Exceeded', `Table ${numTable} only has a capacity of ${table.capacity} guests.`, 'danger');
             return;
         }
 
@@ -169,13 +163,12 @@ const CustomerMenuPage = () => {
             setBasket([]);          // Clear basket
             setTableNumber('');     // Clear table input
             setGuestCount(1);       // Clear guest input
-            setShowSuccess(true);   // Show success toast
+            showToast('Order Placed', 'Your order has been sent to the kitchen!', 'success');
 
         } catch (error: any) {
             console.error(error);
             const msg = error.message || "Failed to place order. Please try again.";
-            setErrorMessage(msg);
-            setShowError(true);
+            showToast('Order Failed', msg, 'danger');
         } finally {
             setIsPlacingOrder(false);
         }
@@ -209,10 +202,9 @@ const CustomerMenuPage = () => {
 
         // 4. If there is no space left at all, show error and exit
         if (effectiveLimit <= 0) {
-            setErrorMessage(stockRemaining <= 0 
+            showToast('Unavailable', stockRemaining <= 0 
                 ? `No more ${configuredItem.name} available in stock.`
-                : `Maximum capacity for ${configuredItem.name} reached in basket.`);
-            setShowError(true);
+                : `Maximum capacity for ${configuredItem.name} reached in basket.`, 'warning');
             return;
         }
         
@@ -224,10 +216,9 @@ const CustomerMenuPage = () => {
 
         // 7. If we hit the cap/stock limit, show the error
         if (amountToAdd < quantity) {
-            setErrorMessage(amountToAdd < (availableStock - currentQtyInBasket)
+            showToast('Partial Add', amountToAdd < (availableStock - currentQtyInBasket)
                 ? 'Partial amount added. Maximum capacity reached.'
-                : `Partial amount added. Only ${availableStock} in total available.`);
-            setShowError(true);
+                : `Partial amount added. Only ${availableStock} in total available.`, 'info');
         }
     };
 
@@ -290,25 +281,24 @@ const CustomerMenuPage = () => {
         <SideNav/>
 
         <main className="customer-menu-content">
-            <div className="d-flex justify-content-between align-items-start mb-4">
-                <Header
-                    title="Menu"
-                    subtitle="Please inform staff of any allergies"
-                    showCallWaiter
-                />
-
-                <Button
-                    variant="primary"
-                    className="d-flex align-items-center gap-2 px-4 py-2 shadow-sm rounded-pill"
-                    onClick={() => setShowBasket(true)}
-                >
-                    <Cart4 size={20} />
-                    View Basket
-                    <Badge bg="light" text="dark" pill>
-                        {basket.length}
-                    </Badge>
-                </Button>
-            </div>
+            <Header
+                title="Menu"
+                subtitle="Please inform staff of any allergies"
+                showCallWaiter
+                actions={
+                    <Button
+                        variant="primary"
+                        className="d-flex align-items-center gap-2 px-4 py-2 shadow-sm rounded-pill"
+                        onClick={() => setShowBasket(true)}
+                    >
+                        <Cart4 size={20} />
+                        View Basket
+                        <Badge bg="light" text="dark" pill>
+                            {basket.length}
+                        </Badge>
+                    </Button>
+                }
+            />
 
             <CategoryFilter
                 selectedCategory={selectedCategory}
@@ -514,24 +504,6 @@ const CustomerMenuPage = () => {
                 </Button>
                 </Modal.Footer>
         </Modal>
-        {/* Error Popup Notification */}
-        <ToastContainer position="top-center" className="p-3" style={{ zIndex: 1060 }}>
-            <Toast
-                onClose={() => setShowError(false)} show={showError}
-                delay={5000} autohide bg="danger"
-            >
-                <Toast.Header>
-                    <strong className="me-auto text-danger">Error</strong>
-                </Toast.Header>
-                <Toast.Body className="text-white">
-                    {errorMessage}
-                </Toast.Body>
-            </Toast>
-            <Toast onClose={() => setShowSuccess(false)} show={showSuccess} delay={3000} autohide bg="success">
-                <Toast.Header><strong className="me-auto text-success">Success</strong></Toast.Header>
-                <Toast.Body className="text-white">Order placed successfully!</Toast.Body>
-            </Toast>
-        </ToastContainer>
     </div>);
 };
 

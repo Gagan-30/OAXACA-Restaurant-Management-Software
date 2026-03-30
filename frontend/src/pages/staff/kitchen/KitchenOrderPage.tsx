@@ -2,7 +2,6 @@ import { useState, useMemo, useEffect, useCallback } from 'react';
 import Header from '../../../components/layout/Header';
 import './KitchenMenuPage.css';
 import SideNav from "../../../components/layout/SideNav.tsx";
-import { Alert } from 'react-bootstrap';
 import { Check2Circle, XCircle, ExclamationTriangleFill, Fire } from 'react-bootstrap-icons';
 import type { KitchenOrder, KitchenOrderItem } from "../../../types/Order.ts";
 import OrderCard from "../../../components/menu/OrderCard.tsx";
@@ -16,6 +15,7 @@ import {
     recalculateOrderTimers
 } from '../../../services/orderService';
 import { useWebSocket } from '../../../hooks/useWebSocket';
+import { useNotification } from '../../../contexts/NotificationContext';
 
 const deriveOrderStatusFromItems = (
     currentStatus: KitchenOrder['status'],
@@ -41,8 +41,8 @@ const KitchenOrderPage = () => {
     const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
     const [filter, setFilter] = useState<'active' | 'completed' | 'cancelled' | 'urgent' | 'in-progress'>('active');
     const [orders, setOrders] = useState<KitchenOrder[]>([]);
-    const [notifyMessage, setNotifyMessage] = useState<string | null>(null);
     const [notifiedOrderIds, setNotifiedOrderIds] = useState<string[]>([]);
+    const { showToast } = useNotification();
 
     // WebSocket handler - must be defined before useWebSocket
     const handleOrderUpdate = useCallback((rawOrder: any) => {
@@ -109,6 +109,7 @@ const KitchenOrderPage = () => {
             );
         } catch (error) {
             console.error('Failed to update item status', error);
+            showToast('Error', 'Failed to update item status.', 'danger');
         }
     };
 
@@ -120,7 +121,7 @@ const KitchenOrderPage = () => {
             }
 
             if (order.status === 'Served' || order.status === 'Cancelled' || order.status === 'Accept Pending') {
-                alert('Order is not in a valid state to notify waiter yet.');
+                showToast('Action Not Allowed', 'Order is not in a valid state to notify waiter yet.', 'warning');
                 return;
             }
 
@@ -134,10 +135,10 @@ const KitchenOrderPage = () => {
                 )
             );
             setNotifiedOrderIds(prev => (prev.includes(orderId) ? prev : [...prev, orderId]));
-            setNotifyMessage(`Waiter notified for order #${orderId}.`);
+            showToast('Success', `Waiter notified for order #${orderId}.`, 'success');
         } catch (error) {
             console.error('Failed to notify waiter that order is ready', error);
-            alert('Failed to notify waiter. Please try again.');
+            showToast('Error', 'Failed to notify waiter. Please try again.', 'danger');
         }
     };
 
@@ -145,10 +146,10 @@ const KitchenOrderPage = () => {
         try {
             const restoredOrder = await restoreOrder(orderId);
             setOrders(prev => prev.map(o => (o.id === orderId ? mapSingleOrder(restoredOrder) : o)));
-            setNotifyMessage(`Order #${orderId} has been restored.`);
+            showToast('Success', `Order #${orderId} has been restored.`, 'info');
         } catch (error) {
             console.error('Failed to restore order', error);
-            alert('Failed to restore order. Please try again.');
+            showToast('Error', 'Failed to restore order. Please try again.', 'danger');
         }
     };
 
@@ -160,7 +161,6 @@ const KitchenOrderPage = () => {
             filtered = orders.filter(o => {
                 if (!['Pending', 'In Progress'].includes(o.status)) return false;
                 const maxCookTime = Math.max(...o.items.map(i => i.estimatedCookTime), 0);
-                // Urgent if (mins + cooking > 15) OR (mins > cooking + 10) OR high priority (>=90)
                 return (o.orderedMinutesAgo + maxCookTime > 15) || (o.orderedMinutesAgo > maxCookTime + 10) || o.priority >= 90;
             });
         else if (filter === 'in-progress')
@@ -171,7 +171,7 @@ const KitchenOrderPage = () => {
             filtered = orders.filter(o => o.status === 'Cancelled');
 
         if (filter === 'completed' || filter === 'cancelled') {
-            return filtered.sort((a, b) => b.orderedMinutesAgo - a.orderedMinutesAgo); // Most recent completed first? wait no, largest minutesAgo is oldest.
+            return filtered.sort((a, b) => b.orderedMinutesAgo - a.orderedMinutesAgo);
         }
 
         return filtered.sort((a, b) => b.priority - a.priority);
@@ -184,12 +184,6 @@ const KitchenOrderPage = () => {
 
         <main className="kitchen-menu-content">
             <Header title="Kitchen Display System" subtitle="Real-time order management • Touch items to update status" />
-
-            {notifyMessage && (
-                <Alert variant="success" dismissible onClose={() => setNotifyMessage(null)}>
-                    {notifyMessage}
-                </Alert>
-            )}
 
             <div className="kitchen-filters">
                 {(['active', 'completed', 'cancelled', 'urgent', 'in-progress'] as const).map(f => (

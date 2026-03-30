@@ -1,5 +1,6 @@
 import React from 'react';
 import { CheckCircleFill } from 'react-bootstrap-icons';
+import { useNotification } from '../../../contexts/NotificationContext';
 import './InventoryAlertList.css';
 
 export interface LowStockItem {
@@ -19,6 +20,8 @@ interface InventoryAlertListProps {
 }
 
 const InventoryAlertList: React.FC<InventoryAlertListProps> = ({ items, menuItems, onRefresh }) => {
+    const { showToast } = useNotification();
+
     const getStatusLabel = (item: LowStockItem) => {
         if (item.stockLevel <= 0 || item.available === false) return 'Out of Stock / Unavailable';
         if (item.percentageOfThreshold <= 20) return 'Critical';
@@ -72,7 +75,7 @@ const InventoryAlertList: React.FC<InventoryAlertListProps> = ({ items, menuItem
                             </div>
                             <button
                                 className="btn btn-sm order-more-btn"
-                                onClick={() => window.alert(`Order request sent for ${item.name}`)}
+                                onClick={() => showToast('Order Request', `Order request sent for ${item.name}`, 'success')}
                             >
                                 Order More
                             </button>

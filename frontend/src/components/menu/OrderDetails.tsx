@@ -8,6 +8,7 @@ import { useEffect, useState } from "react";
 import type { KitchenOrder, KitchenOrderItem } from "../../types/Order";
 import { getMenuItems } from "../../services/menuService";
 import { addItemsToExistingOrder } from "../../services/orderService";
+import { useNotification } from "../../contexts/NotificationContext";
 
 interface Props {
     order: KitchenOrder;
@@ -23,8 +24,6 @@ interface Props {
     waiterStage?: 'ready' | 'picked-up' | 'delivered';
     waiterNotified?: boolean;
 }
-
-
 
 const formatTime = (iso?: string) => {
     if (!iso) return null;
@@ -57,7 +56,9 @@ const OrderDetails = ({
     const [quantity, setQuantity] = useState(1);
     const [specialInstructions, setSpecialInstructions] = useState('');
     const [addingItem, setAddingItem] = useState(false);
-        useEffect(() => {
+    const { showToast } = useNotification();
+
+    useEffect(() => {
         const loadMenuItems = async () => {
             try {
                 const data = await getMenuItems();
@@ -70,9 +71,9 @@ const OrderDetails = ({
         loadMenuItems();
     }, []);
 
-        const handleAddItem = async () => {
+    const handleAddItem = async () => {
         if (!selectedMenuItemId || quantity <= 0) {
-            alert('Please select a menu item and enter a valid quantity.');
+            showToast('Invalid Input', 'Please select a menu item and enter a valid quantity.', 'warning');
             return;
         }
 
@@ -91,13 +92,14 @@ const OrderDetails = ({
             setQuantity(1);
             setSpecialInstructions('');
             setShowAddItemForm(false);
+            showToast('Item Added', 'Successfully added item to order.', 'success');
 
             if (onOrderUpdated) {
                 onOrderUpdated();
             }
         } catch (error) {
             console.error('Failed to add item:', error);
-            alert('Failed to add item to order.');
+            showToast('Error', 'Failed to add item to order.', 'danger');
         } finally {
             setAddingItem(false);
         }
