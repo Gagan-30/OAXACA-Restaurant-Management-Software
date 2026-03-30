@@ -3,7 +3,7 @@ import { Button, Card, Form, Spinner, Table, Toast, ToastContainer } from 'react
 import { useNavigate } from 'react-router-dom';
 import Header from '../../components/layout/Header';
 import SideNav from '../../components/layout/SideNav';
-import { getCustomerTableNumber, getTableBill, type BillResponse } from '../../services/orderService';
+import { getCustomerTableNumber, getTableBill, setCustomerTableNumber, type BillResponse } from '../../services/orderService';
 import { createNotification } from '../../services/notificationService';
 import { getTables } from '../../services/tableService';
 import './CustomerPaymentPage.css';
@@ -11,6 +11,14 @@ import './CustomerPaymentPage.css';
 const CustomerPaymentPage = () => {
   const navigate = useNavigate();
   const [tableNumber, setTableNumber] = useState<string>('');
+  
+  const handleTableNumberChange = (value: string) => {
+    setTableNumber(value);
+    // Persist it if it's a valid number for convenience across pages
+    if (value && !isNaN(Number(value))) {
+       setCustomerTableNumber(value);
+    }
+  };
   const [bill, setBill] = useState<BillResponse | null>(null);
   const [loadingBill, setLoadingBill] = useState(false);
   const [requestingTerminal, setRequestingTerminal] = useState(false);
@@ -45,7 +53,7 @@ const CustomerPaymentPage = () => {
   const handleFetchBill = async () => {
     const parsedTableNumber = Number(tableNumber);
     if (!parsedTableNumber || parsedTableNumber <= 0) {
-      setErrorMessage('No valid table number found for your session. Please place an order first.');
+      setErrorMessage('Please enter a valid table number.');
       return;
     }
 
@@ -60,7 +68,7 @@ const CustomerPaymentPage = () => {
       }
 
       const fetchedBill = await loadBill(selectedTable.id);
-      
+
       if (fetchedBill && fetchedBill.status === 'OPEN') {
         setErrorMessage('Your order is not fully completed yet.');
         return;
@@ -176,11 +184,20 @@ const CustomerPaymentPage = () => {
         <Card className="payment-card mb-4">
           <Card.Body>
             <Form className="payment-form" onSubmit={(event) => event.preventDefault()}>
+              <Form.Group className="mb-3">
+                <Form.Label className="fw-bold">Table Number</Form.Label>
+                <Form.Control
+                  type="text"
+                  placeholder="Enter your table number (e.g. 5)"
+                  value={tableNumber}
+                  onChange={(e) => handleTableNumberChange(e.target.value)}
+                />
+              </Form.Group>
               <div className="d-flex gap-2">
-                <Button variant="primary" onClick={handleFetchBill} disabled={loadingBill || requestingTerminal}>
+                <Button variant="primary" onClick={handleFetchBill} disabled={loadingBill || requestingTerminal || !tableNumber}>
                   {loadingBill ? 'Loading...' : 'Request Bill'}
                 </Button>
-                <Button variant="outline-primary" onClick={handleRequestPayTerminal} disabled={loadingBill || requestingTerminal}>
+                <Button variant="outline-primary" onClick={handleRequestPayTerminal} disabled={loadingBill || requestingTerminal || !tableNumber}>
                   {requestingTerminal ? 'Requesting...' : 'Request for Pay Terminal'}
                 </Button>
               </div>

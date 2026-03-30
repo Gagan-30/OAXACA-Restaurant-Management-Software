@@ -1,4 +1,5 @@
 import React from 'react';
+import { CheckCircleFill } from 'react-bootstrap-icons';
 import './InventoryAlertList.css';
 
 export interface LowStockItem {
@@ -46,7 +47,7 @@ const InventoryAlertList: React.FC<InventoryAlertListProps> = ({ items, menuItem
 
             {items.length === 0 ? (
                 <div className="all-stocked-message">
-                    <div className="success-icon">✓</div>
+                    <div className="success-icon"><CheckCircleFill size={32} /></div>
                     <h4>All items adequately stocked</h4>
                     <p>No inventory alerts at this time.</p>
                 </div>
@@ -81,55 +82,12 @@ const InventoryAlertList: React.FC<InventoryAlertListProps> = ({ items, menuItem
             )}
 
             {menuItems && menuItems.length > 0 && (() => {
-                const sortedByProfit = [...menuItems].sort((a, b) => (b.totalProfitRealized || 0) - (a.totalProfitRealized || 0));
-                const mostProfitable = sortedByProfit[0];
                 return (
                     <div className="menu-inventory-section mt-5">
-                        <div className="inventory-analytics-row mb-4">
+                        <div className="inventory-analytics-header mb-4 border-bottom pb-3">
                             <div className="section-header">
                                 <h3>Menu Performance & Inventory</h3>
                                 <p>Complete list of menu items with lifetime profitability and current stock.</p>
-                            </div>
-                            <div className="analytics-cards-group">
-                                {mostProfitable && (mostProfitable.totalQuantitySold || 0) > 0 && (
-                                    <div className="most-profitable-card animate__animated animate__fadeInRight">
-                                        <div className="profit-card-badge">Top Performer</div>
-                                        <div className="profit-card-content">
-                                            <div className="profit-card-icon">⭐</div>
-                                            <div className="profit-card-data">
-                                                <span className="profit-item-title">Most Profitable Dish</span>
-                                                <span className="profit-item-name">{mostProfitable.name}</span>
-                                                <div className="profit-item-stats">
-                                                    <span><strong>{mostProfitable.totalQuantitySold || 0}</strong> Sold</span>
-                                                    <span className="text-divider">|</span>
-                                                    <span className="text-success"><strong>£{(mostProfitable.totalProfitRealized || 0).toFixed(2)}</strong> Net Profit</span>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                )}
-                                
-                                {(() => {
-                                    const bulkEfficiencyItem = [...menuItems].sort((a, b) => (b.quantityPerBulk || 0) - (a.quantityPerBulk || 0))[0];
-                                    if (!bulkEfficiencyItem || !bulkEfficiencyItem.quantityPerBulk) return null;
-                                    return (
-                                        <div className="most-profitable-card bulk-card animate__animated animate__fadeInRight" style={{ animationDelay: '0.1s' }}>
-                                            <div className="profit-card-badge bg-info">Bulk Scale</div>
-                                            <div className="profit-card-content">
-                                                <div className="profit-card-icon">📦</div>
-                                                <div className="profit-card-data">
-                                                    <span className="profit-item-title">Best Bulk Yield</span>
-                                                    <span className="profit-item-name">{bulkEfficiencyItem.name}</span>
-                                                    <div className="profit-item-stats">
-                                                        <span><strong>{bulkEfficiencyItem.quantityPerBulk}</strong> Units/Bulk</span>
-                                                        <span className="text-divider">|</span>
-                                                        <span className="text-info">Scale Purchase</span>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    );
-                                })()}
                             </div>
                         </div>
                         

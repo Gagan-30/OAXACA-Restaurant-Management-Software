@@ -1,17 +1,17 @@
 .table-management-page {
   display: flex;
   min-height: 100vh;
-  background: #f1f5f9;
+  background: var(--mx-stone);
 }
 
 .table-management-content {
   flex: 1;
-  padding: 2rem;
-  margin: 1.5rem;
+  padding: 2.5rem;
+  margin: 2rem;
   background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
-  box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+  border: 1px solid var(--mx-glass-border);
+  border-radius: 20px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
 }
 
 .table-management-summary {
@@ -105,17 +105,17 @@
 }
 
 /* Status Colors */
-.table-card.status-available { border-color: #10b981; }
-.table-status-pill.available { background-color: #10b981; }
+.table-card.status-available { border-color: var(--mx-cactus); }
+.table-status-pill.available { background-color: var(--mx-cactus); }
 
-.table-card.status-ordering, .table-card.status-occupied { border-color: #0ea5e9; }
-.table-status-pill.ordering, .table-status-pill.occupied { background-color: #0ea5e9; }
+.table-card.status-ordering, .table-card.status-occupied { border-color: var(--mx-terracotta); }
+.table-status-pill.ordering, .table-status-pill.occupied { background-color: var(--mx-terracotta); }
 
-.table-card.status-waiting-for-food { border-color: #8b5cf6; }
-.table-status-pill.waiting-for-food { background-color: #8b5cf6; }
+.table-card.status-waiting-for-food { border-color: var(--mx-sunset); }
+.table-status-pill.waiting-for-food { background-color: var(--mx-sunset); }
 
-.table-card.status-ready-to-pay { border-color: #3b82f6; }
-.table-status-pill.ready-to-pay { background-color: #3b82f6; }
+.table-card.status-ready-to-pay { border-color: var(--mx-talavera); }
+.table-status-pill.ready-to-pay { background-color: var(--mx-talavera); }
 
 .table-card.status-service-request { border-color: #64748b; }
 .table-status-pill.service-request { 

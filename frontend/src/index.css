@@ -1,0 +1,128 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Marcellus&display=swap');
+
+:root {
+  /* Modern Professional Palette */
+  --mx-indigo: #6366f1;
+  --mx-indigo-dark: #4f46e5;
+  --mx-emerald: #10b981;
+  --mx-emerald-dark: #059669;
+  --mx-slate: #1e293b;
+  --mx-stone: #f8fafc; /* Lighter/cleaner stone */
+  --mx-stone-dark: #e2e8f0;
+  --mx-charcoal: #0f172a; /* Deep charcoal */
+  --mx-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+  --mx-glass: rgba(255, 255, 255, 0.8);
+  --mx-glass-border: rgba(226, 232, 240, 0.5);
+  
+  /* Mexican Restaurant Palette */
+  --mx-terracotta: #E2725B;
+  --mx-terracotta-dark: #C04000;
+  --mx-vibrant-orange: #FF8C00;
+  --mx-teal: #008080;
+  --mx-sun-yellow: #FFD700;
+  --mx-chili-red: #D32F2F;
+  --mx-earth-tan: #fdfaf6;
+  --mx-earth-tan-dark: #f3e9da;
+  
+  /* Feature Variables */
+  --primary: var(--mx-terracotta);
+  --secondary: var(--mx-teal);
+  --accent: var(--mx-vibrant-orange);
+  --bg-main: var(--mx-earth-tan);
+  --bg-card: #ffffff;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Outfit', -apple-system, system-ui, sans-serif;
+  background-color: var(--mx-stone);
+  color: var(--mx-charcoal);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'Marcellus', serif;
+  color: var(--mx-charcoal);
+  letter-spacing: -0.01em;
+}
+
+/* Global Component Overrides */
+.btn-primary {
+  background-color: var(--mx-terracotta) !important;
+  border-color: var(--mx-terracotta) !important;
+  color: white !important;
+}
+
+.btn-secondary {
+  background-color: var(--mx-emerald) !important;
+  border-color: var(--mx-emerald) !important;
+  color: white !important;
+}
+
+.card {
+  border: 1px solid var(--mx-glass-border) !important;
+  border-radius: 12px !important;
+  box-shadow: var(--mx-shadow) !important;
+  background-color: var(--bg-card) !important;
+}
+
+/* Navigation & Sidebar Modern Styles */
+.mx-sidebar {
+  background-color: var(--mx-charcoal);
+  color: white;
+}
+
+.mx-sidebar .nav-link {
+  color: rgba(255, 255, 255, 0.7);
+  transition: all 0.2s ease;
+}
+
+.mx-sidebar .nav-link:hover, 
+.mx-sidebar .nav-link.active {
+  color: var(--mx-indigo);
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+/* Status-based modern colors */
+.status-available { color: var(--mx-emerald); }
+.status-occupied { color: var(--mx-charcoal); }
+.status-cleaning { color: var(--mx-indigo); }
+.status-ordered { color: #3b82f6; }
+
+/* Global Status Badges */
+.status-badge {
+    padding: 0.5em 0.85em !important;
+    border-radius: 8px !important;
+    font-weight: 750 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.05em !important;
+    font-size: 0.75rem !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    border: none !important;
+}
+
+.status-badge.pending, 
+.status-badge.accept-pending { background-color: var(--mx-indigo) !important; color: white !important; }
+
+.status-badge.in-progress, 
+.status-badge.cooking { background-color: #3b82f6 !important; color: white !important; }
+
+.status-badge.ready { background-color: var(--mx-emerald) !important; color: white !important; }
+
+.status-badge.warning { background-color: #f59e0b !important; color: white !important; }
+
+.status-badge.urgent, 
+.status-badge.cancelled,
+.status-badge.danger { background-color: #ef4444 !important; color: white !important; }
+
+.status-badge.served, 
+.status-badge.completed { background-color: var(--mx-stone-dark) !important; color: var(--mx-charcoal) !important; }
+
+.status-badge.info { background-color: var(--mx-stone-dark) !important; color: var(--mx-charcoal) !important; }

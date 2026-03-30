@@ -18,12 +18,17 @@ const ItemModal: React.FC<Props> = ({ show, onHide, onSave, item }) => {
     const [quantityPerBulkPurchase, setQuantityPerBulkPurchase] = useState('');
     const [price, setPrice] = useState('');
     const [vegetarian, setVegetarian] = useState(false);
+    const [halal, setHalal] = useState(false);
+    const [glutenFree, setGlutenFree] = useState(false);
+    const [dairyFree, setDairyFree] = useState(false);
     const [category, setCategory] = useState<MenuItem['category']>('Appetizers');
     const [allergens, setAllergen] = useState<string[]>([]);
     const [calories, setCalories] = useState<number | ''>('');
     const [imageUrl, setImageUrl] = useState('');
     const [quantity, setQuantity] = useState<number | ''>('');
     const [lowStockThreshold, setLowStockThreshold] = useState<number | ''>('');
+    const [estimatedCookingTime, setEstimatedCookingTime] = useState<number | ''>('');
+    const [validationMessage, setValidationMessage] = useState<string | null>(null);
     const parsedBulkCostPrice = Number(bulkCostPrice);
     const parsedQuantityPerBulkPurchase = Number(quantityPerBulkPurchase);
     const parsedPrice = Number(price);
@@ -55,12 +60,16 @@ const ItemModal: React.FC<Props> = ({ show, onHide, onSave, item }) => {
                 ? String(item.sellingPrice)
                 : String(item.price));
             setVegetarian(item.vegetarian ?? false);
+            setHalal(item.halal ?? false);
+            setGlutenFree(item.glutenFree ?? false);
+            setDairyFree(item.dairyFree ?? false);
             setCategory(item.category);
             setAllergen(item.allergens ?? []);
             setCalories(item.calories ?? '');
             setImageUrl(item.imageUrl || '');
             setQuantity(item.quantity ?? '');
             setLowStockThreshold(item.lowStockThreshold ?? '');
+            setEstimatedCookingTime(item.estimatedCookingTime ?? '');
         } else {
             setName('');
             setIngredientsText('');
@@ -69,25 +78,71 @@ const ItemModal: React.FC<Props> = ({ show, onHide, onSave, item }) => {
             setQuantityPerBulkPurchase('');
             setPrice('');
             setVegetarian(false);
+            setHalal(false);
+            setGlutenFree(false);
+            setDairyFree(false);
             setCategory('Appetizers');
             setAllergen([]);
             setCalories('');
             setImageUrl('');
             setQuantity('');
             setLowStockThreshold('');
+            setEstimatedCookingTime('');
         }
     }, [item, show]);
 
     const handleSave = () => {
-        if (hasValidInputs && !isMarginValid) return;
-        if (!name.trim() || bulkCostPrice === '' || quantityPerBulkPurchase === '' || price === '') return;
-        if (Number.isNaN(parsedBulkCostPrice) || parsedBulkCostPrice <= 0) return;
-        if (Number.isNaN(parsedQuantityPerBulkPurchase)
-            || !Number.isInteger(parsedQuantityPerBulkPurchase)
-            || parsedQuantityPerBulkPurchase <= 0) {
+        setValidationMessage(null);
+        
+        if (!name.trim()) {
+            setValidationMessage('Please enter a name for the menu item.');
             return;
         }
-        if (Number.isNaN(parsedPrice) || parsedPrice <= 0) return;
+
+        if (bulkCostPrice === '' || quantityPerBulkPurchase === '' || price === '') {
+            setValidationMessage('Please fill in all pricing fields.');
+            return;
+        }
+
+        if (Number.isNaN(parsedBulkCostPrice) || parsedBulkCostPrice < 0) {
+            setValidationMessage('Bulk cost price must be 0 or greater.');
+            return;
+        }
+
+        if (Number.isNaN(parsedQuantityPerBulkPurchase) || !Number.isInteger(parsedQuantityPerBulkPurchase) || parsedQuantityPerBulkPurchase <= 0) {
+            setValidationMessage('Quantity per bulk must be a whole number greater than 0.');
+            return;
+        }
+
+        if (Number.isNaN(parsedPrice) || parsedPrice <= 0) {
+            setValidationMessage('Selling price must be greater than 0.');
+            return;
+        }
+
+        if (!isMarginValid) {
+            setValidationMessage('Profit margin must be at least 60%. Please adjust the prices.');
+            return;
+        }
+
+        if (calories !== '' && (Number.isNaN(Number(calories)) || Number(calories) < 0)) {
+            setValidationMessage('Calories must be 0 or greater.');
+            return;
+        }
+
+        if (estimatedCookingTime !== '' && (Number.isNaN(Number(estimatedCookingTime)) || Number(estimatedCookingTime) < 0)) {
+            setValidationMessage('Cooking time must be 0 or greater.');
+            return;
+        }
+
+        if (quantity !== '' && (Number.isNaN(Number(quantity)) || Number(quantity) < 0)) {
+            setValidationMessage('Quantity in stock must be 0 or greater.');
+            return;
+        }
+
+        if (lowStockThreshold !== '' && (Number.isNaN(Number(lowStockThreshold)) || Number(lowStockThreshold) < 0)) {
+            setValidationMessage('Low stock threshold must be 0 or greater.');
+            return;
+        }
 
         const ingredients = ingredientsText
             .split(',')
@@ -109,11 +164,15 @@ const ItemModal: React.FC<Props> = ({ show, onHide, onSave, item }) => {
             sellingPrice: parsedPrice,
             category,
             vegetarian,
+            halal,
+            glutenFree,
+            dairyFree,
             available: item?.available ?? true,
             allergens,
             calories: calories === '' ? 0 : Number(calories),
             quantity: quantity === '' ? 0 : Number(quantity),
             lowStockThreshold: lowStockThreshold === '' ? 10 : Number(lowStockThreshold),
+            estimatedCookingTime: estimatedCookingTime === '' ? 10 : Number(estimatedCookingTime),
             imageUrl: imageUrl.trim() || item?.imageUrl || undefined
         };
         onSave(dataToSave as Omit<MenuItem, 'id'>);
@@ -260,6 +319,15 @@ const ItemModal: React.FC<Props> = ({ show, onHide, onSave, item }) => {
                         onChange={(e) => setCalories(e.target.value === '' ? '' : Number(e.target.value))}
                     />
                 </Form.Group>
+                <Form.Group className="mb-3">
+                    <Form.Label>Estimated Cooking Time (mins)</Form.Label>
+                    <Form.Control
+                        type="number"
+                        placeholder="e.g. 15"
+                        value={estimatedCookingTime}
+                        onChange={(e) => setEstimatedCookingTime(e.target.value === '' ? '' : Number(e.target.value))}
+                    />
+                </Form.Group>
 
                 <Form.Group className="mb-3">
                     <Form.Label>Quantity in Stock</Form.Label>
@@ -277,14 +345,32 @@ const ItemModal: React.FC<Props> = ({ show, onHide, onSave, item }) => {
                     />
                 </Form.Group>
 
-                <Form.Group className="mb-3 mt-3">
+                <div className="d-flex flex-wrap gap-4 mt-3 mb-3">
                     <Form.Check
                         type="checkbox"
                         label="Vegetarian"
                         checked={vegetarian}
                         onChange={(e) => setVegetarian(e.target.checked)}
                     />
-                </Form.Group>
+                    <Form.Check
+                        type="checkbox"
+                        label="Halal"
+                        checked={halal}
+                        onChange={(e) => setHalal(e.target.checked)}
+                    />
+                    <Form.Check
+                        type="checkbox"
+                        label="Gluten-Free"
+                        checked={glutenFree}
+                        onChange={(e) => setGlutenFree(e.target.checked)}
+                    />
+                    <Form.Check
+                        type="checkbox"
+                        label="Dairy-Free"
+                        checked={dairyFree}
+                        onChange={(e) => setDairyFree(e.target.checked)}
+                    />
+                </div>
 
                 {/* Allergens */}
                 <Form.Group className="mb-3">
@@ -303,6 +389,11 @@ const ItemModal: React.FC<Props> = ({ show, onHide, onSave, item }) => {
 
                 </Form.Group>
 
+                {validationMessage && (
+                    <div className="alert alert-danger py-2 mt-3 mb-0 small">
+                        <strong>Required:</strong> {validationMessage}
+                    </div>
+                )}
             </Form>
         </Modal.Body>
 

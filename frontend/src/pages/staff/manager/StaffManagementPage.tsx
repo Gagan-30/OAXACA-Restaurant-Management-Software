@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { TrophyFill } from 'react-bootstrap-icons';
 import { getStaffMembers } from '../../../services/managerService';
 import type { StaffMember } from '../../../services/managerService';
 import './StaffManagementPage.css';
@@ -158,7 +159,7 @@ const StaffManagementList: React.FC = () => {
                                         <div className="d-flex align-items-center">
                                             {member.name}
                                             {member.id === topPerformerId && (
-                                                <span className="ms-2 badge bg-warning text-dark rounded-pill" style={{fontSize: '0.65rem'}}>🏆 BEST</span>
+                                                <span className="ms-2 badge bg-warning text-dark rounded-pill" style={{fontSize: '0.65rem'}}><TrophyFill size={10} className="me-1" /> BEST</span>
                                             )}
                                         </div>
                                         <div className="text-muted small">@{member.username}</div>

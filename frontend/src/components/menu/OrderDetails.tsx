@@ -1,4 +1,9 @@
 import { Card, Badge, Button, Form } from "react-bootstrap";
+import { 
+    Clock, Check2Circle, Fire, PencilSquare, 
+    ExclamationTriangleFill, ArrowClockwise, 
+    BellFill, Truck, CheckCircleFill
+} from "react-bootstrap-icons";
 import { useEffect, useState } from "react";
 import type { KitchenOrder, KitchenOrderItem } from "../../types/Order";
 import { getMenuItems } from "../../services/menuService";
@@ -19,24 +24,7 @@ interface Props {
     waiterNotified?: boolean;
 }
 
-const getStatusVariant = (status: string) => {
-    switch (status) {
-        case 'Accept Pending':
-            return 'primary';   // blue
-        case 'Pending':
-            return 'info';       // blue-ish
-        case 'In Progress':
-            return 'warning';    // yellow
-        case 'Ready':
-            return 'success';    // green
-        case 'Served':
-            return 'secondary';  // gray
-        case 'Cancelled':
-            return 'danger';     // red
-        default:
-            return 'light';
-    }
-};
+
 
 const formatTime = (iso?: string) => {
     if (!iso) return null;
@@ -136,22 +124,31 @@ const OrderDetails = ({
 
                     <div className="text-muted small mt-1">
                         {order.createdAt && (
-                            <div><strong>🕒 Placed at {formatTime(order.createdAt)}</strong></div>
+                            <div className="d-flex align-items-center gap-1">
+                                <Clock size={12} />
+                                <strong>Placed at {formatTime(order.createdAt)}</strong>
+                            </div>
                         )}
                         {order.confirmedByWaiterAt && (
-                            <div><strong>✅ Accepted by waiter at {formatTime(order.confirmedByWaiterAt)}</strong></div>
+                            <div className="d-flex align-items-center gap-1">
+                                <Check2Circle size={12} className="text-success" />
+                                <strong>Accepted by waiter at {formatTime(order.confirmedByWaiterAt)}</strong>
+                            </div>
                         )}
                         {order.confirmedByKitchenAt && (
-                            <div><strong>🍳 Kitchen started at {formatTime(order.confirmedByKitchenAt)}</strong></div>
+                            <div className="d-flex align-items-center gap-1">
+                                <Fire size={12} className="text-warning" />
+                                <strong>Kitchen started at {formatTime(order.confirmedByKitchenAt)}</strong>
+                            </div>
                         )}
                     </div>
                 </div>
 
                 <div className="d-flex align-items-center gap-2">
-                    <Badge bg="secondary">{order.orderedMinutesAgo} min</Badge>
-                    <Badge bg={getStatusVariant(order.status)}>
+                    <span className="status-badge info">{order.orderedMinutesAgo} min</span>
+                    <span className={`status-badge ${order.status.toLowerCase().replace(' ', '-')}`}>
                         {order.status}
-                    </Badge>
+                    </span>
                 </div>
 
             </Card.Header>
@@ -175,11 +172,20 @@ const OrderDetails = ({
                                             <div className="item-quantity">×{item.quantity}</div>
                                             <div className="item-details">
                                                 <div className="item-name">{item.name}</div>
-                                                {item.notes && <div className="item-notes">📝 {item.notes}</div>}
+                                                <div className="item-meta mb-1">
+                                                    <span className="status-badge info border d-flex align-items-center gap-1">
+                                                        <Clock size={10} /> {item.estimatedCookTime} min
+                                                    </span>
+                                                </div>
+                                                {item.notes && <div className="item-notes d-flex align-items-center gap-1">
+                                                    <PencilSquare size={12} /> {item.notes}
+                                                </div>}
                                                 {item.allergens?.length ? (
                                                     <div className="item-allergens">
                                                         {item.allergens.map(a => (
-                                                            <Badge bg="danger" key={a} className="allergen-badge">⚠️ {a}</Badge>
+                                                            <span key={a} className="status-badge danger allergen-badge d-flex align-items-center gap-1">
+                                                                <ExclamationTriangleFill size={10} /> {a}
+                                                            </span>
                                                         ))}
                                                     </div>
                                                 ) : null}
@@ -187,7 +193,7 @@ const OrderDetails = ({
                                         </div>
 
                                         <div className="item-actions">
-                                            <Badge className={`status-badge ${item.status.toLowerCase().replace(' ', '-')}`}>{item.status}</Badge>
+                                            <span className={`status-badge ${item.status.toLowerCase().replace(' ', '-')}`}>{item.status}</span>
                                             {updateItemStatus && (
                                                 <div className="action-buttons">
                                                     {item.status === 'Pending' && order.status !== 'Accept Pending' && (
@@ -277,57 +283,57 @@ const OrderDetails = ({
                 )}
                 {order.status === 'Accept Pending' ? (
                     <Button
-                        variant="success" size="lg" className="w-100"
+                        variant="success" size="lg" className="w-100 btn-accept d-flex align-items-center justify-content-center gap-2"
                         onClick={() => onAcceptOrder && onAcceptOrder(order.id)}
                     >
-                        ✅ Accept Order & Send to Kitchen
+                        <Check2Circle /> Accept Order & Send to Kitchen
                     </Button>
                 ) : allItemsCancelled && onRestoreOrder ? (
                     <Button
-                        variant="outline-danger" size="lg" className="w-100"
+                        variant="outline-danger" size="lg" className="w-100 d-flex align-items-center justify-content-center gap-2"
                         onClick={() => onRestoreOrder(order.id)}
                     >
-                        🔄 Re-open order
+                        <ArrowClockwise /> Re-open order
                     </Button>
                 ) : onNotifyWaiterReady ? (
                     <Button
-                        variant={waiterNotified ? 'success' : 'outline-success'} size="lg" className="w-100"
+                        variant={waiterNotified ? 'success' : 'outline-success'} size="lg" className="w-100 btn-notify-waiter d-flex align-items-center justify-content-center gap-2"
                         disabled={waiterNotified || remainingItemCount > 0}
                         onClick={() => onNotifyWaiterReady(order.id)}
                     >
                         {waiterNotified
-                            ? '✓ Waiter Notified'
+                            ? <><CheckCircleFill /> Waiter Notified</>
                             : remainingItemCount === 0
-                            ? '✓ All Items Ready - Notify Waiter'
+                            ? <><CheckCircleFill /> All Items Ready - Notify Waiter</>
                             : `${remainingItemCount} items remaining`}
                     </Button>
                 ) : onReadyToPickUp && waiterStage === 'ready' && order.status === 'Ready' ? (
                     <Button
-                        variant="warning" size="lg" className="w-100"
+                        variant="warning" size="lg" className="w-100 btn-pickup d-flex align-items-center justify-content-center gap-2"
                         onClick={() => onReadyToPickUp(order.id)}
                     >
-                        🛎️ Order Ready to Pick Up
+                        <BellFill /> Order Ready to Pick Up
                     </Button>
                 ) : onMarkDelivered && waiterStage === 'picked-up' ? (
                     <Button
-                        variant="info" size="lg" className="w-100"
+                        variant="info" size="lg" className="w-100 btn-delivered d-flex align-items-center justify-content-center gap-2"
                         onClick={() => onMarkDelivered(order.id)}
                     >
-                        🚚 Mark as Delivered
+                        <Truck /> Mark as Delivered
                     </Button>
                 ) : onCompleteOrder && onRedoOrder && waiterStage === 'delivered' ? (
                     <div className="d-flex gap-2">
                         <Button
-                            variant="success" size="lg" className="w-50"
+                            variant="success" size="lg" className="w-50 btn-complete d-flex align-items-center justify-content-center gap-2"
                             onClick={() => onCompleteOrder(order.id)}
                         >
-                            ✅ Complete Order
+                            <Check2Circle /> Complete Order
                         </Button>
                         <Button
-                            variant="danger" size="lg" className="w-50"
+                            variant="danger" size="lg" className="w-50 btn-redo d-flex align-items-center justify-content-center gap-2"
                             onClick={() => onRedoOrder(order.id)}
                         >
-                            🔁 Redo Order
+                            <ArrowClockwise /> Redo Order
                         </Button>
                     </div>
                 ) : null}

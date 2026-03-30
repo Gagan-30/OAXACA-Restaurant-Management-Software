@@ -1,7 +1,8 @@
 .manager-dashboard-page {
     display: flex;
     min-height: 100vh;
-    background: #f0f2f5;
+    font-family: 'Outfit', sans-serif;
+    background: var(--mx-stone);
 }
 
 .manager-dashboard-content {
@@ -12,9 +13,10 @@
 }
 
 .manager-dashboard-content h1 {
-    font-size: 2.2rem;
+    font-family: 'Marcellus', serif;
+    font-size: 2.5rem;
     font-weight: 800;
-    color: #1a1a1a;
+    color: var(--mx-charcoal);
     margin-bottom: 8px;
 }
 
@@ -32,24 +34,25 @@
 }
 
 .last-updated-badge {
-    background: #e1f5fe;
-    color: #0288d1;
-    padding: 6px 12px;
-    border-radius: 8px;
-    font-size: 0.85rem;
-    font-weight: 600;
-    box-shadow: 0 2px 8px rgba(2, 136, 209, 0.1);
+    background: var(--mx-stone);
+    color: var(--mx-talavera);
+    padding: 8px 16px;
+    border-radius: 12px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    border: 1px solid var(--mx-stone-dark);
 }
 
 .dashboard-tabs {
     display: flex;
     gap: 12px;
     margin-bottom: 32px;
-    background: #fff;
-    padding: 6px;
-    border-radius: 12px;
+    background: #ffffff;
+    padding: 8px;
+    border-radius: 16px;
     width: fit-content;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+    border: 1px solid var(--mx-glass-border);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
 }
 
 .dashboard-tab {
@@ -69,9 +72,9 @@
 }
 
 .dashboard-tab.active {
-    background: #2e7d32;
+    background: var(--mx-indigo);
     color: #fff;
-    box-shadow: 0 4px 12px rgba(46, 125, 50, 0.2);
+    box-shadow: 0 4px 12px rgba(45, 90, 39, 0.3);
 }
 
 .dashboard-content {

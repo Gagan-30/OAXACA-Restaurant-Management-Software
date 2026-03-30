@@ -3,6 +3,7 @@ import Header from '../../../components/layout/Header';
 import './KitchenMenuPage.css';
 import SideNav from "../../../components/layout/SideNav.tsx";
 import { Alert } from 'react-bootstrap';
+import { Check2Circle, XCircle, ExclamationTriangleFill, Fire } from 'react-bootstrap-icons';
 import type { KitchenOrder, KitchenOrderItem } from "../../../types/Order.ts";
 import OrderCard from "../../../components/menu/OrderCard.tsx";
 import OrderDetails from "../../../components/menu/OrderDetails.tsx";
@@ -156,7 +157,12 @@ const KitchenOrderPage = () => {
         if (filter === 'active')
             filtered = orders.filter(o => ['Pending', 'In Progress', 'Ready'].includes(o.status));
         else if (filter === 'urgent')
-            filtered = orders.filter(o => (['Pending', 'In Progress'].includes(o.status)) && (o.priority >= 90 || o.orderedMinutesAgo > 30));
+            filtered = orders.filter(o => {
+                if (!['Pending', 'In Progress'].includes(o.status)) return false;
+                const maxCookTime = Math.max(...o.items.map(i => i.estimatedCookTime), 0);
+                // Urgent if (mins + cooking > 15) OR (mins > cooking + 10) OR high priority (>=90)
+                return (o.orderedMinutesAgo + maxCookTime > 15) || (o.orderedMinutesAgo > maxCookTime + 10) || o.priority >= 90;
+            });
         else if (filter === 'in-progress')
             filtered = orders.filter(o => o.status === 'In Progress');
         else if (filter === 'completed')
@@ -188,7 +194,11 @@ const KitchenOrderPage = () => {
             <div className="kitchen-filters">
                 {(['active', 'completed', 'cancelled', 'urgent', 'in-progress'] as const).map(f => (
                     <button key={f} className={`filter-btn ${filter === f ? 'active' : ''}`} onClick={() => setFilter(f)}>
-                        {f === 'active' ? 'Active Orders' : f === 'completed' ? '✅ Completed' : f === 'cancelled' ? '❌ Cancelled' : f === 'urgent' ? '⚠️ Urgent' : '🔥 In Progress'}
+                        {f === 'active' && 'Active Orders'}
+                        {f === 'completed' && <><Check2Circle className="me-2" /> Completed</>}
+                        {f === 'cancelled' && <><XCircle className="me-2" /> Cancelled</>}
+                        {f === 'urgent' && <><ExclamationTriangleFill className="me-2" /> Urgent</>}
+                        {f === 'in-progress' && <><Fire className="me-2" /> In Progress</>}
                     </button>))}
             </div>
 

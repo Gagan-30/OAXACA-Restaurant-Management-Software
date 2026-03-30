@@ -16,12 +16,16 @@ interface BackendMenuItem {
     description?: string;
     available: boolean;
     vegetarian: boolean;
+    halal?: boolean;
+    glutenFree?: boolean;
+    dairyFree?: boolean;
     category: string;
     ingredientsList?: string[];
     extraIngredientsList?: string[];
     allergiesList?: string[];
     calories?: number;
     imageUrl?: string;
+    estimatedCookingTime?: number;
 }
 
 interface BackendMenuItemCreate {
@@ -36,12 +40,16 @@ interface BackendMenuItemCreate {
     description?: string;
     available: boolean;
     vegetarian: boolean;
+    halal?: boolean;
+    glutenFree?: boolean;
+    dairyFree?: boolean;
     category: string;
     ingredientsList?: string[];
     extraIngredientsList?: string[];
     allergiesList?: string[];
     calories?: number;
     imageUrl?: string;
+    estimatedCookingTime?: number;
 }
 // For PUT requests, we need to include the ID as well
 interface BackendMenuItemUpdate extends BackendMenuItemCreate {
@@ -64,12 +72,16 @@ const mapToFrontend = (backendItem: BackendMenuItem): MenuItem => {
         profitMargin: backendItem.profitMargin,
         available: backendItem.available,
         vegetarian: backendItem.vegetarian ?? false,
+        halal: backendItem.halal ?? false,
+        glutenFree: backendItem.glutenFree ?? false,
+        dairyFree: backendItem.dairyFree ?? false,
         category: mapBackendToFrontend(backendItem.category),
         ingredients: backendItem.ingredientsList ?? [],
         extraIngredients: backendItem.extraIngredientsList ?? [],
         allergens: backendItem.allergiesList ?? [],
         calories: backendItem.calories,
-        imageUrl: backendItem.imageUrl
+        imageUrl: backendItem.imageUrl,
+        estimatedCookingTime: backendItem.estimatedCookingTime ?? 10
     };
 };
 
@@ -106,12 +118,16 @@ const mapCreateToBackend = (item: Omit<MenuItem, 'id'>): BackendMenuItemCreate =
     lowStockThreshold: item.lowStockThreshold ?? 10,
     available: item.available,
     vegetarian: item.vegetarian ?? false,
+    halal: item.halal ?? false,
+    glutenFree: item.glutenFree ?? false,
+    dairyFree: item.dairyFree ?? false,
     category: mapCategoryToBackend(item.category),
     ingredientsList: item.ingredients ?? [],
     extraIngredientsList: item.extraIngredients ?? [],
     allergiesList: item.allergens ?? [],
     calories: item.calories ?? 0,
-    imageUrl: item.imageUrl?.trim() || undefined
+    imageUrl: item.imageUrl?.trim() || undefined,
+    estimatedCookingTime: item.estimatedCookingTime ?? 10
 });
 
 const mapUpdateToBackend = (item: MenuItem): BackendMenuItemUpdate => ({
