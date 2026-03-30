@@ -24,6 +24,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
 
 	const unreadCount = notifications.filter(n => !n.read).length;
 
+	// Fetch notifications from the backend
 	const fetchNotifications = useCallback(async () => {
 		const user = getStoredUser();
 		if (!user) return;
@@ -36,6 +37,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
 		}
 	}, []);
 
+	// Mark a notification as read
 	const markAsRead = useCallback(async (id: number) => {
 		try {
 			await markNotificationRead(id);
@@ -45,6 +47,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
 		}
 	}, []);
 
+	// Mark all notifications as read
 	const markAllAsRead = useCallback(async () => {
 		try {
 			await markAllNotificationsRead();
@@ -54,6 +57,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
 		}
 	}, []);
 
+	// Add a new notification
 	const addNotification = useCallback((notification: Notification) => {
 		// Update local state first
 		setNotifications(prev => {
@@ -72,6 +76,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
 		});
 	}, []);
 
+	// Show a toast popup
 	const showToast = useCallback((title: string, message: string, variant: 'success' | 'info' | 'warning' | 'danger' = 'info') => {
 		const id = Math.floor(Math.random() * 1000000);
 		const notification: Notification & { manualVariant?: 'success' | 'info' | 'warning' | 'danger' } = {
@@ -136,10 +141,12 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
 		};
 	}, [fetchNotifications, addNotification]);
 
+	// Remove a toast from the queue
 	const removeToast = useCallback((id: number) => {
 		setToastQueue(prev => prev.filter(t => t.id !== id));
 	}, []);
 
+	// Determine the variant of a toast based on its type
 	const toastVariant = (notification: Notification & { manualVariant?: 'success' | 'info' | 'warning' | 'danger' }): 'success' | 'info' | 'warning' | 'danger' => {
 		if (notification.manualVariant) return notification.manualVariant;
 
@@ -184,6 +191,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
 		>
 			{children}
 
+			{/* Toast container for displaying notifications */}
 			<ToastContainer position="top-end" className="p-3" style={{ zIndex: 9999 }}>
 				{toastQueue.map(notification => (
 					<Toast
@@ -207,6 +215,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
 	);
 };
 
+// Custom hook to use the notification context
 export const useNotification = () => {
 	const context = useContext(NotificationContext);
 	if (context === undefined) {

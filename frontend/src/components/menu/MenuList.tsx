@@ -1,20 +1,21 @@
-import React, {useState} from 'react';
-import {Badge, Button, Form} from 'react-bootstrap';
+import React, { useState } from 'react';
+import { Badge, Button, Form } from 'react-bootstrap';
 import { Fire, Clock, CheckCircleFill, XCircleFill, Trash, PencilSquare, Plus, Dash } from 'react-bootstrap-icons';
-import type {MenuItem} from '../../types/MenuItem';
+import type { MenuItem } from '../../types/MenuItem';
 import ItemModal from './ItemModal';
 import './MenuList.css';
-import {deleteMenuItem, updateMenuItem} from "../../services/menuService.ts";
+import { deleteMenuItem, updateMenuItem } from "../../services/menuService.ts";
 
 type Props = {
     items: MenuItem[]; setItems: React.Dispatch<React.SetStateAction<MenuItem[]>>; readonly?: boolean; // optional prop to disable editing
     onAddToBasket: (item: MenuItem, quantity: number) => void;
 };
 
-const MenuList: React.FC<Props> = ({items, setItems, readonly = false, onAddToBasket}) => {
+const MenuList: React.FC<Props> = ({ items, setItems, readonly = false, onAddToBasket }) => {
     const [editingItem, setEditingItem] = useState<MenuItem | null>(null);
     const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
 
+    // Gets the image sources for a menu item
     const getImageSources = (rawUrl?: string): { primary?: string; fallback?: string } => {
         const trimmed = rawUrl?.trim();
         if (!trimmed) {
@@ -22,6 +23,7 @@ const MenuList: React.FC<Props> = ({items, setItems, readonly = false, onAddToBa
         }
 
         const backendOrigin = 'http://localhost:2800';
+        // Check if the path is an absolute path on the server
         const isUnixAbsolutePath = trimmed.startsWith('/home/') || trimmed.startsWith('/Users/');
         const isWindowsAbsolutePath = /^[a-zA-Z]:\\/.test(trimmed);
         if (isUnixAbsolutePath || isWindowsAbsolutePath) {
@@ -50,12 +52,13 @@ const MenuList: React.FC<Props> = ({items, setItems, readonly = false, onAddToBa
         setQuantity(prev => ({ ...prev, [id]: newQty }));
     }
 
+    // Toggles the availability of a menu item
     const toggleAvailability = async (id: string) => {
         const itemToUpdate = items.find(i => i.id === id);
         if (!itemToUpdate) return;
 
         // Create the updated object
-        const updatedItem = {...itemToUpdate, available: !itemToUpdate.available};
+        const updatedItem = { ...itemToUpdate, available: !itemToUpdate.available };
 
         try {
             // Sync with backend
@@ -67,6 +70,7 @@ const MenuList: React.FC<Props> = ({items, setItems, readonly = false, onAddToBa
         }
     };
 
+    // Deletes a menu item
     const deleteItem = async (id: string) => {
         try {
             await deleteMenuItem(id);
@@ -76,11 +80,12 @@ const MenuList: React.FC<Props> = ({items, setItems, readonly = false, onAddToBa
         }
     };
 
+    // Saves the edited menu item
     const saveEdit = async (data: Omit<MenuItem, 'id'>) => {
         if (!editingItem) return;
 
         // Construct the item to send
-        const updatedItem: MenuItem = {...data, id: editingItem.id};
+        const updatedItem: MenuItem = { ...data, id: editingItem.id };
 
         try {
             // 1. Send to backend

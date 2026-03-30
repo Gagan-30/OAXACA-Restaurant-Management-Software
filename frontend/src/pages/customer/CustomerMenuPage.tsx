@@ -1,10 +1,10 @@
-import {useEffect, useState} from 'react';
+import { useEffect, useState } from 'react';
 import Header from '../../components/layout/Header';
 import MenuList from '../../components/menu/MenuList';
-import {getMenuItems} from '../../services/menuService.ts';
+import { getMenuItems } from '../../services/menuService.ts';
 import { createOrder, getCustomerTableNumber, setCustomerTableNumber } from '../../services/orderService';
 import { getTables } from '../../services/tableService';
-import type {MenuItem} from '../../types/MenuItem';
+import type { MenuItem } from '../../types/MenuItem';
 import type { RestaurantTable } from '../../types/Table';
 import DietaryFilter, { type DietaryFilterState } from '../../components/menu/DietaryFilter';
 import CategoryFilter, { type Category } from '../../components/menu/CategoryFilter';
@@ -25,6 +25,7 @@ type GroupedBasketItem = BasketItem & {
     groupKey: string;
 };
 
+// Get basket group key
 const getBasketGroupKey = (item: BasketItem): string => {
     const ingredientsKey = (item.selectedIngredients ?? []).join('|');
     const requestKey = (item.specialRequest ?? '').trim();
@@ -55,7 +56,7 @@ const CustomerMenuPage = () => {
     });
     const [showBasket, setShowBasket] = useState(false);
     const { showToast } = useNotification();
-    
+
     const grandTotal = basket.reduce((total, item) => total + item.price, 0);
     const [showCheckout, setShowCheckout] = useState(false);
     const [showCustomize, setShowCustomize] = useState(false);
@@ -103,13 +104,16 @@ const CustomerMenuPage = () => {
         return true;
     });
 
+    // Place Order
     const handlePlaceOrder = async () => {
+        // Convert table number to integer
         const numTable = parseInt(tableNumber);
         if (isNaN(numTable)) {
             showToast('Invalid Table', "Please enter a valid table number", 'warning');
             return;
         }
 
+        // Check if table is occupied
         const table = tables.find(t => t.tableNumber === numTable);
         if (!table) {
             showToast('Table Not Found', `Table ${numTable} does not exist. Please check your table number.`, 'danger');
@@ -142,7 +146,7 @@ const CustomerMenuPage = () => {
                     if (item.specialRequest.trim()) {
                         instructionParts.push(`Request: ${item.specialRequest.trim()}`);
                     }
-            // 2. Format for service
+                    // 2. Format for service
                     groupedItems[key] = {
                         id: item.id, quantity: 0,
                         specialInstructions: instructionParts.length > 0 ? instructionParts.join(' | ') : undefined,
@@ -174,6 +178,7 @@ const CustomerMenuPage = () => {
         }
     };
 
+    // Group items to get ID and Quantity (e.g., Pizza x2)
     const getGroupedItems = (): GroupedBasketItem[] => {
         const grouped: Record<string, GroupedBasketItem> = {};
         basket.forEach(item => {
@@ -189,7 +194,7 @@ const CustomerMenuPage = () => {
     const addConfiguredItemToBasket = (configuredItem: BasketItem, quantity: number) => {
         // 1. Calculate how many of this specific item are ALREADY in the basket
         const currentQtyInBasket = basket.filter(i => i.id === configuredItem.id).length;
-        
+
         // 2. Find the item in the fresh menu items list to get its current stock
         const freshItem = items.find(i => i.id === configuredItem.id);
         const availableStock = freshItem?.quantity ?? 100; // Default to 100 if unknown
@@ -197,17 +202,17 @@ const CustomerMenuPage = () => {
         // 3. Calculate how much we can ACUTALLY add based on stock AND capacity limit
         const capacityRemaining = 100 - currentQtyInBasket;
         const stockRemaining = availableStock - currentQtyInBasket;
-        
+
         const effectiveLimit = Math.min(capacityRemaining, stockRemaining);
 
         // 4. If there is no space left at all, show error and exit
         if (effectiveLimit <= 0) {
-            showToast('Unavailable', stockRemaining <= 0 
+            showToast('Unavailable', stockRemaining <= 0
                 ? `No more ${configuredItem.name} available in stock.`
                 : `Maximum capacity for ${configuredItem.name} reached in basket.`, 'warning');
             return;
         }
-        
+
         // 5. Determine how many we can ACTUALLY add
         const amountToAdd = Math.min(quantity, effectiveLimit);
 
@@ -222,6 +227,7 @@ const CustomerMenuPage = () => {
         }
     };
 
+    // Open customize modal
     const handleAddToBasket = (item: MenuItem, quantity: number) => {
         setPendingItem(item);
         setPendingQuantity(quantity);
@@ -230,6 +236,7 @@ const CustomerMenuPage = () => {
         setShowCustomize(true);
     };
 
+    // Confirm add to basket
     const confirmAddToBasket = () => {
         if (!pendingItem) return;
 
@@ -245,6 +252,7 @@ const CustomerMenuPage = () => {
         setPendingQuantity(1);
     };
 
+    // Remove one instance of an item
     const handleRemoveOne = (groupKey: string) => {
         const index = basket.findIndex(i => getBasketGroupKey(i) === groupKey);
         if (index !== -1) {
@@ -259,6 +267,7 @@ const CustomerMenuPage = () => {
         setBasket(prev => prev.filter(i => getBasketGroupKey(i) !== groupKey));
     };
 
+    // Toggle ingredient selection
     const toggleIngredientSelection = (ingredient: string, checked: boolean) => {
         if (checked) {
             setSelectedIngredients(prev => [...prev, ingredient]);
@@ -271,14 +280,14 @@ const CustomerMenuPage = () => {
         getMenuItems()
             .then(data => setItems(data))
             .catch(console.error);
-        
+
         getTables()
             .then(setTables)
             .catch(console.error);
     }, []);
 
     return (<div className="customer-menu-page">
-        <SideNav/>
+        <SideNav />
 
         <main className="customer-menu-content">
             <Header
@@ -375,7 +384,7 @@ const CustomerMenuPage = () => {
                                                 >
                                                     <Dash />
                                                 </Button>
-                                                <Button variant="outline-secondary" disabled style={{width: '40px', color: 'black', borderColor: '#6c757d'}}>
+                                                <Button variant="outline-secondary" disabled style={{ width: '40px', color: 'black', borderColor: '#6c757d' }}>
                                                     {item.count}
                                                 </Button>
                                                 <Button
@@ -407,7 +416,7 @@ const CustomerMenuPage = () => {
                                 <h4 className="text-primary">£{grandTotal.toFixed(2)}</h4>
                             </div>
                             <Button variant="success" size="lg" className="w-100"
-                            onClick={() => setShowCheckout(true)}>
+                                onClick={() => setShowCheckout(true)}>
                                 Checkout
                             </Button>
                         </div>
@@ -484,14 +493,14 @@ const CustomerMenuPage = () => {
                         <Form.Control
                             type="text" placeholder="Enter table number" value={tableNumber}
                             onChange={(e) => setTableNumber(e.target.value)} autoFocus
-                            />
+                        />
                     </FormGroup>
                     <FormGroup className={"mb-3"}>
                         <FormLabel>Number of Guests</FormLabel>
                         <Form.Control
                             type="number" min="1" placeholder="Enter number of guests" value={guestCount}
                             onChange={(e) => setGuestCount(parseInt(e.target.value) || 1)}
-                            />
+                        />
                     </FormGroup>
                 </Form>
             </Modal.Body>
@@ -502,7 +511,7 @@ const CustomerMenuPage = () => {
                 >
                     {isPlacingOrder ? 'Sending...' : 'Place Order'}
                 </Button>
-                </Modal.Footer>
+            </Modal.Footer>
         </Modal>
     </div>);
 };

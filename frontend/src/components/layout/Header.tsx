@@ -19,6 +19,7 @@ const Header = ({ title, subtitle, showCallWaiter, actions, children }: HeaderPr
     const [calling, setCalling] = useState(false);
     const { showToast } = useNotification();
 
+    // Calls the waiter for assistance
     const callWaiter = async () => {
         if (!tableNumber || calling) return;
         setCalling(true);

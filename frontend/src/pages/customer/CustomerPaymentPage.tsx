@@ -12,12 +12,12 @@ const CustomerPaymentPage = () => {
   const navigate = useNavigate();
   const [tableNumber, setTableNumber] = useState<string>('');
   const { showToast } = useNotification();
-  
+
   const handleTableNumberChange = (value: string) => {
     setTableNumber(value);
     // Persist it if it's a valid number for convenience across pages
     if (value && !isNaN(Number(value))) {
-       setCustomerTableNumber(value);
+      setCustomerTableNumber(value);
     }
   };
   const [bill, setBill] = useState<BillResponse | null>(null);
@@ -31,6 +31,7 @@ const CustomerPaymentPage = () => {
     }
   }, []);
 
+  // Load bill
   const loadBill = async (selectedTableId: number) => {
     try {
       setLoadingBill(true);
@@ -47,6 +48,7 @@ const CustomerPaymentPage = () => {
     }
   };
 
+  // Handle fetch bill
   const handleFetchBill = async () => {
     const parsedTableNumber = Number(tableNumber);
     if (!parsedTableNumber || parsedTableNumber <= 0) {
@@ -73,13 +75,14 @@ const CustomerPaymentPage = () => {
       // Call backend to request payment (this will trigger server-side notification)
       // A WebSocket message will arrive soon in green!
       await requestTablePayment(selectedTable.id);
-      
+
     } catch (error: any) {
       console.error(error);
       showToast('Error', 'Unable to find your table or process request. Please try again.', 'danger');
     }
   };
 
+  // Handle request pay terminal
   const handleRequestPayTerminal = async () => {
     const parsedTableNumber = Number(tableNumber);
     if (!parsedTableNumber || parsedTableNumber <= 0) {
@@ -107,7 +110,7 @@ const CustomerPaymentPage = () => {
 
       // Request terminal also triggers a backend notification or the same payment requested one.
       await requestTablePayment(selectedTable.id);
-      
+
       // We rely on the WebSocket to show the confirmation toast to the customer.
     } catch {
       showToast('Error', 'Failed to request the pay terminal. Please ask staff directly.', 'danger');
@@ -116,11 +119,13 @@ const CustomerPaymentPage = () => {
     }
   };
 
+  // Calculate total amount
   const totalAmount = useMemo(
     () => bill?.totalAmount ?? 0,
     [bill]
   );
 
+  // Aggregate bill items by menu item ID to handle multiple orders of the same item
   const aggregatedBillItems = useMemo(() => {
     if (!bill?.items?.length) {
       return [];

@@ -28,37 +28,38 @@ function LoginPage() {
         [mode]
     );
 
+    // Handle form submission
     const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
         event.preventDefault();
         setAuthError(null);
 
         if (mode === 'signin') {
-        setIsSubmitting(true);
-        try {
-            const username = email.trim();
+            setIsSubmitting(true);
+            try {
+                const username = email.trim();
 
-            const user = await loginUser(username, password);
-            const role = normalizeRole(user?.role);
+                const user = await loginUser(username, password);
+                const role = normalizeRole(user?.role);
 
-            if (role === 'WAITER') {
-                navigate('/waiter');
-            } else if (role === 'KITCHEN') {
-                navigate('/kitchen');
-            } else if (role === 'MANAGER') {
-                navigate('/tables');
-            } else if (role === 'ADMIN') {
-                navigate('/waiter');
-            } else {
-                navigate('/customer');
+                if (role === 'WAITER') {
+                    navigate('/waiter');
+                } else if (role === 'KITCHEN') {
+                    navigate('/kitchen');
+                } else if (role === 'MANAGER') {
+                    navigate('/tables');
+                } else if (role === 'ADMIN') {
+                    navigate('/waiter');
+                } else {
+                    navigate('/customer');
+                }
+            } catch (error) {
+                const message =
+                    error instanceof Error ? error.message : 'Sign in failed.';
+                setAuthError(message);
+            } finally {
+                setIsSubmitting(false);
             }
-        } catch (error) {
-            const message =
-            error instanceof Error ? error.message : 'Sign in failed.';
-            setAuthError(message);
-        } finally {
-            setIsSubmitting(false);
-        }
-        return;
+            return;
         }
 
         if (!name.trim() || !email.trim() || !password || !confirmPassword) {
@@ -136,7 +137,7 @@ function LoginPage() {
                     <div>
                         <label className="form-label">Password</label>
                         <input
-                            type="password" className="form-control"value={password}
+                            type="password" className="form-control" value={password}
                             onChange={(event) => setPassword(event.target.value)}
                             placeholder="********" required
                         />

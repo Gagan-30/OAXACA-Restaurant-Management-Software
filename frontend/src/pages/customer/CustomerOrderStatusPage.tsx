@@ -14,30 +14,30 @@ type OrderStatus = typeof STATUS_FLOW[number];
 
 // Status display configuration
 const STATUS_CONFIG: Record<OrderStatus, { label: string; color: string; icon: ReactNode }> = {
-    PLACED: { 
-        label: 'Order Placed', 
-        color: '#6c757d', 
-        icon: <Circle className="status-icon" /> 
+    PLACED: {
+        label: 'Order Placed',
+        color: '#6c757d',
+        icon: <Circle className="status-icon" />
     },
-    CONFIRMED: { 
-        label: 'Confirmed', 
-        color: '#0d6efd', 
-        icon: <Circle className="status-icon" /> 
+    CONFIRMED: {
+        label: 'Confirmed',
+        color: '#0d6efd',
+        icon: <Circle className="status-icon" />
     },
-    IN_PROGRESS: { 
-        label: 'Preparing', 
-        color: '#ffc107', 
-        icon: <Circle className="status-icon" /> 
+    IN_PROGRESS: {
+        label: 'Preparing',
+        color: '#ffc107',
+        icon: <Circle className="status-icon" />
     },
-    READY: { 
-        label: 'Ready to Serve', 
-        color: '#198754', 
-        icon: <CheckCircle className="status-icon" /> 
+    READY: {
+        label: 'Ready to Serve',
+        color: '#198754',
+        icon: <CheckCircle className="status-icon" />
     },
-    COMPLETED: { 
-        label: 'Completed', 
-        color: '#6c757d', 
-        icon: <CheckCircle className="status-icon" /> 
+    COMPLETED: {
+        label: 'Completed',
+        color: '#6c757d',
+        icon: <CheckCircle className="status-icon" />
     }
 };
 
@@ -84,13 +84,14 @@ const CustomerOrderStatusPage = () => {
         };
     }, [autoRefresh]);
 
+    // Load orders
     const loadOrders = async () => {
         try {
             setLoading(true);
             const fetchedOrders = await getCustomerOrders(customerTableNumber);
             setOrders(fetchedOrders);
             setError(null);
-            
+
             // Auto-select the most recent active order
             const activeOrder = fetchedOrders.find(o => o.status !== 'COMPLETED');
             if (activeOrder) {
@@ -121,7 +122,7 @@ const CustomerOrderStatusPage = () => {
     // Calculate approx. time remaining (based on average prep time per status)
     const calculateEstimatedRemaining = (order: CustomerOrder): string | null => {
         if (order.status === 'COMPLETED') return null;
-        
+
         const statusTimings: Record<OrderStatus, number> = {
             PLACED: 2,
             CONFIRMED: 5,
@@ -132,11 +133,11 @@ const CustomerOrderStatusPage = () => {
 
         const currentIndex = STATUS_FLOW.indexOf(order.status);
         let remainingMinutes = 0;
-        
+
         for (let i = currentIndex + 1; i < STATUS_FLOW.length; i++) {
             remainingMinutes += statusTimings[STATUS_FLOW[i]];
         }
-        
+
         return `≈ ${remainingMinutes} min remaining`;
     };
 
@@ -165,10 +166,10 @@ const CustomerOrderStatusPage = () => {
     return (
         <div className="customer-order-page">
             <SideNav />
-            
+
             <main className="customer-order-content">
-                <Header 
-                    title="My Orders" 
+                <Header
+                    title="My Orders"
                     subtitle="Track your orders in real-time"
                     showCallWaiter
                 />
@@ -176,8 +177,8 @@ const CustomerOrderStatusPage = () => {
                 {/* Auto-refresh toggle */}
                 <div className="refresh-control mb-3">
                     <label className="d-flex align-items-center gap-2">
-                        <input 
-                            type="checkbox" 
+                        <input
+                            type="checkbox"
                             checked={autoRefresh}
                             onChange={(e) => setAutoRefresh(e.target.checked)}
                         />
@@ -204,7 +205,7 @@ const CustomerOrderStatusPage = () => {
                 ) : (
                     <div className="orders-container">
                         {orders.map(order => (
-                            <OrderStatusCard 
+                            <OrderStatusCard
                                 key={order.id}
                                 order={order}
                                 isSelected={selectedOrderId === order.id}
@@ -233,21 +234,21 @@ interface OrderStatusCardProps {
     getStatusTimestamp: (order: CustomerOrder, status: OrderStatus) => Date | null;
 }
 
-const OrderStatusCard = ({ 
-    order, 
-    isSelected, 
+const OrderStatusCard = ({
+    order,
+    isSelected,
     onSelect,
     getProgressPercentage,
     formatElapsedTime,
     calculateEstimatedRemaining,
-    getStatusTimestamp 
+    getStatusTimestamp
 }: OrderStatusCardProps) => {
     const progress = getProgressPercentage(order.status);
     const estimatedRemaining = calculateEstimatedRemaining(order);
     const currentStatusIndex = STATUS_FLOW.indexOf(order.status);
 
     return (
-        <Card 
+        <Card
             className={`order-status-card mb-3 ${isSelected ? 'selected' : ''}`}
             onClick={onSelect}
         >
@@ -266,7 +267,7 @@ const OrderStatusCard = ({
                             </small>
                         </div>
                     </div>
-                    <Badge 
+                    <Badge
                         className={`status-badge status-${order.status.toLowerCase().replace(/_/g, '-')}`}
                     >
                         {STATUS_CONFIG[order.status].label}
@@ -275,12 +276,12 @@ const OrderStatusCard = ({
 
                 {/* Progress Bar */}
                 <div className="progress-section mt-3">
-                    <ProgressBar 
-                        now={progress} 
+                    <ProgressBar
+                        now={progress}
                         className={`order-progress status-${order.status.toLowerCase().replace(/_/g, '-')}`}
                         style={{ height: '8px' }}
                     />
-                    
+
                     {/* Estimated Time */}
                     {estimatedRemaining && (
                         <div className="estimated-time mt-2">
@@ -297,11 +298,11 @@ const OrderStatusCard = ({
                         const isCompleted = index <= currentStatusIndex;
                         const isCurrent = index === currentStatusIndex;
                         const timestamp = getStatusTimestamp(order, status);
-                        
+
                         return (
                             <div key={status} className="status-step">
                                 <div className="step-indicator">
-                                    <div 
+                                    <div
                                         className={`step-dot ${isCompleted ? 'completed' : ''} ${isCurrent ? 'current' : ''}`}
                                     >
                                         {isCompleted && index < currentStatusIndex && (
@@ -309,7 +310,7 @@ const OrderStatusCard = ({
                                         )}
                                     </div>
                                     {index < STATUS_FLOW.length - 1 && (
-                                        <div 
+                                        <div
                                             className={`step-line ${isCompleted ? 'completed' : ''}`}
                                         />
                                     )}
@@ -321,9 +322,9 @@ const OrderStatusCard = ({
                                         </span>
                                         {timestamp && (
                                             <small className="step-time">
-                                                {new Date(timestamp).toLocaleTimeString([], { 
-                                                    hour: '2-digit', 
-                                                    minute: '2-digit' 
+                                                {new Date(timestamp).toLocaleTimeString([], {
+                                                    hour: '2-digit',
+                                                    minute: '2-digit'
                                                 })}
                                             </small>
                                         )}
@@ -337,7 +338,7 @@ const OrderStatusCard = ({
                 {/* Order Items Summary */}
                 <div className="order-items-summary mt-3">
                     <small className="text-muted">
-                        {order.items.length} item{order.items.length !== 1 ? 's' : ''} • 
+                        {order.items.length} item{order.items.length !== 1 ? 's' : ''} •
                         Total: £{order.totalAmount?.toFixed(2)}
                     </small>
                     <ChevronRight className={`expand-icon ${isSelected ? 'rotated' : ''}`} />
