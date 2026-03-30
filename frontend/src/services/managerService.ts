@@ -5,7 +5,6 @@ const MANAGER_API_URL = 'http://localhost:2800/api/manager';
 export interface ManagerDashboardResponse {
     tables: any[];
     activeOrders: any[];
-    serviceRequests: any[];
     lowStockItems: any[];
     allMenuItems: MenuItem[];
     summary: any;

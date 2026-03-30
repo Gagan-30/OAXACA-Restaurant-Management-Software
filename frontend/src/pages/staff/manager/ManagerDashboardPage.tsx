@@ -49,15 +49,10 @@ const ManagerDashboardPage = () => {
     // Map incoming dashboard data to our TableStatus format
     const mapDashboardPayloadToTableStatus = (dashboard: any): TableStatus[] => {
         const timestamp = new Date().toLocaleTimeString();
-        const serviceTableIds = new Set<number>((dashboard?.serviceRequests ?? [])
-            .filter((sr: any) => sr?.status && sr?.status !== 'RESOLVED')
-            .map((sr: any) => Number(sr?.tableId || sr?.tableID || 0)));
 
         return (dashboard?.tables ?? []).map((table: any) => {
             const tableId = Number(table?.tableNumber || table?.tableNumber || table?.id || 0);
-            const tableState = serviceTableIds.has(tableId)
-                ? 'Service Request'
-                : extractTableState(table?.status || table?.tableStatus || 'AVAILABLE');
+            const tableState = extractTableState(table?.status || table?.tableStatus || 'AVAILABLE');
 
             return {
                 id: Number(table?.id ?? tableId),

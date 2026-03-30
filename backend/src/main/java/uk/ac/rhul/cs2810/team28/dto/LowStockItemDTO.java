@@ -1,6 +1,5 @@
 package uk.ac.rhul.cs2810.team28.dto;
 
-import uk.ac.rhul.cs2810.team28.model.inventory.InventoryItem;
 import uk.ac.rhul.cs2810.team28.model.menu.MenuItem;
 
 public class LowStockItemDTO {
@@ -19,24 +18,8 @@ public class LowStockItemDTO {
     public LowStockItemDTO() {
     }
 
-    public LowStockItemDTO(InventoryItem item) {
-        this.id = item.getId();
-        this.name = item.getName();
-        this.stockLevel = item.getStockLevel();
-        this.lowStockThreshold = item.getLowStockThreshold();
-        this.unit = item.getUnit();
-        this.category = item.getCategory();
-        this.reorderQuantity = item.getReorderQuantity();
-        this.supplier = item.getSupplier();
-        this.available = true; // Inventory items are generally considered available if in the system
-
-        // Calculate threshold percentage
-        if (item.getLowStockThreshold() != null && item.getLowStockThreshold() > 0) {
-            this.percentageOfThreshold = (int) ((double) item.getStockLevel() / item.getLowStockThreshold() * 100);
-        }
-    }
-
     public LowStockItemDTO(MenuItem item) {
+
         this.id = item.getId();
         this.name = item.getName();
         this.stockLevel = item.getQuantity() != null ? item.getQuantity() : 0;
