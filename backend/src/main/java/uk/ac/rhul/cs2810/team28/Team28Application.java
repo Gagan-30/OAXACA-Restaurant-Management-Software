@@ -13,16 +13,33 @@ import uk.ac.rhul.cs2810.team28.model.user.User;
 import uk.ac.rhul.cs2810.team28.repository.user.UserRepository;
 import uk.ac.rhul.cs2810.team28.repository.table.TableRepository;
 
+/**
+ * Main application class for the restaurant management system.
+ */
 @SpringBootApplication
 @EnableScheduling
 public class Team28Application {
 
+	/**
+	 * Main method to run the application.
+	 * 
+	 * @param args command line arguments
+	 */
 	public static void main(String[] args) {
 		SpringApplication.run(Team28Application.class, args);
 	}
 
+	/**
+	 * Seeds the database with an admin user if it doesn't exist.
+	 * 
+	 * @param userRepository  the user repository
+	 * @param passwordEncoder the password encoder
+	 * @param jdbcTemplate    the JDBC template
+	 * @return a command line runner that seeds the database
+	 */
 	@Bean
-	CommandLineRunner seedAdminUser(UserRepository userRepository, PasswordEncoder passwordEncoder, JdbcTemplate jdbcTemplate) {
+	CommandLineRunner seedAdminUser(UserRepository userRepository, PasswordEncoder passwordEncoder,
+			JdbcTemplate jdbcTemplate) {
 		return args -> {
 			jdbcTemplate.execute("DROP TABLE IF EXISTS waiter CASCADE");
 			if (userRepository.findByUsername("admin").isEmpty()) {
@@ -36,6 +53,12 @@ public class Team28Application {
 		};
 	}
 
+	/**
+	 * Seeds the database with default tables if it doesn't exist.
+	 * 
+	 * @param tableRepository the table repository
+	 * @return a command line runner that seeds the database
+	 */
 	@Bean
 	CommandLineRunner seedDefaultTables(TableRepository tableRepository) {
 		return args -> {

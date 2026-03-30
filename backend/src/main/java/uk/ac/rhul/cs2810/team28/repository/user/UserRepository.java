@@ -10,8 +10,20 @@ import uk.ac.rhul.cs2810.team28.model.user.User;
  */
 public interface UserRepository extends CrudRepository<User, Long> {
 
+  /**
+   * Finds a user by username.
+   * 
+   * @param username the username
+   * @return the user
+   */
   Optional<User> findByUsername(String username);
 
+  /**
+   * Finds users by role.
+   * 
+   * @param role the role
+   * @return the list of users
+   */
   List<User> findByRole(String role);
 
 }

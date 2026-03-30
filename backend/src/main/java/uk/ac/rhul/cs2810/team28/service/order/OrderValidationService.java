@@ -5,26 +5,35 @@ import uk.ac.rhul.cs2810.team28.model.menu.MenuItem;
 import uk.ac.rhul.cs2810.team28.repository.menu.MenuItemRepository;
 
 /**
- * Service class responsible for validating order input before an order is created. 
+ * Service class responsible for validating order input before an order is
+ * created.
  */
 @Service
 public class OrderValidationService {
 
     private final MenuItemRepository menuItemRepository;
 
-    // Constructor used to inject MenuItemRepositoy.
+    /**
+     * Constructor for OrderValidationService.
+     * 
+     * @param menuItemRepository the menu item repository
+     */
     public OrderValidationService(MenuItemRepository menuItemRepository) {
         this.menuItemRepository = menuItemRepository;
     }
-    
-    // Checks that quantity provided is valid and is greater than zero.  
+
+    /**
+     * Checks that quantity provided is valid and is greater than zero.
+     * 
+     * @param quantity the quantity to validate
+     */
     public void validateQuantity(int quantity) {
         if (quantity <= 0) {
             throw new IllegalArgumentException("Quantity must be greater than 0");
         }
     }
-    
-    /** 
+
+    /**
      * Checks that the menu items exists and available to order.
      *
      * @param menuItemId the id of menu item being oredered
@@ -49,18 +58,24 @@ public class OrderValidationService {
 
         return item;
     }
-    
-    // Method that validates both quantity and menu item.
+
+    /**
+     * Validates both quantity and menu item.
+     * 
+     * @param menuItemId        the id of menu item being ordered
+     * @param requestedQuantity the quantity being ordered
+     * @return the valid MenuItem object if all checks pass
+     */
     public MenuItem validateOrderItem(Long menuItemId, int requestedQuantity) {
         validateQuantity(requestedQuantity);
         MenuItem item = validateMenuItem(menuItemId);
-        
+
         // If it's a menu item with tracked quantity, check if enough is available
         if (item.getQuantity() != null && item.getQuantity() < requestedQuantity) {
-            throw new IllegalArgumentException("Not enough stock for " + item.getName() + 
-                ". Available: " + item.getQuantity() + ", Requested: " + requestedQuantity);
+            throw new IllegalArgumentException("Not enough stock for " + item.getName() +
+                    ". Available: " + item.getQuantity() + ", Requested: " + requestedQuantity);
         }
-        
+
         return item;
     }
 }

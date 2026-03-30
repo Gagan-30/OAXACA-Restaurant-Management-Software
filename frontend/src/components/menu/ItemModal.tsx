@@ -19,8 +19,6 @@ const ItemModal: React.FC<Props> = ({ show, onHide, onSave, item }) => {
     const [price, setPrice] = useState('');
     const [vegetarian, setVegetarian] = useState(false);
     const [halal, setHalal] = useState(false);
-    const [glutenFree, setGlutenFree] = useState(false);
-    const [dairyFree, setDairyFree] = useState(false);
     const [category, setCategory] = useState<MenuItem['category']>('Appetizers');
     const [allergens, setAllergen] = useState<string[]>([]);
     const [calories, setCalories] = useState<number | ''>('');
@@ -61,8 +59,6 @@ const ItemModal: React.FC<Props> = ({ show, onHide, onSave, item }) => {
                 : String(item.price));
             setVegetarian(item.vegetarian ?? false);
             setHalal(item.halal ?? false);
-            setGlutenFree(item.glutenFree ?? false);
-            setDairyFree(item.dairyFree ?? false);
             setCategory(item.category);
             setAllergen(item.allergens ?? []);
             setCalories(item.calories ?? '');
@@ -79,8 +75,6 @@ const ItemModal: React.FC<Props> = ({ show, onHide, onSave, item }) => {
             setPrice('');
             setVegetarian(false);
             setHalal(false);
-            setGlutenFree(false);
-            setDairyFree(false);
             setCategory('Appetizers');
             setAllergen([]);
             setCalories('');
@@ -91,9 +85,10 @@ const ItemModal: React.FC<Props> = ({ show, onHide, onSave, item }) => {
         }
     }, [item, show]);
 
+    // Handles saving the menu item
     const handleSave = () => {
         setValidationMessage(null);
-        
+
         if (!name.trim()) {
             setValidationMessage('Please enter a name for the menu item.');
             return;
@@ -144,16 +139,19 @@ const ItemModal: React.FC<Props> = ({ show, onHide, onSave, item }) => {
             return;
         }
 
+        // Split ingredients by comma and trim whitespace
         const ingredients = ingredientsText
             .split(',')
             .map((value) => value.trim())
             .filter(Boolean);
 
+        // Split extra ingredients by comma and trim whitespace
         const extraIngredients = extraIngredientsText
             .split(',')
             .map((value) => value.trim())
             .filter(Boolean);
 
+        // Prepare data to save
         const dataToSave = {
             name: name.trim(),
             ingredients,
@@ -165,8 +163,8 @@ const ItemModal: React.FC<Props> = ({ show, onHide, onSave, item }) => {
             category,
             vegetarian,
             halal,
-            glutenFree,
-            dairyFree,
+            glutenFree: !allergens.includes('Gluten'),
+            dairyFree: !allergens.includes('Dairy'),
             available: item?.available ?? true,
             allergens,
             calories: calories === '' ? 0 : Number(calories),
@@ -179,6 +177,7 @@ const ItemModal: React.FC<Props> = ({ show, onHide, onSave, item }) => {
         onHide();
     };
 
+    // Toggles an allergen for the menu item
     const toggleAllergen = (allergen: string) => {
         if (allergens.includes(allergen)) {
             setAllergen(prev => prev.filter(a => a !== allergen));
@@ -219,6 +218,7 @@ const ItemModal: React.FC<Props> = ({ show, onHide, onSave, item }) => {
                     </Form.Select>
                 </Form.Group>
 
+                {/* Ingredients */}
                 <Form.Group className="mb-3">
                     <Form.Label>Ingredients (comma-separated)</Form.Label>
                     <Form.Control
@@ -229,6 +229,7 @@ const ItemModal: React.FC<Props> = ({ show, onHide, onSave, item }) => {
                     />
                 </Form.Group>
 
+                {/* Extra Ingredients */}
                 <Form.Group className="mb-3">
                     <Form.Label>Extra Ingredients (comma-separated)</Form.Label>
                     <Form.Control
@@ -239,6 +240,7 @@ const ItemModal: React.FC<Props> = ({ show, onHide, onSave, item }) => {
                     />
                 </Form.Group>
 
+                {/* Bulk Cost Price */}
                 <Form.Group className="mb-3">
                     <Form.Label>Bulk Cost Price (£)</Form.Label>
                     <Form.Control
@@ -251,6 +253,7 @@ const ItemModal: React.FC<Props> = ({ show, onHide, onSave, item }) => {
                     />
                 </Form.Group>
 
+                {/* Quantity per Bulk Purchase */}
                 <Form.Group className="mb-3">
                     <Form.Label>Quantity per Bulk Purchase</Form.Label>
                     <Form.Control
@@ -310,6 +313,8 @@ const ItemModal: React.FC<Props> = ({ show, onHide, onSave, item }) => {
                         onChange={(e) => setImageUrl(e.target.value)}
                     />
                 </Form.Group>
+
+                {/* Calories */}
                 <Form.Group className="mb-3">
                     <Form.Label>Calories (kcal)</Form.Label>
                     <Form.Control
@@ -319,6 +324,8 @@ const ItemModal: React.FC<Props> = ({ show, onHide, onSave, item }) => {
                         onChange={(e) => setCalories(e.target.value === '' ? '' : Number(e.target.value))}
                     />
                 </Form.Group>
+
+                {/* Estimated Cooking Time */}
                 <Form.Group className="mb-3">
                     <Form.Label>Estimated Cooking Time (mins)</Form.Label>
                     <Form.Control
@@ -329,6 +336,7 @@ const ItemModal: React.FC<Props> = ({ show, onHide, onSave, item }) => {
                     />
                 </Form.Group>
 
+                {/* Quantity in Stock */}
                 <Form.Group className="mb-3">
                     <Form.Label>Quantity in Stock</Form.Label>
                     <Form.Control
@@ -337,6 +345,7 @@ const ItemModal: React.FC<Props> = ({ show, onHide, onSave, item }) => {
                     />
                 </Form.Group>
 
+                {/* Low Stock Threshold */}
                 <Form.Group className="mb-3">
                     <Form.Label>Low Stock Threshold</Form.Label>
                     <Form.Control
@@ -345,6 +354,7 @@ const ItemModal: React.FC<Props> = ({ show, onHide, onSave, item }) => {
                     />
                 </Form.Group>
 
+                {/* Display Order */}
                 <div className="d-flex flex-wrap gap-4 mt-3 mb-3">
                     <Form.Check
                         type="checkbox"
@@ -357,18 +367,6 @@ const ItemModal: React.FC<Props> = ({ show, onHide, onSave, item }) => {
                         label="Halal"
                         checked={halal}
                         onChange={(e) => setHalal(e.target.checked)}
-                    />
-                    <Form.Check
-                        type="checkbox"
-                        label="Gluten-Free"
-                        checked={glutenFree}
-                        onChange={(e) => setGlutenFree(e.target.checked)}
-                    />
-                    <Form.Check
-                        type="checkbox"
-                        label="Dairy-Free"
-                        checked={dairyFree}
-                        onChange={(e) => setDairyFree(e.target.checked)}
                     />
                 </div>
 

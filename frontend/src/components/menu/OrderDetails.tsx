@@ -1,13 +1,14 @@
 import { Card, Badge, Button, Form } from "react-bootstrap";
-import { 
-    Clock, Check2Circle, Fire, PencilSquare, 
-    ExclamationTriangleFill, ArrowClockwise, 
+import {
+    Clock, Check2Circle, Fire, PencilSquare,
+    ExclamationTriangleFill, ArrowClockwise,
     BellFill, Truck, CheckCircleFill
 } from "react-bootstrap-icons";
 import { useEffect, useState } from "react";
 import type { KitchenOrder, KitchenOrderItem } from "../../types/Order";
 import { getMenuItems } from "../../services/menuService";
 import { addItemsToExistingOrder } from "../../services/orderService";
+import { useNotification } from "../../contexts/NotificationContext";
 
 interface Props {
     order: KitchenOrder;
@@ -24,8 +25,7 @@ interface Props {
     waiterNotified?: boolean;
 }
 
-
-
+// Formats an ISO date string to a time string (e.g., "18:30")
 const formatTime = (iso?: string) => {
     if (!iso) return null;
     return new Date(iso).toLocaleTimeString([], {
@@ -49,7 +49,7 @@ const OrderDetails = ({
     waiterNotified = false
 }: Props) => {
     const getCategoryColor = (category: string) =>
-        ({'Appetizers': '#ffc107', 'Main Course': '#0d6efd', 'Side': '#6c757d', 'Beverage': '#0dcaf0', 'Dessert': '#6f42c1'})[category] || '#6c757d';
+        ({ 'Appetizers': '#ffc107', 'Main Course': '#0d6efd', 'Side': '#6c757d', 'Beverage': '#0dcaf0', 'Dessert': '#6f42c1' })[category] || '#6c757d';
 
     const [showAddItemForm, setShowAddItemForm] = useState(false);
     const [menuItems, setMenuItems] = useState<any[]>([]);
@@ -57,7 +57,10 @@ const OrderDetails = ({
     const [quantity, setQuantity] = useState(1);
     const [specialInstructions, setSpecialInstructions] = useState('');
     const [addingItem, setAddingItem] = useState(false);
-        useEffect(() => {
+    const { showToast } = useNotification();
+
+    // Fetches all menu items when the component mounts
+    useEffect(() => {
         const loadMenuItems = async () => {
             try {
                 const data = await getMenuItems();
@@ -70,9 +73,10 @@ const OrderDetails = ({
         loadMenuItems();
     }, []);
 
-        const handleAddItem = async () => {
+    // Handles adding a new item to the order
+    const handleAddItem = async () => {
         if (!selectedMenuItemId || quantity <= 0) {
-            alert('Please select a menu item and enter a valid quantity.');
+            showToast('Invalid Input', 'Please select a menu item and enter a valid quantity.', 'warning');
             return;
         }
 
@@ -91,13 +95,14 @@ const OrderDetails = ({
             setQuantity(1);
             setSpecialInstructions('');
             setShowAddItemForm(false);
+            showToast('Item Added', 'Successfully added item to order.', 'success');
 
             if (onOrderUpdated) {
                 onOrderUpdated();
             }
         } catch (error) {
             console.error('Failed to add item:', error);
-            alert('Failed to add item to order.');
+            showToast('Error', 'Failed to add item to order.', 'danger');
         } finally {
             setAddingItem(false);
         }
@@ -207,7 +212,9 @@ const OrderDetails = ({
                                                     {item.status !== 'Cancelled' && (
                                                         <Button size="sm" variant="danger" onClick={() => {
                                                             if (window.confirm('Are you sure you want to cancel this item?')) {
-                                                                updateItemStatus(order.id, item.id, 'Cancelled');}}}>
+                                                                updateItemStatus(order.id, item.id, 'Cancelled');
+                                                            }
+                                                        }}>
                                                             Cancel
                                                         </Button>)}
                                                 </div>
@@ -222,7 +229,7 @@ const OrderDetails = ({
             </Card.Body>
 
             <Card.Footer className="detail-footer">
-                                {(order.status === 'Accept Pending' || order.status === 'Pending') && (
+                {(order.status === 'Accept Pending' || order.status === 'Pending') && (
                     <div className="mb-3">
                         <Button
                             variant="primary"
@@ -243,7 +250,7 @@ const OrderDetails = ({
                                         <option value="">Select an item</option>
                                         {menuItems.map((item: any) => (
                                             <option key={item.id} value={item.id}>
-                                                {item.name} - £{item.price}
+                                                {item.name} - £{(item.price || 0).toFixed(2)}
                                             </option>
                                         ))}
                                     </Form.Select>
@@ -304,8 +311,8 @@ const OrderDetails = ({
                         {waiterNotified
                             ? <><CheckCircleFill /> Waiter Notified</>
                             : remainingItemCount === 0
-                            ? <><CheckCircleFill /> All Items Ready - Notify Waiter</>
-                            : `${remainingItemCount} items remaining`}
+                                ? <><CheckCircleFill /> All Items Ready - Notify Waiter</>
+                                : `${remainingItemCount} items remaining`}
                     </Button>
                 ) : onReadyToPickUp && waiterStage === 'ready' && order.status === 'Ready' ? (
                     <Button

@@ -76,9 +76,33 @@
 .table-info {
   display: flex;
   justify-content: space-between;
+  align-items: center;
   font-size: 0.95rem;
   font-weight: 600;
   color: #4a4a4a;
+  background: #f8fafc;
+  padding: 10px;
+  border-radius: 10px;
+}
+
+.table-info span {
+  display: flex;
+  align-items: center;
+}
+
+.order-count {
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: #cbd5e1;
+  color: #475569;
+  font-size: 0.85rem;
+  transition: all 0.3s ease;
+}
+
+.order-count.has-orders {
+  background: #ffedd5;
+  color: #ea580c;
+  border: 1px solid #fed7aa;
 }
 
 .table-assignee {

@@ -1,18 +1,19 @@
-import {useEffect, useState} from 'react';
+import { useEffect, useState } from 'react';
 import Header from '../../components/layout/Header';
 import MenuList from '../../components/menu/MenuList';
-import {getMenuItems} from '../../services/menuService.ts';
+import { getMenuItems } from '../../services/menuService.ts';
 import { createOrder, getCustomerTableNumber, setCustomerTableNumber } from '../../services/orderService';
 import { getTables } from '../../services/tableService';
-import type {MenuItem} from '../../types/MenuItem';
+import type { MenuItem } from '../../types/MenuItem';
 import type { RestaurantTable } from '../../types/Table';
 import DietaryFilter, { type DietaryFilterState } from '../../components/menu/DietaryFilter';
 import CategoryFilter, { type Category } from '../../components/menu/CategoryFilter';
 import './CustomerMenuPage.css';
 import SideNav from "../../components/layout/SideNav.tsx";
 import { useWebSocket } from '../../hooks/useWebSocket';
-import { Button, Badge, Offcanvas, ListGroup, ButtonGroup, Toast, ToastContainer, Modal, Form, FormGroup, FormLabel } from 'react-bootstrap';
+import { Button, Badge, Offcanvas, ListGroup, ButtonGroup, Modal, Form, FormGroup, FormLabel } from 'react-bootstrap';
 import { Cart4, Dash, Plus, Trash } from 'react-bootstrap-icons';
+import { useNotification } from '../../contexts/NotificationContext';
 
 type BasketItem = MenuItem & {
     selectedIngredients: string[];
@@ -24,6 +25,7 @@ type GroupedBasketItem = BasketItem & {
     groupKey: string;
 };
 
+// Get basket group key
 const getBasketGroupKey = (item: BasketItem): string => {
     const ingredientsKey = (item.selectedIngredients ?? []).join('|');
     const requestKey = (item.specialRequest ?? '').trim();
@@ -53,8 +55,8 @@ const CustomerMenuPage = () => {
         return [];
     });
     const [showBasket, setShowBasket] = useState(false);
-    const [showError, setShowError] = useState(false);
-    const [errorMessage, setErrorMessage] = useState('');
+    const { showToast } = useNotification();
+
     const grandTotal = basket.reduce((total, item) => total + item.price, 0);
     const [showCheckout, setShowCheckout] = useState(false);
     const [showCustomize, setShowCustomize] = useState(false);
@@ -65,7 +67,6 @@ const CustomerMenuPage = () => {
     const [tableNumber, setTableNumber] = useState(() => getCustomerTableNumber() || '');
     const [guestCount, setGuestCount] = useState(1);
     const [isPlacingOrder, setIsPlacingOrder] = useState(false);
-    const [showSuccess, setShowSuccess] = useState(false);
 
     // Sync table number to localStorage whenever it changes
     useEffect(() => {
@@ -87,8 +88,6 @@ const CustomerMenuPage = () => {
 
 
     const filteredItems = items.filter(item => {
-        // Stop hiding unavailable items by default, so they show up as 'Out of Stock' instead.
-
         // Category Filter
         if (selectedCategory !== 'All') {
             const itemCat = item.category.toLowerCase().replace('_', ' ');
@@ -105,30 +104,29 @@ const CustomerMenuPage = () => {
         return true;
     });
 
+    // Place Order
     const handlePlaceOrder = async () => {
+        // Convert table number to integer
         const numTable = parseInt(tableNumber);
         if (isNaN(numTable)) {
-            setErrorMessage("Please enter a valid table number");
-            setShowError(true);
+            showToast('Invalid Table', "Please enter a valid table number", 'warning');
             return;
         }
 
+        // Check if table is occupied
         const table = tables.find(t => t.tableNumber === numTable);
         if (!table) {
-            setErrorMessage(`Table ${numTable} does not exist. Please check your table number.`);
-            setShowError(true);
+            showToast('Table Not Found', `Table ${numTable} does not exist. Please check your table number.`, 'danger');
             return;
         }
 
         if (guestCount < 1) {
-            setErrorMessage("Please enter the number of guests (minimum 1).");
-            setShowError(true);
+            showToast('Guest Count', "Please enter the number of guests (minimum 1).", 'warning');
             return;
         }
 
         if (guestCount > (table.capacity || 0)) {
-            setErrorMessage(`Table ${numTable} only has a capacity of ${table.capacity} guests. Please reduce the number of guests.`);
-            setShowError(true);
+            showToast('Capacity Exceeded', `Table ${numTable} only has a capacity of ${table.capacity} guests.`, 'danger');
             return;
         }
 
@@ -148,7 +146,7 @@ const CustomerMenuPage = () => {
                     if (item.specialRequest.trim()) {
                         instructionParts.push(`Request: ${item.specialRequest.trim()}`);
                     }
-            // 2. Format for service
+                    // 2. Format for service
                     groupedItems[key] = {
                         id: item.id, quantity: 0,
                         specialInstructions: instructionParts.length > 0 ? instructionParts.join(' | ') : undefined,
@@ -169,18 +167,18 @@ const CustomerMenuPage = () => {
             setBasket([]);          // Clear basket
             setTableNumber('');     // Clear table input
             setGuestCount(1);       // Clear guest input
-            setShowSuccess(true);   // Show success toast
+            showToast('Order Placed', 'Your order has been sent to the kitchen!', 'success');
 
         } catch (error: any) {
             console.error(error);
             const msg = error.message || "Failed to place order. Please try again.";
-            setErrorMessage(msg);
-            setShowError(true);
+            showToast('Order Failed', msg, 'danger');
         } finally {
             setIsPlacingOrder(false);
         }
     };
 
+    // Group items to get ID and Quantity (e.g., Pizza x2)
     const getGroupedItems = (): GroupedBasketItem[] => {
         const grouped: Record<string, GroupedBasketItem> = {};
         basket.forEach(item => {
@@ -196,7 +194,7 @@ const CustomerMenuPage = () => {
     const addConfiguredItemToBasket = (configuredItem: BasketItem, quantity: number) => {
         // 1. Calculate how many of this specific item are ALREADY in the basket
         const currentQtyInBasket = basket.filter(i => i.id === configuredItem.id).length;
-        
+
         // 2. Find the item in the fresh menu items list to get its current stock
         const freshItem = items.find(i => i.id === configuredItem.id);
         const availableStock = freshItem?.quantity ?? 100; // Default to 100 if unknown
@@ -204,18 +202,17 @@ const CustomerMenuPage = () => {
         // 3. Calculate how much we can ACUTALLY add based on stock AND capacity limit
         const capacityRemaining = 100 - currentQtyInBasket;
         const stockRemaining = availableStock - currentQtyInBasket;
-        
+
         const effectiveLimit = Math.min(capacityRemaining, stockRemaining);
 
         // 4. If there is no space left at all, show error and exit
         if (effectiveLimit <= 0) {
-            setErrorMessage(stockRemaining <= 0 
+            showToast('Unavailable', stockRemaining <= 0
                 ? `No more ${configuredItem.name} available in stock.`
-                : `Maximum capacity for ${configuredItem.name} reached in basket.`);
-            setShowError(true);
+                : `Maximum capacity for ${configuredItem.name} reached in basket.`, 'warning');
             return;
         }
-        
+
         // 5. Determine how many we can ACTUALLY add
         const amountToAdd = Math.min(quantity, effectiveLimit);
 
@@ -224,13 +221,13 @@ const CustomerMenuPage = () => {
 
         // 7. If we hit the cap/stock limit, show the error
         if (amountToAdd < quantity) {
-            setErrorMessage(amountToAdd < (availableStock - currentQtyInBasket)
+            showToast('Partial Add', amountToAdd < (availableStock - currentQtyInBasket)
                 ? 'Partial amount added. Maximum capacity reached.'
-                : `Partial amount added. Only ${availableStock} in total available.`);
-            setShowError(true);
+                : `Partial amount added. Only ${availableStock} in total available.`, 'info');
         }
     };
 
+    // Open customize modal
     const handleAddToBasket = (item: MenuItem, quantity: number) => {
         setPendingItem(item);
         setPendingQuantity(quantity);
@@ -239,6 +236,7 @@ const CustomerMenuPage = () => {
         setShowCustomize(true);
     };
 
+    // Confirm add to basket
     const confirmAddToBasket = () => {
         if (!pendingItem) return;
 
@@ -254,6 +252,7 @@ const CustomerMenuPage = () => {
         setPendingQuantity(1);
     };
 
+    // Remove one instance of an item
     const handleRemoveOne = (groupKey: string) => {
         const index = basket.findIndex(i => getBasketGroupKey(i) === groupKey);
         if (index !== -1) {
@@ -268,6 +267,7 @@ const CustomerMenuPage = () => {
         setBasket(prev => prev.filter(i => getBasketGroupKey(i) !== groupKey));
     };
 
+    // Toggle ingredient selection
     const toggleIngredientSelection = (ingredient: string, checked: boolean) => {
         if (checked) {
             setSelectedIngredients(prev => [...prev, ingredient]);
@@ -280,35 +280,34 @@ const CustomerMenuPage = () => {
         getMenuItems()
             .then(data => setItems(data))
             .catch(console.error);
-        
+
         getTables()
             .then(setTables)
             .catch(console.error);
     }, []);
 
     return (<div className="customer-menu-page">
-        <SideNav/>
+        <SideNav />
 
         <main className="customer-menu-content">
-            <div className="d-flex justify-content-between align-items-start mb-4">
-                <Header
-                    title="Menu"
-                    subtitle="Please inform staff of any allergies"
-                    showCallWaiter
-                />
-
-                <Button
-                    variant="primary"
-                    className="d-flex align-items-center gap-2 px-4 py-2 shadow-sm rounded-pill"
-                    onClick={() => setShowBasket(true)}
-                >
-                    <Cart4 size={20} />
-                    View Basket
-                    <Badge bg="light" text="dark" pill>
-                        {basket.length}
-                    </Badge>
-                </Button>
-            </div>
+            <Header
+                title="Menu"
+                subtitle="Please inform staff of any allergies"
+                showCallWaiter
+                actions={
+                    <Button
+                        variant="primary"
+                        className="d-flex align-items-center gap-2 px-4 py-2 shadow-sm rounded-pill"
+                        onClick={() => setShowBasket(true)}
+                    >
+                        <Cart4 size={20} />
+                        View Basket
+                        <Badge bg="light" text="dark" pill>
+                            {basket.length}
+                        </Badge>
+                    </Button>
+                }
+            />
 
             <CategoryFilter
                 selectedCategory={selectedCategory}
@@ -385,7 +384,7 @@ const CustomerMenuPage = () => {
                                                 >
                                                     <Dash />
                                                 </Button>
-                                                <Button variant="outline-secondary" disabled style={{width: '40px', color: 'black', borderColor: '#6c757d'}}>
+                                                <Button variant="outline-secondary" disabled style={{ width: '40px', color: 'black', borderColor: '#6c757d' }}>
                                                     {item.count}
                                                 </Button>
                                                 <Button
@@ -417,7 +416,7 @@ const CustomerMenuPage = () => {
                                 <h4 className="text-primary">£{grandTotal.toFixed(2)}</h4>
                             </div>
                             <Button variant="success" size="lg" className="w-100"
-                            onClick={() => setShowCheckout(true)}>
+                                onClick={() => setShowCheckout(true)}>
                                 Checkout
                             </Button>
                         </div>
@@ -494,14 +493,14 @@ const CustomerMenuPage = () => {
                         <Form.Control
                             type="text" placeholder="Enter table number" value={tableNumber}
                             onChange={(e) => setTableNumber(e.target.value)} autoFocus
-                            />
+                        />
                     </FormGroup>
                     <FormGroup className={"mb-3"}>
                         <FormLabel>Number of Guests</FormLabel>
                         <Form.Control
                             type="number" min="1" placeholder="Enter number of guests" value={guestCount}
                             onChange={(e) => setGuestCount(parseInt(e.target.value) || 1)}
-                            />
+                        />
                     </FormGroup>
                 </Form>
             </Modal.Body>
@@ -512,26 +511,8 @@ const CustomerMenuPage = () => {
                 >
                     {isPlacingOrder ? 'Sending...' : 'Place Order'}
                 </Button>
-                </Modal.Footer>
+            </Modal.Footer>
         </Modal>
-        {/* Error Popup Notification */}
-        <ToastContainer position="top-center" className="p-3" style={{ zIndex: 1060 }}>
-            <Toast
-                onClose={() => setShowError(false)} show={showError}
-                delay={5000} autohide bg="danger"
-            >
-                <Toast.Header>
-                    <strong className="me-auto text-danger">Error</strong>
-                </Toast.Header>
-                <Toast.Body className="text-white">
-                    {errorMessage}
-                </Toast.Body>
-            </Toast>
-            <Toast onClose={() => setShowSuccess(false)} show={showSuccess} delay={3000} autohide bg="success">
-                <Toast.Header><strong className="me-auto text-success">Success</strong></Toast.Header>
-                <Toast.Body className="text-white">Order placed successfully!</Toast.Body>
-            </Toast>
-        </ToastContainer>
     </div>);
 };
 

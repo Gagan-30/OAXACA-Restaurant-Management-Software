@@ -34,11 +34,12 @@ public class PaymentController {
   private final PaymentService paymentService;
 
   /**
-   * Constructs the payment controller with required repositories and payment service.
+   * Constructs the payment controller with required repositories and payment
+   * service.
    *
    * @param tableRepository repository for restaurant tables
    * @param orderRepository repository for orders
-   * @param paymentService service handling payment operations
+   * @param paymentService  service handling payment operations
    */
   public PaymentController(TableRepository tableRepository, OrderRepository orderRepository,
       PaymentService paymentService) {
@@ -56,7 +57,8 @@ public class PaymentController {
   @GetMapping("/{tableId}/bill")
   public ResponseEntity<Map<String, Object>> getBill(@PathVariable long tableId) {
     RestaurantTable table = tableRepository.findById(tableId).orElse(null);
-    if (table == null) return ResponseEntity.notFound().build();
+    if (table == null)
+      return ResponseEntity.notFound().build();
 
     List<Order> orders = orderRepository.findByTableNumber(table.getTableNumber());
 
@@ -78,7 +80,8 @@ public class PaymentController {
   }
 
   /**
-   * Marks all active orders for a table as ready to pay and notifies the assigned waiter.
+   * Marks all active orders for a table as ready to pay and notifies the assigned
+   * waiter.
    *
    * @param tableId table identifier
    * @return status payload, or error if table/order state is invalid
@@ -86,7 +89,8 @@ public class PaymentController {
   @PostMapping("/{tableId}/request-payment")
   public ResponseEntity<Map<String, Object>> requestPayment(@PathVariable long tableId) {
     RestaurantTable table = tableRepository.findById(tableId).orElse(null);
-    if (table == null) return ResponseEntity.notFound().build();
+    if (table == null)
+      return ResponseEntity.notFound().build();
 
     List<Order> ordersToUpdate = orderRepository.findByTableNumber(table.getTableNumber()).stream()
         .filter(order -> order.getOrderStatus() != OrderStatus.CANCELLED)
@@ -125,7 +129,8 @@ public class PaymentController {
    * @return created payment payload or 400 if request is invalid
    */
   @PostMapping("/{orderId}/payment")
-  public ResponseEntity<Map<String, Object>> createPayment(@PathVariable long orderId, @RequestBody Map<String, Object> payload) {
+  public ResponseEntity<Map<String, Object>> createPayment(@PathVariable long orderId,
+      @RequestBody Map<String, Object> payload) {
     try {
       Object amountValue = payload == null ? null : payload.get("amount");
       if (amountValue == null) {
@@ -151,7 +156,8 @@ public class PaymentController {
   }
 
   /**
-   * Confirms payment initiation for an order by moving payment status to PROCESSING.
+   * Confirms payment initiation for an order by moving payment status to
+   * PROCESSING.
    *
    * @param orderId order identifier
    * @return updated payment payload or 400 if payment/order does not exist
@@ -185,7 +191,8 @@ public class PaymentController {
   }
 
   /**
-   * Converts a single order item into a bill item payload with unit and line totals.
+   * Converts a single order item into a bill item payload with unit and line
+   * totals.
    *
    * @param item order item to convert
    * @return map representation of a bill item
@@ -205,30 +212,40 @@ public class PaymentController {
   }
 
   /**
-   * Resolves the bill status for a table based on associated order and payment states.
+   * Resolves the bill status for a table based on associated order and payment
+   * states.
    *
    * @param orders all orders associated with the table
    * @return computed bill status
    */
   private BillStatus resolveBillStatus(List<Order> orders) {
-    if (orders.isEmpty()) return BillStatus.OPEN;
+    if (orders.isEmpty())
+      return BillStatus.OPEN;
 
     boolean allPaid = orders.stream()
         .allMatch(order -> order.getPayment() != null && order.getPayment().getStatus() == PaymentStatus.PAID);
 
-    if (allPaid) return BillStatus.PAID;
+    if (allPaid)
+      return BillStatus.PAID;
 
     boolean anyReadyToPay = orders.stream()
         .map(Order::getOrderStatus)
         .anyMatch(status -> status == OrderStatus.SERVED
-         || status == OrderStatus.READY
-         || status == OrderStatus.READY_TO_PAY);
+            || status == OrderStatus.READY
+            || status == OrderStatus.READY_TO_PAY);
 
-    if (anyReadyToPay) return BillStatus.READY_TO_PAY;
+    if (anyReadyToPay)
+      return BillStatus.READY_TO_PAY;
 
     return BillStatus.OPEN;
   }
 
+  /**
+   * Rounds a double value to two decimal places.
+   *
+   * @param value the value to round
+   * @return the rounded value
+   */
   private double roundToTwoDecimals(double value) {
     return BigDecimal.valueOf(value)
         .setScale(2, RoundingMode.HALF_UP)

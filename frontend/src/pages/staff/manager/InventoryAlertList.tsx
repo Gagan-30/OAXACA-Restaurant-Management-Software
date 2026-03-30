@@ -1,5 +1,9 @@
-import React from 'react';
-import { CheckCircleFill } from 'react-bootstrap-icons';
+import React, { useState } from 'react';
+import { CheckCircleFill, PencilSquare, PlusCircleFill } from 'react-bootstrap-icons';
+import { useNotification } from '../../../contexts/NotificationContext';
+import ItemModal from '../../../components/menu/ItemModal';
+import { addMenuItem, updateMenuItem } from '../../../services/menuService';
+import type { MenuItem } from '../../../types/MenuItem';
 import './InventoryAlertList.css';
 
 export interface LowStockItem {
@@ -19,12 +23,45 @@ interface InventoryAlertListProps {
 }
 
 const InventoryAlertList: React.FC<InventoryAlertListProps> = ({ items, menuItems, onRefresh }) => {
+    const { showToast } = useNotification();
+    const [showModal, setShowModal] = useState(false);
+    const [selectedItem, setSelectedItem] = useState<any>(null);
+
+    const handleEdit = (item: any) => {
+        setSelectedItem(item);
+        setShowModal(true);
+    };
+
+    const handleAddNew = () => {
+        setSelectedItem(null);
+        setShowModal(true);
+    };
+
+    // Save menu item
+    const handleSave = async (menuItemData: Omit<MenuItem, 'id'>) => {
+        try {
+            if (selectedItem) {
+                await updateMenuItem(selectedItem.id, { ...menuItemData, id: selectedItem.id } as MenuItem);
+                showToast('Success', 'Item updated successfully', 'success');
+            } else {
+                await addMenuItem(menuItemData);
+                showToast('Success', 'New item added successfully', 'success');
+            }
+            if (onRefresh) await onRefresh();
+            setShowModal(false);
+        } catch (err: any) {
+            showToast('Error', err.message || 'Failed to save menu item', 'danger');
+        }
+    };
+
+    // Get status label
     const getStatusLabel = (item: LowStockItem) => {
         if (item.stockLevel <= 0 || item.available === false) return 'Out of Stock / Unavailable';
         if (item.percentageOfThreshold <= 20) return 'Critical';
         return 'Low Stock';
     };
 
+    // Get status class
     const getStatusClass = (item: LowStockItem) => {
         if (item.stockLevel <= 0 || item.available === false) return 'status-out';
         if (item.percentageOfThreshold <= 20) return 'status-critical';
@@ -45,6 +82,7 @@ const InventoryAlertList: React.FC<InventoryAlertListProps> = ({ items, menuItem
                 )}
             </div>
 
+            {/* Low stock items list */}
             {items.length === 0 ? (
                 <div className="all-stocked-message">
                     <div className="success-icon"><CheckCircleFill size={32} /></div>
@@ -72,7 +110,7 @@ const InventoryAlertList: React.FC<InventoryAlertListProps> = ({ items, menuItem
                             </div>
                             <button
                                 className="btn btn-sm order-more-btn"
-                                onClick={() => window.alert(`Order request sent for ${item.name}`)}
+                                onClick={() => showToast('Order Request', `Order request sent for ${item.name}`, 'success')}
                             >
                                 Order More
                             </button>
@@ -81,16 +119,21 @@ const InventoryAlertList: React.FC<InventoryAlertListProps> = ({ items, menuItem
                 </div>
             )}
 
+            {/* Menu items list */}
             {menuItems && menuItems.length > 0 && (() => {
                 return (
                     <div className="menu-inventory-section mt-5">
-                        <div className="inventory-analytics-header mb-4 border-bottom pb-3">
+                        <div className="inventory-analytics-header mb-4 border-bottom pb-3 d-flex justify-content-between align-items-end">
                             <div className="section-header">
                                 <h3>Menu Performance & Inventory</h3>
                                 <p>Complete list of menu items with lifetime profitability and current stock.</p>
                             </div>
+                            <button className="btn btn-primary d-flex align-items-center gap-2 mb-2" onClick={handleAddNew}>
+                                <PlusCircleFill /> Add New Item
+                            </button>
                         </div>
-                        
+
+                        {/* Menu items table */}
                         <div className="table-responsive inventory-table-wrapper shadow-sm rounded">
                             <table className="table table-hover mb-0 inventory-table">
                                 <thead className="table-light">
@@ -105,6 +148,7 @@ const InventoryAlertList: React.FC<InventoryAlertListProps> = ({ items, menuItem
                                         <th>Price</th>
                                         <th>Margin</th>
                                         <th>Tot. Profit</th>
+                                        <th>Actions</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -137,12 +181,30 @@ const InventoryAlertList: React.FC<InventoryAlertListProps> = ({ items, menuItem
                                                     {((item.profitMargin || 0) * 100).toFixed(1)}%
                                                 </td>
                                                 <td className="fw-bold text-success">£{(item.totalProfitRealized || 0).toFixed(2)}</td>
+                                                <td>
+                                                    <button
+                                                        className="btn btn-outline-secondary btn-sm d-flex align-items-center gap-1"
+                                                        onClick={() => handleEdit(item)}
+                                                    >
+                                                        <PencilSquare size={14} /> Edit
+                                                    </button>
+                                                </td>
                                             </tr>
                                         );
                                     })}
                                 </tbody>
                             </table>
                         </div>
+
+                        {/* Edit/Add Item Modal */}
+                        {showModal && (
+                            <ItemModal
+                                show={showModal}
+                                onHide={() => setShowModal(false)}
+                                item={selectedItem}
+                                onSave={handleSave}
+                            />
+                        )}
                     </div>
                 );
             })()}

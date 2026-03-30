@@ -16,12 +16,14 @@ interface NotificationBellProps {
   iconOverride?: React.ReactNode;
 }
 
+// NotificationBell component
 const NotificationBell: React.FC<NotificationBellProps> = ({ notifications = [], onNotificationClick, onClickAction, titleOverride, iconOverride }) => {
   const [open, setOpen] = useState(false);
   const bellRef = useRef<HTMLDivElement>(null);
 
   const unreadCount = notifications.filter(n => !n.read).length;
 
+  // Close the dropdown when clicking outside
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (bellRef.current && !bellRef.current.contains(event.target as Node)) {
@@ -38,6 +40,7 @@ const NotificationBell: React.FC<NotificationBellProps> = ({ notifications = [],
     };
   }, [open]);
 
+  // Handle bell click
   const handleBellClick = () => {
     if (onClickAction) {
       onClickAction();

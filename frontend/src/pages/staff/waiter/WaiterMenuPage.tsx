@@ -53,8 +53,11 @@ const WaiterMenuPage = () => {
         <SideNav/>
 
         <main className="menu-main-content">
-            <Header title="Menu Management" subtitle="Manage menu"/>
-            <AddItem onAdd={addItemHandler}/>
+            <Header 
+                title="Menu Management" 
+                subtitle="List and modify menu items"
+                actions={<AddItem onAdd={addItemHandler}/>}
+            />
             
             <CategoryFilter 
                 selectedCategory={selectedCategory} 

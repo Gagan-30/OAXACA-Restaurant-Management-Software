@@ -12,7 +12,8 @@ import uk.ac.rhul.cs2810.team28.repository.order.OrderRepository;
 import uk.ac.rhul.cs2810.team28.service.notification.NotificationService;
 
 /**
- * Service class handles kitchen actions such as confirming and rejecting orders.
+ * Service class handles kitchen actions such as confirming and rejecting
+ * orders.
  */
 @Service
 public class KitchenOrderService {
@@ -22,8 +23,14 @@ public class KitchenOrderService {
   private final OrderRepository orderRepository;
   private final NotificationService notificationService;
 
-  public KitchenOrderService(OrderRepository orderRepository, 
-		  NotificationService notificationService) {
+  /**
+   * Constructor for KitchenOrderService.
+   * 
+   * @param orderRepository     the order repository
+   * @param notificationService the notification service
+   */
+  public KitchenOrderService(OrderRepository orderRepository,
+      NotificationService notificationService) {
     this.orderRepository = orderRepository;
     this.notificationService = notificationService;
   }
@@ -50,7 +57,7 @@ public class KitchenOrderService {
 
     return order;
   }
-  
+
   /**
    * Confirms the order by updating its status and updated_at timestamp.
    *
@@ -58,15 +65,15 @@ public class KitchenOrderService {
    * @return the updated Order after saving
    */
   public Order confirmOrder(Long orderId) {
-	  
-	Order order = validateOrderIsPending(orderId);
+
+    Order order = validateOrderIsPending(orderId);
 
     order.setOrderStatus(OrderStatus.IN_PROGRESS);
-	order.setUpdatedAt(LocalDateTime.now());
+    order.setUpdatedAt(LocalDateTime.now());
 
-	return orderRepository.save(order);
+    return orderRepository.save(order);
   }
-  
+
   /**
    * Marks the order as READY when kitchen has finished preparing it.
    *
@@ -109,53 +116,52 @@ public class KitchenOrderService {
     return orderRepository.save(order);
   }
 
-  
-	/**
-	 * Rejects the order by updating its status and updated_at timestamp.
-	 *
-	 * @param orderId the id of the order to reject
-	 * @return the updated Order after saving
-	 */
+  /**
+   * Rejects the order by updating its status and updated_at timestamp.
+   *
+   * @param orderId the id of the order to reject
+   * @return the updated Order after saving
+   */
   public Order rejectOrder(Long orderId) {
-	  
-	  Order order = validateOrderIsPending(orderId); 
-	  
-	  order.setOrderStatus(OrderStatus.CANCELLED);
-	  order.setUpdatedAt(LocalDateTime.now());
 
-	  return orderRepository.save(order);
+    Order order = validateOrderIsPending(orderId);
+
+    order.setOrderStatus(OrderStatus.CANCELLED);
+    order.setUpdatedAt(LocalDateTime.now());
+
+    return orderRepository.save(order);
   }
 
-    /**
- * Calculates time elapsed since order creation.
- *
- * @param orderId the id of the order
- * @return the time elapsed since order creation.
- */
+  /**
+   * Calculates time elapsed since order creation.
+   *
+   * @param orderId the id of the order
+   * @return the time elapsed since order creation.
+   */
   public String getTimeSinceOrder(Long orderId) {
-      Order order = orderRepository.findById(orderId)
-          .orElseThrow(() -> new IllegalArgumentException("Order not found: " + orderId));
-      
-      LocalDateTime now = LocalDateTime.now();
-      LocalDateTime createdAt = order.getCreatedAt();
-      
-      // Handle case where createdAt might be null, i.e. order was never created
-      if (createdAt == null) {
-          return "Creation time not available";
-      }
-      
-      Duration duration = Duration.between(createdAt, now);
-      
-      long hours = duration.toHours();
-      long minutes = duration.toMinutesPart();
-      
-      if (hours > 0) {
-          return String.format("%d hour%s %d minute%s", 
-              hours, hours == 1 ? "" : "s",
-              minutes, minutes == 1 ? "" : "s");
-      } else {
-          return String.format("%d minute%s", 
-              minutes, minutes == 1 ? "" : "s");
-      }
+    Order order = orderRepository.findById(orderId)
+        .orElseThrow(() -> new IllegalArgumentException("Order not found: " + orderId));
+
+    LocalDateTime now = LocalDateTime.now();
+    LocalDateTime createdAt = order.getCreatedAt();
+
+    // Handle case where createdAt might be null, i.e. order was never created
+    if (createdAt == null) {
+      return "Creation time not available";
+    }
+
+    Duration duration = Duration.between(createdAt, now);
+
+    long hours = duration.toHours();
+    long minutes = duration.toMinutesPart();
+
+    if (hours > 0) {
+      return String.format("%d hour%s %d minute%s",
+          hours, hours == 1 ? "" : "s",
+          minutes, minutes == 1 ? "" : "s");
+    } else {
+      return String.format("%d minute%s",
+          minutes, minutes == 1 ? "" : "s");
+    }
   }
 }

@@ -3,6 +3,8 @@ import { Toast, ToastContainer } from 'react-bootstrap';
 import type { Notification } from '../types/Notification';
 import { fetchNotifications as fetchNotes, markNotificationRead, markAllNotificationsRead } from '../services/notificationService';
 import { getStoredUser } from '../services/httpAuth';
+import { Client } from '@stomp/stompjs';
+import SockJS from 'sockjs-client';
 
 interface NotificationContextProps {
 	notifications: Notification[];
@@ -11,16 +13,18 @@ interface NotificationContextProps {
 	markAsRead: (id: number) => Promise<void>;
 	markAllAsRead: () => Promise<void>;
 	addNotification: (notification: Notification) => void;
+	showToast: (title: string, message: string, variant?: 'success' | 'info' | 'warning' | 'danger') => void;
 }
 
 const NotificationContext = createContext<NotificationContextProps | undefined>(undefined);
 
 export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
 	const [notifications, setNotifications] = useState<Notification[]>([]);
-	const [toastQueue, setToastQueue] = useState<Notification[]>([]);
+	const [toastQueue, setToastQueue] = useState<(Notification & { manualVariant?: 'success' | 'info' | 'warning' | 'danger' })[]>([]);
 
 	const unreadCount = notifications.filter(n => !n.read).length;
 
+	// Fetch notifications from the backend
 	const fetchNotifications = useCallback(async () => {
 		const user = getStoredUser();
 		if (!user) return;
@@ -33,6 +37,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
 		}
 	}, []);
 
+	// Mark a notification as read
 	const markAsRead = useCallback(async (id: number) => {
 		try {
 			await markNotificationRead(id);
@@ -42,6 +47,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
 		}
 	}, []);
 
+	// Mark all notifications as read
 	const markAllAsRead = useCallback(async () => {
 		try {
 			await markAllNotificationsRead();
@@ -51,6 +57,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
 		}
 	}, []);
 
+	// Add a new notification
 	const addNotification = useCallback((notification: Notification) => {
 		// Update local state first
 		setNotifications(prev => {
@@ -69,34 +76,101 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
 		});
 	}, []);
 
+	// Show a toast popup
+	const showToast = useCallback((title: string, message: string, variant: 'success' | 'info' | 'warning' | 'danger' = 'info') => {
+		const id = Math.floor(Math.random() * 1000000);
+		const notification: Notification & { manualVariant?: 'success' | 'info' | 'warning' | 'danger' } = {
+			id,
+			userId: 0,
+			title,
+			message,
+			type: 'ALERT',
+			createdAt: new Date(),
+			read: false,
+			manualVariant: variant
+		};
+
+		setToastQueue(prev => [notification, ...prev]);
+	}, []);
+
 	useEffect(() => {
 		fetchNotifications();
-	}, [fetchNotifications]);
 
+		// Set up global WebSocket connection for real-time notifications
+		const client = new Client({
+			webSocketFactory: () => new SockJS('http://localhost:2800/ws'),
+			reconnectDelay: 5000,
+			debug: (str) => console.log('Notification STOMP:', str),
+		});
+
+		client.onConnect = () => {
+			console.log('Notification WebSocket connected');
+			const user = getStoredUser();
+
+			// 1. Subscribe to personal user queue if logged in
+			if (user?.staffId) {
+				client.subscribe(`/user/${user.staffId}/queue/notifications`, (msg) => {
+					try {
+						const notification = JSON.parse(msg.body) as Notification;
+						addNotification(notification);
+					} catch (error) {
+						console.error('Failed to parse personal notification:', error);
+					}
+				});
+			}
+
+			// 2. Subscribe to general notifications topic (for customer alerts/broadcasts)
+			client.subscribe('/topic/notifications', (msg) => {
+				try {
+					const notification = JSON.parse(msg.body) as Notification;
+					addNotification(notification);
+				} catch (error) {
+					console.error('Failed to parse topic notification:', error);
+				}
+			});
+		};
+
+		client.onStompError = (frame) => {
+			console.error('Notification STOMP error:', frame);
+		};
+
+		client.activate();
+
+		return () => {
+			client.deactivate();
+		};
+	}, [fetchNotifications, addNotification]);
+
+	// Remove a toast from the queue
 	const removeToast = useCallback((id: number) => {
 		setToastQueue(prev => prev.filter(t => t.id !== id));
 	}, []);
 
-	const toastVariant = (notification: Notification): 'success' | 'info' | 'warning' | 'danger' => {
-		// Colour mapping based on notification type and content.
+	// Determine the variant of a toast based on its type
+	const toastVariant = (notification: Notification & { manualVariant?: 'success' | 'info' | 'warning' | 'danger' }): 'success' | 'info' | 'warning' | 'danger' => {
+		if (notification.manualVariant) return notification.manualVariant;
+
 		switch (notification.type) {
 			case 'ORDER_CREATED':
 			case 'ORDER_READY':
 			case 'ORDER_DELIVERED':
 			case 'NEW_CUSTOMER_ORDER':
+			case 'TABLE_READY_TO_PAY':
 				return 'success';
 			case 'KITCHEN_UPDATE':
-				// When kitchen completes an item (ready/completed), show green.
 				if (/READY|ready|completed|done/i.test(notification.message)) {
 					return 'success';
 				}
-				// When an item is cancelled, show red.
 				if (/cancel(led)?/i.test(notification.message)) {
 					return 'danger';
 				}
 				return 'info';
 			case 'ALERT':
+				return 'danger';
 			case 'ASSISTANCE_REQUIRED':
+				if (/request(ing|ed)/i.test(notification.message)) {
+					return 'success';
+				}
 				return 'danger';
 			default:
 				return 'info';
@@ -111,12 +185,14 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
 				fetchNotifications,
 				markAsRead,
 				markAllAsRead,
-				addNotification
+				addNotification,
+				showToast
 			}}
 		>
 			{children}
 
-			<ToastContainer position="top-end" className="p-3">
+			{/* Toast container for displaying notifications */}
+			<ToastContainer position="top-end" className="p-3" style={{ zIndex: 9999 }}>
 				{toastQueue.map(notification => (
 					<Toast
 						key={notification.id}
@@ -129,7 +205,9 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
 							<strong className="me-auto">{notification.title}</strong>
 							<small>{new Date(notification.createdAt).toLocaleTimeString()}</small>
 						</Toast.Header>
-						<Toast.Body className="text-white">{notification.message}</Toast.Body>
+						<Toast.Body className={['success', 'danger', 'info', 'warning'].includes(toastVariant(notification)) ? 'text-white' : ''}>
+							{notification.message}
+						</Toast.Body>
 					</Toast>
 				))}
 			</ToastContainer>
@@ -137,6 +215,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
 	);
 };
 
+// Custom hook to use the notification context
 export const useNotification = () => {
 	const context = useContext(NotificationContext);
 	if (context === undefined) {

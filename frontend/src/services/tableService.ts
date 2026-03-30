@@ -2,6 +2,7 @@ import { authFetch, authFetchJson } from './httpAuth';
 import type { RestaurantTable } from '../types/Table';
 const BASE_URL = 'http://localhost:2800/api/tables';
 
+// Get all tables
 export const getTables = async (): Promise<RestaurantTable[]> => {
   const data = await authFetchJson(BASE_URL, {
     requiresAuth: false,
@@ -10,6 +11,7 @@ export const getTables = async (): Promise<RestaurantTable[]> => {
   return data as RestaurantTable[];
 };
 
+// Get available tables
 export const getAvailableTables = async (): Promise<RestaurantTable[]> => {
   const data = await authFetchJson(`${BASE_URL}/available`, {
     requiresAuth: false,
@@ -18,6 +20,7 @@ export const getAvailableTables = async (): Promise<RestaurantTable[]> => {
   return data as RestaurantTable[];
 };
 
+// Assign waiter to table
 export const assignWaiterToTable = async (
   tableId: number,
   waiterId: number
@@ -35,6 +38,7 @@ export const assignWaiterToTable = async (
   return (await response.json()) as RestaurantTable;
 };
 
+// Unassign waiter from table
 export const unassignWaiterFromTable = async (
   tableId: number
 ): Promise<RestaurantTable> => {
@@ -49,6 +53,7 @@ export const unassignWaiterFromTable = async (
   return (await response.json()) as RestaurantTable;
 };
 
+// Update table occupancy
 export const updateTableOccupancy = async (
   tableId: number,
   occupied: boolean,
@@ -67,6 +72,7 @@ export const updateTableOccupancy = async (
   return (await response.json()) as RestaurantTable;
 };
 
+// Create a new table
 export const createTable = async (
   tableData: Partial<RestaurantTable>
 ): Promise<RestaurantTable> => {
@@ -83,6 +89,7 @@ export const createTable = async (
   return (await response.json()) as RestaurantTable;
 };
 
+// Update table
 export const updateTable = async (
   tableId: number,
   tableData: Partial<RestaurantTable>
@@ -100,6 +107,7 @@ export const updateTable = async (
   return (await response.json()) as RestaurantTable;
 };
 
+// Delete table
 export const deleteTable = async (
   tableId: number
 ): Promise<void> => {

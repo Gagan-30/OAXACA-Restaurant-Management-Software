@@ -28,6 +28,7 @@ interface TableStatusGridProps {
     onDelete?: (id: number) => Promise<void>;
 }
 
+// Map table states to CSS classes for styling
 const STATE_COLOR: Record<TableState, string> = {
     Available: 'available',
     Ordering: 'ordering',
@@ -42,8 +43,8 @@ const STATE_COLOR: Record<TableState, string> = {
 const TableStatusGrid: React.FC<TableStatusGridProps> = ({ tables, onRefresh, onCreate, onEdit, onDelete }) => {
     const [searchTerm, setSearchTerm] = React.useState('');
 
-    const filteredTables = tables.filter(t => 
-        t.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
+    const filteredTables = tables.filter(t =>
+        t.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
         t.state.toLowerCase().includes(searchTerm.toLowerCase())
     );
 
@@ -53,16 +54,16 @@ const TableStatusGrid: React.FC<TableStatusGridProps> = ({ tables, onRefresh, on
                 <div className="table-legend">
                     {Object.keys(STATE_COLOR).slice(0, 5).map(state => (
                         <div key={state} className="legend-item">
-                            <div className={`legend-dot ${STATE_COLOR[state as TableState]}`} 
-                                 style={{ backgroundColor: `var(--status-${STATE_COLOR[state as TableState]})` }} />
+                            <div className={`legend-dot ${STATE_COLOR[state as TableState]}`}
+                                style={{ backgroundColor: `var(--status-${STATE_COLOR[state as TableState]})` }} />
                             <span>{state}</span>
                         </div>
                     ))}
                 </div>
                 <div className="status-grid-controls">
-                    <input 
-                        type="text" 
-                        placeholder="Search tables..." 
+                    <input
+                        type="text"
+                        placeholder="Search tables..."
                         className="table-search-input"
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
@@ -99,16 +100,16 @@ const TableStatusGrid: React.FC<TableStatusGridProps> = ({ tables, onRefresh, on
                             <small className="text-muted">Table ID: {table.id}</small>
                             <div className="card-actions flex-column w-100 mt-2">
                                 {onEdit && (
-                                    <button 
-                                        className="btn btn-warning btn-sm w-100 mb-2" 
+                                    <button
+                                        className="btn btn-warning btn-sm w-100 mb-2"
                                         onClick={() => onEdit(table.id, table.capacity)}
                                     >
                                         Edit Capacity
                                     </button>
                                 )}
                                 {onDelete && (
-                                    <button 
-                                        className="btn btn-danger btn-sm w-100" 
+                                    <button
+                                        className="btn btn-danger btn-sm w-100"
                                         onClick={() => onDelete(table.id)}
                                     >
                                         Delete Table

@@ -9,6 +9,7 @@ interface Props {
     onCategoryChange: (category: Category) => void;
 }
 
+// Category filter component for displaying and selecting menu categories
 const CategoryFilter: React.FC<Props> = ({ selectedCategory, onCategoryChange }) => {
     const categories: { name: Category; icon: React.ReactNode }[] = [
         { name: 'All', icon: <ListStars className="me-2" /> },

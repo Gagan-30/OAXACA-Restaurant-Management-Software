@@ -3,25 +3,19 @@ import { authFetch, authFetchJson } from './httpAuth';
 
 const API_URL = 'http://localhost:2800/api/notifications';
 
-/**
- * Fetch all notifications for the currently logged-in user.
- */
+// Fetch all notifications for the currently logged-in user.
 export async function fetchNotifications(): Promise<Notification[]> {
   const data = await authFetchJson(`${API_URL}`);
   return data as Notification[];
 }
 
-/**
- * Fetch only unread notifications for the currently logged-in user.
- */
+// Fetch only unread notifications for the currently logged-in user.
 export async function fetchUnreadNotifications(): Promise<Notification[]> {
   const data = await authFetchJson(`${API_URL}/unread`);
   return data as Notification[];
 }
 
-/**
- * Mark a single notification as read by ID
- */
+// Mark a single notification as read by ID
 export async function markNotificationRead(id: number): Promise<void> {
   const response = await authFetch(`${API_URL}/${id}/read`, {
     method: 'POST',
@@ -33,9 +27,7 @@ export async function markNotificationRead(id: number): Promise<void> {
   }
 }
 
-/**
- * Mark all notifications as read for the current user.
- */
+// Mark all notifications as read for the current user.
 export async function markAllNotificationsRead(): Promise<void> {
   const response = await authFetch(`${API_URL}/read-all`, {
     method: 'POST',
@@ -47,9 +39,7 @@ export async function markAllNotificationsRead(): Promise<void> {
   }
 }
 
-/**
- * Persist a new notification to the backend.
- */
+// Persist a new notification to the backend.
 export async function createNotification(notification: Notification): Promise<void> {
   const response = await authFetch(`${API_URL}`, {
     method: 'POST',

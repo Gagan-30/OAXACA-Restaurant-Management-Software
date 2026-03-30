@@ -15,6 +15,7 @@ interface Props {
     onReset: () => void;
 }
 
+// Dietary filter component for displaying and selecting dietary restrictions
 const DietaryFilter: React.FC<Props> = ({ filters, onChange, onReset }) => {
     const handleToggle = (key: keyof DietaryFilterState) => {
         onChange({ ...filters, [key]: !filters[key] });
@@ -27,8 +28,8 @@ const DietaryFilter: React.FC<Props> = ({ filters, onChange, onReset }) => {
             <span className="fw-bold">Dietary Restrictions:</span>
 
             <ButtonGroup className="gap-2">
-                <ToggleButton id="filter-veg" type="checkbox" variant="outline-success" 
-                checked={filters.vegetarian} value="1" onChange={() => handleToggle('vegetarian')} className="rounded-pill px-4">
+                <ToggleButton id="filter-veg" type="checkbox" variant="outline-success"
+                    checked={filters.vegetarian} value="1" onChange={() => handleToggle('vegetarian')} className="rounded-pill px-4">
                     <Leaf className="me-2" /> Vegetarian
                 </ToggleButton>
                 <ToggleButton id="filter-halal" type="checkbox" variant="outline-info"
