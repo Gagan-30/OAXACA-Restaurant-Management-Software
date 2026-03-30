@@ -45,7 +45,6 @@ public class MenuItem {
     @Column(name = "image_url", insertable = true, updatable = true)
     private String imageUrl;
 
-    // cost
     @Column(name = "cost_price")
     @JsonAlias("bulkCostPrice")
     @JsonProperty("costPrice")
@@ -87,217 +86,481 @@ public class MenuItem {
         this.category = category;
     }
 
-    // getters and setters for the fields
+    /**
+     * Gets the menu item ID.
+     *
+     * @return menu item ID
+     */
     public Long getId() {
         return id;
     }
 
+    /**
+     * Sets the menu item ID.
+     *
+     * @param id menu item ID
+     */
     public void setId(Long id) {
         this.id = id;
     }
 
+    /**
+     * Gets the menu item name.
+     *
+     * @return menu item name
+     */
     public String getName() {
         return name;
     }
 
+    /**
+     * Sets the menu item name.
+     *
+     * @param name menu item name
+     */
     public void setName(String name) {
         this.name = name;
     }
 
+    /**
+     * Gets the menu item price.
+     *
+     * @return menu item price
+     */
     public double getPrice() {
         return price;
     }
 
+    /**
+     * Sets the menu item price.
+     *
+     * @param price menu item price
+     */
     public void setPrice(double price) {
         this.price = price;
     }
 
+    /**
+     * Gets the bulk cost price.
+     *
+     * @return bulk cost price
+     */
     public double getBulkCostPrice() {
         return bulkCostPrice != null ? bulkCostPrice : 0.0;
     }
 
+    /**
+     * Sets the bulk cost price.
+     *
+     * @param bulkCostPrice bulk cost price
+     */
     public void setBulkCostPrice(Double bulkCostPrice) {
         this.bulkCostPrice = bulkCostPrice != null ? bulkCostPrice : 0.0;
     }
 
+    /**
+     * Gets the quantity per bulk purchase.
+     *
+     * @return quantity per bulk purchase
+     */
     public Integer getQuantityPerBulkPurchase() {
         return quantityPerBulkPurchase;
     }
 
+    /**
+     * Sets the quantity per bulk purchase.
+     *
+     * @param quantityPerBulkPurchase quantity per bulk purchase
+     */
     public void setQuantityPerBulkPurchase(Integer quantityPerBulkPurchase) {
         this.quantityPerBulkPurchase = quantityPerBulkPurchase;
     }
 
+    /**
+     * Checks if the menu item is available.
+     *
+     * @return true if menu item is available
+     */
     public boolean isAvailable() {
         return available;
     }
 
+    /**
+     * Sets the availability of the menu item.
+     *
+     * @param available availability of the menu item
+     */
     public void setAvailable(boolean available) {
         this.available = available;
     }
 
+    /**
+     * Gets the menu item category.
+     *
+     * @return menu item category
+     */
     public MenuCategory getCategory() {
         return category;
     }
 
+    /**
+     * Sets the menu item category.
+     *
+     * @param category menu item category
+     */
     public void setCategory(MenuCategory category) {
         this.category = category;
     }
 
+    /**
+     * Gets the display order.
+     *
+     * @return display order
+     */
     public Integer getDisplayOrder() {
         return displayOrder;
     }
 
+    /**
+     * Sets the display order.
+     *
+     * @param displayOrder display order
+     */
     public void setDisplayOrder(Integer displayOrder) {
         this.displayOrder = displayOrder;
     }
 
+    /**
+     * Gets the quantity.
+     *
+     * @return quantity
+     */
     public Integer getQuantity() {
         return quantity;
     }
 
+    /**
+     * Sets the quantity.
+     *
+     * @param quantity quantity
+     */
     public void setQuantity(Integer quantity) {
         this.quantity = quantity;
     }
 
+    /**
+     * Gets the low stock threshold.
+     *
+     * @return low stock threshold
+     */
     public Integer getLowStockThreshold() {
         return lowStockThreshold != null ? lowStockThreshold : 10;
     }
 
+    /**
+     * Sets the low stock threshold.
+     *
+     * @param lowStockThreshold low stock threshold
+     */
     public void setLowStockThreshold(Integer lowStockThreshold) {
         this.lowStockThreshold = lowStockThreshold;
     }
 
+    /**
+     * Gets the ingredients.
+     *
+     * @return ingredients
+     */
     public String getIngredients() {
         return ingredients;
     }
 
+    /**
+     * Sets the ingredients.
+     *
+     * @param ingredients ingredients
+     */
     public void setIngredients(String ingredients) {
         this.ingredients = ingredients;
     }
 
+    /**
+     * Gets the allergies.
+     *
+     * @return allergies
+     */
     public String getAllergies() {
         return allergies;
     }
 
+    /**
+     * Gets the extra ingredients.
+     *
+     * @return extra ingredients
+     */
     public String getExtraIngredients() {
         return extraIngredients;
     }
 
+    /**
+     * Sets the extra ingredients.
+     *
+     * @param extraIngredients extra ingredients
+     */
     public void setExtraIngredients(String extraIngredients) {
         this.extraIngredients = extraIngredients;
     }
 
+    /**
+     * Sets the allergies.
+     *
+     * @param allergies allergies
+     */
     public void setAllergies(String allergies) {
         this.allergies = allergies;
     }
 
+    /**
+     * Sets the allergens.
+     * 
+     * @param allergens allergens
+     */
     public void setAllergens(List<String> allergens) {
         setAllergiesFromList(allergens);
     }
 
     private Integer calories;
 
+    /**
+     * Gets the calories.
+     * 
+     * @return calories
+     */
     public Integer getCalories() {
         return calories;
     }
 
+    /**
+     * Sets the calories.
+     * 
+     * @param calories calories
+     */
     public void setCalories(Integer calories) {
         this.calories = calories;
     }
 
+    /**
+     * Checks if the menu item is vegetarian.
+     * 
+     * @return true if menu item is vegetarian
+     */
     public boolean isVegetarian() {
         return vegetarian;
     }
 
+    /**
+     * Sets the vegetarian status.
+     * 
+     * @param vegetarian vegetarian status
+     */
     public void setVegetarian(boolean vegetarian) {
         this.vegetarian = vegetarian;
     }
 
+    /**
+     * Checks if the menu item is halal.
+     * 
+     * @return true if menu item is halal
+     */
     public boolean isHalal() {
         return halal != null && halal;
     }
 
+    /**
+     * Sets the halal status.
+     * 
+     * @param halal halal status
+     */
     public void setHalal(Boolean halal) {
         this.halal = halal;
     }
 
+    /**
+     * Checks if the menu item is gluten-free.
+     * 
+     * @return true if menu item is gluten-free
+     */
     public boolean isGlutenFree() {
         return glutenFree != null && glutenFree;
     }
 
+    /**
+     * Sets the gluten-free status.
+     * 
+     * @param glutenFree gluten-free status
+     */
     public void setGlutenFree(Boolean glutenFree) {
         this.glutenFree = glutenFree;
     }
 
+    /**
+     * Checks if the menu item is dairy-free.
+     * 
+     * @return true if menu item is dairy-free
+     */
     public boolean isDairyFree() {
         return dairyFree != null && dairyFree;
     }
 
+    /**
+     * Sets the dairy-free status.
+     * 
+     * @param dairyFree dairy-free status
+     */
     public void setDairyFree(Boolean dairyFree) {
         this.dairyFree = dairyFree;
     }
 
+    /**
+     * Gets the image URL.
+     * 
+     * @return image URL
+     */
     public String getImageUrl() {
         return imageUrl;
     }
 
+    /**
+     * Sets the image URL.
+     * 
+     * @param imageUrl image URL
+     */
     public void setImageUrl(String imageUrl) {
         this.imageUrl = imageUrl;
     }
 
+    /**
+     * Gets the cost price.
+     * 
+     * @return cost price
+     */
     public double getCostPrice() {
         return costPrice != null ? costPrice : 0.0;
     }
 
+    /**
+     * Sets the cost price.
+     * 
+     * @param costPrice cost price
+     */
     public void setCostPrice(double costPrice) {
         this.costPrice = costPrice;
     }
 
+    /**
+     * Gets the quantity per bulk purchase.
+     * 
+     * @return quantity per bulk purchase
+     */
     public int getQuantityPerBulk() {
         return quantityPerBulk != null ? quantityPerBulk : 0;
     }
 
+    /**
+     * Sets the quantity per bulk purchase.
+     * 
+     * @param quantityPerBulk quantity per bulk purchase
+     */
     public void setQuantityPerBulk(int quantityPerBulk) {
         this.quantityPerBulk = quantityPerBulk;
     }
 
+    /**
+     * Gets the unit cost price.
+     * 
+     * @return unit cost price
+     */
     public double getUnitCostPrice() {
         return unitCostPrice != null ? unitCostPrice : 0.0;
     }
 
+    /**
+     * Sets the unit cost price.
+     * 
+     * @param unitCostPrice unit cost price
+     */
     public void setUnitCostPrice(double unitCostPrice) {
         this.unitCostPrice = unitCostPrice;
     }
 
+    /**
+     * Gets the selling price.
+     * 
+     * @return selling price
+     */
     public double getSellingPrice() {
         return sellingPrice != null ? sellingPrice : 0.0;
     }
 
+    /**
+     * Sets the selling price.
+     * 
+     * @param sellingPrice selling price
+     */
     public void setSellingPrice(double sellingPrice) {
         this.sellingPrice = sellingPrice;
     }
 
+    /**
+     * Gets the profit margin.
+     * 
+     * @return profit margin
+     */
     public double getProfitMargin() {
         return profitMargin != null ? profitMargin : 0.0;
     }
 
+    /**
+     * Sets the profit margin.
+     * 
+     * @param profitMargin profit margin
+     */
     public void setProfitMargin(double profitMargin) {
         this.profitMargin = profitMargin;
     }
 
+    /**
+     * Gets the total profit realized.
+     * 
+     * @return total profit realized
+     */
     public Double getTotalProfitRealized() {
         return totalProfitRealized != null ? totalProfitRealized : 0.0;
     }
 
+    /**
+     * Sets the total profit realized.
+     * 
+     * @param totalProfitRealized total profit realized
+     */
     public void setTotalProfitRealized(Double totalProfitRealized) {
         this.totalProfitRealized = totalProfitRealized;
     }
 
+    /**
+     * Gets the total quantity sold.
+     * 
+     * @return total quantity sold
+     */
     public Integer getTotalQuantitySold() {
         return totalQuantitySold != null ? totalQuantitySold : 0;
     }
 
+    /**
+     * Sets the total quantity sold.
+     * 
+     * @param totalQuantitySold total quantity sold
+     */
     public void setTotalQuantitySold(Integer totalQuantitySold) {
         this.totalQuantitySold = totalQuantitySold;
     }
@@ -323,7 +586,6 @@ public class MenuItem {
      * Ingredients separated by commas are added onto a list.
      *
      * @return the list of ingredients, empty if no ingredients
-     *
      */
     @JsonProperty("ingredientsList")
     public List<String> getIngredientsList() {
@@ -353,6 +615,11 @@ public class MenuItem {
         return list;
     }
 
+    /**
+     * Extra ingredients separated by commas are added onto a list.
+     *
+     * @return the list of extra ingredients, empty if no extra ingredients
+     */
     @JsonProperty("extraIngredientsList")
     public List<String> getExtraIngredientsList() {
         List<String> list = new ArrayList<>();
@@ -379,6 +646,11 @@ public class MenuItem {
         }
     }
 
+    /**
+     * Sets extra ingredients from a list into comma separated.
+     *
+     * @param extraIngredientsList the list of extra ingredients to set
+     */
     @JsonProperty("extraIngredientsList")
     public void setExtraIngredientsFromList(List<String> extraIngredientsList) {
         if (extraIngredientsList == null || extraIngredientsList.isEmpty()) {
@@ -402,10 +674,20 @@ public class MenuItem {
         }
     }
 
+    /**
+     * Gets the estimated cooking time.
+     * 
+     * @return estimated cooking time
+     */
     public Integer getEstimatedCookingTime() {
         return estimatedCookingTime != null ? estimatedCookingTime : 10;
     }
 
+    /**
+     * Sets the estimated cooking time.
+     * 
+     * @param estimatedCookingTime estimated cooking time
+     */
     public void setEstimatedCookingTime(Integer estimatedCookingTime) {
         this.estimatedCookingTime = estimatedCookingTime;
     }

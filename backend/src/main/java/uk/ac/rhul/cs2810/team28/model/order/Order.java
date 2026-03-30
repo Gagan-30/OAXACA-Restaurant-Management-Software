@@ -22,9 +22,8 @@ import uk.ac.rhul.cs2810.team28.model.payment.PaymentStatus;
 import uk.ac.rhul.cs2810.team28.model.table.RestaurantTable;
 import uk.ac.rhul.cs2810.team28.model.user.User;
 
-
 /**
- * ENTITY REPRESENTING THE 'ORDER_ITEMS' TABLE.
+ * Entity representing the 'orders' table.
  */
 @Entity
 @Table(name = "orders")
@@ -81,127 +80,272 @@ public class Order {
   @OneToOne(mappedBy = "order", cascade = CascadeType.ALL)
   private Payment payment;
 
-  // Add getters and setters
+  /**
+   * Gets the table number.
+   * 
+   * @return table number
+   */
   public RestaurantTable getTable() {
     return table;
   }
 
+  /**
+   * Sets the table number.
+   * 
+   * @param table table number
+   */
   public void setTable(RestaurantTable table) {
     this.table = table;
   }
 
+  /**
+   * Gets the assigned waiter.
+   * 
+   * @return assigned waiter
+   */
   public User getAssignedWaiter() {
     return assignedWaiter;
   }
 
+  /**
+   * Sets the assigned waiter.
+   * 
+   * @param assignedWaiter assigned waiter
+   */
   public void setAssignedWaiter(User assignedWaiter) {
     this.assignedWaiter = assignedWaiter;
   }
 
+  /**
+   * Gets the payment.
+   * 
+   * @return payment
+   */
   public Payment getPayment() {
     return payment;
   }
 
+  /**
+   * Sets the payment.
+   * 
+   * @param payment payment
+   */
   public void setPayment(Payment payment) {
     this.payment = payment;
   }
 
-  // one order has many order items , saving the orders means it will save the order items and
-  // removing the item will remove it from database
+  /**
+   * Gets the order items.
+   * 
+   * @return order items
+   */
   @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
   @JsonManagedReference
   private List<OrderItem> orderItems = new ArrayList<>();
 
-
+  /**
+   * Gets the order ID.
+   * 
+   * @return order ID
+   */
   public long getId() {
     return id;
   }
 
+  /**
+   * Sets the order ID.
+   * 
+   * @param id order ID
+   */
   public void setId(Long id) {
     this.id = id;
   }
 
+  /**
+   * Gets the table number.
+   * 
+   * @return table number
+   */
   public Integer getTableNumber() {
     return tableNumber;
   }
 
+  /**
+   * Sets the table number.
+   * 
+   * @param tableNumber table number
+   */
   public void setTableNumber(Integer tableNumber) {
     this.tableNumber = tableNumber;
   }
 
+  /**
+   * Gets the guest count.
+   * 
+   * @return guest count
+   */
   public Integer getGuestCount() {
     return guestCount;
   }
 
+  /**
+   * Sets the guest count.
+   * 
+   * @param guestCount guest count
+   */
   public void setGuestCount(Integer guestCount) {
     this.guestCount = guestCount;
   }
 
+  /**
+   * Gets the order status.
+   * 
+   * @return order status
+   */
   public OrderStatus getOrderStatus() {
     return orderStatus;
   }
 
+  /**
+   * Sets the order status.
+   * 
+   * @param orderStatus order status
+   */
   public void setOrderStatus(OrderStatus orderStatus) {
     this.orderStatus = orderStatus;
   }
 
+  /**
+   * Gets the user.
+   * 
+   * @return user
+   */
   public User getUser() {
     return user;
   }
 
+  /**
+   * Sets the user.
+   * 
+   * @param user user
+   */
   public void setUser(User user) {
     this.user = user;
   }
 
+  /**
+   * Gets the creation time.
+   * 
+   * @return creation time
+   */
   public LocalDateTime getCreatedAt() {
     return createdAt;
   }
 
+  /**
+   * Sets the creation time.
+   * 
+   * @param createdAt creation time
+   */
   public void setCreatedAt(LocalDateTime createdAt) {
     this.createdAt = createdAt;
   }
 
+  /**
+   * Gets the update time.
+   * 
+   * @return update time
+   */
   public LocalDateTime getUpdatedAt() {
     return updatedAt;
   }
 
+  /**
+   * Sets the update time.
+   * 
+   * @param updatedAt update time
+   */
   public void setUpdatedAt(LocalDateTime updatedAt) {
     this.updatedAt = updatedAt;
   }
 
+  /**
+   * Gets the time when the order was confirmed by the waiter.
+   * 
+   * @return time when the order was confirmed by the waiter
+   */
   public LocalDateTime getConfirmedWaiterAt() {
     return confirmedByWaiterAt;
   }
 
+  /**
+   * Sets the time when the order was confirmed by the waiter.
+   * 
+   * @param confirmedByWaiterAt time when the order was confirmed by the waiter
+   */
   public void setConfirmedByWaiterAt(LocalDateTime confirmedByWaiterAt) {
     this.confirmedByWaiterAt = confirmedByWaiterAt;
   }
 
+  /**
+   * Gets the time when the order was confirmed by the kitchen.
+   * 
+   * @return time when the order was confirmed by the kitchen
+   */
   public LocalDateTime getConfirmedByKitchenAt() {
     return confirmedByKitchenAt;
   }
 
+  /**
+   * Sets the time when the order was confirmed by the kitchen.
+   * 
+   * @param confirmedByKitchenAt time when the order was confirmed by the kitchen
+   */
   public void setConfirmedByKitchenAt(LocalDateTime confirmedByKitchenAt) {
     this.confirmedByKitchenAt = confirmedByKitchenAt;
   }
 
-
+  /**
+   * Gets the order items.
+   * 
+   * @return order items
+   */
   public List<OrderItem> getOrderItems() {
     return orderItems;
   }
 
+  /**
+   * Gets the picked up status.
+   * 
+   * @return picked up status
+   */
   public Boolean getPickedUp() {
     return pickedUp;
   }
 
+  /**
+   * Sets the picked up status.
+   * 
+   * @param pickedUp picked up status
+   */
   public void setPickedUp(Boolean pickedUp) {
     this.pickedUp = pickedUp;
   }
 
+  /**
+   * Gets the total price.
+   * 
+   * @return total price
+   */
   public Double getTotalPrice() {
     return totalPrice;
   }
 
+  /**
+   * Sets the total price.
+   * 
+   * @param totalPrice total price
+   */
   public void setTotalPrice(Double totalPrice) {
     this.totalPrice = totalPrice;
   }
@@ -227,10 +371,9 @@ public class Order {
     item.setOrder(null);
   }
 
-  // status changes
-
   /**
-   * Changes status to ACCEPT_PENDING. waiter has accepted and pending from kitchen.
+   * Changes status to ACCEPT_PENDING. waiter has accepted and pending from
+   * kitchen.
    */
   public void acceptOrder() {
     this.orderStatus = OrderStatus.ACCEPT_PENDING;
@@ -241,7 +384,6 @@ public class Order {
   /**
    * Changes status to IN_PROGRESS. kitchen has started preparing order.
    */
-
   public void startPreparing() {
     this.orderStatus = OrderStatus.IN_PROGRESS;
     this.confirmedByKitchenAt = LocalDateTime.now();
@@ -251,7 +393,6 @@ public class Order {
   /**
    * Changes status to READY. order is prepared and ready to be served.
    */
-
   public void readyToServe() {
     this.orderStatus = OrderStatus.READY;
     this.updatedAt = LocalDateTime.now();
@@ -260,7 +401,6 @@ public class Order {
   /**
    * Changes status to SERVED. order has been served to customer.
    */
-
   public void served() {
     this.orderStatus = OrderStatus.SERVED;
     this.updatedAt = LocalDateTime.now();
@@ -269,16 +409,15 @@ public class Order {
   /**
    * Changes state to REDO_REQUESTED. customer has requested order to be remade.
    */
-
   public void requestRedo() {
     this.orderStatus = OrderStatus.REDO_REQUESTED;
     this.updatedAt = LocalDateTime.now();
   }
 
   /**
-   * Changes status to REDONE. the requested redo has been redone and is ready to serve.
+   * Changes status to REDONE. the requested redo has been redone and is ready to
+   * serve.
    */
-
   public void redoReadyToServe() {
     this.orderStatus = OrderStatus.REDONE;
     this.updatedAt = LocalDateTime.now();
@@ -287,11 +426,8 @@ public class Order {
   /**
    * Changes status to CANCELLED. the order has been cancelled.
    */
-
   public void cancelOrder() {
     this.orderStatus = OrderStatus.CANCELLED;
     this.updatedAt = LocalDateTime.now();
   }
-
-
 }

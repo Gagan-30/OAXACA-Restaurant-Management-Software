@@ -9,6 +9,9 @@ import uk.ac.rhul.cs2810.team28.repository.user.UserRepository;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Controller for admin user operations.
+ */
 @RestController
 @RequestMapping("/api/admin/users")
 public class AdminUserController {
@@ -16,22 +19,40 @@ public class AdminUserController {
     private final UserRepository UserRepository;
     private final PasswordEncoder passwordEncoder;
 
+    /**
+     * Constructor for AdminUserController.
+     * 
+     * @param UserRepository  The user repository.
+     * @param passwordEncoder The password encoder.
+     */
     public AdminUserController(UserRepository UserRepository, PasswordEncoder passwordEncoder) {
         this.UserRepository = UserRepository;
         this.passwordEncoder = passwordEncoder;
     }
 
+    /**
+     * Gets all users.
+     * 
+     * @return A list of all users.
+     */
     @GetMapping
     public ResponseEntity<List<UserDTO>> getAllUsers() {
         List<UserDTO> users = new ArrayList<>();
 
         for (User user : UserRepository.findAll()) {
-            users.add(new UserDTO(user.getId(), user.getName(), user.getUsername(), user.getRole(), user.getSalesCount()));
+            users.add(new UserDTO(user.getId(), user.getName(), user.getUsername(), user.getRole(),
+                    user.getSalesCount()));
         }
 
         return ResponseEntity.ok(users);
     }
 
+    /**
+     * Deletes a user.
+     * 
+     * @param id The ID of the user to delete.
+     * @return A response entity.
+     */
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteUser(@PathVariable Long id) {
         if (!UserRepository.existsById(id)) {
@@ -41,6 +62,13 @@ public class AdminUserController {
         return ResponseEntity.noContent().build();
     }
 
+    /**
+     * Updates a user's password.
+     * 
+     * @param id      The ID of the user to update.
+     * @param request The password update request.
+     * @return A response entity.
+     */
     @PutMapping("/{id}/password")
     public ResponseEntity<String> updatePassword(@PathVariable Long id, @RequestBody PasswordUpdateRequest request) {
         if (request == null || request.newPassword == null || request.newPassword.trim().isEmpty()) {
@@ -54,6 +82,13 @@ public class AdminUserController {
         }).orElse(ResponseEntity.notFound().build());
     }
 
+    /**
+     * Updates a user's role.
+     * 
+     * @param id      The ID of the user to update.
+     * @param request The role update request.
+     * @return A response entity.
+     */
     @PutMapping("/{id}/role")
     public ResponseEntity<String> updateRole(@PathVariable Long id, @RequestBody RoleUpdateRequest request) {
         if (request == null || request.newRole == null || request.newRole.trim().isEmpty()) {
@@ -67,9 +102,18 @@ public class AdminUserController {
         }).orElse(ResponseEntity.notFound().build());
     }
 
+    /**
+     * Updates a user's details.
+     * 
+     * @param id      The ID of the user to update.
+     * @param request The user details update request.
+     * @return A response entity.
+     */
     @PutMapping("/{id}/details")
-    public ResponseEntity<String> updateUserDetails(@PathVariable Long id, @RequestBody UserDetailsUpdateRequest request) {
-        if (request == null || request.username == null || request.username.trim().isEmpty() || request.name == null || request.name.trim().isEmpty()) {
+    public ResponseEntity<String> updateUserDetails(@PathVariable Long id,
+            @RequestBody UserDetailsUpdateRequest request) {
+        if (request == null || request.username == null || request.username.trim().isEmpty() || request.name == null
+                || request.name.trim().isEmpty()) {
             return ResponseEntity.badRequest().body("Username and name cannot be empty.");
         }
 
@@ -86,10 +130,16 @@ public class AdminUserController {
         }).orElse(ResponseEntity.notFound().build());
     }
 
+    /**
+     * Data transfer object for role update requests.
+     */
     public static class RoleUpdateRequest {
         public String newRole;
     }
 
+    /**
+     * Data transfer object for user details update requests.
+     */
     public static class UserDTO {
         public Long id;
         public String name;
@@ -106,10 +156,16 @@ public class AdminUserController {
         }
     }
 
+    /**
+     * Data transfer object for password update requests.
+     */
     public static class PasswordUpdateRequest {
         public String newPassword;
     }
 
+    /**
+     * Data transfer object for user details update requests.
+     */
     public static class UserDetailsUpdateRequest {
         public String username;
         public String name;

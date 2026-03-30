@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { getAnalyticsData } from '../../../services/managerService';
 import {
-  XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, BarChart, Bar, Cell, AreaChart, Area
+    XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, BarChart, Bar, Cell, AreaChart, Area
 } from 'recharts';
 import { Spinner, Card, Row, Col } from 'react-bootstrap';
 import './AnalyticsView.css';
@@ -14,13 +14,13 @@ const AnalyticsView = () => {
     const [error, setError] = useState<string | null>(null);
 
     useEffect(() => {
+        // Fetch analytics data from the server
         const fetchAnalytics = async () => {
             try {
                 setLoading(true);
                 const analytics = await getAnalyticsData();
                 setData(analytics);
             } catch (err) {
-                console.error('Failed to fetch analytics:', err);
                 setError('Failed to load chart data. Please try again.');
             } finally {
                 setLoading(false);
@@ -30,6 +30,7 @@ const AnalyticsView = () => {
         fetchAnalytics();
     }, []);
 
+    // Show loading spinner while fetching data
     if (loading) {
         return (
             <div className="d-flex justify-content-center align-items-center py-5">
@@ -74,30 +75,30 @@ const AnalyticsView = () => {
                             <AreaChart data={data.dailyStats}>
                                 <defs>
                                     <linearGradient id="colorRevenue" x1="0" y1="0" x2="0" y2="1">
-                                        <stop offset="5%" stopColor="#6366f1" stopOpacity={0.8}/>
-                                        <stop offset="95%" stopColor="#6366f1" stopOpacity={0}/>
+                                        <stop offset="5%" stopColor="#6366f1" stopOpacity={0.8} />
+                                        <stop offset="95%" stopColor="#6366f1" stopOpacity={0} />
                                     </linearGradient>
                                     <linearGradient id="colorProfit" x1="0" y1="0" x2="0" y2="1">
-                                        <stop offset="5%" stopColor="#10b981" stopOpacity={0.8}/>
-                                        <stop offset="95%" stopColor="#10b981" stopOpacity={0}/>
+                                        <stop offset="5%" stopColor="#10b981" stopOpacity={0.8} />
+                                        <stop offset="95%" stopColor="#10b981" stopOpacity={0} />
                                     </linearGradient>
                                 </defs>
                                 <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
-                                <XAxis 
-                                    dataKey="date" 
-                                    stroke="#94a3b8" 
+                                <XAxis
+                                    dataKey="date"
+                                    stroke="#94a3b8"
                                     fontSize={12}
                                     tickLine={false}
                                     axisLine={false}
                                 />
-                                <YAxis 
-                                    stroke="#94a3b8" 
+                                <YAxis
+                                    stroke="#94a3b8"
                                     fontSize={12}
                                     tickLine={false}
                                     axisLine={false}
                                     tickFormatter={(val) => `£${Number(val).toFixed(2)}`}
                                 />
-                                <Tooltip 
+                                <Tooltip
                                     contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}
                                     formatter={(val: any) => [`£${Number(val).toFixed(2)}`, '']}
                                 />
@@ -121,7 +122,7 @@ const AnalyticsView = () => {
                                         <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
                                         <XAxis dataKey="category" stroke="#94a3b8" fontSize={11} tickLine={false} axisLine={false} />
                                         <YAxis stroke="#94a3b8" fontSize={11} tickLine={false} axisLine={false} tickFormatter={(val) => `£${Number(val).toFixed(2)}`} />
-                                        <Tooltip cursor={{fill: 'transparent'}} contentStyle={{ borderRadius: '10px', border: 'none' }} formatter={(val: any) => [`£${Number(val).toFixed(2)}`, 'Profit']} />
+                                        <Tooltip cursor={{ fill: 'transparent' }} contentStyle={{ borderRadius: '10px', border: 'none' }} formatter={(val: any) => [`£${Number(val).toFixed(2)}`, 'Profit']} />
                                         <Bar dataKey="profit" name="Profit" radius={[8, 8, 0, 0]}>
                                             {data.categoryStats.map((_: any, index: number) => (
                                                 <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />

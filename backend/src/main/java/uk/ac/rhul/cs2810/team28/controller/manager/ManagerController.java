@@ -26,6 +26,10 @@ public class ManagerController {
 
     /**
      * Constructs new ManagerController with dashboard service and user repository.
+     * 
+     * @param userRepository          The user repository.
+     * @param managerDashboardService The manager dashboard service.
+     * @param analyticsService        The analytics service.
      */
     public ManagerController(UserRepository userRepository,
             ManagerDashboardService managerDashboardService,
@@ -37,7 +41,7 @@ public class ManagerController {
 
     /**
      * Gets dashboard data: table status, active orders, and low stock items.
-     *
+     * 
      * @return dashboard data
      */
     @GetMapping("/dashboard")
@@ -60,6 +64,8 @@ public class ManagerController {
 
     /**
      * Gets analytics data for charts.
+     * 
+     * @return analytics data
      */
     @GetMapping("/analytics")
     public ResponseEntity<AnalyticsDTO> getAnalytics() {

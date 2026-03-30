@@ -38,6 +38,7 @@ export interface StaffMember {
     totalProfit: number;
 }
 
+// Get dashboard data
 export async function getDashboardData(): Promise<ManagerDashboardResponse> {
     const response = await authFetch(`${MANAGER_API_URL}/dashboard`, {
         requiresAuth: true,
@@ -48,6 +49,7 @@ export async function getDashboardData(): Promise<ManagerDashboardResponse> {
     return await response.json();
 }
 
+// Get staff members
 export async function getStaffMembers(): Promise<StaffMember[]> {
     const response = await authFetch(`${MANAGER_API_URL}/staff`, {
         requiresAuth: true,
@@ -58,6 +60,7 @@ export async function getStaffMembers(): Promise<StaffMember[]> {
     return await response.json();
 }
 
+// Get analytics data
 export async function getAnalyticsData(): Promise<any> {
     const response = await authFetch(`${MANAGER_API_URL}/analytics`, {
         requiresAuth: true,

@@ -64,6 +64,7 @@ const KitchenOrderPage = () => {
         });
     }, []);
 
+    // Refresh order timers every 10 seconds
     const refreshOrderTimers = useCallback(() => {
         setOrders(prev => recalculateOrderTimers(prev));
     }, []);
@@ -75,6 +76,7 @@ const KitchenOrderPage = () => {
         loadOrders();
     }, []);
 
+    // Load orders from the server
     const loadOrders = async () => {
         try {
             const fetchedOrders = await getKitchenOrders();
@@ -84,6 +86,7 @@ const KitchenOrderPage = () => {
         }
     };
 
+    // Update item status
     const updateItemStatus = async (
         orderId: string, itemId: string, newStatus: KitchenOrderItem['status']) => {
         try {
@@ -113,6 +116,7 @@ const KitchenOrderPage = () => {
         }
     };
 
+    // Notify waiter that order is ready
     const handleNotifyWaiterReady = async (orderId: string) => {
         try {
             const order = orders.find(o => o.id === orderId);
@@ -142,6 +146,7 @@ const KitchenOrderPage = () => {
         }
     };
 
+    // Restore order
     const handleRestoreOrder = async (orderId: string) => {
         try {
             const restoredOrder = await restoreOrder(orderId);
@@ -153,6 +158,7 @@ const KitchenOrderPage = () => {
         }
     };
 
+    // Sort orders
     const sortedOrders = useMemo(() => {
         let filtered = orders;
         if (filter === 'active')
@@ -180,7 +186,7 @@ const KitchenOrderPage = () => {
     const selectedOrder = orders.find(o => o.id === selectedOrderId);
 
     return (<div className="kitchen-menu-page">
-        <SideNav/>
+        <SideNav />
 
         <main className="kitchen-menu-content">
             <Header title="Kitchen Display System" subtitle="Real-time order management • Touch items to update status" />
@@ -197,7 +203,7 @@ const KitchenOrderPage = () => {
             </div>
 
 
-            <div className = "kitchen-layout">
+            <div className="kitchen-layout">
                 <div className="order-column">
                     <h5>Active Orders ({sortedOrders.length})</h5>
                     {sortedOrders.map(order => (

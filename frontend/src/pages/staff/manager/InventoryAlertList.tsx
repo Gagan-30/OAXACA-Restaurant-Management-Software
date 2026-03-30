@@ -37,6 +37,7 @@ const InventoryAlertList: React.FC<InventoryAlertListProps> = ({ items, menuItem
         setShowModal(true);
     };
 
+    // Save menu item
     const handleSave = async (menuItemData: Omit<MenuItem, 'id'>) => {
         try {
             if (selectedItem) {
@@ -53,12 +54,14 @@ const InventoryAlertList: React.FC<InventoryAlertListProps> = ({ items, menuItem
         }
     };
 
+    // Get status label
     const getStatusLabel = (item: LowStockItem) => {
         if (item.stockLevel <= 0 || item.available === false) return 'Out of Stock / Unavailable';
         if (item.percentageOfThreshold <= 20) return 'Critical';
         return 'Low Stock';
     };
 
+    // Get status class
     const getStatusClass = (item: LowStockItem) => {
         if (item.stockLevel <= 0 || item.available === false) return 'status-out';
         if (item.percentageOfThreshold <= 20) return 'status-critical';
@@ -79,6 +82,7 @@ const InventoryAlertList: React.FC<InventoryAlertListProps> = ({ items, menuItem
                 )}
             </div>
 
+            {/* Low stock items list */}
             {items.length === 0 ? (
                 <div className="all-stocked-message">
                     <div className="success-icon"><CheckCircleFill size={32} /></div>
@@ -115,6 +119,7 @@ const InventoryAlertList: React.FC<InventoryAlertListProps> = ({ items, menuItem
                 </div>
             )}
 
+            {/* Menu items list */}
             {menuItems && menuItems.length > 0 && (() => {
                 return (
                     <div className="menu-inventory-section mt-5">
@@ -127,7 +132,8 @@ const InventoryAlertList: React.FC<InventoryAlertListProps> = ({ items, menuItem
                                 <PlusCircleFill /> Add New Item
                             </button>
                         </div>
-                        
+
+                        {/* Menu items table */}
                         <div className="table-responsive inventory-table-wrapper shadow-sm rounded">
                             <table className="table table-hover mb-0 inventory-table">
                                 <thead className="table-light">
@@ -176,7 +182,7 @@ const InventoryAlertList: React.FC<InventoryAlertListProps> = ({ items, menuItem
                                                 </td>
                                                 <td className="fw-bold text-success">£{(item.totalProfitRealized || 0).toFixed(2)}</td>
                                                 <td>
-                                                    <button 
+                                                    <button
                                                         className="btn btn-outline-secondary btn-sm d-flex align-items-center gap-1"
                                                         onClick={() => handleEdit(item)}
                                                     >
@@ -190,6 +196,7 @@ const InventoryAlertList: React.FC<InventoryAlertListProps> = ({ items, menuItem
                             </table>
                         </div>
 
+                        {/* Edit/Add Item Modal */}
                         {showModal && (
                             <ItemModal
                                 show={showModal}

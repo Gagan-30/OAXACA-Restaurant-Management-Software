@@ -28,6 +28,7 @@ const StaffManagementList: React.FC = () => {
         void fetchStaff();
     }, []);
 
+    // Get role color
     const getRoleColor = (role: string) => {
         switch (role.toUpperCase()) {
             case 'MANAGER': return '#f59e0b';
@@ -41,6 +42,7 @@ const StaffManagementList: React.FC = () => {
     const [filterRole, setFilterRole] = useState<string>('ALL');
     const [searchTerm, setSearchTerm] = useState<string>('');
 
+    // Filter staff by role and search term
     const filteredStaff = staff.filter(m => {
         const matchesRole = filterRole === 'ALL' || m.role.toUpperCase() === filterRole;
         const matchesSearch = m.name.toLowerCase().includes(searchTerm.toLowerCase());
@@ -101,7 +103,7 @@ const StaffManagementList: React.FC = () => {
             <div className="table-controls mb-3 d-flex justify-content-between align-items-center">
                 <h4 className="m-0 fw-bold">Active Staff List</h4>
                 <div className="d-flex gap-2">
-                    <input 
+                    <input
                         type="text"
                         className="form-control border-0 shadow-sm rounded-pill px-3"
                         placeholder="Search by name..."
@@ -109,7 +111,7 @@ const StaffManagementList: React.FC = () => {
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
                     />
-                    <select 
+                    <select
                         className="form-select border-0 shadow-sm rounded-pill px-3"
                         style={{ width: '180px', backgroundColor: 'white' }}
                         value={filterRole}
@@ -159,13 +161,13 @@ const StaffManagementList: React.FC = () => {
                                         <div className="d-flex align-items-center">
                                             {member.name}
                                             {member.id === topPerformerId && (
-                                                <span className="ms-2 badge bg-warning text-dark rounded-pill" style={{fontSize: '0.65rem'}}><TrophyFill size={10} className="me-1" /> BEST</span>
+                                                <span className="ms-2 badge bg-warning text-dark rounded-pill" style={{ fontSize: '0.65rem' }}><TrophyFill size={10} className="me-1" /> BEST</span>
                                             )}
                                         </div>
                                         <div className="text-muted small">@{member.username}</div>
                                     </td>
                                     <td>
-                                        <span 
+                                        <span
                                             className="role-badge"
                                             style={{ backgroundColor: `${getRoleColor(member.role)}20`, color: getRoleColor(member.role) }}
                                         >
@@ -181,8 +183,8 @@ const StaffManagementList: React.FC = () => {
                                     <td>
                                         <div className="sales-meter-container">
                                             <div className="sales-bar">
-                                                <div 
-                                                    className="sales-fill" 
+                                                <div
+                                                    className="sales-fill"
                                                     style={{ width: `${Math.min(100, (member.salesCount / 50) * 100)}%` }}
                                                 />
                                             </div>

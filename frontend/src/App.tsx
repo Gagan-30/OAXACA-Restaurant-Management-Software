@@ -50,27 +50,27 @@ function App() {
     <Router>
       <Routes>
         {/* Home Page */}
-        <Route path="/" element={<HomePage/>} />
+        <Route path="/" element={<HomePage />} />
 
         {/* Auth */}
         <Route path="/login" element={<LoginPage />} />
 
         {/* Waiter */}
-        <Route 
-          path="/waiter" 
-          element={<ProtectedRoute allowedRoles={['WAITER', 'ADMIN']}><WaiterMenuPage /></ProtectedRoute>} 
+        <Route
+          path="/waiter"
+          element={<ProtectedRoute allowedRoles={['WAITER', 'ADMIN']}><WaiterMenuPage /></ProtectedRoute>}
         />
-        <Route 
-          path="/orders" 
-          element={<ProtectedRoute allowedRoles={['WAITER', 'ADMIN']}><WaiterOrderPage /></ProtectedRoute>} 
+        <Route
+          path="/orders"
+          element={<ProtectedRoute allowedRoles={['WAITER', 'ADMIN']}><WaiterOrderPage /></ProtectedRoute>}
         />
-        <Route 
-          path="/tables" 
-          element={<ProtectedRoute allowedRoles={['WAITER', 'MANAGER', 'ADMIN']}><TableManagementPage /></ProtectedRoute>} 
+        <Route
+          path="/tables"
+          element={<ProtectedRoute allowedRoles={['WAITER', 'MANAGER', 'ADMIN']}><TableManagementPage /></ProtectedRoute>}
         />
-        <Route 
-          path="/notifications" 
-          element={<ProtectedRoute allowedRoles={['WAITER', 'MANAGER', 'ADMIN']}><NotificationPage /></ProtectedRoute>} 
+        <Route
+          path="/notifications"
+          element={<ProtectedRoute allowedRoles={['WAITER', 'MANAGER', 'ADMIN']}><NotificationPage /></ProtectedRoute>}
         />
 
         {/* Kitchen */}
@@ -80,15 +80,15 @@ function App() {
         />
 
         {/* Profile */}
-        <Route 
-          path="/profile" 
-          element={<ProtectedRoute allowedRoles={['WAITER', 'KITCHEN', 'MANAGER', 'ADMIN']}><ProfilePage /></ProtectedRoute>} 
+        <Route
+          path="/profile"
+          element={<ProtectedRoute allowedRoles={['WAITER', 'KITCHEN', 'MANAGER', 'ADMIN']}><ProfilePage /></ProtectedRoute>}
         />
 
         {/* Manager */}
-        <Route 
-          path="/manager/dashboard" 
-          element={<ProtectedRoute allowedRoles={['MANAGER', 'ADMIN']}><ManagerDashboardPage /></ProtectedRoute>} 
+        <Route
+          path="/manager/dashboard"
+          element={<ProtectedRoute allowedRoles={['MANAGER', 'ADMIN']}><ManagerDashboardPage /></ProtectedRoute>}
         />
 
 
@@ -98,7 +98,7 @@ function App() {
         <Route path="/customer/payment" element={<CustomerPaymentPage />} />
         <Route path="/customer/checkout" element={<CustomerCheckoutPage />} />
         <Route path="/customer/payment/success" element={<CustomerPaymentSuccessPage />} />
-        
+
         {/* Fallback */}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

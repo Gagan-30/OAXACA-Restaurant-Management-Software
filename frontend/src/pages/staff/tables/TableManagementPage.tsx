@@ -33,6 +33,7 @@ type TableData = {
 	activeOrderCount: number;
 };
 
+// Helper function to extract table state from backend status
 const extractTableState = (status?: string): TableState => {
 	const normalized = status?.toUpperCase();
 	switch (normalized) {
@@ -48,6 +49,7 @@ const extractTableState = (status?: string): TableState => {
 	}
 };
 
+// Helper function to map backend table to frontend TableData
 const mapBackendTable = (table: RestaurantTable, orderCount: number = 0): TableData => ({
 	id: table.id,
 	tableNumber: table.tableNumber,
@@ -70,17 +72,18 @@ const TableManagementPage = () => {
 	const [lastUpdated, setLastUpdated] = useState<string>('');
 	const { addNotification } = useNotification();
 
-    const STATUS_COLORS: Record<TableState, string> = {
-        Available: '#2ecc71',
-        Ordering: '#f1c40f',
-        'Waiting for Food': '#e67e22',
-        'Ready to Pay': '#3498db',
-        'Service Request': '#e74c3c',
-        Occupied: '#f1c40f',
-        Cleaning: '#2ecc71',
-        Reserved: '#e67e22',
-    };
+	const STATUS_COLORS: Record<TableState, string> = {
+		Available: '#2ecc71',
+		Ordering: '#f1c40f',
+		'Waiting for Food': '#e67e22',
+		'Ready to Pay': '#3498db',
+		'Service Request': '#e74c3c',
+		Occupied: '#f1c40f',
+		Cleaning: '#2ecc71',
+		Reserved: '#e67e22',
+	};
 
+	// Load tables from backend
 	const loadTables = async () => {
 		setLoading(true);
 		setError(null);
@@ -93,7 +96,7 @@ const TableManagementPage = () => {
 				const orderCount = activeOrders.filter(o => o.table === `T-${t.tableNumber}`).length;
 				return mapBackendTable(t, orderCount);
 			}));
-            setLastUpdated(new Date().toLocaleTimeString());
+			setLastUpdated(new Date().toLocaleTimeString());
 		} catch {
 			setError('Failed to load tables.');
 		} finally {
@@ -101,6 +104,7 @@ const TableManagementPage = () => {
 		}
 	};
 
+	// Handle dashboard updates from websocket
 	const handleDashboardUpdate = (dashboardData: any) => {
 		if (!dashboardData?.tables) return;
 		try {
@@ -119,7 +123,7 @@ const TableManagementPage = () => {
 				return base;
 			});
 			setTables(updatedTables);
-            setLastUpdated(new Date().toLocaleTimeString());
+			setLastUpdated(new Date().toLocaleTimeString());
 		} catch (err) {
 			console.error('Failed to update tables from websocket:', err);
 		}
@@ -131,6 +135,7 @@ const TableManagementPage = () => {
 
 	useWebSocket(() => { }, handleDashboardUpdate);
 
+	// Assign table to current waiter
 	const assignToMe = async (tableId: number) => {
 		if (!currentWaiterId || Number.isNaN(currentWaiterId)) {
 			setError('Your waiter account is missing a valid staff id.');
@@ -146,6 +151,7 @@ const TableManagementPage = () => {
 		}
 	};
 
+	// Unassign table from current waiter
 	const unassign = async (tableId: number) => {
 		setError(null);
 		try {
@@ -156,6 +162,7 @@ const TableManagementPage = () => {
 		}
 	};
 
+	// Set guest count locally
 	const setGuestCountLocal = (tableId: number, nextValue: string) => {
 		setTables((prev) =>
 			prev.map((table) => {
@@ -173,6 +180,7 @@ const TableManagementPage = () => {
 		);
 	};
 
+	// Save guest count to backend
 	const saveGuestCount = async (tableId: number) => {
 		const table = tables.find((item) => item.id === tableId);
 		if (!table) return;
@@ -186,6 +194,7 @@ const TableManagementPage = () => {
 		}
 	};
 
+	// Request assistance
 	const requestAssistance = async (tableNumber: number) => {
 		setError(null);
 		const notificationPayload = {
@@ -205,6 +214,7 @@ const TableManagementPage = () => {
 		}
 	};
 
+	// Add table
 	const handleAddTable = async () => {
 		const tableNumber = parseInt(window.prompt('Enter new table number:') || '0', 10);
 		const capacity = parseInt(window.prompt('Enter table capacity:') || '0', 10);
@@ -218,6 +228,7 @@ const TableManagementPage = () => {
 		}
 	};
 
+	// Edit table capacity
 	const handleEditCapacity = async (tableId: number, currentCap: number) => {
 		const newCap = parseInt(window.prompt('Enter new capacity:', currentCap.toString()) || '0', 10);
 		if (newCap > 0 && newCap !== currentCap) {
@@ -230,6 +241,7 @@ const TableManagementPage = () => {
 		}
 	};
 
+	// Delete table
 	const handleDeleteTable = async (tableId: number) => {
 		if (window.confirm('Are you sure you want to delete this table?')) {
 			try {
@@ -241,6 +253,7 @@ const TableManagementPage = () => {
 		}
 	};
 
+	// Filter tables by search term
 	const filteredTables = useMemo(() => {
 		return tables.filter((table) => {
 			const searchLower = searchTerm.toLowerCase();
@@ -252,6 +265,7 @@ const TableManagementPage = () => {
 		});
 	}, [tables, searchTerm]);
 
+	// Count tables assigned to current waiter
 	const myTablesCount = useMemo(
 		() => tables.filter((table) => table.assignedWaiter === currentWaiter).length,
 		[tables, currentWaiter]
@@ -291,7 +305,7 @@ const TableManagementPage = () => {
 								</div>
 							)}
 						</div>
-						
+
 						<div className="d-flex justify-content-between align-items-center">
 							<div className="status-legend d-flex gap-3">
 								{Object.entries(STATUS_COLORS).slice(0, 5).map(([state, color]) => (

@@ -1,4 +1,4 @@
-import type {MenuItem} from "../types/MenuItem.ts";
+import type { MenuItem } from "../types/MenuItem.ts";
 import { authFetch } from './httpAuth';
 const BASE_URL = 'http://localhost:2800/menuitems';
 
@@ -85,8 +85,9 @@ export const mapToFrontend = (backendItem: BackendMenuItem): MenuItem => {
     };
 };
 
+// Map frontend category to backend category
 const mapCategoryToBackend = (category: MenuItem['category']): string => {
-    switch(category) {
+    switch (category) {
         case 'Appetizers': return 'STARTER';
         case 'Main Course': return 'MAIN_COURSE';
         case 'Side': return 'SIDE';
@@ -95,8 +96,9 @@ const mapCategoryToBackend = (category: MenuItem['category']): string => {
     }
 };
 
+// Map backend category to frontend category
 const mapBackendToFrontend = (category: string): MenuItem['category'] => {
-    switch(category) {
+    switch (category) {
         case 'STARTER': return 'Appetizers';
         case 'MAIN_COURSE': return 'Main Course';
         case 'SIDE': return 'Side';
@@ -130,11 +132,13 @@ const mapCreateToBackend = (item: Omit<MenuItem, 'id'>): BackendMenuItemCreate =
     estimatedCookingTime: item.estimatedCookingTime ?? 10
 });
 
+// Convert frontend -> backend for updates
 const mapUpdateToBackend = (item: MenuItem): BackendMenuItemUpdate => ({
     id: Number(item.id),
     ...mapCreateToBackend(item),
 });
 
+// Get all menu items
 export async function getMenuItems(): Promise<MenuItem[]> {
     const response = await authFetch(BASE_URL, {
         requiresAuth: false,
@@ -147,12 +151,13 @@ export async function getMenuItems(): Promise<MenuItem[]> {
     return data.map(mapToFrontend);
 }
 
+// Add a new menu item
 export async function addMenuItem(item: Omit<MenuItem, 'id'>): Promise<MenuItem> {
     const payload = mapCreateToBackend(item);
 
     const response = await authFetch(BASE_URL, {
         method: 'POST',
-        headers: {'Content-Type': 'application/json'},
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
     });
 
@@ -165,12 +170,13 @@ export async function addMenuItem(item: Omit<MenuItem, 'id'>): Promise<MenuItem>
     return mapToFrontend(saved);
 }
 
+// Update an existing menu item
 export const updateMenuItem = async (id: string, item: MenuItem): Promise<MenuItem> => {
     const payload = mapUpdateToBackend(item);
 
     const response = await authFetch(`${BASE_URL}/${id}`, {
         method: 'PUT',
-        headers: {'Content-Type': 'application/json'},
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
     });
 
@@ -183,6 +189,7 @@ export const updateMenuItem = async (id: string, item: MenuItem): Promise<MenuIt
     return mapToFrontend(updated);
 };
 
+// Delete a menu item
 export async function deleteMenuItem(id: string): Promise<void> {
     const response = await authFetch(`${BASE_URL}/${id}`, {
         method: 'DELETE',

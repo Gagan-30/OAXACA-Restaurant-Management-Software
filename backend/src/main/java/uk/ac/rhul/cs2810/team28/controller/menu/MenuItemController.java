@@ -29,23 +29,35 @@ public class MenuItemController {
     private final PricingService pricingService;
     private final NotificationService notificationService;
 
-    
+    /**
+     * Constructor for MenuItemController.
+     * 
+     * @param menuItemRepository  The menu item repository.
+     * @param messagingTemplate   The messaging template.
+     * @param pricingService      The pricing service.
+     * @param notificationService The notification service.
+     */
     public MenuItemController(MenuItemRepository menuItemRepository, SimpMessagingTemplate messagingTemplate,
             PricingService pricingService, NotificationService notificationService) {
-    	this.menuItemRepository = menuItemRepository;
-    	this.messagingTemplate = messagingTemplate;
-    	this.pricingService = pricingService;
-    	this.notificationService = notificationService;
+        this.menuItemRepository = menuItemRepository;
+        this.messagingTemplate = messagingTemplate;
+        this.pricingService = pricingService;
+        this.notificationService = notificationService;
     }
 
-
+    /**
+     * Broadcasts a menu item to all connected clients.
+     * 
+     * @param item The menu item to broadcast.
+     */
     private void broadcastMenuItem(MenuItem item) {
         messagingTemplate.convertAndSend("/topic/menuitems", item);
     }
 
-
     /**
      * GET /menuitems gets all menu items.
+     * 
+     * @return A list of all menu items.
      */
     @GetMapping
     public List<MenuItem> getMenuItems() {
@@ -53,6 +65,12 @@ public class MenuItemController {
                 .collect(Collectors.toList());
     }
 
+    /**
+     * GET /menuitems/image gets an image.
+     * 
+     * @param imagePath The path to the image.
+     * @return A response entity with the image.
+     */
     @GetMapping("/image")
     public ResponseEntity<Resource> getImage(@RequestParam("path") String imagePath) {
         if (imagePath == null || imagePath.trim().isEmpty()) {
@@ -67,13 +85,13 @@ public class MenuItemController {
 
             String detectedType = Files.probeContentType(path);
             MediaType contentType = detectedType != null
-                ? MediaType.parseMediaType(detectedType)
-                : MediaType.APPLICATION_OCTET_STREAM;
+                    ? MediaType.parseMediaType(detectedType)
+                    : MediaType.APPLICATION_OCTET_STREAM;
 
             Resource resource = new FileSystemResource(path);
             return ResponseEntity.ok()
-                .contentType(contentType)
-                .body(resource);
+                    .contentType(contentType)
+                    .body(resource);
         } catch (Exception ex) {
             return ResponseEntity.notFound().build();
         }
@@ -81,28 +99,31 @@ public class MenuItemController {
 
     /**
      * POST /menuitems saves menu items to the database.
+     * 
+     * @param menuItem The menu item to save.
+     * @return A response entity with the saved menu item.
      */
     @PostMapping
     public ResponseEntity<?> addMenuItem(@RequestBody MenuItem menuItem) {
         try {
-            pricingService.validatePricingInputs(menuItem.getCostPrice(), menuItem.getQuantityPerBulk(), menuItem.getSellingPrice());
+            pricingService.validatePricingInputs(menuItem.getCostPrice(), menuItem.getQuantityPerBulk(),
+                    menuItem.getSellingPrice());
             double unitCost = pricingService.calculateUnitCost(menuItem.getCostPrice(), menuItem.getQuantityPerBulk());
             menuItem.setUnitCostPrice(unitCost);
             pricingService.validateMinimumMargin(unitCost, menuItem.getSellingPrice());
             double margin = pricingService.calculateProfitMargin(unitCost, menuItem.getSellingPrice());
             menuItem.setProfitMargin(margin);
             menuItem.setPrice(menuItem.getSellingPrice());
-            
+
             if (menuItem.getQuantity() != null && menuItem.getQuantity() <= 0) {
                 menuItem.setAvailable(false);
             }
-            
+
             MenuItem savedItem = menuItemRepository.save(menuItem);
             broadcastMenuItem(savedItem);
-            
+
             notificationService.notifyStockLevelUpdated(
-            	    "New item added: " + savedItem.getName()
-            );
+                    "New item added: " + savedItem.getName());
 
             return ResponseEntity.ok(savedItem);
         } catch (IllegalArgumentException e) {
@@ -111,19 +132,25 @@ public class MenuItemController {
     }
 
     /**
-     * PUT /menuitems/{id}
+     * PUT /menuitems/{id} updates a menu item.
+     * 
+     * @param id          The ID of the menu item to update.
+     * @param updatedItem The updated menu item.
+     * @return A response entity with the updated menu item.
      */
     @PutMapping("/{id}")
     public ResponseEntity<?> updateMenuItem(@PathVariable Long id, @RequestBody MenuItem updatedItem) {
         return menuItemRepository.findById(id)
                 .<ResponseEntity<?>>map(existing -> {
                     try {
-                        pricingService.validatePricingInputs(updatedItem.getCostPrice(), updatedItem.getQuantityPerBulk(), updatedItem.getSellingPrice());
+                        pricingService.validatePricingInputs(updatedItem.getCostPrice(),
+                                updatedItem.getQuantityPerBulk(), updatedItem.getSellingPrice());
                         existing.setCostPrice(updatedItem.getCostPrice());
                         existing.setQuantityPerBulk(updatedItem.getQuantityPerBulk());
                         existing.setSellingPrice(existing.getSellingPrice());
 
-                        double unitCost = pricingService.calculateUnitCost(existing.getCostPrice(), existing.getQuantityPerBulk());
+                        double unitCost = pricingService.calculateUnitCost(existing.getCostPrice(),
+                                existing.getQuantityPerBulk());
                         existing.setUnitCostPrice(unitCost);
 
                         pricingService.validateMinimumMargin(unitCost, existing.getSellingPrice());
@@ -152,11 +179,10 @@ public class MenuItemController {
 
                         MenuItem saved = menuItemRepository.save(existing);
                         broadcastMenuItem(saved);
-                        
+
                         notificationService.notifyStockLevelUpdated(
-                        	    "Item updated: " + saved.getName()
-                        );
-                        
+                                "Item updated: " + saved.getName());
+
                         return ResponseEntity.ok(saved);
                     } catch (IllegalArgumentException e) {
                         return ResponseEntity.badRequest().body(e.getMessage());
@@ -165,7 +191,10 @@ public class MenuItemController {
     }
 
     /**
-     * DELETE /menuitems/{id}
+     * DELETE /menuitems/{id} deletes a menu item.
+     * 
+     * @param id The ID of the menu item to delete.
+     * @return A response entity.
      */
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteMenuItem(@PathVariable Long id) {
@@ -174,11 +203,10 @@ public class MenuItemController {
         }
         menuItemRepository.deleteById(id);
         messagingTemplate.convertAndSend("/topic/menuitems/deleted", id);
-        
+
         notificationService.notifyStockLevelUpdated(
-        	    "Item deleted with ID: " + id
-        );
-        
+                "Item deleted with ID: " + id);
+
         return ResponseEntity.noContent().build();
     }
 }

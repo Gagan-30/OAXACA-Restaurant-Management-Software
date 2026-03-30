@@ -19,6 +19,7 @@ export function getStoredUser(): AuthUser | null {
   return json ? JSON.parse(json) : null;
 }
 
+// Clear stored user info
 export function clearStoredUser(): void {
   localStorage.removeItem(USER_STORAGE_KEY);
   localStorage.removeItem(AUTH_TOKEN_KEY);
@@ -31,9 +32,7 @@ const redirectToLogin = () => {
   }
 };
 
-/**
- * Generic fetch wrapper for auth endpoints
- */
+// Fetch wrapper for auth endpoints
 export async function authFetch(url: string, options: AuthFetchOptions = {}): Promise<Response> {
   const {
     requiresAuth = true,
@@ -64,6 +63,7 @@ export async function authFetch(url: string, options: AuthFetchOptions = {}): Pr
   return response;
 }
 
+// Fetch wrapper for auth endpoints that returns JSON
 export async function authFetchJson(url: string, options: AuthFetchOptions = {}) {
   const response = await authFetch(url, options);
   if (!response.ok) {
@@ -73,9 +73,7 @@ export async function authFetchJson(url: string, options: AuthFetchOptions = {})
   return response.json();
 }
 
-/**
- * Login user via session-based endpoint
- */
+// Login user via session-based endpoint
 export async function loginUser(username: string, password: string): Promise<AuthUser> {
   const basicToken = window.btoa(`${username}:${password}`);
 
@@ -99,6 +97,7 @@ export async function loginUser(username: string, password: string): Promise<Aut
   return user;
 }
 
+// Signup user via session-based endpoint
 export async function signupUser(
   fullName: string,
   username: string,
@@ -119,9 +118,7 @@ export async function signupUser(
   return res.json();
 }
 
-/**
- * Logout user
- */
+// Logout user
 export async function logoutUser() {
   await fetch(`${BASE_API}/auth/logout`, {
     method: 'POST',
