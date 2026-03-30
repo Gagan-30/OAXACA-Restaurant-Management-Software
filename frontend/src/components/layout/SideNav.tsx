@@ -73,6 +73,7 @@ const SideNav = () => {
     ...waiterItems,
     ...kitchenItems,
     ...managerItems,
+    ...customerItems,
   ];
 
   const items = dedupeByPath(isAdmin

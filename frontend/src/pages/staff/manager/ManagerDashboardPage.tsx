@@ -13,6 +13,8 @@ import InventoryAlertList from './InventoryAlertList';
 import type { LowStockItem } from './InventoryAlertList';
 import { getDashboardData } from '../../../services/managerService';
 import AnalyticsView from './AnalyticsView';
+import { mapToFrontend } from '../../../services/menuService';
+import type { MenuItem } from '../../../types/MenuItem';
 
 const tabs = [
     'Table Overview',
@@ -27,7 +29,7 @@ const ManagerDashboardPage = () => {
     const [activeTab, setActiveTab] = useState(tabs[0]);
     const [tableStatuses, setTableStatuses] = useState<TableStatus[]>([]);
     const [lowStockItems, setLowStockItems] = useState<LowStockItem[]>([]);
-    const [menuItems, setMenuItems] = useState<any[]>([]);
+    const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
     const [loadingTables, setLoadingTables] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
@@ -81,7 +83,7 @@ const ManagerDashboardPage = () => {
             
             // Map inventory items
             setLowStockItems(data.lowStockItems || []);
-            setMenuItems(data.allMenuItems || []);
+            setMenuItems((data.allMenuItems || []).map((item: any) => mapToFrontend(item)));
             
             setLastUpdated(timestamp);
             setError(null);
@@ -100,7 +102,7 @@ const ManagerDashboardPage = () => {
             const incomingTables = mapDashboardPayloadToTableStatus(dashboardData);
             setTableStatuses(incomingTables);
             setLowStockItems(dashboardData.lowStockItems || []);
-            setMenuItems(dashboardData.allMenuItems || []);
+            setMenuItems((dashboardData.allMenuItems || []).map((item: any) => mapToFrontend(item)));
             setLastUpdated(new Date().toLocaleTimeString());
             setError(null);
         } catch (err) {

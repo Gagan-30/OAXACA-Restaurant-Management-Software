@@ -2,18 +2,14 @@ import { useEffect, useMemo, useState } from 'react';
 import SideNav from '../../../components/layout/SideNav';
 import Header from '../../../components/layout/Header';
 import { getStoredUser } from '../../../services/httpAuth';
-import {
-	assignWaiterToTable,
-	getTables,
-	unassignWaiterFromTable,
-	updateTableOccupancy,
-	createTable,
-	updateTable,
-	deleteTable,
-} from '../../../services/tableService';
+import { getTables, assignWaiterToTable, unassignWaiterFromTable, updateTableOccupancy, createTable, updateTable, deleteTable } from '../../../services/tableService';
+import { getWaiterOrders } from '../../../services/orderService';
 import { createNotification } from '../../../services/notificationService';
 import { useNotification } from '../../../contexts/NotificationContext';
 import { useWebSocket } from '../../../hooks/useWebSocket';
+import {
+	Receipt, People,
+} from 'react-bootstrap-icons';
 import type { RestaurantTable } from '../../../types/Table';
 import './TableManagementPage.css';
 
@@ -34,6 +30,7 @@ type TableData = {
 	seatedGuests: number;
 	assignedWaiter?: string;
 	status: TableState;
+	activeOrderCount: number;
 };
 
 const extractTableState = (status?: string): TableState => {
@@ -51,13 +48,14 @@ const extractTableState = (status?: string): TableState => {
 	}
 };
 
-const mapBackendTable = (table: RestaurantTable): TableData => ({
+const mapBackendTable = (table: RestaurantTable, orderCount: number = 0): TableData => ({
 	id: table.id,
 	tableNumber: table.tableNumber,
 	capacity: table.capacity ?? 0,
 	seatedGuests: table.currentGuests ?? 0,
 	assignedWaiter: table.assignedWaiter?.username || table.assignedWaiter?.name,
 	status: extractTableState((table as any).tableStatus || (table as any).status || 'AVAILABLE'),
+	activeOrderCount: orderCount,
 });
 
 const TableManagementPage = () => {
@@ -87,8 +85,14 @@ const TableManagementPage = () => {
 		setLoading(true);
 		setError(null);
 		try {
-			const backendTables = await getTables();
-			setTables(backendTables.map(mapBackendTable));
+			const [backendTables, activeOrders] = await Promise.all([
+				getTables(),
+				getWaiterOrders()
+			]);
+			setTables(backendTables.map(t => {
+				const orderCount = activeOrders.filter(o => o.table === `T-${t.tableNumber}`).length;
+				return mapBackendTable(t, orderCount);
+			}));
             setLastUpdated(new Date().toLocaleTimeString());
 		} catch {
 			setError('Failed to load tables.');
@@ -105,8 +109,10 @@ const TableManagementPage = () => {
 				.map((sr: any) => Number(sr?.tableId || sr?.tableID || 0)));
 
 			const updatedTables = dashboardData.tables.map((table: any) => {
-				const base = mapBackendTable(table);
-				const tableId = Number(table.tableNumber || table.tableNumber || table.id || 0);
+				const tableNumber = table.tableNumber;
+				const orderCount = (dashboardData.orders || []).filter((o: any) => o.tableNumber === tableNumber).length;
+				const base = mapBackendTable(table, orderCount);
+				const tableId = Number(table.tableNumber || table.id || 0);
 				if (serviceTableIds.has(tableId)) {
 					base.status = 'Service Request';
 				}
@@ -330,8 +336,10 @@ const TableManagementPage = () => {
 									<div className={`table-status-pill ${statusClass}`}>{table.status}</div>
 								</div>
 								<div className="table-info">
-									<span>{table.seatedGuests} guests</span>
-									<span>Capacity {table.capacity}</span>
+									<span title="Current Guests"><People size={16} className="me-1" /> {table.seatedGuests} / {table.capacity}</span>
+									<span className={`order-count ${table.activeOrderCount > 0 ? 'has-orders' : ''}`} title="Active Orders">
+										<Receipt size={16} className="me-1" /> {table.activeOrderCount}
+									</span>
 								</div>
 								<div className="d-flex align-items-center gap-2">
 									<label htmlFor={`guests-${table.id}`} className="form-label mb-0">Guests</label>

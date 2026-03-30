@@ -58,7 +58,7 @@ interface BackendMenuItemUpdate extends BackendMenuItemCreate {
 
 
 // Helper to convert Backend Data -> Frontend Data
-const mapToFrontend = (backendItem: BackendMenuItem): MenuItem => {
+export const mapToFrontend = (backendItem: BackendMenuItem): MenuItem => {
     return {
         id: String(backendItem.id),
         name: backendItem.name,
