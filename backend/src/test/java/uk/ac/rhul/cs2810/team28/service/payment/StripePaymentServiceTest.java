@@ -70,6 +70,15 @@ class StripePaymentServiceTest {
     }
 
     @Test
+    void validateStripeEnabled_NullSecretKey_ThrowsException() {
+        ReflectionTestUtils.setField(stripePaymentService, "stripeSecretKey", null);
+
+        IllegalStateException exception = assertThrows(IllegalStateException.class,
+                () -> stripePaymentService.createStripePaymentIntent(testPayment));
+        assertEquals("Stripe secret key is not configured", exception.getMessage());
+    }
+
+    @Test
     void toMinorUnits_NullOrNegativeAmount_ThrowsException() {
         testPayment.setAmount(null);
         assertThrows(IllegalArgumentException.class, () -> stripePaymentService.createStripePaymentIntent(testPayment));
