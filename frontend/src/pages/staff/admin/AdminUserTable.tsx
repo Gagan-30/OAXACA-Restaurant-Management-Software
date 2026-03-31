@@ -68,14 +68,18 @@ const AdminUserTable = () => {
         setProcessing(true);
         try {
             await updateUserPassword(selectedUser.id, newPassword);
+
+            // SUCCESS: Close the modal and clear the user
             setShowPasswordModal(false);
-            showToast('Success', `Password successfully updated for ${selectedUser.name}!`, 'success');
-        } catch (error) {
-            showToast('Error', "Failed to update password. Check console for details.", 'danger');
-            console.error(error);
-        } finally {
-            setProcessing(false);
             setSelectedUser(null);
+            showToast('Success', `Password successfully updated for ${selectedUser.name}!`, 'success');
+        } catch (error: any) {
+            // ERROR: Show the toast, but leave the modal open so they can try again!
+            const errorMessage = error.message || "Cannot reuse old password.";
+            showToast('Error', errorMessage, 'danger');
+        } finally {
+            // Always turn off the "Updating..." loading spinner
+            setProcessing(false);
         }
     };
 

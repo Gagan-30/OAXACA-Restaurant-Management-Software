@@ -6,6 +6,11 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.ElementCollection;
+import jakarta.persistence.CollectionTable;
+import jakarta.persistence.JoinColumn;
+import java.util.List;
+import java.util.ArrayList;
 
 /**
  * Represents a system user.
@@ -36,6 +41,11 @@ public class User {
 
   @Column(name = "total_profit")
   private Double totalProfit = 0.0;
+
+  @ElementCollection
+  @CollectionTable(name = "password_history", joinColumns = @JoinColumn(name = "user_id"))
+  @Column(name = "past_password_hash")
+  private List<String> passwordHistory = new ArrayList<>();
 
   /**
    * Default constructor.
@@ -194,6 +204,14 @@ public class User {
    */
   public void setTotalProfit(Double totalProfit) {
     this.totalProfit = totalProfit;
+  }
+
+  public List<String> getPasswordHistory() {
+    return passwordHistory;
+  }
+
+  public void setPasswordHistory(List<String> passwordHistory) {
+    this.passwordHistory = passwordHistory;
   }
 
 }

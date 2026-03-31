@@ -76,6 +76,27 @@ public class AdminUserController {
         }
 
         return UserRepository.findById(id).map(user -> {
+            // 1. Check against current password
+            if (passwordEncoder.matches(request.newPassword, user.getPassword())) {
+                return ResponseEntity.badRequest().body("New password cannot be the same as the current password.");
+            }
+
+            // 2. Check against password history
+            for (String historicalHash : user.getPasswordHistory()) {
+                if (passwordEncoder.matches(request.newPassword, historicalHash)) {
+                    return ResponseEntity.badRequest().body("Cannot reuse a recently used password.");
+                }
+            }
+
+            // 3. Add the *outgoing* password to the history list before overwriting it
+            user.getPasswordHistory().add(user.getPassword());
+
+            // 4. Limit history to the last 3 passwords (optional, but good practice)
+            if (user.getPasswordHistory().size() > 3) {
+                user.getPasswordHistory().remove(0); // removes the oldest one
+            }
+
+            // 5. Save the new password
             user.setPassword(passwordEncoder.encode(request.newPassword));
             UserRepository.save(user);
             return ResponseEntity.ok("Password updated successfully.");
