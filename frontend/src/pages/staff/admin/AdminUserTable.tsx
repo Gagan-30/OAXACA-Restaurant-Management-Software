@@ -70,9 +70,9 @@ const AdminUserTable = () => {
             await updateUserPassword(selectedUser.id, newPassword);
             setShowPasswordModal(false);
             showToast('Success', `Password successfully updated for ${selectedUser.name}!`, 'success');
-        } catch (error) {
-            showToast('Error', "Failed to update password. Check console for details.", 'danger');
-            console.error(error);
+        } catch (error: any) {
+            const errorMessage = error.response?.data || "Failed to update password.";
+            showToast('Error', errorMessage, 'danger');
         } finally {
             setProcessing(false);
             setSelectedUser(null);
