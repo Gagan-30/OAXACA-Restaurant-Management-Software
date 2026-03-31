@@ -75,7 +75,7 @@ const AdminUserTable = () => {
             showToast('Success', `Password successfully updated for ${selectedUser.name}!`, 'success');
         } catch (error: any) {
             // ERROR: Show the toast, but leave the modal open so they can try again!
-            const errorMessage = error.response?.data || "Failed to update password.";
+            const errorMessage = error.message || "Cannot reuse old password.";
             showToast('Error', errorMessage, 'danger');
         } finally {
             // Always turn off the "Updating..." loading spinner
