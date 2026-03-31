@@ -86,7 +86,7 @@ public class OrderController {
    * Fetches a list of all orders currently in the system.
    * Can optionally be filtered by the order's status.
    *
-   * @param status The status of the order to filter by. (OPTIONAL)
+   * @param status string mapped to OrderStatus of the order to filter by. (OPTIONAL)
    * @return A list of all Order objects, or filtered by status if provided.
    */
   @GetMapping
@@ -108,7 +108,7 @@ public class OrderController {
    * GET /orders/cancelled 
    * Allows cancelled items to be viewed separately from active orders.
    * 
-   * @return All orders that have been cancelled.
+   * @return List of orders that have been cancelled.
    */
   @GetMapping("/cancelled")
   public List<Order> getCancelledOrders() {
@@ -120,7 +120,7 @@ public class OrderController {
    * Fetches a list of all orders.
    * Can optionally be filtered by a table number.
    * 
-   * @param tableNumber The table number to filter by. (OPTIONAL)
+   * @param tableNumber Int table number to filter by. (OPTIONAL)
    * @return A list of orders, or filtered by the specified table number if provided.
    */
   @GetMapping("/customer")
@@ -141,7 +141,7 @@ public class OrderController {
    * GET /orders/{orderId} 
    * Fetch a single order by its id.
    *
-   * @param orderId The ID of the order to retrieve
+   * @param orderId Long ID of the order to retrieve
    * @return ResponseEntity containing the Order if found, else a 404 Not Found response
    */
   @GetMapping("/{orderId}")
@@ -290,7 +290,7 @@ public class OrderController {
    * PUT /orders/{orderId}
    * Updates the details of an existing order.
    *
-   * @param orderId The ID of the order to update
+   * @param orderId Long ID of the order to update
    * @param updatedOrder The order object containing updated fields
    * @param authentication The authentication object
    * @return ResponseEntity containing the updated order, or 404 if not found
@@ -313,7 +313,7 @@ public class OrderController {
    * DELETE /orders/{orderId}
    * Deletes an order by its ID.
    *
-   * @param orderId The ID of the order to delete
+   * @param orderId Long ID of the order to delete
    * @return ResponseEntity with status 204 No Content if deleted, or 404 if not
    *         found
    */
@@ -431,7 +431,7 @@ public class OrderController {
    * Allows the waiter to mark an order as picked up when the order is ready to be served.
    * Only orders that are READY or REDONE can be picked up.
    *
-   * @param orderId The ID of the order being picked up
+   * @param orderId Long ID of the order being picked up
    * @param authentication The authentication object
    * @return the updated Order object, or a 404 if order not found, or 400 if the order's status isn't READY or REDONE
    */
@@ -525,7 +525,7 @@ public class OrderController {
    * Allows the waiter to request a redo after delivery when the customer reports an issue.
    * Only orders in READY or REDONE can be sent back for a redo.
    *
-   * @param orderId The ID of the order to request redo for
+   * @param orderId Long ID of the order to request redo for
    * @param authentication The authentication object.
    * @return the updated Order object, or a 404 if order not found
    */
@@ -587,7 +587,7 @@ public class OrderController {
    * Allows a kitchen staff to mark an order as ready after it has been prepared.
    * This also triggers the notification for the waiter.
    *
-   * @param orderId The ID of the order to mark as ready
+   * @param orderId Long ID of the order to mark as ready
    * @param authentication The authentication object.
    * @return the updated Order object or a 400 error if invalid
    */
@@ -682,7 +682,7 @@ public class OrderController {
    * PUT /orders/{orderId}/restore
    * Allows a waiter to restore a cancelled order so that it can be processed again.
    * 
-   * @param orderId The id of the order to be restored
+   * @param orderId Long id of the order to be restored
    * @param authentication The authentication object.
    * @return updated order object or 400 bad request if the order is not CANCELLED
    */

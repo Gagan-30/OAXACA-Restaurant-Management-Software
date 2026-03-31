@@ -31,6 +31,7 @@ public class AdminUserController {
     }
 
     /**
+     * GET /users
      * Gets all users.
      * 
      * @return A list of all users.
@@ -48,6 +49,7 @@ public class AdminUserController {
     }
 
     /**
+     * DELETE users/{id}
      * Deletes a user.
      * 
      * @param id The ID of the user to delete.
@@ -63,6 +65,7 @@ public class AdminUserController {
     }
 
     /**
+     * PUT /users/{id}/password
      * Updates a user's password.
      * 
      * @param id      The ID of the user to update.
@@ -104,6 +107,7 @@ public class AdminUserController {
     }
 
     /**
+     * PUT users/{id}/role
      * Updates a user's role.
      * 
      * @param id      The ID of the user to update.
@@ -124,6 +128,7 @@ public class AdminUserController {
     }
 
     /**
+     * PUT users//{id}/details
      * Updates a user's details.
      * 
      * @param id      The ID of the user to update.
