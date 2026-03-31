@@ -303,4 +303,81 @@ class KitchenOrderServiceTest {
 	    assertNotNull(result);
 	  }
 
+	  /**
+	   * Test 18 - getTimeSinceOrder handles singular/plural for 1 hour and 1 minute.
+	   */
+	  @Test
+	  void getTimeSinceOrder_singular_returnsCorrectString() {
+	    Long orderId = 16L;
+	    Order order = new Order();
+	    // 1 hour and 1 minute ago
+	    order.setCreatedAt(LocalDateTime.now().minusHours(1).minusMinutes(1).minusSeconds(1));
+
+	    when(orderRepository.findById(orderId)).thenReturn(Optional.of(order));
+
+	    String result = kitchenOrderService.getTimeSinceOrder(orderId);
+
+	    assertEquals("1 hour 1 minute", result);
+	  }
+
+	  /**
+	   * Test 19 - getTimeSinceOrder handles plural for hours and minutes.
+	   */
+	  @Test
+	  void getTimeSinceOrder_plural_returnsCorrectString() {
+	    Long orderId = 17L;
+	    Order order = new Order();
+	    // 2 hours and 2 minutes ago
+	    order.setCreatedAt(LocalDateTime.now().minusHours(2).minusMinutes(2).minusSeconds(1));
+
+	    when(orderRepository.findById(orderId)).thenReturn(Optional.of(order));
+
+	    String result = kitchenOrderService.getTimeSinceOrder(orderId);
+
+	    assertEquals("2 hours 2 minutes", result);
+	  }
+
+	  /**
+	   * Test 20 - getTimeSinceOrder handles singular minute when hours is 0.
+	   */
+	  @Test
+	  void getTimeSinceOrder_singularMinuteOnly_returnsCorrectString() {
+	    Long orderId = 18L;
+	    Order order = new Order();
+	    // 1 minute ago
+	    order.setCreatedAt(LocalDateTime.now().minusMinutes(1).minusSeconds(1));
+
+	    when(orderRepository.findById(orderId)).thenReturn(Optional.of(order));
+
+	    String result = kitchenOrderService.getTimeSinceOrder(orderId);
+
+	    assertEquals("1 minute", result);
+	  }
+
+	  /**
+	   * Test 21 - getTimeSinceOrder handles plural minutes only.
+	   */
+	  @Test
+	  void getTimeSinceOrder_pluralMinutesOnly_returnsCorrectString() {
+	    Long orderId = 19L;
+	    Order order = new Order();
+	    // 2 minutes ago
+	    order.setCreatedAt(LocalDateTime.now().minusMinutes(2).minusSeconds(1));
+
+	    when(orderRepository.findById(orderId)).thenReturn(Optional.of(order));
+
+	    String result = kitchenOrderService.getTimeSinceOrder(orderId);
+
+	    assertEquals("2 minutes", result);
+	  }
+
+	  /**
+	   * Test 22 - markOrderReady throws exception for null id.
+	   */
+	  @Test
+	  void markOrderReady_nullId_throwsException_Direct() {
+	    assertThrows(IllegalArgumentException.class, () -> {
+	      kitchenOrderService.markOrderReady(null, 1L);
+	    });
+	  }
 }

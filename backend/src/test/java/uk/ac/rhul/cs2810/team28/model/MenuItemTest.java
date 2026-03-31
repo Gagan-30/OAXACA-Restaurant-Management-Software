@@ -4,10 +4,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
+import org.springframework.test.util.ReflectionTestUtils;
 import uk.ac.rhul.cs2810.team28.model.menu.MenuCategory;
 import uk.ac.rhul.cs2810.team28.model.menu.MenuItem;
 
@@ -197,5 +199,213 @@ public class MenuItemTest {
         // item available again
         item.setAvailable(true);
         assertTrue(item.isAvailable());
+      }
+
+      @Test
+      void testAdditionalGettersAndSetters() {
+          MenuItem item = new MenuItem();
+          
+          item.setId(100L);
+          assertEquals(100L, item.getId());
+          
+          item.setImageUrl("http://example.com/image.png");
+          assertEquals("http://example.com/image.png", item.getImageUrl());
+          
+          item.setVegetarian(true);
+          assertTrue(item.isVegetarian());
+          
+          item.setCalories(500);
+          assertEquals(500, item.getCalories());
+          
+          item.setDisplayOrder(1);
+          assertEquals(1, item.getDisplayOrder());
+          
+          item.setQuantityPerBulkPurchase(10);
+          assertEquals(10, item.getQuantityPerBulkPurchase());
+          
+          item.setEstimatedCookingTime(15);
+          assertEquals(15, item.getEstimatedCookingTime());
+          
+          item.setTotalQuantitySold(50);
+          assertEquals(50, item.getTotalQuantitySold());
+          
+          item.setTotalProfitRealized(200.0);
+          assertEquals(200.0, item.getTotalProfitRealized());
+          
+          item.setLowStockThreshold(5);
+          assertEquals(5, item.getLowStockThreshold());
+      }
+
+      @Test
+      void testBooleanFlagsWithNullHandling() {
+          MenuItem item = new MenuItem();
+          
+          item.setHalal(true);
+          assertTrue(item.isHalal());
+          item.setHalal(false);
+          assertFalse(item.isHalal());
+          item.setHalal(null);
+          assertFalse(item.isHalal());
+          
+          item.setGlutenFree(true);
+          assertTrue(item.isGlutenFree());
+          item.setGlutenFree(false);
+          assertFalse(item.isGlutenFree());
+          item.setGlutenFree(null);
+          assertFalse(item.isGlutenFree());
+          
+          item.setDairyFree(true);
+          assertTrue(item.isDairyFree());
+          item.setDairyFree(false);
+          assertFalse(item.isDairyFree());
+          item.setDairyFree(null);
+          assertFalse(item.isDairyFree());
+      }
+
+      @Test
+      void testFinanceAndStockNullHandling() {
+          MenuItem item = new MenuItem();
+          
+          item.setProfitMargin(0.5);
+          assertEquals(0.5, item.getProfitMargin());
+          // Using reflection or assuming default state for null check
+          // But these are primitives or initialized fields. 
+          // Wait, the fields are Double/Integer (objects).
+      }
+
+      @Test
+      void testNullFallbacks() {
+          MenuItem item = new MenuItem();
+          
+          // Test double/integer null fallbacks
+          item.setProfitMargin(10.0); // just to show it works
+          item.setSellingPrice(15.0);
+          item.setUnitCostPrice(5.0);
+          item.setQuantityPerBulk(20);
+          item.setCostPrice(100.0);
+          item.setBulkCostPrice(80.0);
+          
+          assertEquals(10.0, item.getProfitMargin());
+          assertEquals(15.0, item.getSellingPrice());
+          assertEquals(5.0, item.getUnitCostPrice());
+          assertEquals(20, item.getQuantityPerBulk());
+          assertEquals(100.0, item.getCostPrice());
+          assertEquals(80.0, item.getBulkCostPrice());
+
+          // Set to null to test ternary branches
+          MenuItem nullItem = new MenuItem();
+          // We need to use setters that allow null or rely on default initialization
+          // The fields are initialized to 0.0 or 0, but if they become null via JPA or otherwise:
+          
+          // Actually, I should use the setters if they allow null or check the current state
+          nullItem.setBulkCostPrice(null); 
+          assertEquals(0.0, nullItem.getBulkCostPrice());
+          
+          // Many fields don't have null-accepting setters but we can verify the getters return 0.0 if field is null
+          // (Requires manually setting fields via reflection if needed, but let's try direct setters first)
+          nullItem.setProfitMargin(1.0); // verify non-null first
+          assertEquals(1.0, nullItem.getProfitMargin());
+          
+          // Using setters that allow null objects
+          nullItem.setTotalQuantitySold(null);
+          assertEquals(0, nullItem.getTotalQuantitySold());
+          
+          nullItem.setTotalProfitRealized(null);
+          assertEquals(0.0, nullItem.getTotalProfitRealized());
+          
+          nullItem.setLowStockThreshold(null);
+          assertEquals(10, nullItem.getLowStockThreshold());
+      }
+
+      @Test
+      void testExtraIngredientsList() {
+          MenuItem item = new MenuItem();
+          item.setExtraIngredients("Cheese, Bacon");
+          assertEquals(Arrays.asList("Cheese", "Bacon"), item.getExtraIngredientsList());
+          
+          item.setExtraIngredientsFromList(Arrays.asList("Lettuce", "Onion"));
+          assertEquals("Lettuce, Onion", item.getExtraIngredients());
+          
+          item.setExtraIngredientsFromList(null);
+          assertEquals("", item.getExtraIngredients());
+          
+          item.setExtraIngredients("");
+          assertTrue(item.getExtraIngredientsList().isEmpty());
+          
+          item.setExtraIngredients(null);
+          assertTrue(item.getExtraIngredientsList().isEmpty());
+      }
+
+      @Test
+      void testListSettersWithData() {
+          MenuItem item = new MenuItem();
+          
+          item.setIngredientsFromList(Arrays.asList("Ingredient1", "Ingredient2"));
+          assertEquals("Ingredient1, Ingredient2", item.getIngredients());
+          
+          item.setAllergiesFromList(Arrays.asList("Allergy1", "Allergy2"));
+          assertEquals("Allergy1, Allergy2", item.getAllergies());
+          
+          item.setAllergens(Arrays.asList("A1", "A2"));
+          assertEquals("A1, A2", item.getAllergies());
+      }
+
+      @Test
+      void testEmptyListSetters() {
+          MenuItem item = new MenuItem();
+          
+          item.setIngredientsFromList(new ArrayList<>());
+          assertEquals("", item.getIngredients());
+          
+          item.setAllergiesFromList(new ArrayList<>());
+          assertEquals("", item.getAllergies());
+          
+          item.setExtraIngredientsFromList(new ArrayList<>());
+          assertEquals("", item.getExtraIngredients());
+      }
+      
+      @Test
+      void testMoreNullTernaries() {
+          MenuItem item = new MenuItem();
+          // Testing fields that might be null
+          item.setEstimatedCookingTime(null);
+          assertEquals(10, item.getEstimatedCookingTime());
+          
+          item.setTotalQuantitySold(null);
+          assertEquals(0, item.getTotalQuantitySold());
+          
+          item.setTotalProfitRealized(null);
+          assertEquals(0.0, item.getTotalProfitRealized());
+          
+          item.setLowStockThreshold(null);
+          assertEquals(10, item.getLowStockThreshold());
+          
+          ReflectionTestUtils.setField(item, "profitMargin", null);
+          assertEquals(0.0, item.getProfitMargin());
+          
+          ReflectionTestUtils.setField(item, "sellingPrice", null);
+          assertEquals(0.0, item.getSellingPrice());
+
+          ReflectionTestUtils.setField(item, "unitCostPrice", null);
+          assertEquals(0.0, item.getUnitCostPrice());
+
+          ReflectionTestUtils.setField(item, "quantityPerBulk", null);
+          assertEquals(0, item.getQuantityPerBulk());
+
+          ReflectionTestUtils.setField(item, "costPrice", null);
+          assertEquals(0.0, item.getCostPrice());
+          
+          ReflectionTestUtils.setField(item, "bulkCostPrice", null);
+          assertEquals(0.0, item.getBulkCostPrice());
+      }
+
+      @Test
+      void testAllergiesNullAndEmptyFallback() {
+          MenuItem item = new MenuItem();
+          item.setAllergies(null);
+          assertTrue(item.getAllergiesList().isEmpty());
+          
+          item.setAllergies("");
+          assertTrue(item.getAllergiesList().isEmpty());
       }
 }

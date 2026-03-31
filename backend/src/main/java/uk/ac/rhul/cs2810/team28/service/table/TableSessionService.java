@@ -33,8 +33,17 @@ public class TableSessionService {
      * @param tableRepository repository used to verify table existence
      */
     public TableSessionService(TableRepository tableRepository) {
+        this(tableRepository, System.getenv("TABLE_SESSION_SECRET"));
+    }
+
+    /**
+     * Creates a new table session service with a specific secret (for testing).
+     *
+     * @param tableRepository  repository used to verify table existence
+     * @param configuredSecret secret to use for signing tokens
+     */
+    public TableSessionService(TableRepository tableRepository, String configuredSecret) {
         this.tableRepository = tableRepository;
-        String configuredSecret = System.getenv("TABLE_SESSION_SECRET");
         if (configuredSecret == null || configuredSecret.isBlank()) {
             configuredSecret = UUID.randomUUID().toString();
         }

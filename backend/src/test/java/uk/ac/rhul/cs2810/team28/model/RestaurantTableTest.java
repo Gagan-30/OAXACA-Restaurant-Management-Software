@@ -240,4 +240,44 @@ public class RestaurantTableTest {
     table.setTableStatus(TableStatus.OCCUPIED);
     assertEquals(TableStatus.OCCUPIED, table.getTableStatus());
   }
+
+  // test 17 - updateStatus with null guestCount
+  @Test
+  void testUpdateStatusWithNullGuestCount() {
+    testOrder.setGuestCount(null);
+    testOrder.setOrderStatus(OrderStatus.IN_PROGRESS);
+    table.updateStatusFromOrder(testOrder);
+    assertEquals(1, table.getCurrentGuests());
+  }
+
+  // test 18 - updateStatus with explicit guestCount
+  @Test
+  void testUpdateStatusWithExplicitGuestCount() {
+    testOrder.setGuestCount(5);
+    testOrder.setOrderStatus(OrderStatus.SERVED);
+    table.updateStatusFromOrder(testOrder);
+    assertEquals(5, table.getCurrentGuests());
+  }
+
+  // test 19 - isPaymentRequested explicit false
+  @Test
+  void testIsPaymentRequestedExplicitFalse() {
+    table.setPaymentRequested(false);
+    assertFalse(table.isPaymentRequested());
+  }
+
+  // test 20 - isPaymentRequested null for real
+  @Test
+  void testIsPaymentRequestedRealNull() {
+    org.springframework.test.util.ReflectionTestUtils.setField(table, "paymentRequested", null);
+    assertFalse(table.isPaymentRequested());
+  }
+
+  // test 21 - READY_TO_PAY falls into default branch
+  @Test
+  void testReadyToPayStatusFallsToDefault() {
+    testOrder.setOrderStatus(OrderStatus.READY_TO_PAY);
+    table.updateStatusFromOrder(testOrder);
+    assertEquals(TableStatus.OCCUPIED, table.getTableStatus());
+  }
 }

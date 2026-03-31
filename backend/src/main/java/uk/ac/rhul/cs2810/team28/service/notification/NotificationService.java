@@ -288,7 +288,7 @@ public class NotificationService {
       return;
 
     String message = updateMessage == null || updateMessage.isBlank()
-        ? "Kitchen updated order " + order.getId() + "."
+        ? "Kitchen updated order " + (order.getId() != null ? order.getId() : "N/A") + "."
         : updateMessage;
 
     // Notify the waiter or order creator about kitchen updates

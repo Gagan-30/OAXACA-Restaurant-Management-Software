@@ -306,4 +306,52 @@ class TableControllerTest {
         ResponseEntity<RestaurantTable> response = tableController.updateOccupancy(1L, request);
         assertEquals(15, response.getBody().getCurrentGuests()); // No clamping occurred
     }
+
+    @Test
+    void updateOccupancy_ZeroCapacity_SkipsCapacityClamp() {
+        testTable.setCapacity(0); // Branch: table.getCapacity() > 0 is FALSE
+
+        Map<String, Object> request = new HashMap<>();
+        request.put("currentGuests", 15);
+
+        when(tableRepository.findById(1L)).thenReturn(Optional.of(testTable));
+        when(tableRepository.save(any())).thenReturn(testTable);
+
+        ResponseEntity<RestaurantTable> response = tableController.updateOccupancy(1L, request);
+        assertEquals(15, response.getBody().getCurrentGuests()); // No clamping occurred
+    }
+
+    @Test
+    void updateOccupancy_ExplicitFalseOccupied() {
+        Map<String, Object> request = new HashMap<>();
+        request.put("occupied", false); // Branch: Boolean.TRUE.equals(false)
+
+        when(tableRepository.findById(1L)).thenReturn(Optional.of(testTable));
+        when(tableRepository.save(any())).thenReturn(testTable);
+
+        ResponseEntity<RestaurantTable> response = tableController.updateOccupancy(1L, request);
+        assertFalse(response.getBody().isOccupied());
+    }
+
+    @Test
+    void assignWaiter_MissingIdInRequest_ThrowsException() {
+        Map<String, Long> request = new HashMap<>(); // Empty map
+        when(tableRepository.findById(1L)).thenReturn(Optional.of(testTable));
+        when(userRepository.findById(null)).thenReturn(Optional.empty());
+        
+        assertThrows(IllegalArgumentException.class, () -> tableController.assignWaiter(1L, request));
+    }
+
+    @Test
+    void updateOccupancy_WithFloatingPointNumber_Works() {
+        Map<String, Object> request = new HashMap<>();
+        request.put("currentGuests", 3.5); // Number, but not Integer
+        
+        when(tableRepository.findById(1L)).thenReturn(Optional.of(testTable));
+        when(tableRepository.save(any())).thenReturn(testTable);
+
+        ResponseEntity<RestaurantTable> response = tableController.updateOccupancy(1L, request);
+        assertNotNull(response.getBody());
+        assertEquals(3, response.getBody().getCurrentGuests()); // number.intValue() -> 3
+    }
 }

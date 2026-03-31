@@ -148,7 +148,7 @@ public class Order {
    * 
    * @return order ID
    */
-  public long getId() {
+  public Long getId() {
     return id;
   }
 
