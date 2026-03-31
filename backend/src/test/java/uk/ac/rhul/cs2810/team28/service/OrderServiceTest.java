@@ -5,8 +5,12 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 
 import java.util.HashMap;
 import java.util.List;
@@ -304,5 +308,94 @@ public class OrderServiceTest {
 	    assertEquals(23.0, result.getTotalPrice());
 	  }
 
-	  
+	  /**
+	   * Tests that calculateTotalOrderPrice works when order has NO user.
+	   */
+	  @Test
+	  void calculateTotalOrderPrice_withoutUser_sendsNotificationsWithNullCreator() {
+	    Order order = new Order();
+	    order.setUser(null); // No user attached
+
+	    MenuItem menuItem = new MenuItem("Rice", 5.0, MenuCategory.MAIN_COURSE);
+
+	    OrderItem orderItem = new OrderItem();
+	    orderItem.setMenuItem(menuItem);
+	    orderItem.setQuantity(2);
+	    order.addOrderItem(orderItem);
+
+	    when(orderRepository.save(order)).thenReturn(order);
+
+	    Order result = orderService.calculateTotalOrderPrice(order);
+
+	    assertEquals(10.0, result.getTotalPrice());
+	    verify(notificationService).notifyOrderCreated(order, null);
+	    verify(notificationService).notifyNewCustomerOrder(order, null);
+	  }
+
+	  /**
+	   * Tests that addItemsToExistingOrder correctly decrements stock and handles exhaustion.
+	   */
+	  @Test
+	  void addItemsToExistingOrder_decrementsStockAndHandlesExhaustion() {
+	      Order order = new Order();
+	      order.setOrderStatus(OrderStatus.PENDING);
+	      
+	      // Item 1: Sufficient stock
+	      MenuItem item1 = new MenuItem("Pizza", 10.0, MenuCategory.MAIN_COURSE);
+	      item1.setQuantity(10);
+	      
+	      // Item 2: Stock will become 0
+	      MenuItem item2 = new MenuItem("Salad", 5.0, MenuCategory.MAIN_COURSE);
+	      item2.setQuantity(2);
+	      
+	      Map<String, Object> data1 = new HashMap<>();
+	      data1.put("menuItemId", 100L);
+	      data1.put("quantity", 3);
+	      
+	      Map<String, Object> data2 = new HashMap<>();
+	      data2.put("menuItemId", 101L);
+	      data2.put("quantity", 2);
+	      
+	      when(orderRepository.findById(1L)).thenReturn(Optional.of(order));
+	      when(orderValidationService.validateOrderItem(100L, 3)).thenReturn(item1);
+	      when(orderValidationService.validateOrderItem(101L, 2)).thenReturn(item2);
+	      when(orderRepository.save(any(Order.class))).thenAnswer(i -> i.getArgument(0));
+	      
+	      orderService.addItemsToExistingOrder(1L, List.of(data1, data2));
+	      
+	      assertEquals(7, item1.getQuantity());
+	      assertTrue(item1.isAvailable());
+	      
+	      assertEquals(0, item2.getQuantity());
+	      assertFalse(item2.isAvailable()); // Branch for newQuantity <= 0
+	      
+	      verify(menuItemRepository).save(item1);
+	      verify(menuItemRepository).save(item2);
+	  }
+
+	  /**
+	   * Tests that addItemsToExistingOrder skips stock decrement for non-tracked items.
+	   */
+	  @Test
+	  void addItemsToExistingOrder_skipsStockDecrementForNonTrackedItems() {
+	      Order order = new Order();
+	      order.setOrderStatus(OrderStatus.PENDING);
+	      
+	      MenuItem item = new MenuItem("Pasta", 12.0, MenuCategory.MAIN_COURSE);
+	      item.setQuantity(null); // No tracking
+	      
+	      Map<String, Object> data = new HashMap<>();
+	      data.put("menuItemId", 200L);
+	      data.put("quantity", 5);
+	      
+	      when(orderRepository.findById(1L)).thenReturn(Optional.of(order));
+	      when(orderValidationService.validateOrderItem(200L, 5)).thenReturn(item);
+	      when(orderRepository.save(any(Order.class))).thenAnswer(i -> i.getArgument(0));
+	      
+	      orderService.addItemsToExistingOrder(1L, List.of(data));
+	      
+	      assertNotNull(order.getUpdatedAt());
+	      // Verify save was NOT called for menuItemRepository as quantity was null
+	      verify(menuItemRepository, never()).save(any(MenuItem.class));
+	  }
 }
