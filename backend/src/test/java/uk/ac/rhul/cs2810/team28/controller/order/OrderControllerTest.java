@@ -288,6 +288,55 @@ class OrderControllerTest {
 		assertEquals(HttpStatus.CREATED, response.getStatusCode());
 	}
 
+    @Test
+    void createOrder_AnonymousUserFallback() {
+        Map<String, Object> orderData = new HashMap<>();
+        orderData.put("tableNumber", 5);
+        orderData.put("items", List.of(Map.of("menuItemId", 10, "quantity", 2)));
+
+        when(tableRepository.findByTableNumber(5)).thenReturn(Optional.of(testTable));
+        when(authentication.isAuthenticated()).thenReturn(true);
+        when(authentication.getName()).thenReturn("anonymousUser");
+        when(userRepository.findByUsername("waiter")).thenReturn(Optional.of(testUser));
+        when(menuItemRepository.findById(10L)).thenReturn(Optional.of(testMenuItem));
+        when(orderService.calculateTotalOrderPrice(any(Order.class))).thenReturn(testOrder);
+        when(orderRepository.save(any(Order.class))).thenReturn(testOrder);
+
+        ResponseEntity<Order> response = orderController.createOrder(orderData, authentication);
+        assertEquals(HttpStatus.CREATED, response.getStatusCode());
+    }
+
+    @Test
+    void createOrder_TableCapacityNull() {
+        testTable.setCapacity(null);
+        Map<String, Object> orderData = new HashMap<>();
+        orderData.put("tableNumber", 5);
+        orderData.put("guestCount", 10);
+        orderData.put("items", List.of(Map.of("menuItemId", 10, "quantity", 2)));
+
+        when(tableRepository.findByTableNumber(5)).thenReturn(Optional.of(testTable));
+        when(userRepository.findByUsername("waiter")).thenReturn(Optional.of(testUser));
+        when(menuItemRepository.findById(10L)).thenReturn(Optional.of(testMenuItem));
+        when(orderService.calculateTotalOrderPrice(any(Order.class))).thenReturn(testOrder);
+        when(orderRepository.save(any(Order.class))).thenReturn(testOrder);
+
+        ResponseEntity<Order> response = orderController.createOrder(orderData, null);
+        assertEquals(HttpStatus.CREATED, response.getStatusCode());
+    }
+
+    @Test
+    void createOrder_VariousInvalidInputs() {
+        // tableNumber <= 0
+        Map<String, Object> data1 = Map.of("tableNumber", 0, "items", List.of(Map.of("menuItemId", 10, "quantity", 1)));
+        assertEquals(HttpStatus.BAD_REQUEST, orderController.createOrder(data1, null).getStatusCode());
+
+        // items is null
+        Map<String, Object> data2 = new HashMap<>();
+        data2.put("tableNumber", 5);
+        data2.put("items", null);
+        assertEquals(HttpStatus.BAD_REQUEST, orderController.createOrder(data2, null).getStatusCode());
+    }
+
 	// ==========================================
 	// UPDATE / PUT MAPPINGS
 	// ==========================================
@@ -599,8 +648,13 @@ class OrderControllerTest {
 
 	@Test
 	void addItemsToExistingOrder_NullItems_BadRequest() {
-		ResponseEntity<Order> response = orderController.addItemsToExistingOrder(100L, new HashMap<>(), authentication);
-		assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
+		ResponseEntity<Order> response1 = orderController.addItemsToExistingOrder(100L, new HashMap<>(), authentication);
+		assertEquals(HttpStatus.BAD_REQUEST, response1.getStatusCode());
+
+        Map<String, Object> body2 = new HashMap<>();
+        body2.put("items", new ArrayList<>());
+        ResponseEntity<Order> response2 = orderController.addItemsToExistingOrder(100L, body2, authentication);
+        assertEquals(HttpStatus.BAD_REQUEST, response2.getStatusCode());
 	}
 
 	@Test
@@ -717,4 +771,69 @@ class OrderControllerTest {
 
 		verify(userRepository, never()).findByUsername(anyString());
 	}
+@Test
+void getCustomerOrders_WithNullTableNumberInOrder() {
+Order nullTableOrder = new Order();
+nullTableOrder.setTableNumber(null);
+when(orderRepository.findAll()).thenReturn(List.of(nullTableOrder, testOrder));
+
+List<Order> result = orderController.getCustomerOrders(5);
+assertEquals(1, result.size());
+}
+
+@Test
+void saveOrderAndUpdateTable_NullTableNumber() {
+testOrder.setTableNumber(null);
+when(orderRepository.save(any())).thenReturn(testOrder);
+
+ReflectionTestUtils.invokeMethod(orderController, "saveOrderAndUpdateTable", testOrder);
+verify(tableRepository, never()).findByTableNumber(anyInt());
+}
+
+@Test
+void createOrder_MenuItemQuantityIsNull() {
+testMenuItem.setQuantity(null);
+Map<String, Object> orderData = new HashMap<>();
+orderData.put("tableNumber", 5);
+orderData.put("items", List.of(Map.of("menuItemId", 10, "quantity", 2)));
+
+when(tableRepository.findByTableNumber(5)).thenReturn(Optional.of(testTable));
+when(userRepository.findByUsername("waiter")).thenReturn(Optional.of(testUser));
+when(menuItemRepository.findById(10L)).thenReturn(Optional.of(testMenuItem));
+when(orderService.calculateTotalOrderPrice(any(Order.class))).thenReturn(testOrder);
+when(orderRepository.save(any(Order.class))).thenReturn(testOrder);
+
+orderController.createOrder(orderData, null);
+verify(menuItemRepository, never()).save(any(MenuItem.class));
+}
+
+@Test
+void createOrder_StringTableNumberAndGuestCount() {
+testMenuItem.setQuantity(10);
+Map<String, Object> orderData = new HashMap<>();
+orderData.put("tableNumber", "5");
+orderData.put("items", List.of(Map.of("menuItemId", "10", "quantity", "2")));
+
+when(tableRepository.findByTableNumber(5)).thenReturn(Optional.of(testTable));
+when(userRepository.findByUsername("waiter")).thenReturn(Optional.of(testUser));
+when(menuItemRepository.findById(10L)).thenReturn(Optional.of(testMenuItem));
+when(orderService.calculateTotalOrderPrice(any(Order.class))).thenReturn(testOrder);
+when(orderRepository.save(any(Order.class))).thenReturn(testOrder);
+
+ResponseEntity<Order> response = orderController.createOrder(orderData, null);
+assertEquals(HttpStatus.CREATED, response.getStatusCode());
+}
+
+    @Test
+    void createOrder_UnavailableMenuItem_BadRequest() {
+        testMenuItem.setAvailable(false);
+        Map<String, Object> orderData = new HashMap<>();
+        orderData.put("tableNumber", 5);
+        orderData.put("items", List.of(Map.of("menuItemId", 10, "quantity", 1)));
+
+        when(tableRepository.findByTableNumber(5)).thenReturn(Optional.of(testTable));
+        when(menuItemRepository.findById(10L)).thenReturn(Optional.of(testMenuItem));
+
+        assertEquals(HttpStatus.BAD_REQUEST, orderController.createOrder(orderData, null).getStatusCode());
+    }
 }
