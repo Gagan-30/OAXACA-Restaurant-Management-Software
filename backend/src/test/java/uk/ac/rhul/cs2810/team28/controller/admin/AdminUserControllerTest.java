@@ -3,8 +3,11 @@ package uk.ac.rhul.cs2810.team28.controller.admin;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -45,6 +48,11 @@ class AdminUserControllerTest {
     testUser.setRole("WAITER");
     testUser.setSalesCount(7);
     testUser.setPassword("oldPassword");
+
+    // Ensure the password history list is initialized for the tests
+    if (testUser.getPasswordHistory() == null) {
+      testUser.setPasswordHistory(new ArrayList<>());
+    }
   }
 
   // ==========================================
@@ -123,17 +131,95 @@ class AdminUserControllerTest {
   }
 
   @Test
+  void updatePassword_SameAsOldPassword_ReturnsBadRequest() {
+    AdminUserController.PasswordUpdateRequest request = new AdminUserController.PasswordUpdateRequest();
+    request.newPassword = "oldPassword";
+
+    when(userRepository.findById(1L)).thenReturn(Optional.of(testUser));
+
+    // Mock the encoder to return true when comparing the raw input with the stored hash
+    when(passwordEncoder.matches("oldPassword", "oldPassword")).thenReturn(true);
+
+    ResponseEntity<String> response = adminUserController.updatePassword(1L, request);
+
+    assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
+    assertEquals("New password cannot be the same as the current password.", response.getBody());
+
+    // Verify we did NOT save the user
+    verify(userRepository, never()).save(any(User.class));
+  }
+
+  @Test
+  void updatePassword_MatchesHistoricalPassword_ReturnsBadRequest() {
+    AdminUserController.PasswordUpdateRequest request = new AdminUserController.PasswordUpdateRequest();
+    request.newPassword = "historicalPassword";
+
+    // Add a fake historical hash to the user
+    testUser.getPasswordHistory().add("historicalHash123");
+
+    when(userRepository.findById(1L)).thenReturn(Optional.of(testUser));
+
+    // Mock encoder: It doesn't match the current password...
+    when(passwordEncoder.matches("historicalPassword", "oldPassword")).thenReturn(false);
+    // ...but it DOES match the historical password!
+    when(passwordEncoder.matches("historicalPassword", "historicalHash123")).thenReturn(true);
+
+    ResponseEntity<String> response = adminUserController.updatePassword(1L, request);
+
+    assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
+    assertEquals("Cannot reuse a recently used password.", response.getBody());
+    verify(userRepository, never()).save(any(User.class));
+  }
+
+  @Test
+  void updatePassword_HistoryLimitExceeded_RemovesOldestAndSaves() {
+    AdminUserController.PasswordUpdateRequest request = new AdminUserController.PasswordUpdateRequest();
+    request.newPassword = "brandNewPassword";
+
+    // Fill the history to the maximum allowed size before updating
+    testUser.getPasswordHistory().add("hash1");
+    testUser.getPasswordHistory().add("hash2");
+    testUser.getPasswordHistory().add("hash3");
+
+    when(userRepository.findById(1L)).thenReturn(Optional.of(testUser));
+
+    // Ensure it doesn't match any existing hashes
+    when(passwordEncoder.matches(eq("brandNewPassword"), anyString())).thenReturn(false);
+    when(passwordEncoder.encode("brandNewPassword")).thenReturn("encodedBrandNewPassword");
+
+    ResponseEntity<String> response = adminUserController.updatePassword(1L, request);
+
+    assertEquals(HttpStatus.OK, response.getStatusCode());
+
+    // Verify that the history size is 3, "hash1" was removed, and "oldPassword" was added
+    assertEquals(3, testUser.getPasswordHistory().size());
+    assertFalse(testUser.getPasswordHistory().contains("hash1"));
+    assertTrue(testUser.getPasswordHistory().contains("oldPassword"));
+
+    assertEquals("encodedBrandNewPassword", testUser.getPassword());
+    verify(userRepository).save(testUser);
+  }
+
+  @Test
   void updatePassword_Success_ReturnsOkAndSavesUser() {
     AdminUserController.PasswordUpdateRequest request = new AdminUserController.PasswordUpdateRequest();
     request.newPassword = "newSecurePassword";
 
     when(userRepository.findById(1L)).thenReturn(Optional.of(testUser));
+
+    // Mock the encoder logic to return false for all duplication checks
+    when(passwordEncoder.matches(anyString(), anyString())).thenReturn(false);
     when(passwordEncoder.encode("newSecurePassword")).thenReturn("encodedPassword");
 
     ResponseEntity<String> response = adminUserController.updatePassword(1L, request);
 
     assertEquals(HttpStatus.OK, response.getStatusCode());
+    assertEquals("Password updated successfully.", response.getBody());
     assertEquals("encodedPassword", testUser.getPassword());
+
+    // Verify the old password was added to the history
+    assertTrue(testUser.getPasswordHistory().contains("oldPassword"));
+
     verify(userRepository).save(testUser);
   }
 
