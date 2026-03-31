@@ -32,6 +32,7 @@ public class TableSessionService {
      *
      * @param tableRepository repository used to verify table existence
      */
+    @org.springframework.beans.factory.annotation.Autowired
     public TableSessionService(TableRepository tableRepository) {
         this(tableRepository, System.getenv("TABLE_SESSION_SECRET"));
     }
