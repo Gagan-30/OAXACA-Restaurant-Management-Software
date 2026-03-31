@@ -28,9 +28,9 @@ public class AnalyticsService {
         }
 
         /**
-         * Gets analytics.
+         * Gets analytics, including day profit and revenue, profit by catagory, and top performing items.
          * 
-         * @return the analytics
+         * @return the analytics as dailyStats, catagoryStats and topItems
          */
         public AnalyticsDTO getAnalytics() {
                 // get all orders

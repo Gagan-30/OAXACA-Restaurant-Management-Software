@@ -25,7 +25,7 @@ public class MenuItemDTO {
     private Integer estimatedCookingTime;
 
     /**
-     * Creates a new menu item DTO.
+     * Constructor for creating a new menu item DTO.
      */
     public MenuItemDTO() {
     }

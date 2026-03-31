@@ -11,7 +11,7 @@ public class ManagerDashboardEvent {
     private Integer tableNumber;
 
     /**
-     * Creates a new manager dashboard event DTO.
+     * Constructor for creating a new manager dashboard event DTO.
      */
     public ManagerDashboardEvent() {
     }

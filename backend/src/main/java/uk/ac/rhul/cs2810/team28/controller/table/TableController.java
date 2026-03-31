@@ -70,7 +70,7 @@ public class TableController {
      * 
      * Retrieves all tables assigned to a specific waiter.
      *
-     * @param waiterId waiter identifier
+     * @param waiterId Long waiter identifier
      * @return list of waiter-assigned tables
      */
     @GetMapping("/waiter/{waiterId}")
@@ -83,10 +83,10 @@ public class TableController {
     /**
      * POST /tables
      * 
-     * Creates a new table.
+     * Allows Manager or Admin to create new table.
      *
-     * @param table table details
-     * @return the created table
+     * @param table RestaurantTable details
+     * @return Response Entitiy containing the created table
      */
     @PostMapping
     @PreAuthorize("hasRole('MANAGER') or hasRole('ADMIN')")
@@ -100,11 +100,11 @@ public class TableController {
     /**
      * PUT /tables/{id}
      * 
-     * Updates an existing table (e.g., capacity, table number).
+     * Allows Manager or Admin to update an existing table (e.g., capacity, table number).
      *
-     * @param id           table identifier
+     * @param id Long table identifier
      * @param updatedTable the updated table data
-     * @return updated table
+     * @return ResponseEntity containing the updated table
      */
     @PutMapping("/{id}")
     @PreAuthorize("hasRole('MANAGER') or hasRole('ADMIN')")
@@ -129,9 +129,10 @@ public class TableController {
     /**
      * DELETE /tables/{id}
      * 
-     * Deletes a table.
+     * Allows Manager or Admin to delete a table.
      *
-     * @param id table identifier
+     * @param id Long table identifier
+     * @return ResponseEntity confirming deletion or 404 if table not found.
      */
     @DeleteMapping("/{id}")
     @PreAuthorize("hasRole('MANAGER') or hasRole('ADMIN')")
@@ -174,7 +175,7 @@ public class TableController {
      * 
      * Assigns a waiter to a table.
      *
-     * @param tableId table identifier
+     * @param tableId Long table identifier
      * @param request request containing waiterId
      * @return updated table
      */
@@ -203,7 +204,7 @@ public class TableController {
      * 
      * Removes waiter assignment from a table.
      *
-     * @param tableId table identifier
+     * @param tableId Long table identifier
      * @return updated table
      */
     @PutMapping("/{tableId}/unassign-waiter")
@@ -226,7 +227,7 @@ public class TableController {
      * 
      * Updates occupancy and current guest count for a table.
      *
-     * @param tableId table identifier
+     * @param tableId Long table identifier
      * @param request request containing occupancy fields
      * @return updated table
      */

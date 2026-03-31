@@ -12,7 +12,7 @@ public interface PaymentRepository extends CrudRepository<Payment, Long> {
   /**
    * Finds a payment by order ID.
    * 
-   * @param orderId the order ID
+   * @param orderId Long order ID
    * @return the payment
    */
   Optional<Payment> findByOrderId(Long orderId);
@@ -20,7 +20,7 @@ public interface PaymentRepository extends CrudRepository<Payment, Long> {
   /**
    * Finds a payment by payment intent ID.
    * 
-   * @param paymentIntentId the payment intent ID
+   * @param paymentIntentId Long payment intent ID
    * @return the payment
    */
   Optional<Payment> findByPaymentIntentId(String paymentIntentId);
