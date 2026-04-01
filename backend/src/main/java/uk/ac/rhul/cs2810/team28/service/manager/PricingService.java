@@ -28,6 +28,11 @@ public class PricingService {
   }
 
   /**
+   * The minimum profit margin required for menu items (e.g. 0.60 for 60%).
+   */
+  private double minimumMargin = 0.60;
+
+  /**
    * Calculates the cost of manufacture per unit.
    * 
    * @param costPrice       double cost of a bulk purchase of a menu item.
@@ -50,16 +55,33 @@ public class PricingService {
   }
 
   /**
-   * Validates profit margin by checking if it is above 60%.
+   * Validates profit margin by checking if it is above the minimum required margin.
    * 
    * @param unitCost     double cost of manufacture per unit.
    * @param sellingPrice double current selling price of the menu item.
    */
   public void validateMinimumMargin(double unitCost, double sellingPrice) {
     double margin = calculateProfitMargin(unitCost, sellingPrice);
-    if (margin < 0.60) {
-      throw new IllegalArgumentException("Profit margin must be at least 60%");
+    if (margin < minimumMargin) {
+      throw new IllegalArgumentException(String.format("Profit margin must be at least %.0f%%", minimumMargin * 100));
     }
   }
 
+  /**
+   * Gets the current minimum profit margin required.
+   * 
+   * @return the current minimum margin value (e.g. 0.60)
+   */
+  public double getMinimumMargin() {
+    return minimumMargin;
+  }
+
+  /**
+   * Sets the new minimum profit margin required.
+   * 
+   * @param minimumMargin the new margin to set (e.g. 0.60 for 60%)
+   */
+  public void setMinimumMargin(double minimumMargin) {
+    this.minimumMargin = minimumMargin;
+  }
 }
