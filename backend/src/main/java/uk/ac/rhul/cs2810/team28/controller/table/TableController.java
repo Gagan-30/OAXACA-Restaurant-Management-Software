@@ -28,19 +28,22 @@ public class TableController {
     /**
      * Creates a new table controller.
      *
-     * @param tableRepository repository for table operations
-     * @param userRepository repository for waiter lookup
+     * @param tableRepository     repository for table operations
+     * @param userRepository      repository for waiter lookup
      * @param tableSessionService service for table session token operations
+     * @param notificationService service for sending notifications
      */
-    public TableController(TableRepository tableRepository,UserRepository userRepository,
-            TableSessionService tableSessionService,NotificationService notificationService) {
-    	this.tableRepository = tableRepository;
-    	this.userRepository = userRepository;
-    	this.tableSessionService = tableSessionService;
-    	this.notificationService = notificationService;
+    public TableController(TableRepository tableRepository, UserRepository userRepository,
+            TableSessionService tableSessionService, NotificationService notificationService) {
+        this.tableRepository = tableRepository;
+        this.userRepository = userRepository;
+        this.tableSessionService = tableSessionService;
+        this.notificationService = notificationService;
     }
 
     /**
+     * GET /tables
+     * 
      * Retrieves all tables.
      *
      * @return list of tables
@@ -51,6 +54,8 @@ public class TableController {
     }
 
     /**
+     * GET /tables/available
+     * 
      * Retrieves all tables without an assigned waiter.
      *
      * @return list of available tables
@@ -61,23 +66,27 @@ public class TableController {
     }
 
     /**
+     * GET /tables/waiter/{waiterId}
+     * 
      * Retrieves all tables assigned to a specific waiter.
      *
-     * @param waiterId waiter identifier
+     * @param waiterId Long waiter identifier
      * @return list of waiter-assigned tables
      */
     @GetMapping("/waiter/{waiterId}")
     public List<RestaurantTable> getTablesByWaiter(@PathVariable Long waiterId) {
         User waiter = userRepository.findById(waiterId)
-            .orElseThrow(() -> new IllegalArgumentException("Waiter not found"));
+                .orElseThrow(() -> new IllegalArgumentException("Waiter not found"));
         return tableRepository.findByAssignedWaiter(waiter);
     }
 
     /**
-     * Creates a new table.
+     * POST /tables
+     * 
+     * Allows Manager or Admin to create new table.
      *
-     * @param table table details
-     * @return the created table
+     * @param table RestaurantTable details
+     * @return Response Entitiy containing the created table
      */
     @PostMapping
     @PreAuthorize("hasRole('MANAGER') or hasRole('ADMIN')")
@@ -89,18 +98,21 @@ public class TableController {
     }
 
     /**
-     * Updates an existing table (e.g., capacity, table number).
+     * PUT /tables/{id}
+     * 
+     * Allows Manager or Admin to update an existing table (e.g., capacity, table number).
      *
-     * @param id table identifier
+     * @param id Long table identifier
      * @param updatedTable the updated table data
-     * @return updated table
+     * @return ResponseEntity containing the updated table
      */
     @PutMapping("/{id}")
     @PreAuthorize("hasRole('MANAGER') or hasRole('ADMIN')")
-    public ResponseEntity<RestaurantTable> updateTable(@PathVariable Long id, @RequestBody RestaurantTable updatedTable) {
+    public ResponseEntity<RestaurantTable> updateTable(@PathVariable Long id,
+            @RequestBody RestaurantTable updatedTable) {
         RestaurantTable table = tableRepository.findById(id)
-            .orElseThrow(() -> new IllegalArgumentException("Table not found"));
-        
+                .orElseThrow(() -> new IllegalArgumentException("Table not found"));
+
         if (updatedTable.getTableNumber() != null) {
             table.setTableNumber(updatedTable.getTableNumber());
         }
@@ -110,14 +122,17 @@ public class TableController {
         if (updatedTable.getSection() != null) {
             table.setSection(updatedTable.getSection());
         }
-        
+
         return ResponseEntity.ok(tableRepository.save(table));
     }
 
     /**
-     * Deletes a table.
+     * DELETE /tables/{id}
+     * 
+     * Allows Manager or Admin to delete a table.
      *
-     * @param id table identifier
+     * @param id Long table identifier
+     * @return ResponseEntity confirming deletion or 404 if table not found.
      */
     @DeleteMapping("/{id}")
     @PreAuthorize("hasRole('MANAGER') or hasRole('ADMIN')")
@@ -130,6 +145,8 @@ public class TableController {
     }
 
     /**
+     * POST /tables/session
+     * 
      * Creates a customer table session token.
      *
      * @param request request containing table number
@@ -141,6 +158,8 @@ public class TableController {
     }
 
     /**
+     * POST /tables/session/validate
+     * 
      * Validates a customer table session token.
      *
      * @param request request containing table number and token
@@ -152,63 +171,69 @@ public class TableController {
     }
 
     /**
+     * PUT /tables/{tableId}/assign-waiter
+     * 
      * Assigns a waiter to a table.
      *
-     * @param tableId table identifier
+     * @param tableId Long table identifier
      * @param request request containing waiterId
      * @return updated table
      */
     @PutMapping("/{tableId}/assign-waiter")
-    public ResponseEntity<RestaurantTable> assignWaiter(@PathVariable Long tableId, @RequestBody Map<String, Long> request) {
+    public ResponseEntity<RestaurantTable> assignWaiter(@PathVariable Long tableId,
+            @RequestBody Map<String, Long> request) {
         Long waiterId = request.get("waiterId");
-        
+
         RestaurantTable table = tableRepository.findById(tableId)
-            .orElseThrow(() -> new IllegalArgumentException("Table not found"));
-        
+                .orElseThrow(() -> new IllegalArgumentException("Table not found"));
+
         User waiter = userRepository.findById(waiterId)
-            .orElseThrow(() -> new IllegalArgumentException("Waiter not found"));
-        
+                .orElseThrow(() -> new IllegalArgumentException("Waiter not found"));
+
         table.setAssignedWaiter(waiter);
         RestaurantTable updatedTable = tableRepository.save(table);
         notificationService.notifyTableStatusChanged(
-        	    updatedTable.getTableNumber(),
-        	    "Waiter assigned to table " + updatedTable.getTableNumber()
-        );
+                updatedTable.getTableNumber(),
+                "Waiter assigned to table " + updatedTable.getTableNumber());
 
         return ResponseEntity.ok(updatedTable);
     }
 
     /**
+     * PUT /tables/{tableId}/unassign-waiter
+     * 
      * Removes waiter assignment from a table.
      *
-     * @param tableId table identifier
+     * @param tableId Long table identifier
      * @return updated table
      */
     @PutMapping("/{tableId}/unassign-waiter")
     public ResponseEntity<RestaurantTable> unassignWaiter(@PathVariable Long tableId) {
         RestaurantTable table = tableRepository.findById(tableId)
-            .orElseThrow(() -> new IllegalArgumentException("Table not found"));
-        
+                .orElseThrow(() -> new IllegalArgumentException("Table not found"));
+
         table.setAssignedWaiter(null);
         RestaurantTable updatedTable = tableRepository.save(table);
-        
+
         notificationService.notifyTableStatusChanged(
-        	    updatedTable.getTableNumber(),
-        	    "Waiter unassigned from table " + updatedTable.getTableNumber()
-        );
-        
+                updatedTable.getTableNumber(),
+                "Waiter unassigned from table " + updatedTable.getTableNumber());
+
         return ResponseEntity.ok(updatedTable);
     }
 
     /**
+     * PUT /tables/{tableId}/occupancy
+     * 
      * Updates occupancy and current guest count for a table.
      *
-     * @param tableId table identifier
+     * @param tableId Long table identifier
      * @param request request containing occupancy fields
      * @return updated table
      */
     @PutMapping("/{tableId}/occupancy")
-    public ResponseEntity<RestaurantTable> updateOccupancy(@PathVariable Long tableId, @RequestBody Map<String, Object> request) {
+    public ResponseEntity<RestaurantTable> updateOccupancy(@PathVariable Long tableId,
+            @RequestBody Map<String, Object> request) {
         boolean occupied = Boolean.TRUE.equals(request.get("occupied"));
         int currentGuests = 0;
         Object guestsObj = request.get("currentGuests");
@@ -216,9 +241,9 @@ public class TableController {
             currentGuests = number.intValue();
         }
         currentGuests = Math.max(0, currentGuests);
-        
+
         RestaurantTable table = tableRepository.findById(tableId)
-            .orElseThrow(() -> new IllegalArgumentException("Table not found"));
+                .orElseThrow(() -> new IllegalArgumentException("Table not found"));
 
         if (table.getCapacity() != null && table.getCapacity() > 0) {
             currentGuests = Math.min(currentGuests, table.getCapacity());
@@ -227,12 +252,11 @@ public class TableController {
         table.setOccupied(occupied);
         table.setCurrentGuests(currentGuests);
         RestaurantTable updatedTable = tableRepository.save(table);
-        
+
         notificationService.notifyTableStatusChanged(
-        	    updatedTable.getTableNumber(),
-        	    "Table " + updatedTable.getTableNumber() + " updated"
-        );
-        
+                updatedTable.getTableNumber(),
+                "Table " + updatedTable.getTableNumber() + " updated");
+
         return ResponseEntity.ok(updatedTable);
     }
 }

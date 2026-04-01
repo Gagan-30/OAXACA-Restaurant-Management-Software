@@ -14,27 +14,19 @@ import uk.ac.rhul.cs2810.team28.dto.LowStockItemDTO;
 import uk.ac.rhul.cs2810.team28.dto.ManagerDashboardResponse;
 import uk.ac.rhul.cs2810.team28.dto.MenuItemDTO;
 import uk.ac.rhul.cs2810.team28.dto.OrderDTO;
-import uk.ac.rhul.cs2810.team28.dto.ServiceRequestDTO;
 import uk.ac.rhul.cs2810.team28.dto.TableStatusDTO;
-import uk.ac.rhul.cs2810.team28.model.inventory.InventoryItem;
 import uk.ac.rhul.cs2810.team28.model.menu.MenuItem;
 import uk.ac.rhul.cs2810.team28.model.order.Order;
 import uk.ac.rhul.cs2810.team28.model.order.OrderStatus;
-import uk.ac.rhul.cs2810.team28.model.servicerequest.ServiceRequest;
-import uk.ac.rhul.cs2810.team28.model.servicerequest.ServiceRequestStatus;
 import uk.ac.rhul.cs2810.team28.model.table.RestaurantTable;
-import uk.ac.rhul.cs2810.team28.repository.inventory.InventoryRepository;
 import uk.ac.rhul.cs2810.team28.repository.menu.MenuItemRepository;
 import uk.ac.rhul.cs2810.team28.repository.order.OrderRepository;
-import uk.ac.rhul.cs2810.team28.repository.servicerequest.ServiceRequestRepository;
 import uk.ac.rhul.cs2810.team28.repository.table.TableRepository;
 
 class ManagerDashboardServiceTest {
 
     private TableRepository tableRepository;
     private OrderRepository orderRepository;
-    private ServiceRequestRepository serviceRequestRepository;
-    private InventoryRepository inventoryRepository;
     private MenuItemRepository menuItemRepository;
     private SimpMessagingTemplate messagingTemplate;
 
@@ -44,16 +36,12 @@ class ManagerDashboardServiceTest {
     void setUp() {
         tableRepository = mock(TableRepository.class);
         orderRepository = mock(OrderRepository.class);
-        serviceRequestRepository = mock(ServiceRequestRepository.class);
-        inventoryRepository = mock(InventoryRepository.class);
         menuItemRepository = mock(MenuItemRepository.class);
         messagingTemplate = mock(SimpMessagingTemplate.class);
 
         managerDashboardService = new ManagerDashboardService(
                 tableRepository,
                 orderRepository,
-                serviceRequestRepository,
-                inventoryRepository,
                 menuItemRepository,
                 messagingTemplate
         );
@@ -68,19 +56,12 @@ class ManagerDashboardServiceTest {
         activeOrder.setId(1L);
         activeOrder.setOrderStatus(OrderStatus.PENDING);
 
-        ServiceRequest request = new ServiceRequest();
-        request.setStatus(ServiceRequestStatus.PENDING);
-
-        InventoryItem inventoryItem = new InventoryItem("Rice", 2, 5, "kg");
-
         MenuItem menuItem = new MenuItem();
         menuItem.setQuantity(2);
         menuItem.setLowStockThreshold(5);
 
         when(tableRepository.findAll()).thenReturn(List.of(table));
         when(orderRepository.findAll()).thenReturn(List.of(activeOrder));
-        when(serviceRequestRepository.findAll()).thenReturn(List.of(request));
-        when(inventoryRepository.findAll()).thenReturn(List.of(inventoryItem));
         when(menuItemRepository.findAll()).thenReturn(List.of(menuItem));
 
         ManagerDashboardResponse result = managerDashboardService.getDashboardData();
@@ -88,8 +69,7 @@ class ManagerDashboardServiceTest {
         assertNotNull(result);
         assertEquals(1, result.getTables().size());
         assertEquals(1, result.getOrders().size());
-        assertEquals(1, result.getServiceRequests().size());
-        assertEquals(2, result.getLowStockItems().size());
+        assertEquals(1, result.getLowStockItems().size());
         assertEquals(1, result.getAllMenuItems().size());
     }
 
@@ -126,28 +106,10 @@ class ManagerDashboardServiceTest {
         assertEquals(1, result.size());
     }
 
-    // test only unresolved service requests are returned
+
+    // test low stock items include menu items
     @Test
-    void getOutstandingServiceRequests_filtersResolvedRequests() {
-        ServiceRequest pendingRequest = new ServiceRequest();
-        pendingRequest.setStatus(ServiceRequestStatus.PENDING);
-
-        ServiceRequest resolvedRequest = new ServiceRequest();
-        resolvedRequest.setStatus(ServiceRequestStatus.RESOLVED);
-
-        when(serviceRequestRepository.findAll()).thenReturn(List.of(pendingRequest, resolvedRequest));
-
-        List<ServiceRequestDTO> result = managerDashboardService.getOutstandingServiceRequests();
-
-        assertEquals(1, result.size());
-    }
-
-    // test low stock items include inventory and menu items
-    @Test
-    void getLowStockItems_returnsInventoryAndMenuLowStockItems() {
-        InventoryItem lowInventory = new InventoryItem("Rice", 2, 5, "kg");
-        InventoryItem okInventory = new InventoryItem("Milk", 10, 5, "litres");
-
+    void getLowStockItems_returnsMenuLowStockItems() {
         MenuItem lowMenuItem = new MenuItem();
         lowMenuItem.setQuantity(1);
         lowMenuItem.setLowStockThreshold(3);
@@ -156,12 +118,11 @@ class ManagerDashboardServiceTest {
         okMenuItem.setQuantity(10);
         okMenuItem.setLowStockThreshold(3);
 
-        when(inventoryRepository.findAll()).thenReturn(List.of(lowInventory, okInventory));
         when(menuItemRepository.findAll()).thenReturn(List.of(lowMenuItem, okMenuItem));
 
         List<LowStockItemDTO> result = managerDashboardService.getLowStockItems();
 
-        assertEquals(2, result.size());
+        assertEquals(1, result.size());
     }
 
     // test menu items are converted to dto list
@@ -180,8 +141,6 @@ class ManagerDashboardServiceTest {
     void broadcastDashboardUpdate_sendsMessages() {
         when(tableRepository.findAll()).thenReturn(List.of());
         when(orderRepository.findAll()).thenReturn(List.of());
-        when(serviceRequestRepository.findAll()).thenReturn(List.of());
-        when(inventoryRepository.findAll()).thenReturn(List.of());
         when(menuItemRepository.findAll()).thenReturn(List.of());
 
         managerDashboardService.broadcastDashboardUpdate("TEST_EVENT");
@@ -195,8 +154,6 @@ class ManagerDashboardServiceTest {
     void scheduledBroadcast_runsWithoutError() {
         when(tableRepository.findAll()).thenReturn(List.of());
         when(orderRepository.findAll()).thenReturn(List.of());
-        when(serviceRequestRepository.findAll()).thenReturn(List.of());
-        when(inventoryRepository.findAll()).thenReturn(List.of());
         when(menuItemRepository.findAll()).thenReturn(List.of());
 
         assertDoesNotThrow(() -> managerDashboardService.scheduledBroadcast());

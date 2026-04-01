@@ -2,7 +2,6 @@ import { useState, useMemo, useEffect, useCallback } from 'react';
 import Header from '../../../components/layout/Header';
 import '../kitchen/KitchenMenuPage.css';
 import SideNav from "../../../components/layout/SideNav.tsx";
-import { Alert } from 'react-bootstrap';
 import { 
     LayoutTextSidebar, ExclamationTriangleFill, Fire, 
     CurrencyPound, Check2Circle, XCircle 
@@ -14,13 +13,14 @@ import { getWaiterOrders, updateOrderStatus, requestOrderRedo, mapSingleOrder, r
 import { getTables } from '../../../services/tableService';
 import { getStoredUser } from '../../../services/httpAuth';
 import { useWebSocket } from '../../../hooks/useWebSocket';
+import { useNotification } from '../../../contexts/NotificationContext';
 
 const WaiterOrderPage = () => {
     const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
     const [filter, setFilter] = useState<'all' | 'my-tables' | 'urgent' | 'in-progress' | 'unpaid' | 'completed' | 'cancelled'>('my-tables');
     const [orders, setOrders] = useState<KitchenOrder[]>([]);
-    const [waiterMessage, setWaiterMessage] = useState<string | null>(null);
     const [myTableNumbers, setMyTableNumbers] = useState<string[]>([]);
+    const { showToast } = useNotification();
 
     const currentUser = getStoredUser()?.username || 'waiter';
 
@@ -125,9 +125,10 @@ const WaiterOrderPage = () => {
                     ? { ...order, status: 'Pending' }
                     : order
             ));
+            showToast('Success', `Order #${orderId} accepted.`, 'success');
         } catch (error) {
             console.error("Failed to accept order:", error);
-            alert("Failed to accept order. Please try again.");
+            showToast('Error', "Failed to accept order. Please try again.", 'danger');
         }
     };
 
@@ -135,10 +136,10 @@ const WaiterOrderPage = () => {
         try {
             await updateOrderStatus(orderId, 'Picked Up');
             await loadOrders();
-            setWaiterMessage(`Order #${orderId} picked up by waiter.`);
+            showToast('Success', `Order #${orderId} picked up by waiter.`, 'success');
         } catch (error) {
             console.error('Failed to mark order as picked up:', error);
-            alert('Failed to mark order as picked up. Please try again.');
+            showToast('Error', 'Failed to mark order as picked up. Please try again.', 'danger');
         }
     };
 
@@ -146,10 +147,10 @@ const WaiterOrderPage = () => {
         try {
             await updateOrderStatus(orderId, 'Delivered');
             await loadOrders();
-            setWaiterMessage(`Order #${orderId} marked as delivered.`);
+            showToast('Success', `Order #${orderId} marked as delivered.`, 'success');
         } catch (error) {
             console.error('Failed to mark order as delivered:', error);
-            alert('Failed to mark order as delivered. Please try again.');
+            showToast('Error', 'Failed to mark order as delivered. Please try again.', 'danger');
         }
     };
 
@@ -157,10 +158,10 @@ const WaiterOrderPage = () => {
         try {
             await updateOrderStatus(orderId, 'Served');
             await loadOrders();
-            setWaiterMessage(`Order #${orderId} completed successfully.`);
+            showToast('Success', `Order #${orderId} completed successfully.`, 'success');
         } catch (error) {
             console.error('Failed to complete order:', error);
-            alert('Failed to complete order. Please try again.');
+            showToast('Error', 'Failed to complete order. Please try again.', 'danger');
         }
     };
 
@@ -173,11 +174,10 @@ const WaiterOrderPage = () => {
                     ? { ...order, status: 'In Progress' }
                     : order
             ));
-
-            setWaiterMessage(`Redo requested for order #${orderId}.`);
+            showToast('Success', `Redo requested for order #${orderId}.`, 'success');
         } catch (error) {
             console.error('Failed to request redo:', error);
-            alert('Failed to request redo. Please try again.');
+            showToast('Error', 'Failed to request redo. Please try again.', 'danger');
         }
     };
 
@@ -222,12 +222,6 @@ const WaiterOrderPage = () => {
 
         <main className="kitchen-menu-content">
             <Header title="Waiter Order Display System" subtitle="Real-time order management • Touch items to update status" />
-
-            {waiterMessage && (
-                <Alert variant="success" dismissible onClose={() => setWaiterMessage(null)}>
-                    {waiterMessage}
-                </Alert>
-            )}
 
             <div className="kitchen-filters">
                 {(['all', 'my-tables', 'urgent', 'in-progress', 'unpaid', 'completed', 'cancelled'] as const).map(f => (

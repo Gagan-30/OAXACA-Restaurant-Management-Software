@@ -1,7 +1,6 @@
 package uk.ac.rhul.cs2810.team28.dto;
 
 import org.junit.jupiter.api.Test;
-import uk.ac.rhul.cs2810.team28.model.inventory.InventoryItem;
 import uk.ac.rhul.cs2810.team28.model.menu.MenuItem;
 import uk.ac.rhul.cs2810.team28.model.menu.MenuCategory;
 import static org.junit.jupiter.api.Assertions.*;
@@ -23,33 +22,6 @@ public class LowStockItemDTOTest {
     assertNull(dto.getSupplier());
     assertEquals(0, dto.getPercentageOfThreshold());
     assertFalse(dto.isAvailable());
-  }
-  
-  // TEST 2: Test constuctor with InventoryItem taken as a parameter
-  @Test
-  void inventoryItemParameterConstructorTest() {
-    InventoryItem inventoryItem = new InventoryItem();
-    inventoryItem.setId(34516L);
-    inventoryItem.setName("Chicken");
-    inventoryItem.setStockLevel(50);
-    inventoryItem.setLowStockThreshold(20);
-    inventoryItem.setUnit("kg");
-    inventoryItem.setCategory("MEAT");
-    inventoryItem.setReorderQuantity(50);
-    inventoryItem.setSupplier("chicken man");
-
-    LowStockItemDTO dto = new LowStockItemDTO(inventoryItem);
-    
-    assertEquals(34516L, dto.getId());
-    assertEquals("Chicken", dto.getName());
-    assertEquals(50, dto.getStockLevel());
-    assertEquals(20, dto.getLowStockThreshold());
-    assertEquals("kg", dto.getUnit());
-    assertEquals("MEAT", dto.getCategory());
-    assertEquals(50, dto.getReorderQuantity());
-    assertEquals("chicken man", dto.getSupplier());
-    assertTrue(dto.isAvailable());
-    assertEquals(250, dto.getPercentageOfThreshold()); // stock level 50 / stock threshold 20 * 100 = 250%
   }
   
   //TEST 3: Test constuctor with MenuItem taken as a parameter
@@ -75,7 +47,7 @@ public class LowStockItemDTOTest {
     assertEquals(80, dto.getPercentageOfThreshold()); // stock level 4 / stock threshold 5 * 100 = 80%
   }
   
-  //TEST 4: Test constuctors with MenuItem and InventoryItem taken as a parameters with certain null attributes
+  //TEST 4: Test constuctor with MenuItem taken as a parameter with certain null attributes
   @Test
   void nullConstructorTest() {
     MenuItem menuItem = new MenuItem();
@@ -86,28 +58,6 @@ public class LowStockItemDTOTest {
     assertEquals("MENU", dto.getCategory());        //category should be "MENU" if item.category is null
     assertEquals(0, dto.getStockLevel());           //stock level should be 0 if item.getquantity is null
     assertEquals(10, dto.getLowStockThreshold());   //low stock threshold should be 10 if category is null
-    
-    InventoryItem inventoryItem = new InventoryItem();
-    LowStockItemDTO dto2 = new LowStockItemDTO(inventoryItem);
-    assertEquals(0, dto2.getPercentageOfThreshold());
-  }
-  
-  //TEST 5: Testing percentage of threshold edge cases
-  @Test
-  void percentageOfThresholdEdgeCasesTest() {
-    InventoryItem item = new InventoryItem();
-    item.setStockLevel(0);
-    item.setLowStockThreshold(10);
-    
-    LowStockItemDTO dto = new LowStockItemDTO(item);
-    
-    assertEquals(0, dto.getPercentageOfThreshold());
-    
-    //zero threshold shouldnt divide by zero stock level
-    item.setLowStockThreshold(0);
-    LowStockItemDTO dto2 = new LowStockItemDTO(item);
-    
-    assertEquals(0, dto.getPercentageOfThreshold());
   }
   
   //TEST 6: Setters test

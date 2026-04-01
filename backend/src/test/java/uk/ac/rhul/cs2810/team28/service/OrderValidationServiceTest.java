@@ -151,4 +151,36 @@ public class OrderValidationServiceTest {
 		});
 	}
 
+	/**
+	 * Test 11 - validateOrderItem should throw exception when requested quantity exceeds available stock.
+	 */
+	@Test
+	void validateOrderItem_insufficientStock_throwsException() {
+		MenuItem menuItem = new MenuItem("Pasta", 12.0, MenuCategory.MAIN_COURSE);
+		menuItem.setAvailable(true);
+		menuItem.setQuantity(5); // Only 5 in stock
+
+		when(menuItemRepository.findById(6L)).thenReturn(Optional.of(menuItem));
+
+		// Requesting 10
+		assertThrows(IllegalArgumentException.class, () -> {
+			orderValidationService.validateOrderItem(6L, 10);
+		});
+	}
+
+	/**
+	 * Test 12 - validateOrderItem should pass when quantity is null (not tracked).
+	 */
+	@Test
+	void validateOrderItem_nullQuantity_doesNotThrow() {
+		MenuItem menuItem = new MenuItem("Pasta", 12.0, MenuCategory.MAIN_COURSE);
+		menuItem.setAvailable(true);
+		menuItem.setQuantity(null); // No tracking
+
+		when(menuItemRepository.findById(7L)).thenReturn(Optional.of(menuItem));
+
+		assertDoesNotThrow(() -> {
+			orderValidationService.validateOrderItem(7L, 100);
+		});
+	}
 }

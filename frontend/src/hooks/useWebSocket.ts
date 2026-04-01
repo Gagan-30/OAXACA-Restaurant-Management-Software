@@ -12,6 +12,7 @@ export const useWebSocket = (
     useEffect(() => {
         let minuteTimer: ReturnType<typeof setInterval> | null = null;
 
+        // Start minute timer for minute-based updates
         const startMinuteTimer = () => {
             if (minuteTimer) clearInterval(minuteTimer);
             onMinuteTick?.();
@@ -20,31 +21,29 @@ export const useWebSocket = (
             }, 60000);
         };
 
+        // Stop minute timer
         const stopMinuteTimer = () => {
             if (!minuteTimer) return;
             clearInterval(minuteTimer);
             minuteTimer = null;
         };
 
+        // Create STOMP client
         const client = new Client({
             webSocketFactory: () => new SockJS('http://localhost:2800/ws'),
             reconnectDelay: 5000,
-            debug: (str) => console.log('STOMP:', str), // Add debug logging
         });
 
         client.onConnect = () => {
-            console.log('WebSocket connected'); // Debug
             startMinuteTimer();
 
             client.subscribe('/topic/orders', (msg) => {
-                console.log('Received message:', msg.body); // Debug
                 const updatedOrder = JSON.parse(msg.body);
                 onOrderUpdate(updatedOrder);
             });
 
             if (onDashboardUpdate) {
                 client.subscribe('/topic/manager-dashboard', (msg) => {
-                    console.log('Received dashboard update:', msg.body); // Debug
                     try {
                         const dashboardData = JSON.parse(msg.body);
                         onDashboardUpdate(dashboardData);
@@ -55,8 +54,6 @@ export const useWebSocket = (
             }
 
             client.subscribe('/user/queue/notifications', (msg) => {
-                console.log('Received notification:', msg.body); // Debug
-
                 try {
                     const notification = JSON.parse(msg.body) as Notification;
                     onNotification?.(notification);

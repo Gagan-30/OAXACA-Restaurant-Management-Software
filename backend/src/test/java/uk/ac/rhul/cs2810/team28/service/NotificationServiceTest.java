@@ -423,4 +423,166 @@ public class NotificationServiceTest {
                 any(Notification.class)
         );
     }
+
+    @Test
+    void testNotifyWaiterOrderReady_nullCases() {
+        // order is null
+        notificationService.notifyWaiterOrderReady(null, 1L);
+        // order user is null
+        uk.ac.rhul.cs2810.team28.model.order.Order order = new uk.ac.rhul.cs2810.team28.model.order.Order();
+        notificationService.notifyWaiterOrderReady(order, 1L);
+        // order user id is null
+        order.setUser(new User());
+        notificationService.notifyWaiterOrderReady(order, 1L);
+
+        verify(notificationRepository, never()).save(any(Notification.class));
+    }
+
+    @Test
+    void testNotifyOrderCreated_nullCases() {
+        // order is null
+        notificationService.notifyOrderCreated(null, 1L);
+        // order user is null
+        uk.ac.rhul.cs2810.team28.model.order.Order order = new uk.ac.rhul.cs2810.team28.model.order.Order();
+        notificationService.notifyOrderCreated(order, 1L);
+
+        verify(notificationRepository, never()).save(any(Notification.class));
+    }
+
+    @Test
+    void testNotifyKitchenUpdate_nullCases() {
+        // order is null
+        notificationService.notifyKitchenUpdate(null, "msg", 1L);
+        // order user is null
+        uk.ac.rhul.cs2810.team28.model.order.Order order = new uk.ac.rhul.cs2810.team28.model.order.Order();
+        notificationService.notifyKitchenUpdate(order, "", 1L); // order.id is null -> "N/A" branch
+        notificationService.notifyKitchenUpdate(order, null, 1L);
+        
+        // order with id but null user
+        ReflectionTestUtils.setField(order, "id", 123L);
+        notificationService.notifyKitchenUpdate(order, "   ", 1L); // order.id is not null -> id branch
+        
+        // order user is not null but id is null
+        order.setUser(new User());
+        notificationService.notifyKitchenUpdate(order, "test", 1L);
+
+        verify(notificationRepository, never()).save(any(Notification.class));
+    }
+
+    @Test
+    void testNotifyKitchenStaff_nullOrder_returnsEarly() {
+        notificationService.notifyKitchenStaff(null, "msg", 1L);
+        verify(userRepository, never()).findByRole(anyString());
+    }
+
+    @Test
+    void testResolveRecipientId_variousBranches() {
+        uk.ac.rhul.cs2810.team28.model.order.Order order = new uk.ac.rhul.cs2810.team28.model.order.Order();
+        
+        // order is null (resolveRecipientId is private, test via public method)
+        notificationService.notifyOrderStatusChanged(null, "msg", 1L);
+        
+        // assignedWaiter is not null but id is null
+        order.setAssignedWaiter(new User());
+        notificationService.notifyOrderStatusChanged(order, "msg", 1L);
+        
+        // table is not null but assignedWaiter is null
+        order.setAssignedWaiter(null);
+        order.setTable(new uk.ac.rhul.cs2810.team28.model.table.RestaurantTable());
+        notificationService.notifyOrderStatusChanged(order, "msg", 1L);
+        
+        // table assignedWaiter is not null but id is null
+        order.getTable().setAssignedWaiter(new User());
+        notificationService.notifyOrderStatusChanged(order, "msg", 1L);
+        
+        // user is not null but id is null
+        order.setTable(null);
+        order.setUser(new User());
+        notificationService.notifyOrderStatusChanged(order, "msg", 1L);
+
+        verify(notificationRepository, never()).save(any(Notification.class));
+    }
+
+    @Test
+    void testNotifyOrderStatusChanged_blankContext() {
+        User user = new User("Test", "WAITER");
+        ReflectionTestUtils.setField(user, "id", 1L);
+        uk.ac.rhul.cs2810.team28.model.order.Order order = new uk.ac.rhul.cs2810.team28.model.order.Order();
+        ReflectionTestUtils.setField(order, "id", 99L);
+        order.setUser(user);
+
+        when(notificationRepository.save(any(Notification.class))).thenAnswer(i -> i.getArgument(0));
+
+        notificationService.notifyOrderStatusChanged(order, null, 1L);
+        notificationService.notifyOrderStatusChanged(order, "  ", 1L);
+
+        verify(notificationRepository, times(2)).save(any(Notification.class));
+    }
+
+    @Test
+    void testCreateNotification_creatorNotFound() {
+        when(userRepository.findById(999L)).thenReturn(Optional.empty());
+        when(notificationRepository.save(any(Notification.class))).thenAnswer(i -> i.getArgument(0));
+
+        Notification result = notificationService.createNotification(1L, 999L, "message", NotificationType.ALERT);
+        
+        assertNotNull(result);
+        verify(notificationRepository).save(any(Notification.class));
+    }
+
+    @Test
+    void testNotifyKitchenStaff_skipsUserWithNullId() {
+        User kitchenUser = new User("Kitchen", "KITCHEN"); // null id
+        when(userRepository.findByRole("KITCHEN")).thenReturn(List.of(kitchenUser));
+        
+        uk.ac.rhul.cs2810.team28.model.order.Order order = new uk.ac.rhul.cs2810.team28.model.order.Order();
+        ReflectionTestUtils.setField(order, "id", 100L);
+        
+        notificationService.notifyKitchenStaff(order, "msg", 1L);
+        verify(notificationRepository, never()).save(any(Notification.class));
+    }
+
+    @Test
+    void testNotifyOrderDelivered_noRecipient() {
+        notificationService.notifyOrderDelivered(null, "context", 1L);
+        verify(notificationRepository, never()).save(any(Notification.class));
+    }
+
+    @Test
+    void testNotifyOrderRedoRequested_noRecipient() {
+        notificationService.notifyOrderRedoRequested(null, "context", 1L);
+        verify(notificationRepository, never()).save(any(Notification.class));
+    }
+
+    @Test
+    void testNotifyOrderDelivered_blankContext() {
+        User user = new User("Test", "WAITER");
+        ReflectionTestUtils.setField(user, "id", 1L);
+        uk.ac.rhul.cs2810.team28.model.order.Order order = new uk.ac.rhul.cs2810.team28.model.order.Order();
+        ReflectionTestUtils.setField(order, "id", 99L);
+        order.setUser(user);
+
+        when(notificationRepository.save(any(Notification.class))).thenAnswer(i -> i.getArgument(0));
+
+        notificationService.notifyOrderDelivered(order, null, 1L);
+        notificationService.notifyOrderDelivered(order, "", 1L);
+
+        verify(notificationRepository, times(2)).save(any(Notification.class));
+    }
+
+    @Test
+    void testNotifyOrderRedoRequested_blankContext() {
+        User user = new User("Test", "WAITER");
+        ReflectionTestUtils.setField(user, "id", 1L);
+        uk.ac.rhul.cs2810.team28.model.order.Order order = new uk.ac.rhul.cs2810.team28.model.order.Order();
+        ReflectionTestUtils.setField(order, "id", 99L);
+        order.setUser(user);
+
+        when(notificationRepository.save(any(Notification.class))).thenAnswer(i -> i.getArgument(0));
+
+        notificationService.notifyOrderRedoRequested(order, null, 1L);
+        notificationService.notifyOrderRedoRequested(order, "   ", 1L);
+
+        verify(notificationRepository, times(2)).save(any(Notification.class));
+    }
 }

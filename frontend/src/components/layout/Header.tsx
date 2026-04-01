@@ -3,18 +3,23 @@ import { BellFill } from "react-bootstrap-icons";
 import { getCustomerTableNumber } from "../../services/orderService";
 import { createNotification } from "../../services/notificationService";
 import NotificationBell from "../notifications/NotificationBell";
+import { useNotification } from "../../contexts/NotificationContext";
 import "./Header.css";
 
 interface HeaderProps {
     title: string;
     subtitle?: string;
     showCallWaiter?: boolean;
+    actions?: React.ReactNode;
+    children?: React.ReactNode;
 }
 
-const Header = ({ title, subtitle, showCallWaiter }: HeaderProps) => {
+const Header = ({ title, subtitle, showCallWaiter, actions, children }: HeaderProps) => {
     const tableNumber = getCustomerTableNumber();
     const [calling, setCalling] = useState(false);
+    const { showToast } = useNotification();
 
+    // Calls the waiter for assistance
     const callWaiter = async () => {
         if (!tableNumber || calling) return;
         setCalling(true);
@@ -28,10 +33,10 @@ const Header = ({ title, subtitle, showCallWaiter }: HeaderProps) => {
                 createdAt: new Date(),
                 read: false,
             });
-            alert('A waiter has been called to your table.');
+            // Toast will be shown by NotificationProvider when WebSocket event arrives
         } catch (e) {
             console.error('Failed to call waiter', e);
-            alert('Failed to call the waiter. Please try catching their attention.');
+            showToast('Error', 'Failed to call the waiter. Please try catching their attention.', 'danger');
         } finally {
             setCalling(false);
         }
@@ -42,16 +47,18 @@ const Header = ({ title, subtitle, showCallWaiter }: HeaderProps) => {
             <div className="page-header-text">
                 <h1>{title}</h1>
                 {subtitle && <p>{subtitle}</p>}
+                {children}
             </div>
-            {showCallWaiter && tableNumber && (
-                <div className="page-header-actions">
+            <div className="page-header-actions d-flex align-items-center gap-3">
+                {showCallWaiter && tableNumber && (
                     <NotificationBell
                         onClickAction={callWaiter}
                         iconOverride={<BellFill size={18} />}
                         titleOverride="Call Waiter"
                     />
-                </div>
-            )}
+                )}
+                {actions}
+            </div>
         </div>
     );
 };

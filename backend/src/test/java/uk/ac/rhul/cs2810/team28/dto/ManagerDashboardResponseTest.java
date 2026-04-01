@@ -16,21 +16,18 @@ class ManagerDashboardResponseTest {
 
         List<TableStatusDTO> tables = List.of();
         List<OrderDTO> orders = List.of();
-        List<ServiceRequestDTO> requests = List.of();
         List<LowStockItemDTO> stock = List.of();
         List<MenuItemDTO> menu = List.of();
         DashboardSummary summary = new DashboardSummary();
 
         response.setTables(tables);
         response.setOrders(orders);
-        response.setServiceRequests(requests);
         response.setLowStockItems(stock);
         response.setAllMenuItems(menu);
         response.setSummary(summary);
 
         assertEquals(tables, response.getTables());
         assertEquals(orders, response.getOrders());
-        assertEquals(requests, response.getServiceRequests());
         assertEquals(stock, response.getLowStockItems());
         assertEquals(menu, response.getAllMenuItems());
         assertEquals(summary, response.getSummary());
@@ -41,16 +38,14 @@ class ManagerDashboardResponseTest {
     void constructor_setsValuesCorrectly() {
         List<TableStatusDTO> tables = List.of();
         List<OrderDTO> orders = List.of();
-        List<ServiceRequestDTO> requests = List.of();
         List<LowStockItemDTO> stock = List.of();
         List<MenuItemDTO> menu = List.of();
 
         ManagerDashboardResponse response =
-                new ManagerDashboardResponse(tables, orders, requests, stock, menu);
+                new ManagerDashboardResponse(tables, orders, stock, menu);
 
         assertEquals(tables, response.getTables());
         assertEquals(orders, response.getOrders());
-        assertEquals(requests, response.getServiceRequests());
         assertEquals(stock, response.getLowStockItems());
         assertEquals(menu, response.getAllMenuItems());
 
@@ -65,7 +60,6 @@ class ManagerDashboardResponseTest {
 
         assertNull(response.getTables());
         assertNull(response.getOrders());
-        assertNull(response.getServiceRequests());
         assertNull(response.getLowStockItems());
         assertNull(response.getAllMenuItems());
         assertNull(response.getSummary());

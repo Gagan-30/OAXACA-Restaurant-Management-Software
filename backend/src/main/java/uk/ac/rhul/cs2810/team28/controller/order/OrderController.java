@@ -40,6 +40,17 @@ public class OrderController {
   private final NotificationService notificationService;
   private final KitchenOrderService kitchenOrderService;
 
+  /**
+   * Constructor for OrderController.
+   * 
+   * @param orderRepository     The order repository.
+   * @param menuItemRepository  The menu item repository.
+   * @param userRepository      The user repository.
+   * @param orderService        The order service.
+   * @param tableRepository     The table repository.
+   * @param notificationService The notification service.
+   * @param kitchenOrderService The kitchen order service.
+   */
   public OrderController(
       OrderRepository orderRepository,
       MenuItemRepository menuItemRepository,
@@ -56,25 +67,34 @@ public class OrderController {
     this.kitchenOrderService = kitchenOrderService;
   }
 
+  /**
+   * Gets the current user ID from the authentication object.
+   * 
+   * @param authentication The authentication object.
+   * @return The current user ID.
+   */
   private Long getCurrentUserId(Authentication authentication) {
-    if (authentication == null || authentication.getName() == null) return null;
+    if (authentication == null || authentication.getName() == null)
+      return null;
     return userRepository.findByUsername(authentication.getName())
         .map(u -> u.getId())
         .orElse(null);
   }
 
   /**
-   * GET /orders
-   * <p>
-   * Returns a list of all orders in the system.
+   * GET /orders 
+   * Fetches a list of all orders currently in the system.
+   * Can optionally be filtered by the order's status.
    *
-   * @return : list of Order objects
+   * @param status string mapped to OrderStatus of the order to filter by. (OPTIONAL)
+   * @return A list of all Order objects, or filtered by status if provided.
    */
   @GetMapping
   public List<Order> getOrders(
       @RequestParam(name = "status", required = false) OrderStatus status) {
 
-    // If status is not provided, keep current behaviour basically it will return all in the list.
+    // If status is not provided, keep current behaviour. It will return
+    // all orders in the list.
     if (status == null) {
       return StreamSupport.stream(orderRepository.findAll().spliterator(), false)
           .collect(Collectors.toList());
@@ -85,17 +105,24 @@ public class OrderController {
   }
 
   /**
-   * GET /orders/cancelled
+   * GET /orders/cancelled 
+   * Allows cancelled items to be viewed separately from active orders.
    * 
-   * allows cancelled items to be views separated from active orders.
-   * 
-   * @return all orders that has been cancelled.
+   * @return List of orders that have been cancelled.
    */
   @GetMapping("/cancelled")
   public List<Order> getCancelledOrders() {
     return orderRepository.findByOrderStatus(OrderStatus.CANCELLED);
   }
 
+  /**
+   * GET /orders/customer 
+   * Fetches a list of all orders.
+   * Can optionally be filtered by a table number.
+   * 
+   * @param tableNumber Int table number to filter by. (OPTIONAL)
+   * @return A list of orders, or filtered by the specified table number if provided.
+   */
   @GetMapping("/customer")
   public List<Order> getCustomerOrders(@RequestParam(name = "tableNumber", required = false) Integer tableNumber) {
     List<Order> orders = StreamSupport.stream(orderRepository.findAll().spliterator(), false)
@@ -111,54 +138,61 @@ public class OrderController {
   }
 
   /**
-   * GET /orders/{orderId}
-   * <p>
-   * Returns a single order by its ID.
+   * GET /orders/{orderId} 
+   * Fetch a single order by its id.
    *
-   * @param orderId : the ID of the order to retrieve
-   * @return : ResponseEntity containing the Order if found, or 404 Not Found
+   * @param orderId Long ID of the order to retrieve
+   * @return ResponseEntity containing the Order if found, else a 404 Not Found response
    */
   @GetMapping("/{orderId}")
   public ResponseEntity<Order> getOrder(@PathVariable Long orderId) {
     return orderRepository.findById(orderId)
-            .map(ResponseEntity::ok)
-            .orElse(ResponseEntity.notFound().build());
+        .map(ResponseEntity::ok)
+        .orElse(ResponseEntity.notFound().build());
   }
 
   /**
-   * POST /orders
-   * Creates order for a table
+   * POST /orders 
+   * Creates an order for a given table and assigns a waiter to that table.
    *
-   * @param orderData : JSON data containing "tableNumber" of order, list of menu "items"
-   * containing the "menuItemId", the "quantity" and any "specialInstructions" if given.
-   * @return : the created Order
+   * @param orderData JSON data containing:
+   *                  the 'tableNumber',
+   *                  the 'guestCount' (1 by default if left null),
+   *                  a list of menu 'items' (containing 'menuItemId',
+   *                  'quantity' and OPTIONAL 'specialInstructions').
+   *                  
+   * @param authentication The authentication object.
+   * @return ResponseEntity containing the created order if successful,
+   *         or a 400 Bad Request error if the order is not possible.
+   *                            
    */
   @PostMapping
   @Transactional
   @SuppressWarnings("unchecked")
   public ResponseEntity<Order> createOrder(@RequestBody Map<String, Object> orderData, Authentication authentication) {
-      Object tableNumObj = orderData.get("tableNumber");
-      final Integer tableNumber = (tableNumObj instanceof Number) 
-          ? Integer.valueOf(((Number) tableNumObj).intValue()) 
-          : (tableNumObj != null ? Integer.valueOf(tableNumObj.toString()) : null);
+    Object tableNumObj = orderData.get("tableNumber");
+    final Integer tableNumber = (tableNumObj instanceof Number)
+        ? Integer.valueOf(((Number) tableNumObj).intValue())
+        : (tableNumObj != null ? Integer.valueOf(tableNumObj.toString()) : null);
 
-      Object guestCountObj = orderData.get("guestCount");
-      final Integer guestCount = (guestCountObj instanceof Number)
-          ? Integer.valueOf(((Number) guestCountObj).intValue())
-          : (guestCountObj != null ? Integer.valueOf(guestCountObj.toString()) : 1);
-      
-      List<Map<String, Object>> menuItems = (List<Map<String, Object>>) orderData.get("items");
+    Object guestCountObj = orderData.get("guestCount");
+    final Integer guestCount = (guestCountObj instanceof Number)
+        ? Integer.valueOf(((Number) guestCountObj).intValue())
+        : (guestCountObj != null ? Integer.valueOf(guestCountObj.toString()) : 1);
 
-      if (tableNumber == null || tableNumber.intValue() <= 0 || menuItems == null || menuItems.isEmpty()) {
-          return ResponseEntity.badRequest().build();
-      }
+    List<Map<String, Object>> menuItems = (List<Map<String, Object>>) orderData.get("items");
 
-      // Find the table
-      RestaurantTable table = tableRepository.findByTableNumber(tableNumber)
-          .orElseThrow(() -> new IllegalArgumentException("Table not found: " + tableNumber));
+    if (tableNumber == null || tableNumber.intValue() <= 0 || menuItems == null || menuItems.isEmpty()) {
+      return ResponseEntity.badRequest().build();
+    }
+
+    // Find the table
+    RestaurantTable table = tableRepository.findByTableNumber(tableNumber)
+        .orElseThrow(() -> new IllegalArgumentException("Table not found: " + tableNumber));
 
     if (table.getCapacity() != null && guestCount > table.getCapacity()) {
-      return ResponseEntity.badRequest().header("Error-Message", "Table capacity exceeded (Max: " + table.getCapacity() + ")").build();
+      return ResponseEntity.badRequest()
+          .header("Error-Message", "Table capacity exceeded (Max: " + table.getCapacity() + ")").build();
     }
 
     Order order = new Order();
@@ -218,13 +252,13 @@ public class OrderController {
 
       // Decrement source menu item quantity
       if (menuItem.getQuantity() != null) {
-          int newQuantity = Math.max(0, menuItem.getQuantity() - quantity);
-          menuItem.setQuantity(newQuantity);
-          
-          if (newQuantity <= 0) {
-              menuItem.setAvailable(false);
-          }
-          menuItemRepository.save(menuItem);
+        int newQuantity = Math.max(0, menuItem.getQuantity() - quantity);
+        menuItem.setQuantity(newQuantity);
+
+        if (newQuantity <= 0) {
+          menuItem.setAvailable(false);
+        }
+        menuItemRepository.save(menuItem);
       }
 
       order.addOrderItem(orderItem);
@@ -238,8 +272,8 @@ public class OrderController {
   /**
    * Saves an order and updates the corresponding table status.
    *
-   * @param order the order to save
-   * @return the saved order
+   * @param order The order to save to the order repository
+   * @return The saved order
    */
   private Order saveOrderAndUpdateTable(Order order) {
     Order saved = orderRepository.save(order);
@@ -254,33 +288,34 @@ public class OrderController {
 
   /**
    * PUT /orders/{orderId}
-   * <p>
    * Updates the details of an existing order.
    *
-   * @param orderId : the ID of the order to update
-   * @param updatedOrder : the order object containing updated fields
-   * @return : ResponseEntity containing the updated order, or 404 if not found
+   * @param orderId Long ID of the order to update
+   * @param updatedOrder The order object containing updated fields
+   * @param authentication The authentication object
+   * @return ResponseEntity containing the updated order, or 404 if not found
    */
   @PutMapping("/{orderId}")
-  public ResponseEntity<Order> updateOrder(@PathVariable Long orderId, @RequestBody Order updatedOrder, Authentication authentication) {
+  public ResponseEntity<Order> updateOrder(@PathVariable Long orderId, @RequestBody Order updatedOrder,
+      Authentication authentication) {
     return orderRepository.findById(orderId)
-            .map(existing -> {
-              existing.setTableNumber(updatedOrder.getTableNumber());
-              existing.setOrderStatus(updatedOrder.getOrderStatus());
-              existing.setUpdatedAt(LocalDateTime.now());
-              Order saved = saveOrderAndUpdateTable(existing);
-              notificationService.notifyOrderStatusChanged(saved, "Order updated", getCurrentUserId(authentication));
-              return ResponseEntity.ok(saved);
-            }).orElse(ResponseEntity.notFound().build());
+        .map(existing -> {
+          existing.setTableNumber(updatedOrder.getTableNumber());
+          existing.setOrderStatus(updatedOrder.getOrderStatus());
+          existing.setUpdatedAt(LocalDateTime.now());
+          Order saved = saveOrderAndUpdateTable(existing);
+          notificationService.notifyOrderStatusChanged(saved, "Order updated", getCurrentUserId(authentication));
+          return ResponseEntity.ok(saved);
+        }).orElse(ResponseEntity.notFound().build());
   }
 
   /**
    * DELETE /orders/{orderId}
-   * <p>
    * Deletes an order by its ID.
    *
-   * @param orderId : the ID of the order to delete
-   * @return : ResponseEntity with status 204 No Content if deleted, or 404 if not found
+   * @param orderId Long ID of the order to delete
+   * @return ResponseEntity with status 204 No Content if deleted, or 404 if not
+   *         found
    */
   @DeleteMapping("/{orderId}")
   public ResponseEntity<Void> deleteOrder(@PathVariable Long orderId) {
@@ -293,25 +328,24 @@ public class OrderController {
 
   /**
    * GET /orders/items
-   * <p>
-   * Returns all orders of a specific status at once
+   * Fetches all orders of a specific status at once.
    *
-   * @param status: string Enum of the status to get
+   * @param status String converted to OrderItemStatus to filter the orders by
+   * @return List of orders with the specified status
    */
   @GetMapping("/items")
   public List<OrderItem> getAllOrderItemsByStatus(@RequestParam OrderItemStatus status) {
     return StreamSupport.stream(orderRepository.findAll().spliterator(), false)
-            .flatMap(order -> order.getOrderItems().stream())
-            .filter(item -> item.getItemStatus() == status)
-            .collect(Collectors.toList());
+        .flatMap(order -> order.getOrderItems().stream())
+        .filter(item -> item.getItemStatus() == status)
+        .collect(Collectors.toList());
   }
 
   /**
    * GET/orders/items/cancelled
+   * Fetches cancelled items to be viewed separately from other item status.
    * 
-   * cancelled items to be viewed separately from other item status.
-   * 
-   * @return list of cancelled OrderItem
+   * @return list of all cancelled OrderItem
    */
   @GetMapping("/items/cancelled")
   public List<OrderItem> getCancelledOrderItems() {
@@ -322,27 +356,32 @@ public class OrderController {
   }
 
   /**
-   * PUT /orders/{id}/status Updates order status
+   * PUT /orders/{id}/status 
+   * Updates order status.
    *
-   * @param orderId : Long id of the order status being updated
-   * @param itemId: Long id of the item status being updated
-   * @param status : string Enum of the status to update to
+   * @param orderId Long id of the order status being updated
+   * @param itemId  Long id of the item status being updated
+   * @param status  string converted to OrderItemStatus to update it to
+   * @param authentication The authentication object
+   * @return ResponseEntity confirming the update, or 404 if the order is not found
    */
   @PutMapping("/{orderId}/items/{itemId}/status")
   public ResponseEntity<Void> updateOrderItemStatus(
-          @PathVariable Long orderId,
-          @PathVariable Long itemId,
-          @RequestParam OrderItemStatus status,
-          Authentication authentication) {
+      @PathVariable Long orderId,
+      @PathVariable Long itemId,
+      @RequestParam OrderItemStatus status,
+      Authentication authentication) {
 
     Order order = orderRepository.findById(orderId).orElse(null);
-    if (order == null)  return ResponseEntity.notFound().build();
+    if (order == null)
+      return ResponseEntity.notFound().build();
 
     OrderItem orderItem = order.getOrderItems().stream()
-                    .filter(item -> item.getId().equals(itemId))
-                    .findFirst().orElse(null);
+        .filter(item -> item.getId().equals(itemId))
+        .findFirst().orElse(null);
 
-    if (orderItem == null) return ResponseEntity.notFound().build();
+    if (orderItem == null)
+      return ResponseEntity.notFound().build();
 
     orderItem.setItemStatus(status);
     order.setUpdatedAt(LocalDateTime.now());
@@ -358,6 +397,15 @@ public class OrderController {
     return ResponseEntity.ok().build();
   }
 
+  /**
+   * PUT /orders/{orderId}/waiter/accept 
+   * Allows the waiter to mark an order as PENDING when they have accepted the order.
+   * Only orders that are ACCEPT_PENDING can be accepted.
+   * 
+   * @param orderId Long id of the order status being updated
+   * @param authentication The authentication object.
+   * @return ResponseEntity containing the updated order, or 404 if not found, or 400 if order status is not ACCEPT_PENDING
+   */
   @PutMapping("/{orderId}/waiter/accept")
   public ResponseEntity<Order> acceptOrderByWaiter(@PathVariable Long orderId, Authentication authentication) {
     Order order = orderRepository.findById(orderId).orElse(null);
@@ -379,13 +427,13 @@ public class OrderController {
   }
 
   /**
-   * PUT /orders/{orderId}/waiter/deliver
+   * PUT /orders/{orderId}/waiter/picked-up
+   * Allows the waiter to mark an order as picked up when the order is ready to be served.
+   * Only orders that are READY or REDONE can be picked up.
    *
-   * Allows the waiter to mark an order as delivered when the customer has been served. Only orders
-   * that are READY or REDONE can be delivered.
-   *
-   * @param orderId the ID of the order being delivered
-   * @return the updated Order object or an error response
+   * @param orderId Long ID of the order being picked up
+   * @param authentication The authentication object
+   * @return the updated Order object, or a 404 if order not found, or 400 if the order's status isn't READY or REDONE
    */
   @PutMapping("/{orderId}/waiter/picked-up")
   public ResponseEntity<Order> markOrderPickedUpByWaiter(@PathVariable Long orderId, Authentication authentication) {
@@ -397,7 +445,7 @@ public class OrderController {
       return ResponseEntity.notFound().build();
     }
 
-    // Only orders that are READY can be picked up
+    // Only orders that are READY or REDONE can be picked up
     if (order.getOrderStatus() != OrderStatus.READY
         && order.getOrderStatus() != OrderStatus.REDONE) {
       return ResponseEntity.badRequest().build();
@@ -414,15 +462,27 @@ public class OrderController {
 
     Long currentUserId = getCurrentUserId(authentication);
 
-    // Send a notification to the order's assigned waiter (or order owner) so it appears in their notification tray
+    // Send a notification to the order's assigned waiter (or order owner) so it
+    // appears in their notification tray
     notificationService.notifyOrderStatusChanged(saved, "Picked up by waiter", currentUserId);
 
-    // Send notification to kitchen staff that the order has been picked up for delivery
-    notificationService.notifyKitchenStaff(saved, "Order " + orderId + " has been picked up for delivery.", currentUserId);
+    // Send notification to kitchen staff that the order has been picked up for
+    // delivery
+    notificationService.notifyKitchenStaff(saved, "Order " + orderId + " has been picked up for delivery.",
+        currentUserId);
 
     return ResponseEntity.ok(saved);
   }
 
+  /**
+   * PUT /orders/{orderId}/waiter/deliver
+   * Allows the waiter to mark an order as delivered when the order has been served.
+   * Only orders that are READY or REDONE can be picked up.
+   * 
+   * @param orderId Long id of the order status being delivered
+   * @param authentication The authentication object.
+   * @return the updated Order object, or a 404 if order not found, or 400 if the order's status isn't READY or REDONE
+   */
   @PutMapping("/{orderId}/waiter/deliver")
   public ResponseEntity<Order> markOrderDeliveredByWaiter(@PathVariable Long orderId, Authentication authentication) {
 
@@ -433,7 +493,7 @@ public class OrderController {
       return ResponseEntity.notFound().build();
     }
 
-    // Only orders that are READY can be delivered
+    // Only orders that are READY or REDONE can be delivered
     if (order.getOrderStatus() != OrderStatus.READY
         && order.getOrderStatus() != OrderStatus.REDONE) {
       return ResponseEntity.badRequest().build();
@@ -454,19 +514,20 @@ public class OrderController {
     notificationService.notifyOrderDelivered(saved, "Order delivered to customer", currentUserId);
 
     // Notify kitchen staff that the order has been picked up for delivery
-    notificationService.notifyKitchenStaff(saved, "Order " + orderId + " has been picked up for delivery.", currentUserId);
+    notificationService.notifyKitchenStaff(saved, "Order " + orderId + " has been picked up for delivery.",
+        currentUserId);
 
     return ResponseEntity.ok(saved);
   }
 
   /**
    * PUT /orders/{orderId}/waiter/redo
-   *
    * Allows the waiter to request a redo after delivery when the customer reports an issue.
-   * Only orders in READY or REDONE can be sent back for remake.
+   * Only orders in READY or REDONE can be sent back for a redo.
    *
-   * @param orderId the ID of the order to request redo for
-   * @return the updated Order object or an error response
+   * @param orderId Long ID of the order to request redo for
+   * @param authentication The authentication object.
+   * @return the updated Order object, or a 404 if order not found
    */
   @PutMapping("/{orderId}/waiter/redo")
   public ResponseEntity<Order> requestRedoByWaiter(@PathVariable Long orderId, Authentication authentication) {
@@ -493,6 +554,15 @@ public class OrderController {
     return ResponseEntity.ok(saved);
   }
 
+  /**
+   * PUT /orders/{orderId}/kitchen/confirm
+   * Allows a kitchen staff to confirm an order after a waiter has accepted it and set the status to PENDING.
+   * Only orders in PENDING state can be confirmed by kitchen.
+   * 
+   * @param orderId Long id of the order status being updated
+   * @param authentication The authentication object.
+   * @return the updated Order object, or a 404 if order not found, or 400 if the order's status isn't PENDING
+   */
   @PutMapping("/{orderId}/kitchen/confirm")
   public ResponseEntity<Order> confirmOrderByKitchen(@PathVariable Long orderId, Authentication authentication) {
     Order order = orderRepository.findById(orderId).orElse(null);
@@ -514,12 +584,12 @@ public class OrderController {
 
   /**
    * PUT /orders/{orderId}/kitchen/ready
+   * Allows a kitchen staff to mark an order as ready after it has been prepared.
+   * This also triggers the notification for the waiter.
    *
-   * Marks an order as ready for delivery when the kitchen has finished preparing it. This also
-   * triggers the notification for the waiter.
-   *
-   * @param orderId the ID of the order to mark as ready
-   * @return the updated Order object or an error response if invalid
+   * @param orderId Long ID of the order to mark as ready
+   * @param authentication The authentication object.
+   * @return the updated Order object or a 400 error if invalid
    */
   @PutMapping("/{orderId}/kitchen/ready")
   public ResponseEntity<Order> markOrderReadyByKitchen(@PathVariable Long orderId, Authentication authentication) {
@@ -532,6 +602,14 @@ public class OrderController {
     }
   }
 
+  /**
+   * PUT /orders/{orderId}/kitchen/reject
+   * Allows the kitchen to reject an order and update its status to CANCELLED.
+   * 
+   * @param orderId Long id of the order status being updated
+   * @param authentication The authentication object.
+   * @return the updated Order object or a 404 error if not found
+   */
   @PutMapping("/{orderId}/kitchen/reject")
   public ResponseEntity<Order> rejectOrderByKitchen(@PathVariable Long orderId, Authentication authentication) {
     Order order = orderRepository.findById(orderId).orElse(null);
@@ -546,15 +624,15 @@ public class OrderController {
     notificationService.notifyOrderStatusChanged(saved, "Kitchen rejected order", currentUserId);
     return ResponseEntity.ok(saved);
   }
-  
+
   /**
    * PUT /orders/{orderId}/served
-   * Marks an order as served. When the order is served,
-   * the sales count of the user who handled the order
-   * is increased by one.
+   * Marks an order as served. 
+   * The sales count of the user who handled the order is increased by one.
    *
-   * @param orderId id of the order to mark as served
-   * @return updated order
+   * @param orderId Long id of the order to mark as served
+   * @param authentication The authentication object.
+   * @return updated order object or a 404 error if it was not found
    */
   @PutMapping("/{orderId}/served")
   public ResponseEntity<Order> markOrderAsServed(@PathVariable Long orderId, Authentication authentication) {
@@ -571,25 +649,25 @@ public class OrderController {
     if (user != null) {
       user.setSalesCount(user.getSalesCount() + 1);
       user.setTotalRevenue(user.getTotalRevenue() + order.getTotalPrice());
-      
+
       // Calculate total profit for this order
       double orderProfit = 0.0;
       for (OrderItem item : order.getOrderItems()) {
-          double price = item.getPriceAtOrderTime() != null ? item.getPriceAtOrderTime() : 0.0;
-          double cost = item.getCostPriceAtOrderTime() != null ? item.getCostPriceAtOrderTime() : 0.0;
-          int qty = item.getQuantity() != null ? item.getQuantity() : 0;
-          double itemProfit = (price - cost) * qty;
-          orderProfit += itemProfit;
-          
-          MenuItem mi = item.getMenuItem();
-          if (mi != null) {
-              mi.setTotalQuantitySold(mi.getTotalQuantitySold() + qty);
-              mi.setTotalProfitRealized(mi.getTotalProfitRealized() + itemProfit);
-              menuItemRepository.save(mi);
-          }
+        double price = item.getPriceAtOrderTime() != null ? item.getPriceAtOrderTime() : 0.0;
+        double cost = item.getCostPriceAtOrderTime() != null ? item.getCostPriceAtOrderTime() : 0.0;
+        int qty = item.getQuantity() != null ? item.getQuantity() : 0;
+        double itemProfit = (price - cost) * qty;
+        orderProfit += itemProfit;
+
+        MenuItem mi = item.getMenuItem();
+        if (mi != null) {
+          mi.setTotalQuantitySold(mi.getTotalQuantitySold() + qty);
+          mi.setTotalProfitRealized(mi.getTotalProfitRealized() + itemProfit);
+          menuItemRepository.save(mi);
+        }
       }
       user.setTotalProfit(user.getTotalProfit() + orderProfit);
-      
+
       userRepository.save(user);
     }
 
@@ -602,12 +680,11 @@ public class OrderController {
 
   /**
    * PUT /orders/{orderId}/restore
+   * Allows a waiter to restore a cancelled order so that it can be processed again.
    * 
-   * Restores a cancelled order so that it can be processed again - waiter can restore cancelled
-   * items
-   * 
-   * @param orderId id of the order to be restored
-   * @return restore order
+   * @param orderId Long id of the order to be restored
+   * @param authentication The authentication object.
+   * @return updated order object or 400 bad request if the order is not CANCELLED
    */
   @PutMapping("/{orderId}/restore")
   public ResponseEntity<Order> restoreCancelledOrder(@PathVariable Long orderId, Authentication authentication) {
@@ -641,16 +718,13 @@ public class OrderController {
     return ResponseEntity.ok(saved);
   }
 
-
   /**
    * PUT /orders/{orderId}/items
-   *
    * Allows a waiter to add new items to an existing order.
    *
-   *
-   * @param orderId the id of the order
+   * @param orderId Long id of the order
    * @param requestBody request containing items to add
-   * @return updated order
+   * @return updated order object or 404 if no items are given
    */
   @PutMapping("/{orderId}/items")
   @SuppressWarnings("unchecked")

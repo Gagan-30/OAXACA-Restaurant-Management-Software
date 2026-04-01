@@ -32,9 +32,19 @@ public class TableSessionService {
      *
      * @param tableRepository repository used to verify table existence
      */
+    @org.springframework.beans.factory.annotation.Autowired
     public TableSessionService(TableRepository tableRepository) {
+        this(tableRepository, System.getenv("TABLE_SESSION_SECRET"));
+    }
+
+    /**
+     * Creates a new table session service with a specific secret (for testing).
+     *
+     * @param tableRepository  repository used to verify table existence
+     * @param configuredSecret String secret to use for signing tokens
+     */
+    public TableSessionService(TableRepository tableRepository, String configuredSecret) {
         this.tableRepository = tableRepository;
-        String configuredSecret = System.getenv("TABLE_SESSION_SECRET");
         if (configuredSecret == null || configuredSecret.isBlank()) {
             configuredSecret = UUID.randomUUID().toString();
         }
@@ -157,8 +167,8 @@ public class TableSessionService {
     /**
      * Signs a session payload using HMAC SHA-256.
      *
-     * @param encodedPayload base64url-encoded token payload
-     * @return base64url-encoded signature
+     * @param encodedPayload String base64url-encoded token payload
+     * @return String base64url-encoded signature
      */
     private String signPayload(String encodedPayload) {
         try {

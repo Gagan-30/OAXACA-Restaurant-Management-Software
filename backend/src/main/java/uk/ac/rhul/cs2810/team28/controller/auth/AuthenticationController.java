@@ -9,6 +9,9 @@ import org.springframework.web.bind.annotation.*;
 import uk.ac.rhul.cs2810.team28.model.user.User;
 import uk.ac.rhul.cs2810.team28.repository.user.UserRepository;
 
+/**
+ * Controller for authentication operations.
+ */
 @RestController
 @RequestMapping("/api/auth")
 public class AuthenticationController {
@@ -16,11 +19,23 @@ public class AuthenticationController {
   private final UserRepository userRepository;
   private final PasswordEncoder passwordEncoder;
 
+  /**
+   * Constructor for AuthenticationController.
+   * 
+   * @param userRepository  The user repository.
+   * @param passwordEncoder The password encoder.
+   */
   public AuthenticationController(UserRepository userRepository, PasswordEncoder passwordEncoder) {
     this.userRepository = userRepository;
     this.passwordEncoder = passwordEncoder;
   }
 
+  /**
+   * Signs up a new user.
+   * 
+   * @param request The signup request.
+   * @return A response entity.
+   */
   @PostMapping("/signup")
   public ResponseEntity<?> signup(@RequestBody SignupRequest request) {
     if (request == null
@@ -35,11 +50,13 @@ public class AuthenticationController {
       return ResponseEntity.badRequest().body("Invalid signup payload.");
     }
 
+    // Check if username already exists
     String username = request.username.trim();
     if (userRepository.findByUsername(username).isPresent()) {
       return ResponseEntity.status(409).body("Username already exists.");
     }
 
+    // Check if role is valid
     String normalizedRole = request.role.trim().toUpperCase();
     if (!normalizedRole.equals("WAITER")
         && !normalizedRole.equals("KITCHEN")
@@ -47,6 +64,7 @@ public class AuthenticationController {
       return ResponseEntity.badRequest().body("Role must be WAITER, KITCHEN, or MANAGER.");
     }
 
+    // Create and save user
     User user = new User();
     user.setName(request.fullName.trim());
     user.setUsername(username);
@@ -57,7 +75,12 @@ public class AuthenticationController {
     return ResponseEntity.ok(new LoginResponse(saved.getId(), saved.getUsername(), saved.getRole(), saved.getName()));
   }
 
-  // Login - once the Login in frontend is correct proceed to login
+  /**
+   * Logs in a user.
+   * 
+   * @param authentication The authentication object.
+   * @return A response entity.
+   */
   @PostMapping("/login")
   public ResponseEntity<LoginResponse> login(Authentication authentication) {
     String username = authentication.getName();
@@ -70,11 +93,16 @@ public class AuthenticationController {
     return ResponseEntity.ok(new LoginResponse(staffId, username, role, name));
   }
 
-  // Me - returns info about the currently authenticated user
+  /**
+   * Returns info about the currently authenticated user.
+   * 
+   * @param authentication The authentication object.
+   * @return A response entity.
+   */
   @GetMapping("/me")
-      public ResponseEntity<LoginResponse> me(Authentication authentication) {
+  public ResponseEntity<LoginResponse> me(Authentication authentication) {
 
-        String username = authentication.getName();
+    String username = authentication.getName();
 
     var user = userRepository.findByUsername(username).orElse(null);
     Long staffId = (user != null) ? user.getId() : null;
@@ -82,22 +110,30 @@ public class AuthenticationController {
     String role = (user != null) ? user.getRole() : extractRole(authentication);
     String name = (user != null) ? user.getName() : "Unknown";
 
-        return ResponseEntity.ok(
-                new LoginResponse(
-        staffId,
-        resolvedUsername,
-        role,
-        name
-                )
-        );
-    }
+    return ResponseEntity.ok(
+        new LoginResponse(
+            staffId,
+            resolvedUsername,
+            role,
+            name));
+  }
 
-  // Logout for HTTP Basic is client-side (frontend clears stored credentials)
+  /**
+   * Logs out a user.
+   * 
+   * @return A response entity.
+   */
   @PostMapping("/logout")
   public ResponseEntity<Void> logout() {
     return ResponseEntity.noContent().build();
   }
 
+  /**
+   * Extracts the role from the authentication object.
+   * 
+   * @param authentication The authentication object.
+   * @return The role.
+   */
   private String extractRole(Authentication authentication) {
     if (authentication == null || authentication.getAuthorities() == null) {
       return "UNKNOWN";
@@ -113,13 +149,23 @@ public class AuthenticationController {
     return "UNKNOWN";
   }
 
-  // Simple response DTO
+  /**
+   * Data transfer object for login responses.
+   */
   public static class LoginResponse {
     public Long staffId;
     public String username;
     public String role;
     public String name;
 
+    /**
+     * Constructor for LoginResponse.
+     * 
+     * @param staffId  The staff ID.
+     * @param username The username.
+     * @param role     The role.
+     * @param name     The name.
+     */
     public LoginResponse(Long staffId, String username, String role, String name) {
       this.staffId = staffId;
       this.username = username;
@@ -128,6 +174,9 @@ public class AuthenticationController {
     }
   }
 
+  /**
+   * Data transfer object for signup requests.
+   */
   public static class SignupRequest {
     public String fullName;
     public String username;

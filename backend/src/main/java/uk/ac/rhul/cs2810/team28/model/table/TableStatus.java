@@ -1,5 +1,8 @@
 package uk.ac.rhul.cs2810.team28.model.table;
 
+/**
+ * Enum representing the status of a table.
+ */
 public enum TableStatus {
     AVAILABLE,
     OCCUPIED,

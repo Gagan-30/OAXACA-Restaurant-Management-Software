@@ -17,6 +17,10 @@ import uk.ac.rhul.cs2810.team28.repository.payment.PaymentRepository;
 import uk.ac.rhul.cs2810.team28.repository.table.TableRepository;
 import uk.ac.rhul.cs2810.team28.service.notification.NotificationService;
 
+/**
+ * Service class handles payment actions such as creating and confirming
+ * payments.
+ */
 @Service
 public class PaymentService {
 
@@ -26,7 +30,17 @@ public class PaymentService {
 	private final NotificationService notificationService;
 	private final StripePaymentService stripePaymentService;
 
-	public PaymentService(PaymentRepository paymentRepository,OrderRepository orderRepository,TableRepository tableRepository,
+	/**
+	 * Constructor for PaymentService.
+	 * 
+	 * @param paymentRepository    the payment repository
+	 * @param orderRepository      the order repository
+	 * @param tableRepository      the table repository
+	 * @param notificationService  the notification service
+	 * @param stripePaymentService the stripe payment service
+	 */
+	public PaymentService(PaymentRepository paymentRepository, OrderRepository orderRepository,
+			TableRepository tableRepository,
 			NotificationService notificationService, StripePaymentService stripePaymentService) {
 		this.paymentRepository = paymentRepository;
 		this.orderRepository = orderRepository;
@@ -35,6 +49,13 @@ public class PaymentService {
 		this.stripePaymentService = stripePaymentService;
 	}
 
+	/**
+	 * Creates a new payment for the given order.
+	 * 
+	 * @param orderId Long id of the order to create a payment for
+	 * @param amount  Double amount to charge
+	 * @return the created payment or error if unsucessful
+	 */
 	@Transactional
 	public Payment createPayment(Long orderId, Double amount) {
 		if (amount == null || amount <= 0) {
@@ -61,7 +82,8 @@ public class PaymentService {
 			savedPayment.setTransactionId(paymentIntent.getClientSecret());
 			savedPayment.setStatus(PaymentStatus.PROCESSING);
 		} catch (IllegalStateException e) {
-			if (e.getMessage() != null && (e.getMessage().contains("disabled") || e.getMessage().contains("configured"))) {
+			if (e.getMessage() != null
+					&& (e.getMessage().contains("disabled") || e.getMessage().contains("configured"))) {
 				// Stripe integration disabled or missing keys: fallback to mock details
 				savedPayment.setPaymentIntentId("pi_mock_" + System.currentTimeMillis());
 				savedPayment.setTransactionId("mock_secret_" + System.currentTimeMillis());
@@ -74,6 +96,14 @@ public class PaymentService {
 		return paymentRepository.save(savedPayment);
 	}
 
+	/**
+	 * Confirms the payment for the given order.
+	 * 
+	 * @param orderId         Long id of the order to confirm the payment for
+	 * @param paymentIntentId Long id of the payment intent
+	 * @param paymentMethodId Long id of the payment method
+	 * @return the confirmed payment or error if unsucessful
+	 */
 	@Transactional
 	public Payment confirmPayment(Long orderId, String paymentIntentId, String paymentMethodId) {
 		Payment payment = paymentRepository.findByOrderId(orderId)
@@ -89,7 +119,8 @@ public class PaymentService {
 		}
 
 		try {
-			PaymentIntent confirmedIntent = stripePaymentService.confirmStripePayment(resolvedPaymentIntentId, paymentMethodId);
+			PaymentIntent confirmedIntent = stripePaymentService.confirmStripePayment(resolvedPaymentIntentId,
+					paymentMethodId);
 			payment.setPaymentIntentId(confirmedIntent.getId());
 			payment.setTransactionId(confirmedIntent.getClientSecret());
 
@@ -100,7 +131,8 @@ public class PaymentService {
 				payment.setStatus(PaymentStatus.PROCESSING);
 			}
 		} catch (IllegalStateException e) {
-			if (e.getMessage() != null && (e.getMessage().contains("disabled") || e.getMessage().contains("configured"))) {
+			if (e.getMessage() != null
+					&& (e.getMessage().contains("disabled") || e.getMessage().contains("configured"))) {
 				// Stripe integration disabled or missing keys: mock successful confirmation
 				payment.setPaymentIntentId(resolvedPaymentIntentId);
 				payment.setTransactionId("mock_secret_" + System.currentTimeMillis());
@@ -114,6 +146,12 @@ public class PaymentService {
 		return paymentRepository.save(payment);
 	}
 
+	/**
+	 * Marks the order as paid.
+	 * 
+	 * @param orderId Long id of the order to mark as paid
+	 * @return the updated payment
+	 */
 	@Transactional
 	public Payment markOrderPaid(Long orderId) {
 		Payment payment = paymentRepository.findByOrderId(orderId)
@@ -130,6 +168,11 @@ public class PaymentService {
 		return saved;
 	}
 
+	/**
+	 * Notifies the waiter that the table is ready to pay.
+	 * 
+	 * @param tableId Long id of the table to notify the waiter about
+	 */
 	public void notifyWaiterTableReady(Long tableId) {
 		RestaurantTable table = tableRepository.findById(tableId)
 				.orElseThrow(() -> new IllegalArgumentException("Table not found: " + tableId));
@@ -145,11 +188,18 @@ public class PaymentService {
 				NotificationType.TABLE_READY_TO_PAY);
 	}
 
+	/**
+	 * Notifies the customer and waiter that the payment was successful.
+	 * 
+	 * @param payment the payment that was successful
+	 */
 	private void notifyPaymentSuccess(Payment payment) {
 		Order order = payment.getOrder();
-		if (order == null) return;
-		
-		String message = String.format("Payment of £%.2f for order %d has been fully accepted.", payment.getAmount(), order.getId());
+		if (order == null)
+			return;
+
+		String message = String.format("Payment of £%.2f for order %d has been fully accepted.", payment.getAmount(),
+				order.getId());
 
 		// Notify the customer
 		if (order.getUser() != null && order.getUser().getId() != null) {

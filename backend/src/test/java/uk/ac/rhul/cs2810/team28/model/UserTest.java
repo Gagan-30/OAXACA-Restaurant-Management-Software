@@ -69,62 +69,59 @@ public class UserTest {
 
   // Test 6 - Testing both branches of getSalesCount (null fallback vs explicit value)
   @Test
-  void testSalesCountBranches() {
+  void testSalesCount_BothTernaryBranches() {
     User user = new User();
 
-    // Branch 1: What happens when it's initially created (usually defaults to 0)
+    // Branch 1: Initialized to 0
     assertEquals(0, user.getSalesCount());
 
-    // Branch 2: What happens when we explicitly set a value
-    user.setSalesCount(15);
-    assertEquals(15, user.getSalesCount());
-  }
-
-  @Test
-  void testGetSalesCountBranches() {
-    User user = new User();
-
-    // Branch 1: Test the default/null state.
-    // If your getter has a fallback (like returning 0 when null), this hits that branch.
-    // If it doesn't have a fallback, change the expected value to null: assertNull(user.getSalesCount());
-    assertEquals(0, user.getSalesCount());
-
-    // Branch 2: Test the initialized state.
-    // This hits the branch where the value actually exists.
+    // Branch 2: Explicitly set value
     user.setSalesCount(42);
     assertEquals(42, user.getSalesCount());
-  }
 
-  @Test
-  void testGetSalesCount_BothTernaryBranches() {
-    User user = new User();
-
-    // Branch 1 (False condition): salesCount is currently null.
-    // This forces the ternary operator to execute the ": 0" side.
-    assertEquals(0, user.getSalesCount());
-
-    // Branch 2 (True condition): salesCount is now explicitly set.
-    // This forces the ternary operator to execute the "? salesCount" side.
-    user.setSalesCount(42);
-    assertEquals(42, user.getSalesCount());
-  }
-
-  @Test
-  void testGetSalesCount_ForceNullBranch() {
-    User user = new User();
-
-    // 1. Test the "True" branch (it's 0 by default)
-    assertEquals(0, user.getSalesCount());
-
-    // 2. Force the field to be null using Reflection to hit the "False" branch
-    // This is the only way to hit the ": 0" side of your ternary operator
+    // Branch 3: Force null to hit fallback
     org.springframework.test.util.ReflectionTestUtils.setField(user, "salesCount", null);
-
-    // This call now executes the 'salesCount != null' is FALSE branch
     assertEquals(0, user.getSalesCount());
+  }
 
-    // 3. Test with a normal value again
-    user.setSalesCount(10);
-    assertEquals(10, user.getSalesCount());
+  @Test
+  void testTotalRevenue_BothTernaryBranches() {
+    User user = new User();
+
+    // Branch 1: Initialized to 0.0
+    assertEquals(0.0, user.getTotalRevenue());
+
+    // Branch 2: Explicitly set value
+    user.setTotalRevenue(150.75);
+    assertEquals(150.75, user.getTotalRevenue());
+
+    // Branch 3: Force null to hit fallback
+    org.springframework.test.util.ReflectionTestUtils.setField(user, "totalRevenue", null);
+    assertEquals(0.0, user.getTotalRevenue());
+  }
+
+  @Test
+  void testTotalProfit_BothTernaryBranches() {
+    User user = new User();
+
+    // Branch 1: Initialized to 0.0
+    assertEquals(0.0, user.getTotalProfit());
+
+    // Branch 2: Explicitly set value
+    user.setTotalProfit(75.50);
+    assertEquals(75.50, user.getTotalProfit());
+
+    // Branch 3: Force null to hit fallback
+    org.springframework.test.util.ReflectionTestUtils.setField(user, "totalProfit", null);
+    assertEquals(0.0, user.getTotalProfit());
+  }
+
+  @Test
+  void testSettersAndGettersForUsernameAndPassword() {
+    User user = new User();
+    user.setUsername("testuser");
+    user.setPassword("testpass");
+    assertEquals("testuser", user.getUsername());
+    assertEquals("testpass", user.getPassword());
   }
 }

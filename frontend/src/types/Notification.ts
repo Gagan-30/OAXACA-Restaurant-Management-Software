@@ -6,6 +6,7 @@ export type NotificationType =
   | 'ORDER_READY'
   | 'ASSISTANCE_REQUIRED'
   | 'ORDER_DELIVERED'
+  | 'TABLE_READY_TO_PAY'
   | 'ALERT';
 
 export interface Notification {

@@ -45,6 +45,7 @@ const StripePaymentForm = ({
   const elements = useElements();
   const [processingPayment, setProcessingPayment] = useState(false);
 
+  // Handle card payment
   const handleCardPayment = async () => {
     if (!stripe || !elements) {
       onError('Stripe is still loading. Please try again in a moment.');

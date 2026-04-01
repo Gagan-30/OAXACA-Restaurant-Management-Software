@@ -48,6 +48,7 @@ const statusMap: Record<OrderStatus, KitchenOrderItem['status']> = {
     'REDONE': 'Ready'
 };
 
+// Mapping backend category enums to frontend types
 const categoryMap: Record<Category, MenuItem['category']> = {
     'STARTER': 'Appetizers',
     'MAIN_COURSE': 'Main Course',
@@ -56,22 +57,27 @@ const categoryMap: Record<Category, MenuItem['category']> = {
     'DESSERT': 'Dessert'
 };
 
+// Mapping backend status/category enums to frontend types
 const mapStatus = (status: string): KitchenOrderItem['status'] =>
     statusMap[status as OrderStatus] || 'Pending';
 
+// Mapping backend status/category enums to frontend types
 const mapCategory = (category: string): MenuItem['category'] =>
     categoryMap[category as Category] || 'Main Course';
 
+// Calculate minutes ago
 const calculateMinutesAgo = (dateString: string): number => {
     const diff = Date.now() - new Date(dateString).getTime();
     return Math.floor(diff / 60000);
 };
 
+// Calculate priority
 const calculatePriority = (dateString: string): number => {
     const mins = calculateMinutesAgo(dateString);
     return Math.min(100, mins * 2 + 10);
 };
 
+// Map backend order status to customer order status
 const mapBackendOrderStatusToCustomer = (status: BackendOrderStatus): CustomerOrder['status'] => {
     switch (status) {
         case 'PENDING':
@@ -92,6 +98,7 @@ const mapBackendOrderStatusToCustomer = (status: BackendOrderStatus): CustomerOr
     }
 };
 
+// Derive customer order status from items
 const deriveCustomerStatusFromItems = (items: any[]): CustomerOrder['status'] | null => {
     if (!items.length) return null;
 
@@ -118,6 +125,7 @@ const deriveCustomerStatusFromItems = (items: any[]): CustomerOrder['status'] | 
     return null;
 };
 
+// Recalculate order timers
 export const recalculateOrderTimers = (orders: KitchenOrder[]): KitchenOrder[] =>
     orders.map(order => {
         if (order.status === 'Cancelled' || order.status === 'Served') return order;
@@ -129,6 +137,7 @@ export const recalculateOrderTimers = (orders: KitchenOrder[]): KitchenOrder[] =
         };
     });
 
+// Derive order status from items
 export const deriveOrderStatusFromItems = (
     currentStatus: KitchenOrder['status'],
     items: KitchenOrderItem[]
@@ -140,14 +149,13 @@ export const deriveOrderStatusFromItems = (
     if (items.every(item => item.status === 'Ready' || item.status === 'Cancelled')) return 'Ready';
 
     if (items.some(item => item.status === 'In Progress')) return 'In Progress';
-    
+
     if (items.some(item => item.status === 'Pending')) return 'Pending';
 
     return currentStatus;
 };
 
 // Order mapping: Convert backend order format to frontend KitchenOrder
-
 export const mapSingleOrder = (order: any): KitchenOrder => ({
     id: order.id.toString(),
     table: `T-${order.tableNumber}`,
@@ -175,9 +183,11 @@ export const mapSingleOrder = (order: any): KitchenOrder => ({
     })) || []
 });
 
+// Map backend orders to frontend KitchenOrder format
 const mapOrders = (rawData: any[]): KitchenOrder[] =>
     rawData.map(mapSingleOrder);
 
+// Map backend order to frontend CustomerOrder format
 export const mapToCustomerOrder = (rawOrder: any): CustomerOrder => {
     const createdAt = rawOrder.createdAt ? new Date(rawOrder.createdAt) : null;
     const rawItems = rawOrder.orderItems || [];
@@ -220,7 +230,7 @@ export const mapToCustomerOrder = (rawOrder: any): CustomerOrder => {
 };
 
 // Customer order creation
-export const createOrder = async ( tableNumber: string, items: { id: string; quantity: number; specialInstructions?: string }[], guestCount: number = 1) => {
+export const createOrder = async (tableNumber: string, items: { id: string; quantity: number; specialInstructions?: string }[], guestCount: number = 1) => {
     const payload = {
         tableNumber: parseInt(tableNumber),
         guestCount,
@@ -231,6 +241,7 @@ export const createOrder = async ( tableNumber: string, items: { id: string; qua
         }))
     };
 
+    // Post the order to the backend
     return authFetchJson(API_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -240,10 +251,12 @@ export const createOrder = async ( tableNumber: string, items: { id: string; qua
     });
 };
 
+// Set customer table number in local storage
 export const setCustomerTableNumber = (tableNumber: string) => {
     localStorage.setItem(CUSTOMER_TABLE_KEY, tableNumber.trim());
 };
 
+// Get customer table number from local storage
 export const getCustomerTableNumber = (): string | null => {
     const value = localStorage.getItem(CUSTOMER_TABLE_KEY);
     return value ? value.trim() : null;
@@ -288,6 +301,7 @@ export const getKitchenOrders = async (): Promise<KitchenOrder[]> => {
     return mapOrders(data);
 };
 
+// Customer views: Fetch orders for a specific table
 export const getCustomerOrders = async (tableNumber?: string | null): Promise<CustomerOrder[]> => {
     try {
         const query = tableNumber && tableNumber.trim()
@@ -322,6 +336,7 @@ export const updateItemStatusInBackend = async (
     }
 };
 
+// Update order status
 export const updateOrderStatus = async (orderId: string, status: string) => {
     const endpoints: Record<string, string> = {
         'Pending': `/waiter/accept`,
@@ -346,18 +361,21 @@ export const updateOrderStatus = async (orderId: string, status: string) => {
     });
 };
 
+// Restore order
 export const restoreOrder = async (orderId: string) => {
     return authFetchJson(`${API_URL}/${orderId}/restore`, {
         method: 'PUT',
     });
 };
 
+// Request order redo
 export const requestOrderRedo = async (orderId: string) => {
     return authFetchJson(`${API_URL}/${orderId}/waiter/redo`, {
         method: 'PUT',
     });
 };
 
+// Add items to existing order
 export const addItemsToExistingOrder = async (
     orderId: string,
     items: { menuItemId: number; quantity: number; specialInstructions?: string }[]
@@ -369,6 +387,7 @@ export const addItemsToExistingOrder = async (
     });
 };
 
+// Get table bill
 export const getTableBill = async (tableId: number): Promise<BillResponse> => {
     return authFetchJson(`${API_URL}/${tableId}/bill`, {
         requiresAuth: false,
@@ -376,6 +395,7 @@ export const getTableBill = async (tableId: number): Promise<BillResponse> => {
     }) as Promise<BillResponse>;
 };
 
+// Request table payment
 export const requestTablePayment = async (tableId: number) => {
     return authFetchJson(`${API_URL}/${tableId}/request-payment`, {
         method: 'POST',
@@ -384,6 +404,7 @@ export const requestTablePayment = async (tableId: number) => {
     });
 };
 
+// Create order payment
 export const createOrderPayment = async (orderId: number, amount: number): Promise<OrderPaymentResponse> => {
     return authFetchJson(`${API_URL}/${orderId}/payment`, {
         method: 'POST',
@@ -394,6 +415,7 @@ export const createOrderPayment = async (orderId: number, amount: number): Promi
     }) as Promise<OrderPaymentResponse>;
 };
 
+// Confirm order payment
 export const confirmOrderPayment = async (
     orderId: number,
     payload: { paymentIntentId?: string; paymentMethodId?: string }

@@ -137,6 +137,36 @@ class PaymentServiceTest {
         assertThrows(IllegalStateException.class, () -> paymentService.createPayment(100L, 50.0));
     }
 
+    @Test
+    void createPayment_NullStripeMessage_BubblesUp() {
+        when(orderRepository.findById(100L)).thenReturn(Optional.of(testOrder));
+        when(paymentRepository.findByOrderId(100L)).thenReturn(Optional.of(testPayment));
+        when(paymentRepository.save(any(Payment.class))).thenAnswer(i -> i.getArguments()[0]);
+
+        // Mock IllegalStateException with strictly null message
+        IllegalStateException mockEx = mock(IllegalStateException.class);
+        when(mockEx.getMessage()).thenReturn(null);
+        when(stripePaymentService.createStripePaymentIntent(any())).thenThrow(mockEx);
+
+        assertThrows(IllegalStateException.class, () -> paymentService.createPayment(100L, 50.0));
+    }
+
+    @Test
+    void createPayment_ConfiguredMessage_StripeDisabledFallback() {
+        when(orderRepository.findById(100L)).thenReturn(Optional.of(testOrder));
+        when(paymentRepository.findByOrderId(100L)).thenReturn(Optional.of(testPayment));
+        when(paymentRepository.save(any(Payment.class))).thenAnswer(i -> i.getArguments()[0]);
+
+        // Throw exception mimicking missing keys
+        when(stripePaymentService.createStripePaymentIntent(any()))
+                .thenThrow(new IllegalStateException("Stripe is not configured correctly"));
+
+        Payment result = paymentService.createPayment(100L, 50.0);
+
+        assertTrue(result.getPaymentIntentId().startsWith("pi_mock_"));
+        assertEquals(PaymentStatus.PROCESSING, result.getStatus());
+    }
+
     // ==========================================
     // CONFIRM PAYMENT TESTS
     // ==========================================
@@ -161,12 +191,46 @@ class PaymentServiceTest {
     }
 
     @Test
+    void confirmPayment_BlankIntentIdProvided_UsesExistingIntent() {
+        when(paymentRepository.findByOrderId(100L)).thenReturn(Optional.of(testPayment));
+        when(mockIntent.getId()).thenReturn("pi_existing123");
+        when(mockIntent.getStatus()).thenReturn("succeeded");
+        when(stripePaymentService.confirmStripePayment("pi_existing123", "pm_123")).thenReturn(mockIntent);
+        when(paymentRepository.save(any())).thenReturn(testPayment);
+
+        // Pass blank for intentId to force it to use the one stored in testPayment
+        Payment result = paymentService.confirmPayment(100L, "  ", "pm_123");
+        assertEquals(PaymentStatus.PAID, result.getStatus());
+    }
+
+    @Test
     void confirmPayment_NoIntentIdAvailable_ThrowsException() {
         testPayment.setPaymentIntentId(null);
         when(paymentRepository.findByOrderId(100L)).thenReturn(Optional.of(testPayment));
 
         // Pass null, and payment also has null
         assertThrows(IllegalArgumentException.class, () -> paymentService.confirmPayment(100L, null, "pm_123"));
+    }
+
+    @Test
+    void confirmPayment_BlankIntentIdAvailable_ThrowsException() {
+        testPayment.setPaymentIntentId("   ");
+        when(paymentRepository.findByOrderId(100L)).thenReturn(Optional.of(testPayment));
+
+        // Pass blank, and payment also has blank
+        assertThrows(IllegalArgumentException.class, () -> paymentService.confirmPayment(100L, "  ", "pm_123"));
+    }
+
+    @Test
+    void confirmPayment_NullStripeMessage_BubblesUp() {
+        when(paymentRepository.findByOrderId(100L)).thenReturn(Optional.of(testPayment));
+
+        // Mock IllegalStateException with strictly null message
+        IllegalStateException mockEx = mock(IllegalStateException.class);
+        when(mockEx.getMessage()).thenReturn(null);
+        when(stripePaymentService.confirmStripePayment(any(), any())).thenThrow(mockEx);
+
+        assertThrows(IllegalStateException.class, () -> paymentService.confirmPayment(100L, "pi_123", "pm_123"));
     }
 
     @Test
@@ -253,6 +317,48 @@ class PaymentServiceTest {
         verify(notificationService, never()).createAndDispatchNotification(any(), anyString(), any());
     }
 
+    @Test
+    void notifyPaymentSuccess_UserNull_DoesNotNotifyCustomer() {
+        testOrder.setUser(null);
+        when(paymentRepository.findByOrderId(100L)).thenReturn(Optional.of(testPayment));
+        when(stripePaymentService.confirmStripePayment(any(), any())).thenThrow(new IllegalStateException("disabled"));
+        when(paymentRepository.save(any())).thenReturn(testPayment);
+
+        paymentService.confirmPayment(100L, "pi_123", "pm_123");
+        // Verify customer (ID 1L) NOT notified
+        verify(notificationService, never()).createAndDispatchNotification(eq(1L), anyString(), any());
+        // Waiter (ID 2L) still notified if valid
+        verify(notificationService).createAndDispatchNotification(eq(2L), anyString(), any());
+    }
+
+    @Test
+    void notifyPaymentSuccess_TableNull_DoesNotNotifyWaiterIssues() {
+        testOrder.setTable(null);
+        when(paymentRepository.findByOrderId(100L)).thenReturn(Optional.of(testPayment));
+        when(stripePaymentService.confirmStripePayment(any(), any())).thenThrow(new IllegalStateException("disabled"));
+        when(paymentRepository.save(any())).thenReturn(testPayment);
+
+        paymentService.confirmPayment(100L, "pi_123", "pm_123");
+        // Customer (ID 1L) still notified if valid
+        verify(notificationService).createAndDispatchNotification(eq(1L), anyString(), any());
+        // Waiter (ID 2L) NOT notified
+        verify(notificationService, never()).createAndDispatchNotification(eq(2L), anyString(), any());
+    }
+
+    @Test
+    void notifyPaymentSuccess_WaiterNull_DoesNotNotifyWaiter() {
+        testTable.setAssignedWaiter(null);
+        when(paymentRepository.findByOrderId(100L)).thenReturn(Optional.of(testPayment));
+        when(stripePaymentService.confirmStripePayment(any(), any())).thenThrow(new IllegalStateException("disabled"));
+        when(paymentRepository.save(any())).thenReturn(testPayment);
+
+        paymentService.confirmPayment(100L, "pi_123", "pm_123");
+        // Customer still notified if valid
+        verify(notificationService).createAndDispatchNotification(eq(1L), anyString(), eq(NotificationType.ORDER_STATUS_CHANGED));
+        // Waiter not notified
+        verify(notificationService, never()).createAndDispatchNotification(eq(2L), anyString(), any());
+    }
+
     // ==========================================
     // MARK ORDER PAID TESTS
     // ==========================================
@@ -285,6 +391,26 @@ class PaymentServiceTest {
         verify(notificationService, never()).createAndDispatchNotification(any(), anyString(), any());
     }
 
+    @Test
+    void markOrderPaid_OrderNull_DoesNotNotifyWaiter() {
+        testPayment.setOrder(null);
+        when(paymentRepository.findByOrderId(100L)).thenReturn(Optional.of(testPayment));
+        when(paymentRepository.save(any())).thenReturn(testPayment);
+
+        paymentService.markOrderPaid(100L);
+        verify(notificationService, never()).createAndDispatchNotification(any(), anyString(), any());
+    }
+
+    @Test
+    void markOrderPaid_TableIdNull_DoesNotNotifyWaiter() {
+        ReflectionTestUtils.setField(testTable, "id", null);
+        when(paymentRepository.findByOrderId(100L)).thenReturn(Optional.of(testPayment));
+        when(paymentRepository.save(any())).thenReturn(testPayment);
+
+        paymentService.markOrderPaid(100L);
+        verify(notificationService, never()).createAndDispatchNotification(any(), anyString(), any());
+    }
+
     // ==========================================
     // NOTIFY WAITER TESTS
     // ==========================================
@@ -298,6 +424,15 @@ class PaymentServiceTest {
     @Test
     void notifyWaiterTableReady_NoAssignedWaiter_ReturnsEarly() {
         testTable.setAssignedWaiter(null);
+        when(tableRepository.findById(10L)).thenReturn(Optional.of(testTable));
+
+        paymentService.notifyWaiterTableReady(10L);
+        verify(notificationService, never()).createAndDispatchNotification(any(), anyString(), any());
+    }
+
+    @Test
+    void notifyWaiterTableReady_WaiterIdNull_DoesNotNotify() {
+        ReflectionTestUtils.setField(testWaiter, "id", null);
         when(tableRepository.findById(10L)).thenReturn(Optional.of(testTable));
 
         paymentService.notifyWaiterTableReady(10L);

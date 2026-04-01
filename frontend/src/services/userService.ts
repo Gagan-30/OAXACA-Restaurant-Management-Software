@@ -9,20 +9,14 @@ export interface AdminUser {
     role: string;
 }
 
-/**
- * Fetches all users from the database.
- * Requires ADMIN role.
- */
+// Fetch all users
 export async function fetchUsers(): Promise<AdminUser[]> {
     return authFetchJson(ADMIN_USERS_API, {
         method: 'GET',
     });
 }
 
-/**
- * Deletes a user by their ID.
- * Requires ADMIN role.
- */
+// Delete user
 export async function deleteUser(id: number): Promise<void> {
     const response = await authFetch(`${ADMIN_USERS_API}/${id}`, {
         method: 'DELETE',
@@ -33,10 +27,7 @@ export async function deleteUser(id: number): Promise<void> {
     }
 }
 
-/**
- * Updates a user's password.
- * Requires ADMIN role.
- */
+// Update user password
 export async function updateUserPassword(id: number, newPassword: string): Promise<void> {
     const response = await authFetch(`${ADMIN_USERS_API}/${id}/password`, {
         method: 'PUT',
@@ -49,5 +40,37 @@ export async function updateUserPassword(id: number, newPassword: string): Promi
     if (!response.ok) {
         const errorMessage = await response.text();
         throw new Error(errorMessage || 'Failed to update password');
+    }
+}
+
+// Update user role
+export async function updateUserRole(id: number, newRole: string): Promise<void> {
+    const response = await authFetch(`${ADMIN_USERS_API}/${id}/role`, {
+        method: 'PUT',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ newRole }),
+    });
+
+    if (!response.ok) {
+        const errorMessage = await response.text();
+        throw new Error(errorMessage || 'Failed to update role');
+    }
+}
+
+// Update user details
+export async function updateUserDetails(id: number, name: string, username: string): Promise<void> {
+    const response = await authFetch(`${ADMIN_USERS_API}/${id}/details`, {
+        method: 'PUT',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ name, username }),
+    });
+
+    if (!response.ok) {
+        const errorMessage = await response.text();
+        throw new Error(errorMessage || 'Failed to update user details');
     }
 }
