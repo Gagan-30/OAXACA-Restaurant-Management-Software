@@ -88,7 +88,35 @@ public class PricingServiceTest {
             pricingService.validateMinimumMargin(5.0, 10.0);
         });
     }
-    
-    
+
+    /**
+     * Verifies that the setMinimumMargin updates the threshold as expected.
+     */
+    @Test
+    void setMinimumMargin_updatesValidation() {
+        // Change threshold to 20%
+        pricingService.setMinimumMargin(0.20);
+        
+        // This was failing before (at 60% threshold), should pass now
+        assertDoesNotThrow(() -> {
+            pricingService.validateMinimumMargin(7.0, 10.0); // 30% margin
+        });
+
+        // This should still fail if below 20%
+        assertThrows(IllegalArgumentException.class, () -> {
+            pricingService.validateMinimumMargin(9.0, 10.0); // 10% margin
+        });
+    }
+
+    /**
+     * Verifies that getMinimumMargin returns both the default and set values.
+     */
+    @Test
+    void getMinimumMargin_returnsDefaultAndUpdatedValue() {
+        assertEquals(0.60, pricingService.getMinimumMargin());
+        
+        pricingService.setMinimumMargin(0.45);
+        assertEquals(0.45, pricingService.getMinimumMargin());
+    }
 
 }

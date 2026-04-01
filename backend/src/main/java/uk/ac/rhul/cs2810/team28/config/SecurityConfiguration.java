@@ -104,8 +104,11 @@ public class SecurityConfiguration {
                     .requestMatchers(HttpMethod.PUT, "/menuitems", "/menuitems/**").authenticated()
                     .requestMatchers(HttpMethod.DELETE, "/menuitems", "/menuitems/**").authenticated()
 
-                 // Only user with ADMIN role can access admin management endpoints
+                     // Only user with ADMIN role can access admin management endpoints
                     .requestMatchers("/api/admin/**").hasRole("ADMIN")
+                    
+                    // Only users with MANAGER or ADMIN role can access manager endpoints
+                    .requestMatchers("/api/manager/**").hasAnyRole("MANAGER", "ADMIN")
                     
                  // Any other request requires login
                     .anyRequest().authenticated()

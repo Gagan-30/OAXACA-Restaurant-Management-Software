@@ -70,3 +70,25 @@ export async function getAnalyticsData(): Promise<any> {
 
     return await response.json();
 }
+// Fetches the minimum profit margin percentage from the backend (e.g. 0.6)
+export async function getMinimumMargin(): Promise<number> {
+    const response = await authFetch(`${MANAGER_API_URL}/pricing/margin`, {
+        requiresAuth: true,
+        redirectOnUnauthorized: true,
+    });
+    if (!response.ok) throw new Error('Failed to fetch profit margin');
+
+    return await response.json();
+}
+
+// Submits a new profit margin threshold to the backend (e.g. 0.6 for 60%)
+export async function updateMinimumMargin(margin: number): Promise<void> {
+    const response = await authFetch(`${MANAGER_API_URL}/pricing/margin`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(margin),
+        requiresAuth: true,
+        redirectOnUnauthorized: true,
+    });
+    if (!response.ok) throw new Error('Failed to update profit margin');
+}

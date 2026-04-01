@@ -3,6 +3,7 @@ package uk.ac.rhul.cs2810.team28.controller.payment;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyDouble;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.isNull;
@@ -402,5 +403,119 @@ class PaymentControllerTest {
     ResponseEntity<Map<String, Object>> response = paymentController.confirmPayment(100L, payload);
 
     assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
+  }
+
+  // test 25 - items with null fields in toBillItem
+  @Test
+  @SuppressWarnings("unchecked")
+  void getBill_itemsWithNullFields_returnsProperPayload() {
+    OrderItem nullFieldsItem = new OrderItem();
+    ReflectionTestUtils.setField(nullFieldsItem, "id", 2000L);
+    nullFieldsItem.setQuantity(null);
+    nullFieldsItem.setPriceAtOrderTime(null);
+    nullFieldsItem.setMenuItem(null);
+    nullFieldsItem.setItemStatus(OrderItemStatus.PENDING);
+
+    testOrder.getOrderItems().clear();
+    testOrder.addOrderItem(nullFieldsItem);
+
+    when(tableRepository.findById(1L)).thenReturn(Optional.of(testTable));
+    when(orderRepository.findByTableNumber(5)).thenReturn(List.of(testOrder));
+
+    ResponseEntity<Map<String, Object>> response = paymentController.getBill(1L);
+
+    assertEquals(HttpStatus.OK, response.getStatusCode());
+    List<Map<String, Object>> items = (List<Map<String, Object>>) response.getBody().get("items");
+    Map<String, Object> item = items.get(0);
+    assertEquals(0.0, item.get("unitPrice"));
+    assertEquals(0.0, item.get("lineTotal"));
+    assertEquals(0L, item.get("menuItemId"));
+    assertEquals("", item.get("name"));
+  }
+
+  // test 26 - Mixed payment statuses in resolveBillStatus
+  @Test
+  void getBill_mixedPaymentStatuses_returnsReadyToPay() {
+    Order unpaidOrder = new Order();
+    unpaidOrder.setOrderStatus(OrderStatus.SERVED);
+    
+    when(tableRepository.findById(1L)).thenReturn(Optional.of(testTable));
+    when(orderRepository.findByTableNumber(5)).thenReturn(List.of(testOrder, unpaidOrder));
+
+    ResponseEntity<Map<String, Object>> response = paymentController.getBill(1L);
+
+    assertEquals(HttpStatus.OK, response.getStatusCode());
+    assertEquals("READY_TO_PAY", response.getBody().get("status"));
+  }
+
+  // test 27 - resolveBillStatus with SERVED and READY statuses
+  @Test
+  void getBill_servedAndReadyOrders_returnsReadyToPay() {
+    Order servedOrder = new Order();
+    servedOrder.setOrderStatus(OrderStatus.SERVED);
+    Order readyOrder = new Order();
+    readyOrder.setOrderStatus(OrderStatus.READY);
+    
+    when(tableRepository.findById(1L)).thenReturn(Optional.of(testTable));
+    when(orderRepository.findByTableNumber(5)).thenReturn(List.of(servedOrder, readyOrder));
+
+    ResponseEntity<Map<String, Object>> response = paymentController.getBill(1L);
+
+    assertEquals(HttpStatus.OK, response.getStatusCode());
+    assertEquals("READY_TO_PAY", response.getBody().get("status"));
+  }
+
+  // test 28- requestPayment filter for cancelled orders
+  @Test
+  void requestPayment_skipsCancelledOrders() {
+    Order cancelledOrder = new Order();
+    cancelledOrder.setOrderStatus(OrderStatus.CANCELLED);
+    
+    when(tableRepository.findById(1L)).thenReturn(Optional.of(testTable));
+    when(orderRepository.findByTableNumber(5)).thenReturn(List.of(cancelledOrder));
+
+    ResponseEntity<Map<String, Object>> response = paymentController.requestPayment(1L);
+
+    assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
+    assertEquals("No active orders found for this table.", response.getBody().get("message"));
+  }
+
+  // test 29 - createPayment with null fields on payment object
+  @Test
+  void createPayment_paymentWithNullFields_returnsOk() {
+    Map<String, Object> payload = Map.of("amount", 50.00);
+    Payment nullFieldsPayment = new Payment();
+    ReflectionTestUtils.setField(nullFieldsPayment, "id", 999L);
+    nullFieldsPayment.setAmount(null);
+    nullFieldsPayment.setMethod(null);
+    nullFieldsPayment.setStatus(null);
+
+    when(paymentService.createPayment(eq(100L), anyDouble())).thenReturn(nullFieldsPayment);
+
+    ResponseEntity<Map<String, Object>> response = paymentController.createPayment(100L, payload);
+
+    assertEquals(HttpStatus.OK, response.getStatusCode());
+    assertEquals(0.0, response.getBody().get("amount"));
+    assertEquals(null, response.getBody().get("method"));
+    assertEquals(null, response.getBody().get("status"));
+  }
+
+  // test 30 - confirmPayment with null fields on payment object
+  @Test
+  void confirmPayment_paymentWithNullFields_returnsOk() {
+    Payment nullFieldsPayment = new Payment();
+    ReflectionTestUtils.setField(nullFieldsPayment, "id", 999L);
+    nullFieldsPayment.setAmount(null);
+    nullFieldsPayment.setMethod(null);
+    nullFieldsPayment.setStatus(null);
+
+    when(paymentService.confirmPayment(eq(100L), isNull(), isNull())).thenReturn(nullFieldsPayment);
+
+    ResponseEntity<Map<String, Object>> response = paymentController.confirmPayment(100L, null);
+
+    assertEquals(HttpStatus.OK, response.getStatusCode());
+    assertEquals(0.0, response.getBody().get("amount"));
+    assertEquals(null, response.getBody().get("method"));
+    assertEquals(null, response.getBody().get("status"));
   }
 }

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Modal, Button, Form } from 'react-bootstrap';
 import './ManagerDashboardPage.css';
 import SideNav from '../../../components/layout/SideNav';
 import TableStatusGrid from './TableStatusGrid';
@@ -11,7 +12,7 @@ import ServiceRequestList from '../admin/ServiceRequestList';
 import StaffManagementList from './StaffManagementPage';
 import InventoryAlertList from './InventoryAlertList';
 import type { LowStockItem } from './InventoryAlertList';
-import { getDashboardData } from '../../../services/managerService';
+import { getDashboardData, getMinimumMargin, updateMinimumMargin } from '../../../services/managerService';
 import AnalyticsView from './AnalyticsView';
 import { mapToFrontend } from '../../../services/menuService';
 import type { MenuItem } from '../../../types/MenuItem';
@@ -34,6 +35,9 @@ const ManagerDashboardPage = () => {
     const [error, setError] = useState<string | null>(null);
 
     const [lastUpdated, setLastUpdated] = useState<string>('');
+    const [minMargin, setMinMargin] = useState(60);
+    const [showMarginModal, setShowMarginModal] = useState(false);
+    const [tempMargin, setTempMargin] = useState('60');
 
     const extractTableState = (status?: string): TableStatus['state'] => {
         const normalized = status?.toUpperCase();
@@ -76,15 +80,15 @@ const ManagerDashboardPage = () => {
             setLoadingTables(true);
             const data = await getDashboardData();
             const timestamp = new Date().toLocaleTimeString();
-            
+
             // Map tables
             const mappedTables = mapDashboardPayloadToTableStatus(data);
             setTableStatuses(mappedTables);
-            
+
             // Map inventory items
             setLowStockItems(data.lowStockItems || []);
             setMenuItems((data.allMenuItems || []).map((item: any) => mapToFrontend(item)));
-            
+
             setLastUpdated(timestamp);
             setError(null);
         } catch (err) {
@@ -92,6 +96,16 @@ const ManagerDashboardPage = () => {
             setError('Failed to load dashboard data.');
         } finally {
             setLoadingTables(false);
+        }
+    };
+
+    // Fetches the restaurant-wide pricing settings on load
+    const loadSettings = async () => {
+        try {
+            const margin = await getMinimumMargin();
+            setMinMargin(margin * 100);
+        } catch (e) {
+            console.error('Failed to load settings:', e);
         }
     };
 
@@ -112,10 +126,12 @@ const ManagerDashboardPage = () => {
 
     useEffect(() => {
         loadDashboard();
+        loadSettings();
     }, []);
 
     useWebSocket(() => { }, handleDashboardUpdate); // orders updates unused here
 
+    // Updates the capacity of a table after confirmation
     const handleEditCapacity = async (tableId: number, currentCap: number) => {
         const newCap = parseInt(window.prompt('Enter new capacity:', currentCap.toString()) || '0', 10);
         if (newCap > 0 && newCap !== currentCap) {
@@ -128,6 +144,7 @@ const ManagerDashboardPage = () => {
         }
     };
 
+    // Adds a new table after collecting input
     const handleAddTable = async () => {
         const tableNumber = parseInt(window.prompt('Enter new table number:') || '0', 10);
         const capacity = parseInt(window.prompt('Enter table capacity:') || '0', 10);
@@ -141,6 +158,7 @@ const ManagerDashboardPage = () => {
         }
     };
 
+    // Deletes a table after confirmation
     const handleDeleteTable = async (tableId: number) => {
         if (window.confirm('Are you sure you want to delete this table?')) {
             try {
@@ -149,6 +167,22 @@ const ManagerDashboardPage = () => {
             } catch (e) {
                 setError('Failed to delete table.');
             }
+        }
+    };
+
+    // Updates the restaurant-wide profit margin via the manager service
+    const handleUpdateMargin = async () => {
+        const parsed = parseFloat(tempMargin);
+        if (!isNaN(parsed) && parsed >= 0 && parsed <= 100) {
+            try {
+                await updateMinimumMargin(parsed / 100);
+                setMinMargin(parsed);
+                setShowMarginModal(false);
+            } catch (e) {
+                setError('Failed to update profit margin.');
+            }
+        } else {
+            alert('Please enter a valid percentage between 0 and 100.');
         }
     };
 
@@ -165,9 +199,9 @@ const ManagerDashboardPage = () => {
                     </div>
                 );
                 return (
-                    <TableStatusGrid 
-                        tables={tableStatuses} 
-                        onRefresh={loadDashboard} 
+                    <TableStatusGrid
+                        tables={tableStatuses}
+                        onRefresh={loadDashboard}
                         onCreate={handleAddTable}
                         onEdit={handleEditCapacity}
                         onDelete={handleDeleteTable}
@@ -203,6 +237,17 @@ const ManagerDashboardPage = () => {
                             Last Refreshed: {lastUpdated}
                         </div>
                     )}
+                    <div className="ms-auto d-flex align-items-center gap-3">
+                        <div className="bg-light p-2 rounded border small">
+                            Min Profit Margin: <strong>{minMargin}%</strong>
+                        </div>
+                        <button className="btn btn-outline-primary btn-sm" onClick={() => {
+                            setTempMargin(minMargin.toString());
+                            setShowMarginModal(true);
+                        }}>
+                            Adjust Margin
+                        </button>
+                    </div>
                 </div>
 
                 <div className="dashboard-tabs">
@@ -222,6 +267,38 @@ const ManagerDashboardPage = () => {
                     {renderContent()}
                 </section>
             </main>
+
+            {/* Profit Margin Adjustment Modal */}
+            <Modal show={showMarginModal} onHide={() => setShowMarginModal(false)} centered>
+                <Modal.Header closeButton>
+                    <Modal.Title>Adjust Profit Margin</Modal.Title>
+                </Modal.Header>
+                <Modal.Body>
+                    <Form>
+                        <Form.Group>
+                            <Form.Label>Minimum Profit Margin (%)</Form.Label>
+                            <Form.Control
+                                type="number"
+                                value={tempMargin}
+                                onChange={(e) => setTempMargin(e.target.value)}
+                                min="0" max="100"
+                                placeholder="e.g. 60"
+                            />
+                            <Form.Text className="text-muted">
+                                This will apply to all new and updated menu items.
+                            </Form.Text>
+                        </Form.Group>
+                    </Form>
+                </Modal.Body>
+                <Modal.Footer>
+                    <Button variant="secondary" onClick={() => setShowMarginModal(false)}>
+                        Cancel
+                    </Button>
+                    <Button variant="primary" onClick={handleUpdateMargin}>
+                        Save Changes
+                    </Button>
+                </Modal.Footer>
+            </Modal>
         </div>
     );
 };

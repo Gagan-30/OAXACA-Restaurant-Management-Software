@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Modal, Button, Form } from 'react-bootstrap';
 import type { MenuItem } from '../../types/MenuItem';
+import { getMinimumMargin } from '../../services/managerService';
 
 interface Props {
     show: boolean;
@@ -27,6 +28,7 @@ const ItemModal: React.FC<Props> = ({ show, onHide, onSave, item }) => {
     const [lowStockThreshold, setLowStockThreshold] = useState<number | ''>('');
     const [estimatedCookingTime, setEstimatedCookingTime] = useState<number | ''>('');
     const [validationMessage, setValidationMessage] = useState<string | null>(null);
+    const [minMargin, setMinMargin] = useState(60); // Default to 60 until fetched
     const parsedBulkCostPrice = Number(bulkCostPrice);
     const parsedQuantityPerBulkPurchase = Number(quantityPerBulkPurchase);
     const parsedPrice = Number(price);
@@ -40,8 +42,13 @@ const ItemModal: React.FC<Props> = ({ show, onHide, onSave, item }) => {
         : 0;
 
     const hasValidInputs = parsedBulkCostPrice > 0 && parsedQuantityPerBulkPurchase > 0 && parsedPrice > 0;
-    const isMarginValid = profitMargin >= 60;
+    const isMarginValid = profitMargin >= minMargin;
 
+
+    // Fetches the dynamic minimum profit margin on every component load
+    useEffect(() => {
+        getMinimumMargin().then(m => setMinMargin(m * 100)).catch(console.error);
+    }, []);
 
     // Prefill fields if editing
     useEffect(() => {
@@ -115,7 +122,7 @@ const ItemModal: React.FC<Props> = ({ show, onHide, onSave, item }) => {
         }
 
         if (!isMarginValid) {
-            setValidationMessage('Profit margin must be at least 60%. Please adjust the prices.');
+            setValidationMessage(`Profit margin must be at least ${minMargin.toFixed(0)}%. Please adjust the prices.`);
             return;
         }
 
@@ -299,7 +306,7 @@ const ItemModal: React.FC<Props> = ({ show, onHide, onSave, item }) => {
                     {hasValidInputs && !isMarginValid && (
                         <div className="alert alert-danger mt-3 mb-0 py-2 small fw-bold">
                             <i className="bi bi-exclamation-triangle-fill me-2"></i>
-                            Warning: Profit margin must be at least 60%.
+                            Warning: Profit margin must be at least {minMargin.toFixed(0)}%.
                         </div>
                     )}
                 </div>
