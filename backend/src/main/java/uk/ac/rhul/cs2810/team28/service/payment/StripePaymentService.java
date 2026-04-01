@@ -58,7 +58,8 @@ public class StripePaymentService {
   /**
    * Confirms an existing Stripe PaymentIntent.
    *
-   * @param paymentIntentId Stripe payment intent ID
+   * @param paymentIntentId String Stripe payment intent ID
+   * @para, paymentMethodId String Stripe payment method Id
    * @return confirmed PaymentIntent
    */
   public PaymentIntent confirmStripePayment(String paymentIntentId, String paymentMethodId) {

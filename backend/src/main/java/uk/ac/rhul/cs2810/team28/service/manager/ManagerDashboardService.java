@@ -57,7 +57,7 @@ public class ManagerDashboardService {
     }
 
     /**
-     * Gets all table statuses.
+     * Gets the statuses of all tables in the repository.
      *
      * @return list of table status DTOs
      */
@@ -68,7 +68,7 @@ public class ManagerDashboardService {
     }
 
     /**
-     * Gets active orders (other than cancelled / served orders).
+     * Gets all active orders except for cancelled & served orders.
      *
      * @return list of active order DTOs
      */
@@ -84,7 +84,7 @@ public class ManagerDashboardService {
     }
 
     /**
-     * Gets low stock items where stock level below or at threshold.
+     * Gets all low stock items where stock level is below or at threshold.
      *
      * @return list of low stock item DTOs
      */

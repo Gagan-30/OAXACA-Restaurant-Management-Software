@@ -5,7 +5,7 @@ import jakarta.persistence.*;
 import uk.ac.rhul.cs2810.team28.model.menu.MenuItem;
 
 /**
- * Entity Representing the menu item table.
+ * Entity Representing the order-item table.
  */
 @Entity
 @Table(name = "order_item")

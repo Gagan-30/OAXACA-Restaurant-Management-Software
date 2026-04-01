@@ -15,13 +15,13 @@ public class StaffMemberDTO {
     private double totalProfit;
 
     /**
-     * Creates a new staff member DTO.
+     * Default constructor for creating empty StaffMemberDTO.
      */
     public StaffMemberDTO() {
     }
 
     /**
-     * Creates a new staff member DTO from a User entity.
+     * Constructor for creating a new staff member DTO from a User entity.
      *
      * @param user User entity
      */

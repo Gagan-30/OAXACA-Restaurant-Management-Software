@@ -14,7 +14,7 @@ public class ManagerDashboardResponse {
     private DashboardSummary summary;
 
     /**
-     * Creates a new manager dashboard response DTO.
+     * Constructor for creating a new manager dashboard response DTO.
      */
     public ManagerDashboardResponse() {
     }

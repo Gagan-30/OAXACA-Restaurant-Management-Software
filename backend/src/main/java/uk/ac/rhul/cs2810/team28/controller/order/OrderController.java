@@ -82,18 +82,19 @@ public class OrderController {
   }
 
   /**
-   * GET /orders
-   * <p>
-   * Returns a list of all orders in the system.
+   * GET /orders 
+   * Fetches a list of all orders currently in the system.
+   * Can optionally be filtered by the order's status.
    *
-   * @return : list of Order objects
+   * @param status string mapped to OrderStatus of the order to filter by. (OPTIONAL)
+   * @return A list of all Order objects, or filtered by status if provided.
    */
   @GetMapping
   public List<Order> getOrders(
       @RequestParam(name = "status", required = false) OrderStatus status) {
 
-    // If status is not provided, keep current behaviour basically it will return
-    // all in the list.
+    // If status is not provided, keep current behaviour. It will return
+    // all orders in the list.
     if (status == null) {
       return StreamSupport.stream(orderRepository.findAll().spliterator(), false)
           .collect(Collectors.toList());
@@ -104,11 +105,10 @@ public class OrderController {
   }
 
   /**
-   * GET /orders/cancelled
+   * GET /orders/cancelled 
+   * Allows cancelled items to be viewed separately from active orders.
    * 
-   * allows cancelled items to be views separated from active orders.
-   * 
-   * @return all orders that has been cancelled.
+   * @return List of orders that have been cancelled.
    */
   @GetMapping("/cancelled")
   public List<Order> getCancelledOrders() {
@@ -116,10 +116,12 @@ public class OrderController {
   }
 
   /**
-   * GET /orders/customer
+   * GET /orders/customer 
+   * Fetches a list of all orders.
+   * Can optionally be filtered by a table number.
    * 
-   * @param tableNumber The table number to filter by.
-   * @return A list of orders for the specified table number.
+   * @param tableNumber Int table number to filter by. (OPTIONAL)
+   * @return A list of orders, or filtered by the specified table number if provided.
    */
   @GetMapping("/customer")
   public List<Order> getCustomerOrders(@RequestParam(name = "tableNumber", required = false) Integer tableNumber) {
@@ -136,12 +138,11 @@ public class OrderController {
   }
 
   /**
-   * GET /orders/{orderId}
-   * <p>
-   * Returns a single order by its ID.
+   * GET /orders/{orderId} 
+   * Fetch a single order by its id.
    *
-   * @param orderId : the ID of the order to retrieve
-   * @return : ResponseEntity containing the Order if found, or 404 Not Found
+   * @param orderId Long ID of the order to retrieve
+   * @return ResponseEntity containing the Order if found, else a 404 Not Found response
    */
   @GetMapping("/{orderId}")
   public ResponseEntity<Order> getOrder(@PathVariable Long orderId) {
@@ -151,15 +152,19 @@ public class OrderController {
   }
 
   /**
-   * POST /orders
-   * Creates order for a table
+   * POST /orders 
+   * Creates an order for a given table and assigns a waiter to that table.
    *
-   * @param orderData      : JSON data containing "tableNumber" of order, list of
-   *                       menu "items"
-   *                       containing the "menuItemId", the "quantity" and any
-   *                       "specialInstructions" if given.
+   * @param orderData JSON data containing:
+   *                  the 'tableNumber',
+   *                  the 'guestCount' (1 by default if left null),
+   *                  a list of menu 'items' (containing 'menuItemId',
+   *                  'quantity' and OPTIONAL 'specialInstructions').
+   *                  
    * @param authentication The authentication object.
-   * @return : the created Order
+   * @return ResponseEntity containing the created order if successful,
+   *         or a 400 Bad Request error if the order is not possible.
+   *                            
    */
   @PostMapping
   @Transactional
@@ -267,8 +272,8 @@ public class OrderController {
   /**
    * Saves an order and updates the corresponding table status.
    *
-   * @param order the order to save
-   * @return the saved order
+   * @param order The order to save to the order repository
+   * @return The saved order
    */
   private Order saveOrderAndUpdateTable(Order order) {
     Order saved = orderRepository.save(order);
@@ -283,13 +288,12 @@ public class OrderController {
 
   /**
    * PUT /orders/{orderId}
-   * <p>
    * Updates the details of an existing order.
    *
-   * @param orderId        : the ID of the order to update
-   * @param updatedOrder   : the order object containing updated fields
-   * @param authentication The authentication object.
-   * @return : ResponseEntity containing the updated order, or 404 if not found
+   * @param orderId Long ID of the order to update
+   * @param updatedOrder The order object containing updated fields
+   * @param authentication The authentication object
+   * @return ResponseEntity containing the updated order, or 404 if not found
    */
   @PutMapping("/{orderId}")
   public ResponseEntity<Order> updateOrder(@PathVariable Long orderId, @RequestBody Order updatedOrder,
@@ -307,11 +311,10 @@ public class OrderController {
 
   /**
    * DELETE /orders/{orderId}
-   * <p>
    * Deletes an order by its ID.
    *
-   * @param orderId : the ID of the order to delete
-   * @return : ResponseEntity with status 204 No Content if deleted, or 404 if not
+   * @param orderId Long ID of the order to delete
+   * @return ResponseEntity with status 204 No Content if deleted, or 404 if not
    *         found
    */
   @DeleteMapping("/{orderId}")
@@ -325,10 +328,10 @@ public class OrderController {
 
   /**
    * GET /orders/items
-   * <p>
-   * Returns all orders of a specific status at once
+   * Fetches all orders of a specific status at once.
    *
-   * @param status: string Enum of the status to get
+   * @param status String converted to OrderItemStatus to filter the orders by
+   * @return List of orders with the specified status
    */
   @GetMapping("/items")
   public List<OrderItem> getAllOrderItemsByStatus(@RequestParam OrderItemStatus status) {
@@ -340,10 +343,9 @@ public class OrderController {
 
   /**
    * GET/orders/items/cancelled
+   * Fetches cancelled items to be viewed separately from other item status.
    * 
-   * cancelled items to be viewed separately from other item status.
-   * 
-   * @return list of cancelled OrderItem
+   * @return list of all cancelled OrderItem
    */
   @GetMapping("/items/cancelled")
   public List<OrderItem> getCancelledOrderItems() {
@@ -354,11 +356,14 @@ public class OrderController {
   }
 
   /**
-   * PUT /orders/{id}/status Updates order status
+   * PUT /orders/{id}/status 
+   * Updates order status.
    *
-   * @param orderId : Long id of the order status being updated
-   * @param itemId: Long id of the item status being updated
-   * @param status  : string Enum of the status to update to
+   * @param orderId Long id of the order status being updated
+   * @param itemId  Long id of the item status being updated
+   * @param status  string converted to OrderItemStatus to update it to
+   * @param authentication The authentication object
+   * @return ResponseEntity confirming the update, or 404 if the order is not found
    */
   @PutMapping("/{orderId}/items/{itemId}/status")
   public ResponseEntity<Void> updateOrderItemStatus(
@@ -393,11 +398,13 @@ public class OrderController {
   }
 
   /**
-   * PUT /orders/{orderId}/waiter/accept
+   * PUT /orders/{orderId}/waiter/accept 
+   * Allows the waiter to mark an order as PENDING when they have accepted the order.
+   * Only orders that are ACCEPT_PENDING can be accepted.
    * 
-   * @param orderId        : Long id of the order status being updated
+   * @param orderId Long id of the order status being updated
    * @param authentication The authentication object.
-   * @return : ResponseEntity containing the updated order, or 404 if not found
+   * @return ResponseEntity containing the updated order, or 404 if not found, or 400 if order status is not ACCEPT_PENDING
    */
   @PutMapping("/{orderId}/waiter/accept")
   public ResponseEntity<Order> acceptOrderByWaiter(@PathVariable Long orderId, Authentication authentication) {
@@ -420,15 +427,13 @@ public class OrderController {
   }
 
   /**
-   * PUT /orders/{orderId}/waiter/deliver
+   * PUT /orders/{orderId}/waiter/picked-up
+   * Allows the waiter to mark an order as picked up when the order is ready to be served.
+   * Only orders that are READY or REDONE can be picked up.
    *
-   * Allows the waiter to mark an order as delivered when the customer has been
-   * served. Only orders
-   * that are READY or REDONE can be delivered.
-   *
-   * @param orderId        the ID of the order being delivered
-   * @param authentication The authentication object.
-   * @return the updated Order object or an error response
+   * @param orderId Long ID of the order being picked up
+   * @param authentication The authentication object
+   * @return the updated Order object, or a 404 if order not found, or 400 if the order's status isn't READY or REDONE
    */
   @PutMapping("/{orderId}/waiter/picked-up")
   public ResponseEntity<Order> markOrderPickedUpByWaiter(@PathVariable Long orderId, Authentication authentication) {
@@ -440,7 +445,7 @@ public class OrderController {
       return ResponseEntity.notFound().build();
     }
 
-    // Only orders that are READY can be picked up
+    // Only orders that are READY or REDONE can be picked up
     if (order.getOrderStatus() != OrderStatus.READY
         && order.getOrderStatus() != OrderStatus.REDONE) {
       return ResponseEntity.badRequest().build();
@@ -471,10 +476,12 @@ public class OrderController {
 
   /**
    * PUT /orders/{orderId}/waiter/deliver
+   * Allows the waiter to mark an order as delivered when the order has been served.
+   * Only orders that are READY or REDONE can be picked up.
    * 
-   * @param orderId        : Long id of the order status being updated
+   * @param orderId Long id of the order status being delivered
    * @param authentication The authentication object.
-   * @return the updated Order object or an error response
+   * @return the updated Order object, or a 404 if order not found, or 400 if the order's status isn't READY or REDONE
    */
   @PutMapping("/{orderId}/waiter/deliver")
   public ResponseEntity<Order> markOrderDeliveredByWaiter(@PathVariable Long orderId, Authentication authentication) {
@@ -486,7 +493,7 @@ public class OrderController {
       return ResponseEntity.notFound().build();
     }
 
-    // Only orders that are READY can be delivered
+    // Only orders that are READY or REDONE can be delivered
     if (order.getOrderStatus() != OrderStatus.READY
         && order.getOrderStatus() != OrderStatus.REDONE) {
       return ResponseEntity.badRequest().build();
@@ -515,14 +522,12 @@ public class OrderController {
 
   /**
    * PUT /orders/{orderId}/waiter/redo
+   * Allows the waiter to request a redo after delivery when the customer reports an issue.
+   * Only orders in READY or REDONE can be sent back for a redo.
    *
-   * Allows the waiter to request a redo after delivery when the customer reports
-   * an issue.
-   * Only orders in READY or REDONE can be sent back for remake.
-   *
-   * @param orderId        the ID of the order to request redo for
+   * @param orderId Long ID of the order to request redo for
    * @param authentication The authentication object.
-   * @return the updated Order object or an error response
+   * @return the updated Order object, or a 404 if order not found
    */
   @PutMapping("/{orderId}/waiter/redo")
   public ResponseEntity<Order> requestRedoByWaiter(@PathVariable Long orderId, Authentication authentication) {
@@ -551,10 +556,12 @@ public class OrderController {
 
   /**
    * PUT /orders/{orderId}/kitchen/confirm
+   * Allows a kitchen staff to confirm an order after a waiter has accepted it and set the status to PENDING.
+   * Only orders in PENDING state can be confirmed by kitchen.
    * 
-   * @param orderId        : Long id of the order status being updated
+   * @param orderId Long id of the order status being updated
    * @param authentication The authentication object.
-   * @return the updated Order object or an error response
+   * @return the updated Order object, or a 404 if order not found, or 400 if the order's status isn't PENDING
    */
   @PutMapping("/{orderId}/kitchen/confirm")
   public ResponseEntity<Order> confirmOrderByKitchen(@PathVariable Long orderId, Authentication authentication) {
@@ -577,14 +584,12 @@ public class OrderController {
 
   /**
    * PUT /orders/{orderId}/kitchen/ready
+   * Allows a kitchen staff to mark an order as ready after it has been prepared.
+   * This also triggers the notification for the waiter.
    *
-   * Marks an order as ready for delivery when the kitchen has finished preparing
-   * it. This also
-   * triggers the notification for the waiter.
-   *
-   * @param orderId        the ID of the order to mark as ready
+   * @param orderId Long ID of the order to mark as ready
    * @param authentication The authentication object.
-   * @return the updated Order object or an error response if invalid
+   * @return the updated Order object or a 400 error if invalid
    */
   @PutMapping("/{orderId}/kitchen/ready")
   public ResponseEntity<Order> markOrderReadyByKitchen(@PathVariable Long orderId, Authentication authentication) {
@@ -599,10 +604,11 @@ public class OrderController {
 
   /**
    * PUT /orders/{orderId}/kitchen/reject
+   * Allows the kitchen to reject an order and update its status to CANCELLED.
    * 
-   * @param orderId        : Long id of the order status being updated
+   * @param orderId Long id of the order status being updated
    * @param authentication The authentication object.
-   * @return the updated Order object or an error response
+   * @return the updated Order object or a 404 error if not found
    */
   @PutMapping("/{orderId}/kitchen/reject")
   public ResponseEntity<Order> rejectOrderByKitchen(@PathVariable Long orderId, Authentication authentication) {
@@ -621,13 +627,12 @@ public class OrderController {
 
   /**
    * PUT /orders/{orderId}/served
-   * Marks an order as served. When the order is served,
-   * the sales count of the user who handled the order
-   * is increased by one.
+   * Marks an order as served. 
+   * The sales count of the user who handled the order is increased by one.
    *
-   * @param orderId        id of the order to mark as served
+   * @param orderId Long id of the order to mark as served
    * @param authentication The authentication object.
-   * @return updated order
+   * @return updated order object or a 404 error if it was not found
    */
   @PutMapping("/{orderId}/served")
   public ResponseEntity<Order> markOrderAsServed(@PathVariable Long orderId, Authentication authentication) {
@@ -675,14 +680,11 @@ public class OrderController {
 
   /**
    * PUT /orders/{orderId}/restore
+   * Allows a waiter to restore a cancelled order so that it can be processed again.
    * 
-   * Restores a cancelled order so that it can be processed again - waiter can
-   * restore cancelled
-   * items
-   * 
-   * @param orderId        id of the order to be restored
+   * @param orderId Long id of the order to be restored
    * @param authentication The authentication object.
-   * @return restore order
+   * @return updated order object or 400 bad request if the order is not CANCELLED
    */
   @PutMapping("/{orderId}/restore")
   public ResponseEntity<Order> restoreCancelledOrder(@PathVariable Long orderId, Authentication authentication) {
@@ -718,13 +720,11 @@ public class OrderController {
 
   /**
    * PUT /orders/{orderId}/items
-   *
    * Allows a waiter to add new items to an existing order.
    *
-   *
-   * @param orderId     the id of the order
+   * @param orderId Long id of the order
    * @param requestBody request containing items to add
-   * @return updated order
+   * @return updated order object or 404 if no items are given
    */
   @PutMapping("/{orderId}/items")
   @SuppressWarnings("unchecked")

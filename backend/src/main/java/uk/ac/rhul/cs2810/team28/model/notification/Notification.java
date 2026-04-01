@@ -6,7 +6,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 
 /**
- * Entity representing the 'Notification' table.
+ * Entity representing the 'Notification' table for messages that are sent as alerts.
  */
 @Entity
 @Table(name = "notification")

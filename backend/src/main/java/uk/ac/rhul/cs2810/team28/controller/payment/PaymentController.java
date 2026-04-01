@@ -51,7 +51,7 @@ public class PaymentController {
   /**
    * Returns the bill for a table including all non-cancelled order items.
    *
-   * @param tableId table identifier
+   * @param tableId Long table identifier
    * @return bill payload or 404 if table does not exist
    */
   @GetMapping("/{tableId}/bill")
@@ -83,7 +83,7 @@ public class PaymentController {
    * Marks all active orders for a table as ready to pay and notifies the assigned
    * waiter.
    *
-   * @param tableId table identifier
+   * @param tableId Long table identifier
    * @return status payload, or error if table/order state is invalid
    */
   @PostMapping("/{tableId}/request-payment")
@@ -124,7 +124,7 @@ public class PaymentController {
   /**
    * Creates or updates a payment record for an order.
    *
-   * @param orderId order identifier
+   * @param orderId Long order identifier
    * @param payload request body containing payment amount
    * @return created payment payload or 400 if request is invalid
    */
@@ -159,7 +159,7 @@ public class PaymentController {
    * Confirms payment initiation for an order by moving payment status to
    * PROCESSING.
    *
-   * @param orderId order identifier
+   * @param orderId Long order id
    * @return updated payment payload or 400 if payment/order does not exist
    */
   @PostMapping("/{orderId}/payment/confirm")
@@ -194,7 +194,7 @@ public class PaymentController {
    * Converts a single order item into a bill item payload with unit and line
    * totals.
    *
-   * @param item order item to convert
+   * @param item orderitem to convert
    * @return map representation of a bill item
    */
   private Map<String, Object> toBillItem(OrderItem item) {
@@ -215,7 +215,7 @@ public class PaymentController {
    * Resolves the bill status for a table based on associated order and payment
    * states.
    *
-   * @param orders all orders associated with the table
+   * @param orders List of orders associated with the table
    * @return computed bill status
    */
   private BillStatus resolveBillStatus(List<Order> orders) {
@@ -243,7 +243,7 @@ public class PaymentController {
   /**
    * Rounds a double value to two decimal places.
    *
-   * @param value the value to round
+   * @param value Double value to round
    * @return the rounded value
    */
   private double roundToTwoDecimals(double value) {

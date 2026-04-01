@@ -18,13 +18,21 @@ public interface NotificationRepository extends CrudRepository<Notification, Lon
   // filter for unread notifications for a user.
   List<Notification> findByUserIdAndReadFalse(Long userId);
   
-  // updates single notification's read to true
+  /**
+   * Updates a single notification's read value to true.
+   * 
+   * @param id Long id of the notification to update
+   */
   @Transactional
   @Modifying
   @Query("UPDATE Notification notification SET notification.read = true WHERE notification.id = :id")
   void markAsRead(Long id);
   
-  // updates read to true for all of a users notifications
+  /**
+   *  Updates read to true for all of a users notifications.
+   *  
+   *  @param id Long id of the user
+   */
   @Transactional
   @Modifying
   @Query("UPDATE Notification notification SET notification.read = true WHERE notification.userId = :userId")

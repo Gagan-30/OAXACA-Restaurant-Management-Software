@@ -19,13 +19,13 @@ public class TableStatusDTO {
     private LocalDateTime lastUpdated;
 
     /**
-     * Creates a new table status DTO.
+     * Default constructor for creating a new empty table status DTO.
      */
     public TableStatusDTO() {
     }
 
     /**
-     * Creates a new table status DTO from a RestaurantTable entity.
+     * Constructor for creating a new table status DTO from a RestaurantTable entity.
      *
      * @param table RestaurantTable entity
      */

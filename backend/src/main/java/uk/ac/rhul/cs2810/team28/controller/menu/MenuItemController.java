@@ -55,7 +55,8 @@ public class MenuItemController {
     }
 
     /**
-     * GET /menuitems gets all menu items.
+     * GET /menuitems
+     * Fetches all menu items.
      * 
      * @return A list of all menu items.
      */
@@ -66,10 +67,11 @@ public class MenuItemController {
     }
 
     /**
-     * GET /menuitems/image gets an image.
+     * GET /menuitems/image
+     * Gets an image from its path.
      * 
-     * @param imagePath The path to the image.
-     * @return A response entity with the image.
+     * @param imagePath String path to the image.
+     * @return A response entity with the image or 404 if not found
      */
     @GetMapping("/image")
     public ResponseEntity<Resource> getImage(@RequestParam("path") String imagePath) {
@@ -98,10 +100,11 @@ public class MenuItemController {
     }
 
     /**
-     * POST /menuitems saves menu items to the database.
+     * POST /menuitems
+     * Saves menu items to the database.
      * 
      * @param menuItem The menu item to save.
-     * @return A response entity with the saved menu item.
+     * @return A response entity with the saved menu item or 400 if bad request
      */
     @PostMapping
     public ResponseEntity<?> addMenuItem(@RequestBody MenuItem menuItem) {
@@ -132,11 +135,12 @@ public class MenuItemController {
     }
 
     /**
-     * PUT /menuitems/{id} updates a menu item.
+     * PUT /menuitems/{id} 
+     * Updates menu item with the given fields.
      * 
-     * @param id          The ID of the menu item to update.
+     * @param id Long ID of the menu item to update.
      * @param updatedItem The updated menu item.
-     * @return A response entity with the updated menu item.
+     * @return A response entity with the updated menu item or 404 if bad request
      */
     @PutMapping("/{id}")
     public ResponseEntity<?> updateMenuItem(@PathVariable Long id, @RequestBody MenuItem updatedItem) {
@@ -191,10 +195,11 @@ public class MenuItemController {
     }
 
     /**
-     * DELETE /menuitems/{id} deletes a menu item.
+     * DELETE /menuitems/{id} 
+     * Deletes a menu item.
      * 
-     * @param id The ID of the menu item to delete.
-     * @return A response entity.
+     * @param id Long ID of the menu item to delete.
+     * @return An empty response entity or 404 if the menu item doesn't exist.
      */
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteMenuItem(@PathVariable Long id) {

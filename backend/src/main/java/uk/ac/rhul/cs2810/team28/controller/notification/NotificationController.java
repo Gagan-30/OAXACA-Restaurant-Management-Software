@@ -31,8 +31,8 @@ public class NotificationController {
   }
 
   /**
-   * GET /api/notifications Fetch all notifications for the currently logged-in
-   * user.
+   * GET /api/notifications
+   * Fetch all notifications for the currently logged-in user.
    * 
    * @param auth The authentication object.
    * @return A response entity.
@@ -45,10 +45,11 @@ public class NotificationController {
   }
 
   /**
-   * POST /api/notifications Create a new notification.
+   * POST /api/notifications 
+   * Create a new notification.
    * 
    * @param param The notification to create.
-   * @param auth  The authentication object.
+   * @param auth The authentication object.
    * @return A response entity with the created notification.
    */
   @PostMapping
@@ -75,8 +76,8 @@ public class NotificationController {
   }
 
   /**
-   * GET /api/notifications/unread Fetch only unread notifications for the
-   * currently logged-in user.
+   * GET /api/notifications/unread 
+   * Fetch only unread notifications for the currently logged-in user.
    * 
    * @param auth The authentication object.
    * @return A response entity with the unread notifications.
@@ -89,9 +90,10 @@ public class NotificationController {
   }
 
   /**
-   * POST /api/notifications/{id}/read Mark a single notification as read.
+   * POST /api/notifications/{id}/read 
+   * Mark a single notification as read.
    * 
-   * @param id   The ID of the notification to mark as read.
+   * @param id   Long ID of the notification to mark as read.
    * @param auth The authentication object.
    * @return A response entity.
    */
@@ -111,8 +113,8 @@ public class NotificationController {
   }
 
   /**
-   * POST /api/notifications/read-all Mark all notifications as read for the
-   * currently logged-in user.
+   * POST /api/notifications/read-all 
+   * Mark all notifications as read for the currently logged-in user.
    * 
    * @param auth The authentication object.
    * @return A response entity.

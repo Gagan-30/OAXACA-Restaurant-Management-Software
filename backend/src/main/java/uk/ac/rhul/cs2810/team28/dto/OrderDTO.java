@@ -24,7 +24,7 @@ public class OrderDTO {
     }
 
     /**
-     * Creates a new order DTO from an Order entity.
+     * Constructor for creating a new order DTO from an Order entity.
      *
      * @param order Order entity
      */

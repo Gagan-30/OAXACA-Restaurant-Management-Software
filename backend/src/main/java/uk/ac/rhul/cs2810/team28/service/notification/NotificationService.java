@@ -43,6 +43,7 @@ public class NotificationService {
    * Sends a notification when an order is ready.
    * 
    * @param order the order that is ready.
+   * @param createdByUserId Long id of user that the notification was created by
    */
   public void notifyWaiterOrderReady(Order order, Long createdByUserId) {
     if (order == null || order.getUser() == null || order.getUser().getId() == null)
@@ -54,9 +55,9 @@ public class NotificationService {
   /**
    * Creates a new notification.
    * 
-   * @param userId  the id of the user to be the recipient of the notification.
-   * @param message the message contained in the notification.
-   * @param type    the type of notification being sent.
+   * @param userId  Long id of the user to be the recipient of the notification.
+   * @param message String message contained in the notification.
+   * @param type    NotificationType type of notification being sent.
    * @return saved notification on the database.
    */
   public Notification createNotifcation(Long userId, String message, NotificationType type) {
@@ -66,9 +67,10 @@ public class NotificationService {
   /**
    * Creates and saves a notification in the database.
    *
-   * @param userId  the ID of the user receiving the notification
-   * @param message the notification message
-   * @param type    the type of notification
+   * @param userId  Long ID of the user receiving the notification
+   * @param createdByUserId Long id of the user that the notification was created by
+   * @param message String notification message
+   * @param type    NotificationType type of notification
    * @return the saved Notification entity
    */
   public Notification createNotification(Long userId, Long createdByUserId, String message, NotificationType type) {
@@ -84,9 +86,9 @@ public class NotificationService {
   /**
    * Creates and saves a notification in the database.
    * 
-   * @param userId  the ID of the user receiving the notification
-   * @param message the notification message
-   * @param type    the type of notification
+   * @param userId  Long ID of the user receiving the notification
+   * @param message String notification message
+   * @param type    Notification type of notification
    * @return the saved notification entity
    */
   public Notification createNotification(Long userId, String message, NotificationType type) {
@@ -97,9 +99,10 @@ public class NotificationService {
    * Creates a notification, stores it in the database, and sends it in real-time
    * via WebSocket.
    *
-   * @param userId  the ID of the user receiving the notification
-   * @param message the notification message
-   * @param type    the notification type
+   * @param userId  Long ID of the user receiving the notification
+   * @param createdByUserId Long id of the user that the notification was created by
+   * @param message String notification message
+   * @param type    NotificationType notification type
    * @return the saved notification entity
    */
   public Notification createAndDispatchNotification(Long userId, Long createdByUserId, String message,
@@ -118,9 +121,9 @@ public class NotificationService {
    * Creates a notification, stores it in the database, and sends it in real-time
    * via WebSocket.
    * 
-   * @param userId  the ID of the user receiving the notification
-   * @param message the notification message
-   * @param type    the type of notification
+   * @param userId  Long ID of the user receiving the notification
+   * @param message String notification message
+   * @param type    NotificationType type of notification
    * @return the saved notification entity
    */
   public Notification createAndDispatchNotification(Long userId, String message, NotificationType type) {
@@ -131,6 +134,7 @@ public class NotificationService {
    * Sends a notification to the waiter when a new order is created.
    *
    * @param order the order that was created
+   * @param createdByUserId Long id of the user that the notification was created by
    */
   public void notifyOrderCreated(Order order, Long createdByUserId) {
     if (order == null)
@@ -156,6 +160,7 @@ public class NotificationService {
    * placed.
    *
    * @param order the order created by the customer
+   * @param createdByUserId Long id of the user that the notification was created by
    */
   public void notifyNewCustomerOrder(Order order, Long createdByUserId) {
     if (order == null)
@@ -183,7 +188,6 @@ public class NotificationService {
    * Sends a notification when the status of an order changes.
    *
    * @param order   the order whose status has changed
-   * @param context optional additional context describing the update
    */
   private Long resolveRecipientId(Order order) {
     if (order == null)
@@ -209,8 +213,8 @@ public class NotificationService {
    * Sends a notification when the status of an order changes.
    * 
    * @param order           the order whose status has changed
-   * @param context         optional additional context describing the update
-   * @param createdByUserId the ID of the user who created the notification
+   * @param context         String optional additional context describing the update
+   * @param createdByUserId Long ID of the user who created the notification
    */
   public void notifyOrderStatusChanged(Order order, String context, Long createdByUserId) {
     Long recipientId = resolveRecipientId(order);
@@ -235,8 +239,8 @@ public class NotificationService {
    * Sends a notification when an order is delivered.
    * 
    * @param order           the order that was delivered
-   * @param context         optional additional context describing the update
-   * @param createdByUserId the ID of the user who created the notification
+   * @param context         String optional additional context describing the update
+   * @param createdByUserId Long ID of the user who created the notification
    */
   public void notifyOrderDelivered(Order order, String context, Long createdByUserId) {
     Long recipientId = resolveRecipientId(order);
@@ -261,8 +265,8 @@ public class NotificationService {
    * Sends a notification when a redo is requested for an order.
    * 
    * @param order           the order for which a redo was requested
-   * @param context         optional additional context describing the update
-   * @param createdByUserId the ID of the user who created the notification
+   * @param context         String optional additional context describing the update
+   * @param createdByUserId Long ID of the user who created the notification
    */
   public void notifyOrderRedoRequested(Order order, String context, Long createdByUserId) {
     Long recipientId = resolveRecipientId(order);
@@ -281,7 +285,8 @@ public class NotificationService {
    * Sends a notification when the kitchen updates an order.
    *
    * @param order         the order being updated
-   * @param updateMessage optional custom update message
+   * @param updateMessage String optional custom update message
+   * @param createdByUserId Long ID of the user who created the notification
    */
   public void notifyKitchenUpdate(Order order, String updateMessage, Long createdByUserId) {
     if (order == null)
@@ -307,7 +312,8 @@ public class NotificationService {
    * Sends a notification to all kitchen staff.
    *
    * @param order   the order related to the update
-   * @param message the message to send to kitchen staff
+   * @param message String message to send to kitchen staff
+   * @param createdByUserId Long ID of the user who created the notification
    */
   public void notifyKitchenStaff(Order order, String message, Long createdByUserId) {
     if (order == null)
@@ -330,7 +336,7 @@ public class NotificationService {
   /**
    * Gives list of notifications for a user, sorted by newest.
    * 
-   * @param userId the id of the relevant user.
+   * @param userId Long id of the relevant user.
    * @return a list of notifications for the user.
    */
   public List<Notification> getNotificationsForUser(Long userId) {
@@ -340,7 +346,7 @@ public class NotificationService {
   /**
    * Gives list of notifications for user that havent been read yet.
    * 
-   * @param userId the id of the relevant user.
+   * @param userId Long id of the relevant user.
    * @return a list of unread notifications.
    */
   public List<Notification> getUnreadNotifications(Long userId) {
@@ -350,7 +356,7 @@ public class NotificationService {
   /**
    * Marks given notification as read.
    * 
-   * @param notificationId the id of the notification to be marked as read.
+   * @param notificationId Long id of the notification to be marked as read.
    */
   @Transactional
   public void markNotificationAsRead(Long notificationId) {
@@ -360,7 +366,7 @@ public class NotificationService {
   /**
    * Marks all notifications for a user as read.
    * 
-   * @param userId the id of the user to set all their notifications to read.
+   * @param userId Long id of the user to set all their notifications to read.
    */
   @Transactional
   public void markAllNotificationsAsRead(Long userId) {
@@ -370,10 +376,10 @@ public class NotificationService {
   /**
    * Sends a notification to the manager dashboard.
    * 
-   * @param eventType   the type of event
-   * @param message     the message to send
-   * @param orderId     the ID of the order
-   * @param tableNumber the number of the table
+   * @param eventType   String type of event
+   * @param message     String message to send
+   * @param orderId     Long ID of the order
+   * @param tableNumber Int number of the table
    */
   private void sendManagerDashboardEvent(String eventType, String message, Long orderId, Integer tableNumber) {
     ManagerDashboardEvent event = new ManagerDashboardEvent(eventType, message, orderId, tableNumber);
@@ -385,8 +391,8 @@ public class NotificationService {
    * Sends a notification to the manager dashboard when the status of a table
    * changes.
    * 
-   * @param tableNumber the number of the table
-   * @param message     the message to send
+   * @param tableNumber Long number of the table
+   * @param message     String message to send
    */
   public void notifyTableStatusChanged(Integer tableNumber, String message) {
     sendManagerDashboardEvent(
@@ -400,7 +406,7 @@ public class NotificationService {
    * Sends a notification to the manager dashboard when the stock level is
    * updated.
    * 
-   * @param message the message to send
+   * @param message String message to send
    */
   public void notifyStockLevelUpdated(String message) {
     sendManagerDashboardEvent(

@@ -22,7 +22,7 @@ public interface OrderRepository extends CrudRepository<Order, Long> {
   /**
    * Finds orders by table number.
    * 
-   * @param tableNumber the table number
+   * @param tableNumber Int table number
    * @return the list of orders
    */
   List<Order> findByTableNumber(Integer tableNumber);

@@ -14,7 +14,7 @@ public interface TableRepository extends CrudRepository<RestaurantTable, Long> {
     /**
      * Finds tables assigned to a specific waiter.
      * 
-     * @param waiter the waiter
+     * @param waiter User waiter being assigned
      * @return the list of tables
      */
     List<RestaurantTable> findByAssignedWaiter(User waiter);
@@ -29,7 +29,7 @@ public interface TableRepository extends CrudRepository<RestaurantTable, Long> {
     /**
      * Finds tables in a specific section.
      * 
-     * @param section the section
+     * @param section String section being searched
      * @return the list of tables
      */
     List<RestaurantTable> findBySection(String section);
@@ -37,7 +37,7 @@ public interface TableRepository extends CrudRepository<RestaurantTable, Long> {
     /**
      * Finds a table by table number.
      * 
-     * @param tableNumber the table number
+     * @param tableNumber Int table number
      * @return the table
      */
     Optional<RestaurantTable> findByTableNumber(Integer tableNumber);
@@ -45,7 +45,7 @@ public interface TableRepository extends CrudRepository<RestaurantTable, Long> {
     /**
      * Finds tables that are occupied.
      * 
-     * @param occupied the occupied status
+     * @param occupied Bool occupied status
      * @return the list of tables
      */
     List<RestaurantTable> findByOccupied(boolean occupied);
