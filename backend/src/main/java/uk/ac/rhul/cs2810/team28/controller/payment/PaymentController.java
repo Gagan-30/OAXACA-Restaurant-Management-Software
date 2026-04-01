@@ -3,6 +3,7 @@ package uk.ac.rhul.cs2810.team28.controller.payment;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDateTime;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -140,14 +141,16 @@ public class PaymentController {
       double amount = Double.parseDouble(amountValue.toString());
       Payment payment = paymentService.createPayment(orderId, amount);
 
-      return ResponseEntity.ok(Map.of(
-          "paymentId", payment.getId(),
-          "orderId", orderId,
-          "amount", roundToTwoDecimals(payment.getAmount() == null ? 0 : payment.getAmount()),
-          "method", payment.getMethod() == null ? null : payment.getMethod().name(),
-          "status", payment.getStatus() == null ? null : payment.getStatus().name(),
-          "paymentIntentId", payment.getPaymentIntentId(),
-          "clientSecret", payment.getTransactionId()));
+      Map<String, Object> response = new HashMap<>();
+      response.put("paymentId", payment.getId());
+      response.put("orderId", orderId);
+      response.put("amount", roundToTwoDecimals(payment.getAmount() == null ? 0 : payment.getAmount()));
+      response.put("method", payment.getMethod() == null ? null : payment.getMethod().name());
+      response.put("status", payment.getStatus() == null ? null : payment.getStatus().name());
+      response.put("paymentIntentId", payment.getPaymentIntentId());
+      response.put("clientSecret", payment.getTransactionId());
+
+      return ResponseEntity.ok(response);
     } catch (IllegalArgumentException ex) {
       return ResponseEntity.badRequest().body(Map.of("message", ex.getMessage()));
     } catch (IllegalStateException ex) {
@@ -175,14 +178,16 @@ public class PaymentController {
           : payload.get("paymentMethodId").toString();
       Payment payment = paymentService.confirmPayment(orderId, paymentIntentId, paymentMethodId);
 
-      return ResponseEntity.ok(Map.of(
-          "paymentId", payment.getId(),
-          "orderId", orderId,
-          "amount", roundToTwoDecimals(payment.getAmount() == null ? 0 : payment.getAmount()),
-          "method", payment.getMethod() == null ? null : payment.getMethod().name(),
-          "status", payment.getStatus() == null ? null : payment.getStatus().name(),
-          "paymentIntentId", payment.getPaymentIntentId(),
-          "clientSecret", payment.getTransactionId()));
+      Map<String, Object> response = new HashMap<>();
+      response.put("paymentId", payment.getId());
+      response.put("orderId", orderId);
+      response.put("amount", roundToTwoDecimals(payment.getAmount() == null ? 0 : payment.getAmount()));
+      response.put("method", payment.getMethod() == null ? null : payment.getMethod().name());
+      response.put("status", payment.getStatus() == null ? null : payment.getStatus().name());
+      response.put("paymentIntentId", payment.getPaymentIntentId());
+      response.put("clientSecret", payment.getTransactionId());
+
+      return ResponseEntity.ok(response);
     } catch (IllegalArgumentException ex) {
       return ResponseEntity.badRequest().body(Map.of("message", ex.getMessage()));
     } catch (IllegalStateException ex) {
