@@ -25,7 +25,7 @@ public class OrderValidationService {
     /**
      * Checks that quantity provided is valid and is greater than zero.
      * 
-     * @param quantity the quantity to validate
+     * @param quantity Int quantity to validate
      */
     public void validateQuantity(int quantity) {
         if (quantity <= 0) {
@@ -36,7 +36,7 @@ public class OrderValidationService {
     /**
      * Checks that the menu items exists and available to order.
      *
-     * @param menuItemId the id of menu item being oredered
+     * @param menuItemId Long id of menu item being ordered
      * @return the valid MenuItem object if all checks pass
      */
     public MenuItem validateMenuItem(Long menuItemId) {
@@ -62,8 +62,8 @@ public class OrderValidationService {
     /**
      * Validates both quantity and menu item.
      * 
-     * @param menuItemId        the id of menu item being ordered
-     * @param requestedQuantity the quantity being ordered
+     * @param menuItemId        Long id of menu item being ordered
+     * @param requestedQuantity Int quantity being ordered
      * @return the valid MenuItem object if all checks pass
      */
     public MenuItem validateOrderItem(Long menuItemId, int requestedQuantity) {

@@ -44,7 +44,7 @@ public class OrderService {
   /**
    * Calculates the total price of the order.
    * 
-   * @param order the order to calculate the total price of
+   * @param order Long order to calculate the total price of
    * @return the updated order with the total price calculated
    */
   @Transactional
@@ -79,7 +79,7 @@ public class OrderService {
   /**
    * Adds new items to an existing order.
    *
-   * @param orderId the id of the existing order
+   * @param orderId Long id of the existing order
    * @param items   the items to add
    * @return the updated order
    */

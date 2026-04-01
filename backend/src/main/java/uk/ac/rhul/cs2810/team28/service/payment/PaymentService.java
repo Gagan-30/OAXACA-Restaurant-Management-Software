@@ -52,9 +52,9 @@ public class PaymentService {
 	/**
 	 * Creates a new payment for the given order.
 	 * 
-	 * @param orderId the id of the order to create a payment for
-	 * @param amount  the amount to charge
-	 * @return the created payment
+	 * @param orderId Long id of the order to create a payment for
+	 * @param amount  Double amount to charge
+	 * @return the created payment or error if unsucessful
 	 */
 	@Transactional
 	public Payment createPayment(Long orderId, Double amount) {
@@ -99,10 +99,10 @@ public class PaymentService {
 	/**
 	 * Confirms the payment for the given order.
 	 * 
-	 * @param orderId         the id of the order to confirm the payment for
-	 * @param paymentIntentId the id of the payment intent
-	 * @param paymentMethodId the id of the payment method
-	 * @return the confirmed payment
+	 * @param orderId         Long id of the order to confirm the payment for
+	 * @param paymentIntentId Long id of the payment intent
+	 * @param paymentMethodId Long id of the payment method
+	 * @return the confirmed payment or error if unsucessful
 	 */
 	@Transactional
 	public Payment confirmPayment(Long orderId, String paymentIntentId, String paymentMethodId) {
@@ -149,7 +149,7 @@ public class PaymentService {
 	/**
 	 * Marks the order as paid.
 	 * 
-	 * @param orderId the id of the order to mark as paid
+	 * @param orderId Long id of the order to mark as paid
 	 * @return the updated payment
 	 */
 	@Transactional
@@ -171,7 +171,7 @@ public class PaymentService {
 	/**
 	 * Notifies the waiter that the table is ready to pay.
 	 * 
-	 * @param tableId the id of the table to notify the waiter about
+	 * @param tableId Long id of the table to notify the waiter about
 	 */
 	public void notifyWaiterTableReady(Long tableId) {
 		RestaurantTable table = tableRepository.findById(tableId)

@@ -38,8 +38,8 @@ public class KitchenOrderService {
   /**
    * Checks that the order exists and is currently in PENDING state.
    *
-   * @param orderId is the id of the order being checked
-   * @return the Order if it exists and is in PENDING state
+   * @param orderId Long id of the order being checked
+   * @return the Order if it exists and is in PENDING state, or error if not found
    */
   public Order validateOrderIsPending(Long orderId) {
 
@@ -61,7 +61,7 @@ public class KitchenOrderService {
   /**
    * Confirms the order by updating its status and updated_at timestamp.
    *
-   * @param orderId the id of the order to confirm
+   * @param orderId Long id of the order to confirm
    * @return the updated Order after saving
    */
   public Order confirmOrder(Long orderId) {
@@ -77,8 +77,8 @@ public class KitchenOrderService {
   /**
    * Marks the order as READY when kitchen has finished preparing it.
    *
-   * @param orderId the id of the order to mark as ready
-   * @return the updated Order after saving
+   * @param orderId Long id of the order to mark as ready
+   * @return the updated Order after saving or error if the order was not found or is in incompatible state
    */
   public Order markOrderReady(Long orderId, Long createdByUserId) {
 
@@ -119,7 +119,7 @@ public class KitchenOrderService {
   /**
    * Rejects the order by updating its status and updated_at timestamp.
    *
-   * @param orderId the id of the order to reject
+   * @param orderId Long id of the order to reject
    * @return the updated Order after saving
    */
   public Order rejectOrder(Long orderId) {
@@ -135,7 +135,7 @@ public class KitchenOrderService {
   /**
    * Calculates time elapsed since order creation.
    *
-   * @param orderId the id of the order
+   * @param orderId Long id of the order
    * @return the time elapsed since order creation.
    */
   public String getTimeSinceOrder(Long orderId) {
