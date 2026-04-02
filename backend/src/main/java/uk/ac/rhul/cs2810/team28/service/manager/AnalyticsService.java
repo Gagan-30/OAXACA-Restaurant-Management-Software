@@ -52,9 +52,18 @@ public class AnalyticsService {
                                                         .sum();
                                         double dayProfit = entry.getValue().stream()
                                                         .flatMap(o -> o.getOrderItems().stream())
-                                                        .mapToDouble(item -> (item.getPriceAtOrderTime()
-                                                                        - item.getCostPriceAtOrderTime())
-                                                                        * item.getQuantity())
+                                                        .mapToDouble(item -> {
+                                                            double price = item.getPriceAtOrderTime();
+                                                            double cost = item.getCostPriceAtOrderTime();
+                                                            
+                                                            // Defensive: if cost snapshot is missing or obviously a bulk price, 
+                                                            // use the current menu item unit cost
+                                                            if (cost <= 0 || (item.getMenuItem() != null && cost >= item.getMenuItem().getCostPrice() && item.getMenuItem().getQuantityPerBulk() > 1)) {
+                                                                cost = (item.getMenuItem() != null) ? item.getMenuItem().getUnitCostPrice() : cost;
+                                                            }
+                                                            
+                                                            return (price - cost) * item.getQuantity();
+                                                        })
                                                         .sum();
                                         return new AnalyticsDTO.DailySummaryDTO(entry.getKey(), dayRev, dayProfit);
                                 })
@@ -81,8 +90,15 @@ public class AnalyticsService {
                 Map<String, AnalyticsDTO.ItemProfitDTO> itemMap = new HashMap<>();
                 orders.stream().flatMap(o -> o.getOrderItems().stream()).forEach(item -> {
                         String name = item.getMenuItem().getName();
-                        double profit = (item.getPriceAtOrderTime() - item.getCostPriceAtOrderTime())
-                                        * item.getQuantity();
+                        double price = item.getPriceAtOrderTime();
+                        double cost = item.getCostPriceAtOrderTime();
+                        
+                        // Defensive check: ensure cost isn't accidentally a bulk price
+                        if (cost <= 0 || (item.getMenuItem() != null && cost >= item.getMenuItem().getCostPrice() && item.getMenuItem().getQuantityPerBulk() > 1)) {
+                            cost = (item.getMenuItem() != null) ? item.getMenuItem().getUnitCostPrice() : cost;
+                        }
+                        
+                        double profit = (price - cost) * item.getQuantity();
                         int qty = item.getQuantity();
                         if (itemMap.containsKey(name)) {
                                 AnalyticsDTO.ItemProfitDTO existing = itemMap.get(name);

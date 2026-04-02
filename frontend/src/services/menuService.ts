@@ -26,6 +26,8 @@ interface BackendMenuItem {
     calories?: number;
     imageUrl?: string;
     estimatedCookingTime?: number;
+    totalProfitRealized?: number;
+    totalQuantitySold?: number;
 }
 
 interface BackendMenuItemCreate {
@@ -50,6 +52,8 @@ interface BackendMenuItemCreate {
     calories?: number;
     imageUrl?: string;
     estimatedCookingTime?: number;
+    totalProfitRealized?: number;
+    totalQuantitySold?: number;
 }
 // For PUT requests, we need to include the ID as well
 interface BackendMenuItemUpdate extends BackendMenuItemCreate {
@@ -81,7 +85,9 @@ export const mapToFrontend = (backendItem: BackendMenuItem): MenuItem => {
         allergens: backendItem.allergiesList ?? [],
         calories: backendItem.calories,
         imageUrl: backendItem.imageUrl,
-        estimatedCookingTime: backendItem.estimatedCookingTime ?? 10
+        estimatedCookingTime: backendItem.estimatedCookingTime ?? 10,
+        totalProfitRealized: backendItem.totalProfitRealized ?? 0,
+        totalQuantitySold: backendItem.totalQuantitySold ?? 0
     };
 };
 
@@ -129,7 +135,9 @@ const mapCreateToBackend = (item: Omit<MenuItem, 'id'>): BackendMenuItemCreate =
     allergiesList: item.allergens ?? [],
     calories: item.calories ?? 0,
     imageUrl: item.imageUrl?.trim() || undefined,
-    estimatedCookingTime: item.estimatedCookingTime ?? 10
+    estimatedCookingTime: item.estimatedCookingTime ?? 10,
+    totalProfitRealized: item.totalProfitRealized ?? 0,
+    totalQuantitySold: item.totalQuantitySold ?? 0
 });
 
 // Convert frontend -> backend for updates

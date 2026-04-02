@@ -455,6 +455,9 @@ public class MenuItem {
      */
     public void setCostPrice(double costPrice) {
         this.costPrice = costPrice;
+        this.unitCostPrice = (this.quantityPerBulk != null && this.quantityPerBulk > 0) 
+            ? costPrice / this.quantityPerBulk 
+            : costPrice;
     }
 
     /**
@@ -472,7 +475,8 @@ public class MenuItem {
      * @param quantityPerBulk quantity per bulk purchase
      */
     public void setQuantityPerBulk(int quantityPerBulk) {
-        this.quantityPerBulk = quantityPerBulk;
+        this.quantityPerBulk = quantityPerBulk > 0 ? quantityPerBulk : 1;
+        this.unitCostPrice = (double) this.costPrice / this.quantityPerBulk;
     }
 
     /**

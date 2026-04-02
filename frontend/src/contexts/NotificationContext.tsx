@@ -13,6 +13,7 @@ interface NotificationContextProps {
 	markAsRead: (id: number) => Promise<void>;
 	markAllAsRead: () => Promise<void>;
 	addNotification: (notification: Notification) => void;
+	sendNotification: (title: string, message: string, type: Notification['type']) => Promise<void>;
 	showToast: (title: string, message: string, variant?: 'success' | 'info' | 'warning' | 'danger') => void;
 }
 
@@ -92,6 +93,32 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
 
 		setToastQueue(prev => [notification, ...prev]);
 	}, []);
+
+	// Send and Persist a new notification
+	const sendNotification = useCallback(async (title: string, message: string, type: Notification['type'] = 'ALERT') => {
+		try {
+			const notification: any = {
+				userId: 0, // Broadcast to all
+				title,
+				message,
+				type,
+				createdAt: new Date(),
+				read: false
+			};
+			
+			// This will be broadcast by the backend to everyone, 
+			// including our own WebSocket subscriber!
+			const { createNotification } = await import('../services/notificationService');
+			await createNotification(notification as Notification);
+			
+			// Note: local addNotification() is usually called automatically 
+			// through the WebSocket listener in useEffect for consistency.
+		} catch (error) {
+			console.error('Failed to send notification:', error);
+			// Fallback to local-only toast if backend fails
+			showToast(title, message, 'danger');
+		}
+	}, [showToast]);
 
 	useEffect(() => {
 		fetchNotifications();
@@ -186,6 +213,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
 				markAsRead,
 				markAllAsRead,
 				addNotification,
+				sendNotification,
 				showToast
 			}}
 		>

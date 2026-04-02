@@ -151,7 +151,7 @@ public class MenuItemController {
                                 updatedItem.getQuantityPerBulk(), updatedItem.getSellingPrice());
                         existing.setCostPrice(updatedItem.getCostPrice());
                         existing.setQuantityPerBulk(updatedItem.getQuantityPerBulk());
-                        existing.setSellingPrice(existing.getSellingPrice());
+                        existing.setSellingPrice(updatedItem.getSellingPrice());
 
                         double unitCost = pricingService.calculateUnitCost(existing.getCostPrice(),
                                 existing.getQuantityPerBulk());
@@ -180,6 +180,8 @@ public class MenuItemController {
                         existing.setCalories(updatedItem.getCalories());
                         existing.setImageUrl(updatedItem.getImageUrl());
                         existing.setEstimatedCookingTime(updatedItem.getEstimatedCookingTime());
+                        existing.setTotalProfitRealized(updatedItem.getTotalProfitRealized());
+                        existing.setTotalQuantitySold(updatedItem.getTotalQuantitySold());
 
                         MenuItem saved = menuItemRepository.save(existing);
                         broadcastMenuItem(saved);
