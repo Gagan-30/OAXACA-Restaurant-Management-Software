@@ -1,0 +1,224 @@
+.customer-menu-page {
+    display: flex;
+    min-height: 100vh;
+    font-family: 'Outfit', sans-serif;
+    background-color: var(--mx-stone);
+}
+
+.customer-menu-content {
+    flex: 1;
+    padding: 2.5rem;
+    background-color: #ffffff;
+    border: 1px solid var(--mx-glass-border);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+    border-radius: 20px;
+    margin: 2rem;
+}
+
+.customer-menu-content .dietary-filter {
+    padding: 0.75rem 1.25rem;
+    border: 1px solid var(--mx-indigo);
+    border-radius: 12px;
+    background-color: rgba(99, 102, 241, 0.05);
+    font-weight: 700;
+    color: var(--mx-charcoal);
+}
+
+/* --- ORDER SUMMARY (OFFCANVAS BASKET) --- */
+
+/* The main slide-out panel */
+.offcanvas.offcanvas-end {
+    background-color: var(--mx-charcoal);
+    color: #ffffff;
+    border-left: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: -20px 0 40px rgba(0, 0, 0, 0.2);
+}
+
+/* The Header */
+.offcanvas-header {
+    border-bottom: 1px solid #334155;
+    padding-bottom: 1rem;
+}
+
+.offcanvas-title {
+    color: #ffffff;
+    font-weight: 800;
+    text-transform: uppercase;
+    font-family: 'Marcellus', serif;
+    font-size: 1.75rem;
+}
+
+/* Make the X close button white instead of black */
+.offcanvas-header .btn-close {
+    filter: invert(1) grayscale(100%) brightness(200%);
+}
+
+/* Individual Item Rows in the Basket */
+.offcanvas-body .list-group-item {
+    background-color: transparent;
+    color: #ffffff;
+    border-bottom: 1px solid #334155;
+    padding: 1.2rem 0;
+}
+
+.offcanvas-body .list-group-item:last-child {
+    border-bottom: none;
+}
+
+/* Override the Bootstrap muted text to be readable on Red */
+.offcanvas-body .text-muted {
+    color: #ffecd2 !important;
+    /* Soft warm white instead of dark gray */
+    opacity: 0.9;
+}
+
+/* Item Names */
+.offcanvas-body .fw-bold {
+    color: #ffffff;
+    font-size: 1.1rem;
+    letter-spacing: 0.5px;
+}
+
+/* The plus/minus Quantity Buttons */
+.offcanvas-body .btn-outline-secondary {
+    color: #ffffff;
+    border-color: var(--mx-indigo);
+    background-color: transparent;
+    font-weight: 800;
+    transition: all 0.2s ease;
+}
+
+.offcanvas-body .btn-outline-secondary:hover:not(:disabled) {
+    background-color: var(--mx-indigo);
+    color: #ffffff;
+}
+
+/* The middle quantity number */
+.offcanvas-body .btn-outline-secondary:disabled {
+    color: #ffffff !important;
+    background-color: rgba(255, 255, 255, 0.05) !important;
+    border-color: var(--mx-indigo) !important;
+}
+
+/* The Red 'X' Delete Button */
+.offcanvas-body .btn-outline-danger {
+    color: #FFC857;
+    /* Orange icon */
+    border-color: transparent;
+}
+
+.offcanvas-body .btn-outline-danger:hover {
+    background-color: rgba(255, 183, 3, 0.2);
+    color: #ffffff;
+}
+
+/* The Grand Total Footer */
+.offcanvas-body .border-top {
+    border-top: 3px solid var(--mx-indigo) !important;
+    margin-top: auto;
+    /* Pushes it to the bottom */
+    padding-top: 1.5rem !important;
+}
+
+.offcanvas-body h4 {
+    font-weight: 800;
+}
+
+/* The actual total price number */
+.offcanvas-body h4.text-primary {
+    color: #3b82f6 !important;
+    font-size: 1.8rem;
+}
+
+/* The Checkout Button in Basket */
+.offcanvas-body .btn-success {
+    background-color: var(--mx-emerald) !important;
+    border-color: var(--mx-emerald) !important;
+    color: #ffffff !important;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 14px;
+    border-radius: 12px;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+}
+
+.offcanvas-body .btn-success:hover {
+    background-color: var(--mx-emerald-dark) !important;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(16, 185, 129, 0.4);
+}
+
+/* --- MAIN MENU ACTION BUTTONS --- */
+
+.customer-menu-content .btn-primary {
+    background-color: var(--mx-indigo);
+    border-color: var(--mx-indigo);
+    color: #ffffff !important;
+    font-weight: 800;
+    text-transform: uppercase;
+    font-size: 0.9rem;
+    letter-spacing: 0.05em;
+    border-radius: 12px;
+    padding: 10px 24px !important;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 4px 14px rgba(99, 102, 241, 0.3);
+}
+
+.customer-menu-content .btn-primary:hover {
+    background-color: var(--mx-indigo-dark);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4);
+}
+
+.customer-menu-content .btn-primary .badge {
+    margin-left: 8px;
+    font-size: 0.85rem;
+    padding: 0.4em 0.8em;
+}
+
+/* --- CHECKOUT MODAL STYLING --- */
+
+.modal-content {
+    border-radius: 20px;
+    border: none;
+    box-shadow: var(--mx-shadow);
+}
+
+.modal-header {
+    border-bottom: 2px solid var(--mx-stone-dark);
+    padding: 1.5rem;
+}
+
+.modal-title {
+    font-family: 'Marcellus', serif;
+    font-weight: 800;
+    color: var(--mx-charcoal);
+}
+
+.modal-body {
+    padding: 2rem;
+}
+
+.modal-footer {
+    border-top: 2px solid var(--mx-stone-dark);
+    padding: 1.5rem;
+}
+
+/* The 'Place Order' button in the Modal */
+.modal-footer .btn-success {
+    background-color: var(--mx-emerald) !important;
+    border-color: var(--mx-emerald) !important;
+    color: #ffffff !important;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 12px;
+    border-radius: 12px;
+    font-size: 1rem;
+    letter-spacing: 0.05em;
+}
+
+.modal-footer .btn-success:hover:not(:disabled) {
+    background-color: var(--mx-emerald-dark) !important;
+    transform: translateY(-2px);
+}

@@ -1,0 +1,23 @@
+.page-header {
+    margin: 0 0 1.5rem 0;
+    border-bottom: 2px solid #e2e8f0; /* Neutral subtle gray divider */
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 0.75rem;
+}
+
+.page-header h1 {
+    color: var(--mx-charcoal);
+    font-weight: 800;
+    font-size: 2rem;
+    margin: 0;
+    font-family: 'Marcellus', serif;
+}
+
+.page-header p {
+    color: #4a4a4a; /* Kept dark gray/brown for readability */
+    font-size: 0.9rem;
+    margin: 0.5rem 0 0 0;
+    font-weight: 500;
+}

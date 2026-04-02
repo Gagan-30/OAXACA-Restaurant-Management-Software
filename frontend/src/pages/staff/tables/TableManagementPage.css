@@ -1,0 +1,179 @@
+.table-management-page {
+  display: flex;
+  min-height: 100vh;
+  background: var(--mx-stone);
+}
+
+.table-management-content {
+  flex: 1;
+  padding: 2.5rem;
+  margin: 2rem;
+  background: #ffffff;
+  border: 1px solid var(--mx-glass-border);
+  border-radius: 20px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+}
+
+.table-management-summary {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 2rem;
+  padding: 1.25rem;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.table-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(180px, 1fr));
+  gap: 1.5rem;
+}
+
+.table-card {
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 1.2rem;
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  transition: all 0.2s ease;
+}
+
+.table-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+}
+
+/* Assigned to the current waiter */
+.table-card.mine {
+  border-color: #10b981;
+  background: #f0fdf4;
+}
+.table-card.mine:hover {
+  box-shadow: 0 10px 15px -3px rgba(16, 185, 129, 0.2);
+}
+
+/* Assigned to another waiter / occupied */
+.table-card.taken {
+  border-color: #cbd5e1;
+  background: #f8fafc;
+}
+.table-card.taken:hover {
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+}
+
+.table-number {
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: #1e293b;
+}
+
+.table-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #4a4a4a;
+  background: #f8fafc;
+  padding: 10px;
+  border-radius: 10px;
+}
+
+.table-info span {
+  display: flex;
+  align-items: center;
+}
+
+.order-count {
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: #cbd5e1;
+  color: #475569;
+  font-size: 0.85rem;
+  transition: all 0.3s ease;
+}
+
+.order-count.has-orders {
+  background: #ffedd5;
+  color: #ea580c;
+  border: 1px solid #fed7aa;
+}
+
+.table-assignee {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #475569;
+  text-transform: uppercase;
+}
+
+.table-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.table-status-pill {
+  font-size: 0.75rem;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 20px;
+  text-transform: uppercase;
+  color: white;
+  background: #ccc;
+}
+
+/* Status Colors */
+.table-card.status-available { border-color: var(--mx-cactus); }
+.table-status-pill.available { background-color: var(--mx-cactus); }
+
+.table-card.status-ordering, .table-card.status-occupied { border-color: var(--mx-terracotta); }
+.table-status-pill.ordering, .table-status-pill.occupied { background-color: var(--mx-terracotta); }
+
+.table-card.status-waiting-for-food { border-color: var(--mx-sunset); }
+.table-status-pill.waiting-for-food { background-color: var(--mx-sunset); }
+
+.table-card.status-ready-to-pay { border-color: var(--mx-talavera); }
+.table-status-pill.ready-to-pay { background-color: var(--mx-talavera); }
+
+.table-card.status-service-request { border-color: #64748b; }
+.table-status-pill.service-request { 
+  background-color: #64748b;
+  animation: pulse-badge 2s infinite;
+}
+
+@keyframes pulse-badge {
+  0% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.05); opacity: 0.8; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+
+.search-bar input {
+  border-radius: 6px;
+  border: 1px solid #ddd;
+  padding: 4px 12px;
+}
+
+.manager-extras {
+  margin-top: 5px;
+  border-top: 1px dashed #ddd;
+  padding-top: 8px;
+}
+
+@media (max-width: 1100px) {
+  .table-grid { grid-template-columns: repeat(3, minmax(180px, 1fr)); }
+}
+@media (max-width: 850px) {
+  .table-grid { grid-template-columns: repeat(2, minmax(180px, 1fr)); }
+}
+@media (max-width: 640px) {
+  .table-management-content { margin: 0.5rem; padding: 1rem; }
+  .table-management-summary { flex-direction: column; gap: 0.5rem; }
+  .table-grid { grid-template-columns: 1fr; }
+}

@@ -1,0 +1,29 @@
+.customer-payment-page {
+  display: flex;
+  min-height: 100vh;
+}
+
+.customer-payment-content {
+  flex: 1;
+  padding: 1.5rem;
+}
+
+.payment-card {
+  border-radius: 12px;
+}
+
+.payment-form {
+  max-width: 500px;
+}
+
+.bill-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.bill-total {
+  text-align: right;
+  font-weight: 700;
+  font-size: 1.1rem;
+}

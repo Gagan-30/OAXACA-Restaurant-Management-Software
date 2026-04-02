@@ -1,0 +1,209 @@
+:root {
+    --status-available: #10b981; /* Green */
+    --status-ordering: #0ea5e9; /* Light Blue */
+    --status-waiting-food: #8b5cf6; /* Purple */
+    --status-ready-to-pay: #3b82f6; /* Blue */
+    --status-service-request: #64748b; /* Slate */
+    --status-occupied: #d946ef; /* Magenta */
+    --status-cleaning: #94a3b8; /* Light Slate */
+    --status-reserved: #475569; /* Dark Slate */
+}
+
+.table-status-container {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.table-grid-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    padding: 10px 0;
+}
+
+.table-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 12px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: #444;
+}
+
+.legend-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+}
+
+.status-grid-controls {
+    display: flex;
+    gap: 10px;
+}
+
+.table-search-input {
+    padding: 8px 15px;
+    border: 1px solid #ddd;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    min-width: 200px;
+    transition: all 0.3s ease;
+}
+
+.table-search-input:focus {
+    outline: none;
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.table-status-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 24px;
+}
+
+@media (max-width: 1400px) {
+    .table-status-grid {
+        grid-template-columns: repeat(4, 1fr);
+    }
+}
+
+@media (max-width: 1100px) {
+    .table-status-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+@media (max-width: 800px) {
+    .table-status-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 480px) {
+    .table-status-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.table-card {
+    position: relative;
+    border-radius: 16px;
+    padding: 24px;
+    background: white;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+    border: 1px solid rgba(0,0,0,0.05);
+    transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.3s ease;
+    cursor: pointer;
+    overflow: hidden;
+    min-height: 140px;
+}
+
+
+.table-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+}
+
+.table-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 6px;
+    height: 100%;
+}
+
+.table-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 15px;
+}
+
+.table-number {
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: #2c3e50;
+}
+
+.table-status-badge {
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: white;
+}
+
+.table-card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.table-info-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1rem;
+    color: #5d6768;
+}
+
+
+.table-card-footer {
+    margin-top: 15px;
+    padding-top: 15px;
+    border-top: 1px dashed #eee;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.card-actions {
+    display: flex;
+    margin-top: 10px;
+}
+
+.card-actions button {
+    font-weight: 700;
+}
+
+/* Status Specific Styles */
+.table-card.available::before { background: var(--status-available); }
+.table-card.available .table-status-badge { background: var(--status-available); }
+
+.table-card.ordering::before { background: var(--status-ordering); }
+.table-card.ordering .table-status-badge { background: var(--status-ordering); }
+
+.table-card.waiting-food::before { background: var(--status-waiting-food); }
+.table-card.waiting-food .table-status-badge { background: var(--status-waiting-food); }
+
+.table-card.ready-to-pay::before { background: var(--status-ready-to-pay); }
+.table-card.ready-to-pay .table-status-badge { background: var(--status-ready-to-pay); }
+
+.table-card.service-request::before { background: var(--status-service-request); }
+.table-card.service-request .table-status-badge { 
+    background: var(--status-service-request);
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.05); opacity: 0.8; }
+    100% { transform: scale(1); opacity: 1; }
+}
