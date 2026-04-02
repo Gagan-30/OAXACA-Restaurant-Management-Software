@@ -21,4 +21,6 @@ export interface MenuItem {
     calories?: number;
     imageUrl?: string;
     estimatedCookingTime: number;
+    totalProfitRealized?: number;
+    totalQuantitySold?: number;
 }

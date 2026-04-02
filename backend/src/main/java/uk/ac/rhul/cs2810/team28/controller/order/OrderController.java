@@ -204,11 +204,25 @@ public class OrderController {
     order.setUpdatedAt(LocalDateTime.now());
 
     User assignedUser = null;
+    User authenticatedUser = null;
+
     if (authentication != null
         && authentication.isAuthenticated()
         && authentication.getName() != null
         && !"anonymousUser".equals(authentication.getName())) {
-      assignedUser = userRepository.findByUsername(authentication.getName()).orElse(null);
+      authenticatedUser = userRepository.findByUsername(authentication.getName()).orElse(null);
+    }
+
+    // Determine the user to attribute the order to:
+    // 1. If a WAITER is logged in, attribute to them.
+    // 2. Otherwise, if the table has an assigned waiter, attribute to that waiter.
+    // 3. Otherwise, if an ADMIN/MANAGER is logged in, attribute to them.
+    if (authenticatedUser != null && "WAITER".equalsIgnoreCase(authenticatedUser.getRole())) {
+      assignedUser = authenticatedUser;
+    } else if (table.getAssignedWaiter() != null) {
+      assignedUser = table.getAssignedWaiter();
+    } else if (authenticatedUser != null) {
+      assignedUser = authenticatedUser;
     }
 
     if (assignedUser == null) {
@@ -245,8 +259,17 @@ public class OrderController {
       orderItem.setOrder(order);
       orderItem.setMenuItem(menuItem);
       orderItem.setQuantity(quantity);
-      orderItem.setPriceAtOrderTime(menuItem.getPrice());
-      orderItem.setCostPriceAtOrderTime(menuItem.getUnitCostPrice());
+      // Capture the correct unit cost snapshot. If unitCostPrice is not set or out of sync,
+      // we calculate it directly from the bulk price and quantity to ensure accuracy.
+      double unitCost = menuItem.getUnitCostPrice();
+      if (unitCost <= 0 || (menuItem.getQuantityPerBulk() > 1 && unitCost >= menuItem.getCostPrice())) {
+          unitCost = (menuItem.getCostPrice() > 0 && menuItem.getQuantityPerBulk() > 0) 
+                     ? menuItem.getCostPrice() / menuItem.getQuantityPerBulk() 
+                     : unitCost;
+      }
+      
+      orderItem.setPriceAtOrderTime(menuItem.getSellingPrice());
+      orderItem.setCostPriceAtOrderTime(unitCost);
       orderItem.setSpecialInstructions((String) item.getOrDefault("specialInstructions", null));
       orderItem.setItemStatus(OrderItemStatus.PENDING);
 
@@ -645,30 +668,35 @@ public class OrderController {
 
     order.served();
 
-    User user = order.getUser();
-    if (user != null) {
-      user.setSalesCount(user.getSalesCount() + 1);
-      user.setTotalRevenue(user.getTotalRevenue() + order.getTotalPrice());
+    User attributedStaff = order.getAssignedWaiter() != null ? order.getAssignedWaiter() : order.getUser();
+    if (attributedStaff != null) {
+      attributedStaff.setSalesCount(attributedStaff.getSalesCount() + 1);
+      attributedStaff.setTotalRevenue(attributedStaff.getTotalRevenue() + order.getTotalPrice());
 
-      // Calculate total profit for this order
       double orderProfit = 0.0;
       for (OrderItem item : order.getOrderItems()) {
         double price = item.getPriceAtOrderTime() != null ? item.getPriceAtOrderTime() : 0.0;
         double cost = item.getCostPriceAtOrderTime() != null ? item.getCostPriceAtOrderTime() : 0.0;
+        
+        // Defensive: if the snapshot cost looks like a bulk price error, heal it using current menu prices
+        MenuItem mi = item.getMenuItem();
+        if (mi != null && (cost <= 0 || (mi.getQuantityPerBulk() > 1 && cost >= mi.getCostPrice() * 0.8))) {
+            cost = mi.getUnitCostPrice();
+        }
+        
         int qty = item.getQuantity() != null ? item.getQuantity() : 0;
         double itemProfit = (price - cost) * qty;
         orderProfit += itemProfit;
 
-        MenuItem mi = item.getMenuItem();
         if (mi != null) {
           mi.setTotalQuantitySold(mi.getTotalQuantitySold() + qty);
           mi.setTotalProfitRealized(mi.getTotalProfitRealized() + itemProfit);
           menuItemRepository.save(mi);
         }
       }
-      user.setTotalProfit(user.getTotalProfit() + orderProfit);
+      attributedStaff.setTotalProfit(attributedStaff.getTotalProfit() + orderProfit);
 
-      userRepository.save(user);
+      userRepository.save(attributedStaff);
     }
 
     Order saved = orderRepository.save(order);

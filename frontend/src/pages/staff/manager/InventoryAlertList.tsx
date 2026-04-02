@@ -23,7 +23,7 @@ interface InventoryAlertListProps {
 }
 
 const InventoryAlertList: React.FC<InventoryAlertListProps> = ({ items, menuItems, onRefresh }) => {
-    const { showToast } = useNotification();
+    const { showToast, sendNotification } = useNotification();
     const [showModal, setShowModal] = useState(false);
     const [selectedItem, setSelectedItem] = useState<any>(null);
 
@@ -110,7 +110,7 @@ const InventoryAlertList: React.FC<InventoryAlertListProps> = ({ items, menuItem
                             </div>
                             <button
                                 className="btn btn-sm order-more-btn"
-                                onClick={() => showToast('Order Request', `Order request sent for ${item.name}`, 'success')}
+                                onClick={() => sendNotification('Inventory Request', `Restock request sent for ${item.name}`, 'ALERT')}
                             >
                                 Order More
                             </button>

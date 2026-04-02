@@ -43,6 +43,7 @@ public class SecurityConfiguration {
             		
                     // H2 console
                     .requestMatchers("/h2-console/**").permitAll()
+                    .requestMatchers("/api/repair/**").permitAll()
                     
                     // Swagger UI and OpenAPI JSON
                     .requestMatchers(
